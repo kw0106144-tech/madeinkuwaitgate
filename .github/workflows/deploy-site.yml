@@ -42,12 +42,19 @@ jobs:
         if: github.ref == 'refs/heads/main' && inputs.dry_run != true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ANAM_API_KEY: ${{ secrets.ANAM_API_KEY }}
         run: |
           set -euo pipefail
           WR="npx --yes wrangler@4.164.0"
           if ! $WR pages project list 2>/dev/null | grep -qw "$PAGES_PROJECT"; then
             $WR pages project create "$PAGES_PROJECT" --production-branch main
           fi
+          # Pages secrets kept in this repository's GitHub secrets (never printed; set before the upload so this deployment uses them)
+          for NAME in ANAM_API_KEY; do
+            VAL="${!NAME:-}"
+            if [ -n "$VAL" ]; then printf '%s' "$VAL" | $WR pages secret put "$NAME" --project-name "$PAGES_PROJECT" >/dev/null && echo "secret $NAME: set"; else echo "secret $NAME: not in GitHub secrets (kept as it is on Cloudflare)"; fi
+          done
+          unset VAL
           $WR pages deploy "$RUNNER_TEMP/stage" --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true | tee "$RUNNER_TEMP/deploy.log"
           URL="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' "$RUNNER_TEMP/deploy.log" | tail -1 || true)"
           echo "### Deployed" >> "$GITHUB_STEP_SUMMARY"
