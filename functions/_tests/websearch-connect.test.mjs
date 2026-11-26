@@ -99,5 +99,6 @@ test("the tool definitions: names, required parameters, no header value in the t
   assert.equal(s.config.headers["X-Sheikha-Tool"], "");
   const strings = []; JSON.stringify([s, h], (k, v) => { if (typeof v === "string") strings.push(v); return v; });
   for (const v of strings) assert.doesNotMatch(v, /\{\{|\}\}/); // Anam treats {{…}} as a template
-  for (const t of [s, h]) assert.match(t.description, /Never say a site, portal, newspaper, domain, link or any source/);
+  for (const t of [s, h]) assert.match(t.description, /Never name a site, link or source/);
+  for (const t of [s, h]) assert.ok(t.description.length <= 1024, t.name + " description over Anam's 1,024 limit");
 });
