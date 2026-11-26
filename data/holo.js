@@ -41,10 +41,12 @@
     if (s && /\/data\/holo\.js/.test(s)) return s.replace(/data\/holo\.js.*$/, "");
     return "";
   })();
-  var NM = { sheikha: ["شيخة", "Sheikha"] };
-  var ROLE = { sheikha: ["شيخة · مسؤولة التسجيل", "Sheikha · Registration officer"] };
+  var NM = { sheikha: ["شيخة", "Sheikha"], sultan: ["سلطان", "Sultan"] };
+  var ROLE = { sheikha: ["شيخة · مسؤولة التسجيل", "Sheikha · Registration officer"], sultan: ["سلطان · مستشار تطوير الأعمال", "Sultan · Business-development advisor"] };
   function nm(w) { w = NM[w] ? w : "sheikha"; return T(NM[w][0], NM[w][1]); }
-  function V(w, m, f) { return f; } /* Sheikha speaks as a woman */
+  function V(w, m, f) { return w === "sultan" ? m : f; } /* Sheikha speaks as a woman, Sultan as a man */
+  /* the persona of the open call (data/sheikha-call.js): Sultan on advisor.html, else Sheikha */
+  function callWho() { try { var c = W.SHEIKHA_CALL, p = c && c.isOpen && c.isOpen() && c.persona ? c.persona() : ""; return NM[p] ? p : ""; } catch (e) { return ""; } }
   var GOV = { AUH: "أبوظبي", DXB: "دبي", SHJ: "الشارقة", AJM: "عجمان", UAQ: "أم القيوين", RAK: "رأس الخيمة", FUJ: "الفجيرة" };
   var GOV_EN = { AUH: "Abu Dhabi", DXB: "Dubai", SHJ: "Sharjah", AJM: "Ajman", UAQ: "Umm Al Quwain", RAK: "Ras Al Khaimah", FUJ: "Fujairah" };
   /* same normalisation as data/sheikha-call.js (so we compare what it typed the same way) */
@@ -84,7 +86,7 @@
   var whoSet = null;
   function liveEl() { var o = D.querySelector(".jnl"); return o && !o.hidden && vis(o) ? o : null; }
   function liveFrame() { var o = liveEl(); return o ? o.querySelector("iframe") : null; }
-  function defWho() { return whoSet || "sheikha"; }
+  function defWho() { return whoSet || callWho() || "sheikha"; }
 
   /* ---------- look ---------- */
   var F = 'Cairo,"IBM Plex Sans Arabic",Tahoma,sans-serif';
@@ -1324,7 +1326,7 @@
   D.addEventListener("anam-agent:tool-call-started", function (e) {
     var d = e && e.detail || {}; if (d.toolType && d.toolType !== "client") return;
     var name = d.toolName || d.name; if (!name) return;
-    var who = "sheikha";
+    var who = callWho() || "sheikha";
     api.act(name, d.arguments || d.args || {}, { who: who });
   }, true);
   /* {tool, args, who} starts a scene; {tool, status:"done"|"sent"|"ok"} (or ok:true) confirms the running one (e.g. the e-mail really went out) */

@@ -192,9 +192,12 @@
   /* head = the persona's head with hair and normal talking motion, fractions of the stream frame (measured on the live avatars' Anam
      previews, 1152×768: OpenCV face boxes at 2 fps + landmarks); eye / cheek / chin lines; the neck (turtleneck / collar) columns */
   /* Sheikha: measured on her live avatar's own idle video (1152×768, hijab included): head 0.31–0.63 wide, 0–0.66 high */
-  var FACES = { sheikha: { head: [0.31, 0.0, 0.635, 0.66], eye: 0.33, cheek: 0.45, chin: 0.64, neck: [0.38, 0.585] } };
+  /* Sultan (advisor.html): seated at his desk, measured on his avatar's Anam preview (1152×768, ghutra included): head 0.37–0.66 wide, 0.13–0.62 high */
+  var FACES = { sheikha: { head: [0.31, 0.0, 0.635, 0.66], eye: 0.33, cheek: 0.45, chin: 0.64, neck: [0.38, 0.585] },
+    sultan: { head: [0.37, 0.13, 0.66, 0.62], eye: 0.4, cheek: 0.49, chin: 0.6, neck: [0.42, 0.6] } };
   function faceOf(p, ov) {
-    var f = FACES.sheikha, o = ov && (isArr(ov) ? ov : ov.sheikha), k, out = {};
+    p = FACES[p] ? p : "sheikha";
+    var f = FACES[p], o = ov && (isArr(ov) ? ov : ov[p]), k, out = {};
     for (k in f) if (own(f, k)) out[k] = f[k];
     if (o && isArr(o) && o.length === 4) out.head = o;
     else if (o && typeof o === "object") for (k in o) if (own(out, k) && typeof o[k] === typeof out[k]) out[k] = o[k];
@@ -365,8 +368,8 @@
   function now() { return new Date().getTime(); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function JL() { return W.SHEIKHA_CALL || null; }
-  function persona() { return "sheikha"; }
-  function V(m, f) { return f; } /* Sheikha speaks as a woman */
+  function persona() { var c = JL(), p = ""; try { p = c && c.persona ? c.persona() : ""; } catch (e) { p = ""; } return p === "sultan" ? "sultan" : "sheikha"; }
+  function V(m, f) { return persona() === "sultan" ? m : f; } /* Sheikha speaks as a woman, Sultan as a man */
   function enabled() { return !(W.SHEIKHA_CALL_HOLO === 0 || W.SHEIKHA_CALL_HOLO === false || W.SHEIKHA_CALL_HOLO === "0"); }
   /* the call's stage in this tab */
   function box() { var o = D.querySelector('.jnl[data-mode="sdk"]'); if (!o || o.hidden) return null; return o.querySelector(".jnl-sdk"); }

@@ -37,10 +37,30 @@
      same bytes from unpkg (4.29.1, as on Made in Egypt Gate) */
   var SDK_V = "4.29.1", SDK_SRI = "sha384-S+prKbl1DuQHFJl/uMWM/WVzZuZuToG2n+SqaNi51unIiPRH746eVdsfYGdAyYPf";
   var SDK_URLS = ["https://cdn.jsdelivr.net/npm/@anam-ai/js-sdk@" + SDK_V + "/dist/umd/anam.js", "https://unpkg.com/@anam-ai/js-sdk@" + SDK_V + "/dist/umd/anam.js"];
-  var SESS_API = String(window.MIG_API_BASE || "/api").replace(/\/+$/, "") + "/sheikha/session";
+  var API_BASE = String(window.MIG_API_BASE || "/api").replace(/\/+$/, "");
+  /* the personas this stage can call. sheikha: every visitor, her standing figure on every page (data/sheikha-live.js). sultan: the
+     business-development advisor of the signed-in partner / strategic members, opened from advisor.html (SHEIKHA_CALL.open({persona:
+     "sultan"})): his session needs the member's sign-in (Bearer, POST /api/sultan/session: 401 / 403 are said as they are), his avatar
+     is seated at his desk in its own office (no chroma key: desk), and his client tools sultan_save_profile / sultan_draft_email /
+     sultan_send_email answer him through data/sultan-tools.js (loaded by advisor.html). Both share the screen tools (sheikha_navigate,
+     sheikha_search) and the platform's data tool (sheikha_lookup). */
+  var PERS = {
+    sheikha: { name: ["شيخة", "Sheikha"], api: "/sheikha/session", fig: "img/sheikha-stand.webp", head: "img/sheikha.webp", f: 1,
+      role: ["مسؤولة التسجيل في المنصة", "the platform's registration officer"], langs: ["تتكلم عربي وإنجليزي", "Speaks Arabic & English"],
+      screen: ["شاشة شيخة", "Sheikha's screen"], ai: ["شيخة · مساعدة بالذكاء الاصطناعي", "Sheikha · AI assistant"],
+      tip: ["قول لها مثلاً: «ودّيني المناقصات» · «دوّري لي على مصانع ألمنيوم في الشارقة» · «أبي أرسل طلب عرض سعر» · «سجّلي مصنعي»", "Try: “take me to tenders” · “find aluminium factories in Sharjah” · “I want to send a quote request” · “register my factory”"],
+      own: ["sheikha_fill_registration", "sheikha_submit_form"] },
+    sultan: { name: ["سلطان", "Sultan"], api: "/sultan/session", fig: "img/sultan-desk.webp", head: "img/sultan.webp", desk: 1, auth: 1,
+      role: ["مستشارك لتطوير الأعمال", "your business-development advisor"], langs: ["يتكلم عربي وإنجليزي", "Speaks Arabic & English"],
+      screen: ["شاشة سلطان", "Sultan's screen"], ai: ["سلطان · مستشار بالذكاء الاصطناعي", "Sultan · AI advisor"],
+      tip: ["قول له مثلاً: «شو الجديد في مناقصات الحديد؟» · «دوّر لي على مشترين لمنتجي» · «سجّل منتجاتنا في ملف الشركة» · «اكتب إيميل للجهة»", "Try: “what's new in steel tenders?” · “find buyers for my product” · “save our products to the company profile” · “write an e-mail to the buyer”"],
+      own: ["sultan_save_profile", "sultan_draft_email", "sultan_send_email"] }
+  };
+  function P() { return PERS[persona] || PERS.sheikha; }
+  function pName() { return T(P().name[0], P().name[1]); }
   /* the platform's own channels (the site's header): WhatsApp and e-mail — never a factory's */
   var WA_TEAM = "971569855558";
-  var FIG = "img/sheikha-stand.webp", HEADSHOT = "img/sheikha.webp"; /* her cut-out (as her standing figure) and her round headshot */
+  /* the persona's picture before / after the call (Sheikha: her cut-out, as her standing figure; Sultan: his desk) and round headshot: P().fig / P().head */
   var CAP_MIN = 120; /* Anam ends a session at its own limit; the stage says so then (sdkClosed) */
   var PERSONA_LANG = "ar"; /* Sheikha's own languageCode in Anam: the English pages ask her to hear English (langPart) */
   var GOV = { AUH: "أبوظبي", DXB: "دبي", SHJ: "الشارقة", AJM: "عجمان", UAQ: "أم القيوين", RAK: "رأس الخيمة", FUJ: "الفجيرة" };
@@ -83,6 +103,8 @@
     + '.jnl-sdk video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;background:#000;opacity:0;transition:opacity .45s;z-index:1}.jnl-sdk.on video{opacity:1}'
     + '.jnl-sdk .jv-pst{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:92%;width:auto;max-width:none;pointer-events:none;filter:drop-shadow(0 22px 36px rgba(0,0,0,.55));transition:opacity .45s}'
     + '.jnl-sdk.on .jv-pst{opacity:0}'
+    /* Sultan seated at his desk: his own office is the picture (no cut-out, no chroma key) — the poster covers the stage like the video */
+    + '.jnl-sdk.desk .jv-pst{left:0;top:0;bottom:auto;transform:none;width:100%;height:100%;object-fit:cover;object-position:50% 30%;filter:none}'
     /* Sheikha standing in the office (her chroma-green avatar, stand:true): the frames are keyed into this canvas, which covers the
        stage exactly as the video would (object-fit: cover), so the holo cards' head box (data/call-holo.js) stays where it was */
     + '.jnl-sdk canvas.jv-key{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:2;display:none;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}.jnl-sdk.key canvas.jv-key{display:block}.jnl-sdk.key video{opacity:0!important}'
@@ -148,18 +170,17 @@
      (on the clean-URL build ?lang=en answers with a 301 that can drop the page into its SEO twin) */
   function lsLang() { try { return localStorage.getItem("mig-lang") || ""; } catch (e) { return ""; } }
   function withLang(u) { if (!EN || /[?&]lang=en\b/.test(u) || (CLEAN && lsLang() === "en")) return u; return u.replace(/^([^#]*)/, function (p) { return p + (p.indexOf("?") > -1 ? "&" : "?") + "lang=en"; }); }
-  var NAME = T("شيخة", "Sheikha");
   function build() {
-    var name = NAME, D2 = EN ? "ltr" : "rtl";
+    var name = pName(), D2 = EN ? "ltr" : "rtl", pp = P(), scrN = T(pp.screen[0], pp.screen[1]);
     ov = document.createElement("div"); ov.className = "jnl"; ov.setAttribute("translate", "no"); ov.dir = "ltr"; ov.setAttribute("data-persona", persona); ov.setAttribute("data-mode", "sdk");
-    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", T("مكالمة فيديو مع شيخة", "Video call with Sheikha"));
+    ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", T("مكالمة فيديو مع ", "Video call with ") + name);
     ov.innerHTML = '<aside class="jnl-me">'
-      + '<div class="jnl-hd" dir="' + D2 + '"><div class="who"><div class="nm"><h3>' + esc(name) + '<span class="role"> · ' + T("مسؤولة التسجيل في المنصة", "the platform's registration officer") + '</span></h3><p>' + T("تتكلم عربي وإنجليزي", "Speaks Arabic & English") + '</p></div></div>'
-      + '<div class="acts"><button type="button" class="sw" title="' + esc(T("شاشة شيخة", "Sheikha's screen")) + '" aria-label="' + esc(T("شاشة شيخة", "Sheikha's screen")) + '">🖥️<span class="lb"> ' + T("الشاشة", "Screen") + '</span></button><button type="button" class="fsb" aria-pressed="false" title="' + esc(T("ملء الشاشة", "Full screen")) + '" aria-label="' + esc(T("ملء الشاشة", "Full screen")) + '">⛶<span class="lb"> ' + T("ملء الشاشة", "Full screen") + '</span></button><button type="button" class="x">✕ ' + T("إنهاء", "End") + '</button></div></div>'
+      + '<div class="jnl-hd" dir="' + D2 + '"><div class="who"><div class="nm"><h3>' + esc(name) + '<span class="role"> · ' + T(pp.role[0], pp.role[1]) + '</span></h3><p>' + T(pp.langs[0], pp.langs[1]) + '</p></div></div>'
+      + '<div class="acts"><button type="button" class="sw" title="' + esc(scrN) + '" aria-label="' + esc(scrN) + '">🖥️<span class="lb"> ' + T("الشاشة", "Screen") + '</span></button><button type="button" class="fsb" aria-pressed="false" title="' + esc(T("ملء الشاشة", "Full screen")) + '" aria-label="' + esc(T("ملء الشاشة", "Full screen")) + '">⛶<span class="lb"> ' + T("ملء الشاشة", "Full screen") + '</span></button><button type="button" class="x">✕ ' + T("إنهاء", "End") + '</button></div></div>'
       + '<div class="v">' + sdkHtml(name) + '</div>'
       + '<div class="jnl-cap" dir="' + D2 + '"></div>'
-      + '<div class="jnl-tip" dir="' + D2 + '">' + T("قول لها مثلاً: «ودّيني المناقصات» · «دوّري لي على مصانع ألمنيوم في الشارقة» · «أبي أرسل طلب عرض سعر» · «سجّلي مصنعي»", "Try: “take me to tenders” · “find aluminium factories in Sharjah” · “I want to send a quote request” · “register my factory”") + '</div></aside>'
-      + '<section class="jnl-scr"><div class="jnl-bar" dir="' + D2 + '"><b>🖥️ ' + T("شاشة شيخة", "Sheikha's screen") + ' — <span class="jnl-t"></span></b><button type="button" class="tv">🎥 ' + T("الفيديو", "Video") + '</button><button type="button" class="go">' + T("افتح الصفحة هذي", "Open this page") + '</button><button type="button" class="x">✕ ' + T("إنهاء", "End") + '</button></div><iframe title="Sheikha screen"></iframe><div class="jnl-toast" role="status" aria-live="polite"></div></section>';
+      + '<div class="jnl-tip" dir="' + D2 + '">' + T(pp.tip[0], pp.tip[1]) + '</div></aside>'
+      + '<section class="jnl-scr"><div class="jnl-bar" dir="' + D2 + '"><b>🖥️ ' + scrN + ' — <span class="jnl-t"></span></b><button type="button" class="tv">🎥 ' + T("الفيديو", "Video") + '</button><button type="button" class="go">' + T("افتح الصفحة هذي", "Open this page") + '</button><button type="button" class="x">✕ ' + T("إنهاء", "End") + '</button></div><iframe title="' + esc(scrN) + '"></iframe><div class="jnl-toast" role="status" aria-live="polite"></div></section>';
     document.body.appendChild(ov);
     frame = ov.querySelector("iframe"); title = ov.querySelector(".jnl-t"); toast = ov.querySelector(".jnl-toast");
     frame.addEventListener("load", onLoad);
@@ -177,7 +198,7 @@
     ov.querySelector(".sw").onclick = function () { this.classList.remove("new"); var s2 = ov.querySelector(".jnl-scr"); if (s2) try { s2.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { s2.scrollIntoView(); } };
     ov.querySelector(".tv").onclick = function () { try { ov.scrollTo({ top: 0, behavior: "smooth" }); } catch (e) { ov.scrollTop = 0; } };
     /* her round headshot beside the name (the same face as the live video) */
-    var im = new Image(); im.onload = function () { var h = ov && ov.querySelector(".jnl-hd .who"); if (h && !h.querySelector("img")) { var c = im.cloneNode(); c.alt = ""; h.insertBefore(c, h.firstChild); } }; im.src = HEADSHOT;
+    var im = new Image(); im.onload = function () { var h = ov && ov.querySelector(".jnl-hd .who"); if (h && !h.querySelector("img")) { var c = im.cloneNode(); c.alt = ""; h.insertBefore(c, h.firstChild); } }; im.src = pp.head;
     mountSdk();
   }
 
@@ -202,7 +223,7 @@
   function holoOn() { return !!(window.MIGHOLO && MIGHOLO.act); }
   /* a server tool's start (webhook arguments arrive nested: {bodyParams:{…}}). In the call the holo cards on the video show the search
      tools (data/call-holo.js), and data/holo.js leaves them to the cards (MIG_CALL_HOLO.owns) */
-  function holoTool(n, a) { if (!n || !/^sheikha_/.test(n) || !holoOn()) return; a = a || {}; if (a.bodyParams && typeof a.bodyParams === "object") a = a.bodyParams; try { MIGHOLO.act(n, a, { who: persona }); } catch (e) {} }
+  function holoTool(n, a) { if (!n || !/^(sheikha|sultan)_/.test(n) || !holoOn()) return; a = a || {}; if (a.bodyParams && typeof a.bodyParams === "object") a = a.bodyParams; try { MIGHOLO.act(n, a, { who: persona }); } catch (e) {} }
   function holoWelcome() {
     HT = { sec: {}, t: 0, tool: 0, buf: {}, t0: Date.now() };
     if (!holoOn() || !MIGHOLO.show) return;
@@ -211,7 +232,7 @@
       { title: T("المناقصات وطلبات عروض الأسعار", "Tenders and requests for quotation"), sub: T("في الإمارات والخليج والأسواق الخارجية", "In the UAE, the Gulf and markets abroad"), href: L("tenders.html") },
       { title: T("التسجيل والباقات", "Registration and plans"), sub: T("سجّل منشأتك وابدأ توصل للمشترين", "Register your company and start reaching buyers"), href: L("register.html") }];
     var steps = [T("فتحت شاشة المنصة", "Opened the platform screen"), T("قول لي شو تدوّر عليه وأنا أفتحه لك", "Tell me what you need and I'll open it")];
-    try { MIGHOLO.show({ who: "sheikha", kind: "welcome", title: T("شيخة فتحت لك المنصة", "Sheikha opened the platform for you"), steps: steps, items: items, done: true }); } catch (e) {}
+    try { MIGHOLO.show({ who: persona, kind: "welcome", title: persona === "sultan" ? T("سلطان فتح لك المنصة", "Sultan opened the platform for you") : T("شيخة فتحت لك المنصة", "Sheikha opened the platform for you"), steps: steps, items: items, done: true }); } catch (e) {}
   }
   function holoTopic(text) {
     if (!holoOn() || !frame || !text) return;
@@ -234,16 +255,16 @@
   /* ---------- the live call through the Anam JS SDK (no third-party mark in the video) ---------- */
   var LV = null, LVN = 0, VIDN = 0, sdkP = null, sdkBad = 0;
   function sdkBox() { return ov ? ov.querySelector(".jnl-sdk") : null; }
-  function sdkName() { return NAME; }
+  function sdkName() { return pName(); }
   function sdkHtml(name) {
     var D2 = EN ? "ltr" : "rtl";
     /* before / after the call she waits in the office: the same cut-out as her standing figure on the page */
-    var body = FIG, wh = ' width="560" height="750"';
-    var ai = T("شيخة · مساعدة بالذكاء الاصطناعي", "Sheikha · AI assistant");
+    var pp = P(), body = pp.fig, wh = pp.desk ? ' width="1152" height="768"' : ' width="560" height="750"';
+    var ai = T(pp.ai[0], pp.ai[1]);
     var mic = T("اكتم المايكروفون", "Mute microphone"), ph = T("اكتب بأي لغة…", "Any language…"), snd = T("أرسل", "Send"), end = T("إنهاء المكالمة", "End call"), lgh = langHead();
-    return '<div class="jnl-sdk" data-p="sheikha" data-state="idle" dir="' + D2 + '" role="group" aria-label="' + esc(ai) + '">'
+    return '<div class="jnl-sdk' + (pp.desk ? " desk" : "") + '" data-p="' + esc(persona) + '" data-state="idle" dir="' + D2 + '" role="group" aria-label="' + esc(ai) + '">'
       + '<img class="jv-pst" src="' + esc(body) + '"' + wh + ' alt="' + esc(name) + '" decoding="async">'
-      + '<video id="jnlVid' + (++VIDN) + '" autoplay playsinline aria-label="' + esc(T("فيديو شيخة المباشر", "Sheikha's live video")) + '"></video><canvas class="jv-key" aria-hidden="true"></canvas>'
+      + '<video id="jnlVid' + (++VIDN) + '" autoplay playsinline aria-label="' + esc(T("الفيديو المباشر: ", "Live video: ") + name) + '"></video><canvas class="jv-key" aria-hidden="true"></canvas>'
       + '<div class="jv-ai" translate="no"><i aria-hidden="true"></i><span>' + esc(ai) + '</span></div>'
       + '<div class="jv-st" role="status" aria-live="polite"></div>'
       + '<div class="jv-acts"><button type="button" class="jv-go"><i aria-hidden="true"></i><span>' + esc(T("ابدأ الكلام مع ", "Start talking to ") + name) + '</span></button>'
@@ -354,10 +375,12 @@
       if (!window.fetch) { rej({ code: "unavailable" }); return; }
       var fin = false, h = { "Content-Type": "application/json", Accept: "application/json" };
       var tm = setTimeout(function () { if (!fin) { fin = true; rej({ code: "timeout" }); } }, 15000);
-      fetch(SESS_API, { method: "POST", headers: h, body: JSON.stringify({ persona: "sheikha", lang: EN ? "en" : "ar" }), credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      /* Sultan: the member's own sign-in (data/mig-api.js keeps its token) — the server decides who may talk to him */
+      if (P().auth) { var tk = ""; try { tk = window.MIGAPI && MIGAPI.token ? MIGAPI.token() : localStorage.getItem("mig-tok") || ""; } catch (e) { tk = ""; } if (tk) h.Authorization = "Bearer " + tk; }
+      fetch(API_BASE + P().api, { method: "POST", headers: h, body: JSON.stringify({ persona: persona, lang: EN ? "en" : "ar" }), credentials: "same-origin", cache: "no-store" }).then(function (r) {
         if ((r.headers.get("content-type") || "").toLowerCase().indexOf("json") < 0) throw { code: "unavailable", status: r.status };
         return r.json().then(function (j) {
-          if (!r.ok || !j || typeof j.sessionToken !== "string" || !j.sessionToken) throw { code: String((j && (j.code || j.error)) || "http_" + r.status), status: r.status, retry_after: j && j.retry_after };
+          if (!r.ok || !j || typeof j.sessionToken !== "string" || !j.sessionToken) throw { code: String((j && (j.code || j.error)) || "http_" + r.status), status: r.status, retry_after: j && j.retry_after, error: String((j && j.error) || ""), plans: String((j && j.plans) || "") };
           return j;
         });
       }).then(function (j) { if (fin) return; fin = true; clearTimeout(tm); res(j); }, function (e) { if (fin) return; fin = true; clearTimeout(tm); rej(e && e.code ? e : { code: "network" }); });
@@ -461,7 +484,7 @@
        it took, what the step still asks for, the step the wizard moved to, the platform's reference number — so she never says «تم» for
        something the page did not do. The DOM path (run) leaves these tools to the handler (me.own); the holo scenes still come from it */
     if (c.registerToolCallHandler) {
-      ["sheikha_fill_registration", "sheikha_submit_form"].forEach(function (tn) {
+      P().own.forEach(function (tn) {
         try { c.registerToolCallHandler(tn, { onStart: function (pl) { var x = pl && pl.arguments; if (typeof x === "string") { try { x = JSON.parse(x); } catch (e) { x = {}; } } if (LV !== me || me.closed) return T("ما تم: المكالمة انقفلت.", "Not done: the call was closed."); return run(tn, x || {}, { own: 1 }); } }); me.own[tn] = 1; } catch (e) {}
       });
     }
@@ -560,7 +583,12 @@
   function sdkRefused(me, e) {
     var c = String(e.code || "");
     me.closed = true; me.st = "error"; sdkClear(me);
-    if (c === "sheikha_off" || c === "persona_off" || c === "unavailable") { sdkUi("error", T("مكالمات شيخة بالفيديو بتشتغل قريب جداً. تقدر تكتب لنا على واتساب المنصة.", "Video calls with Sheikha are coming very soon. You can write to the platform on WhatsApp."), { go: "💬 " + T("واتساب المنصة", "The platform's WhatsApp"), act: waTeam }); return; }
+    /* Sultan's gate (functions/_lib/sultan.js): the platform's own words, with the way forward */
+    if (c === "unauthorized" && P().auth) { sdkUi("error", T("سجّل الدخول بحسابك في المنصة أولاً عشان تكلّم سلطان.", "Sign in with your platform account first to talk to Sultan."), { go: T("تسجيل الدخول", "Sign in"), act: function () { if (window.MIGAPI && MIGAPI.open) MIGAPI.open({ why: "sultan" }).then(function () { sdkStart(false); }, function () {}); } }); return; }
+    if ((c === "plan" || c === "plan_expired") && P().auth) { sdkUi("error", c === "plan_expired" ? T("انتهت مدة باقتك. جدّدها ويرجع لك سلطان.", "Your plan has ended. Renew it and Sultan is back with you.") : T("سلطان مستشار أعضاء باقتي الشريك الأساسي والشريك الاستراتيجي.", "Sultan advises the Core Partner and Strategic Partner members."), { go: T("الباقات والترقية", "Plans & upgrade"), act: function () { close(); location.href = withLang("register.html#partner"); } }); return; }
+    if (c === "member_cap") { sdkUi("error", T("وصلت لحد مكالمات اليوم مع سلطان، نكمل باكر.", "You have reached today's calls with Sultan — let's continue tomorrow."), { noRetry: true }); return; }
+    if (c === "sultan_off") { sdkUi("error", T("مكالمات سلطان بالفيديو تنفتح قريب جداً. تقدر تكتب لنا على واتساب المنصة.", "Video calls with Sultan open very soon. You can write to the platform on WhatsApp."), { go: "💬 " + T("واتساب المنصة", "The platform's WhatsApp"), act: waTeam }); return; }
+    if (c === "sheikha_off" || c === "persona_off" || c === "unavailable") { sdkUi("error", T("مكالمات " + pName() + " بالفيديو بتشتغل قريب جداً. تقدر تكتب لنا على واتساب المنصة.", "Video calls with " + pName() + " are coming very soon. You can write to the platform on WhatsApp."), { go: "💬 " + T("واتساب المنصة", "The platform's WhatsApp"), act: waTeam }); return; }
     if (c === "rate_limited") { sdkUi("error", T("انفتحت مكالمات فيديو كثير من نفس الشبكة هالساعة — جرّب مرة ثانية بعد شوي.", "Too many video calls from this network this hour — please try again a little later."), { go: T("جرّب مرة ثانية", "Try again") }); return; }
     if (c === "daily_cap") { sdkUi("error", T("مكالمات الفيديو المباشرة خلصت لليوم — جرّب مرة ثانية باكر.", "Today's live video calls are used up — please try again tomorrow."), { noRetry: true }); return; }
     if (c === "blocked" || c === "origin") { sdkUi("error", T("مكالمات الفيديو المباشرة غير متاحة من هذي الشبكة.", "Live video calls are not available from this network."), { noRetry: true }); return; }
@@ -619,7 +647,7 @@
   var NZ = { on: false, why: "", fis: [], offerUntil: 0, ac: null, mic: null, mm: null, typed: [], last: null, el: null, near: 0, nearMiss: 0, missed: 0, his: 0, hv: [] };
   try { sessionStorage.removeItem("mig-jnl-noise"); sessionStorage.removeItem("mig-jnl-noise2"); } catch (e) {} /* earlier builds kept the mode for the tab */
   var NZ_NEAR = (function () { var n = parseFloat(window.SHEIKHA_CALL_NEAR); return n >= 1.5 && n <= 20 ? n : 2; })(), NZ_NEAR_MIN = 0.015, NZ_HOLD = 900, NZ_RB = 50, NZ_LAG = 800, NZ_SELF = (function () { var n = parseFloat(window.SHEIKHA_CALL_SELF); return n >= 0.2 && n <= 0.9 ? n : 0.5; })();
-  var NZ_STOP = /(^| )(استني|استنا|لحظه|ثانيه|ثواني|ثوان|كفايه|خلاص|وقف|وقفي|اسكت|اسكتي|بس|معلش|اسمع|اسمعي|اصبري|انتظري|شيخه|stop|wait|hold on|hang on|one sec|sheikha|attends|attendez|espera|espere|aspetta|warte|bekle|subiri)( |$)/;
+  var NZ_STOP = /(^| )(استني|استنا|لحظه|ثانيه|ثواني|ثوان|كفايه|خلاص|وقف|وقفي|اسكت|اسكتي|بس|معلش|اسمع|اسمعي|اصبري|انتظري|انتظر|شيخه|سلطان|stop|wait|hold on|hang on|one sec|sheikha|sultan|attends|attendez|espera|espere|aspetta|warte|bekle|subiri)( |$)/;
   var NZ_FILL = /^(ا+ه*|ه+|ا?م+|ه+م+|ها+|اها|اوه|و|uh+|um+|hm+|mm+|ah+|oh+|eh+|er+m?|huh|ha+)$/;
   /* owner 2026-11-19 («لما بقوله اه او اوكيه مش بيفهم»): a short answer is a real reply, never noise — checked before NZ_FILL (which matches «اه») */
   var NZ_ANS = /^(اه|ايوه|ايوا|ايو|اي|ايه|زين|ابشر|ابشري|اوكي|اوكيه|اوك|اوكاي|تمام|ماشي|طيب|طب|نعم|لا|لاء|لاا|اكيد|صح|موافق|حاضر|ok|okay|okey|yes|yeah|yep|yup|no|nope|sure|right|fine|oui|si|vale|ja|evet|hayir|da|sim|nao|non|nein|ndiyo|sawa)$/; /* + the 🌐 languages' short answers */
@@ -1051,7 +1079,7 @@
     m.innerHTML = '<div class="lgm-h"><b>🌐 ' + esc(hd) + '</b><button type="button" class="lgm-x" title="' + esc(T("إغلاق", "Close")) + '" aria-label="' + esc(T("إغلاق", "Close")) + '">✕</button></div>'
       + '<input type="search" class="lgm-q" autocomplete="off" enterkeyhint="search" placeholder="' + esc(T("ابحث عن لغتك…", "Find your language…")) + '" aria-label="' + esc(T("ابحث عن لغتك", "Find your language")) + '">'
       + '<ul role="listbox" aria-label="' + esc(hd) + '">' + items.join("") + "</ul>"
-      + '<p class="lgm-n">' + esc(T("شيخة بتسمعك وترد عليك باللغة اللي تختارها، وتقدر تكتب لها بأي لغة في الخانة تحت.", "Sheikha hears you and answers in the language you choose; you can also type to her in any language in the box below.")) + "</p>";
+      + '<p class="lgm-n">' + esc(persona === "sultan" ? T("سلطان يسمعك ويرد عليك باللغة اللي تختارها، وتقدر تكتب له بأي لغة في الخانة تحت.", "Sultan hears you and answers in the language you choose; you can also type to him in any language in the box below.") : T("شيخة بتسمعك وترد عليك باللغة اللي تختارها، وتقدر تكتب لها بأي لغة في الخانة تحت.", "Sheikha hears you and answers in the language you choose; you can also type to her in any language in the box below.")) + "</p>";
     bx.appendChild(m); if (b) b.setAttribute("aria-expanded", "true"); document.documentElement.classList.add("jnl-lgm-on"); /* the chips step aside while it is open */
     q = m.querySelector(".lgm-q"); lis = m.querySelectorAll("li");
     q.oninput = function () { var v = langFold(q.value); for (var j = 0; j < lis.length; j++) lis[j].hidden = !!v && lis[j].getAttribute("data-s").indexOf(v) < 0; };
@@ -1177,6 +1205,10 @@
      and the voice meter start) · open({screen: "register.html#basic"}) · open({say: "…"}) (typed into the call once it is live) */
   function open(o) {
     o = o && typeof o === "object" && !o.target && !o.type ? o : {};
+    /* another persona: the stage is built again for it (never while a call is live: that call goes on) */
+    var want = o.persona && PERS[o.persona] ? o.persona : "";
+    if (want && want !== persona) { if (ov && LV && !LV.closed) return; if (ov) close(); persona = want; }
+    else if (!want && !ov && persona !== "sheikha" && !o.keep) persona = "sheikha"; /* her figure's 🎥 always opens Sheikha */
     if (!ov) build();
     if (sdkBox()) holoCards(); /* the holo cards on the call video: what she searches for and what she found (data/call-holo.js) */
     ov.hidden = false; document.documentElement.style.overflow = "hidden"; document.documentElement.classList.add("jnl-on");
@@ -1392,6 +1424,12 @@
     if (!o.own) logAct(name, a);
     if (!o.own && LV && !LV.closed && LV.own && LV.own[name]) return; /* its handler (sdkRun) does it and answers her */
     if (!frame) return o.own ? T("ما تم: شاشة المكالمة مقفلة.", "Not done: the call's screen is closed.") : undefined;
+    /* Sultan's own tools (company profile, e-mail drafts and sends): data/sultan-tools.js answers him with what really happened */
+    if (/^sultan_/.test(name)) {
+      var ST = window.SULTAN_TOOLS, pr = ST && ST.run ? ST.run(name, a) : null;
+      if (!o.own) return;
+      return pr || Promise.resolve(T("ما تم: أدوات سلطان غير محمّلة في هذه الصفحة.", "Not done: Sultan's tools are not loaded on this page."));
+    }
     if (name === "sheikha_navigate") {
       var p = PAGES[a.page] ? a.page : "home", h = "";
       if (p === "region") h = govCode(a.emirate || a.governorate) ? "#" + govCode(a.emirate || a.governorate) : "";
@@ -1565,6 +1603,9 @@
     /* is she speaking (her text still streaming, or her voice still playing it)? data/call-holo.js keeps its cards up while she talks */
     speaking: function () { var s = LV && !LV.closed && LV.spk; return !!(s && (s.on || Date.now() < (s.until || 0))); },
     screenBusy: screenBusy,
+    /* a line for the persona's LLM in the live session (no reply of its own): data/sultan-tools.js tells Sultan what the member did on
+       the screen himself (his «أرسل» click and its result) */
+    context: function (text) { var me = LV; if (!me || me.closed || !me.client || !me.ready || !me.client.addContext) return false; try { me.client.addContext(String(text || "").slice(0, 600)); return true; } catch (e) { return false; } },
     /* the chroma key on the stage's video, for tests and calibration (the call turns it on by itself for a stand:true session) */
     _key: function (on) { if (on) keyOn(); else keyOff(); return K.on; },
     /* the last call's start, in ms after the «ابدأ» tap (tmMark) — null before the first call */

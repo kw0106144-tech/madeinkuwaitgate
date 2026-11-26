@@ -34,6 +34,9 @@ https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
   Referrer-Policy: no-referrer
+
+/advisor*
+  X-Robots-Tag: noindex, nofollow
 H
 # the invoice payment page is private (its link carries the invoice's secret): not in the sitemap
 python3 - "$OUT" <<'PY'

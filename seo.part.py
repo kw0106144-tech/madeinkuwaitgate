@@ -80,7 +80,7 @@ def seo_head(key, title):
     if fac and 'صنع في الإمارات' not in fac:
         desc = 'ملف مصنع %s: المنتجات، والقطاع، والموقع، وأسواق التصدير، والصور، وطلب عرض سعر عبر منصة صنع في الإمارات.' % fac
         kw = fac + ', ' + kw
-    if key in ('admin', 'dashboard'):
+    if key in ('admin', 'dashboard', 'advisor'):  # advisor: Sultan, the partner members' advisor (signed-in members only)
         return '<meta name="robots" content="noindex, nofollow">\n'
     url = SITE + ('' if key == 'home' else key + '.html')
     page_obj = {"@type": typ, "@id": url + "#page", "url": url, "name": title, "description": desc, "inLanguage": "ar-AE", "isPartOf": {"@id": SITE + "#web"}}
@@ -97,7 +97,7 @@ def seo_head(key, title):
 def seo_files(OUT, keys):
     import datetime
     today = datetime.date.today().isoformat()
-    urls = ''.join('<url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority></url>\n' % (SITE + ('' if k == 'home' else k + '.html'), today, SEO.get(k, ('', '', '', [], 'weekly', '0.5'))[4], SEO.get(k, ('', '', '', [], 'weekly', '0.5'))[5]) for k in keys if k not in ('dashboard', 'admin'))
+    urls = ''.join('<url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority></url>\n' % (SITE + ('' if k == 'home' else k + '.html'), today, SEO.get(k, ('', '', '', [], 'weekly', '0.5'))[4], SEO.get(k, ('', '', '', [], 'weekly', '0.5'))[5]) for k in keys if k not in ('dashboard', 'admin', 'advisor'))
     open(OUT + 'sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n')
-    open(OUT + 'robots.txt', 'w', encoding='utf-8').write('User-agent: *\nAllow: /\nDisallow: /dashboard.html\nDisallow: /register.html#form\n\nSitemap: ' + SITE + 'sitemap.xml\n')
+    open(OUT + 'robots.txt', 'w', encoding='utf-8').write('User-agent: *\nAllow: /\nDisallow: /dashboard.html\nDisallow: /advisor.html\nDisallow: /register.html#form\n\nSitemap: ' + SITE + 'sitemap.xml\n')
     open(OUT + 'manifest.webmanifest', 'w', encoding='utf-8').write(_json.dumps({"name": "منصة صنع في الإمارات", "short_name": "صنع في الإمارات", "lang": "ar", "dir": "rtl", "start_url": "/", "display": "standalone", "background_color": "#FFFFFF", "theme_color": "#005A2B", "icons": [{"src": "img/logo-site.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=1))
