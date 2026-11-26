@@ -1,0 +1,63 @@
+name: deploy-site
+
+# Builds the site and uploads it to the Cloudflare Pages project "madeinuaegate".
+# Until the owner points www.madeinuaegate.ae at it, it is reachable only at the
+# temporary *.pages.dev address, which carries "noindex" (deploy/build.sh).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build and check only, do not upload"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: 88c77c2b7595dd0ce510270175f69143
+  PAGES_PROJECT: madeinuaegate
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build and check
+        run: bash deploy/build.sh "$RUNNER_TEMP/stage"
+      - name: Upload to Cloudflare Pages
+        if: github.ref == 'refs/heads/main' && inputs.dry_run != true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          WR="npx --yes wrangler@4.164.0"
+          if ! $WR pages project list 2>/dev/null | grep -qw "$PAGES_PROJECT"; then
+            $WR pages project create "$PAGES_PROJECT" --production-branch main
+          fi
+          $WR pages deploy "$RUNNER_TEMP/stage" --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true | tee "$RUNNER_TEMP/deploy.log"
+          URL="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' "$RUNNER_TEMP/deploy.log" | tail -1 || true)"
+          echo "### Deployed" >> "$GITHUB_STEP_SUMMARY"
+          echo "${URL:-see log}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Smoke test
+        if: github.ref == 'refs/heads/main' && inputs.dry_run != true
+        run: |
+          set -euo pipefail
+          sleep 20
+          for p in / /market.html /factories.html /tenders.html; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://$PAGES_PROJECT.pages.dev$p")
+            echo "$p -> $code"; test "$code" = 200
+          done

@@ -1,0 +1,577 @@
+<style>
+/* Marketplace (Amazon-style B2B): util bar → store header (search + deliver-to + cart) → dept strip → hero carousel → category tiles → deals with countdown → best sellers row → results with filter sidebar → recently viewed. Quick-view modal + cart drawer. */
+.util { background: var(--green-deep); color: #E6F0EA; font-size: .8rem; }
+.util .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 18px; padding-block: 6px; }
+.util .g { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.util button { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 6px; padding: 0 9px; cursor: pointer; font-size: .78rem; line-height: 1.8; }
+.site-hdr { position: static; }
+
+/* store bar */
+.sbar { background: #003D1D; color: #fff; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 35; box-shadow: 0 6px 18px -10px rgba(0,0,0,.5); }
+.sbar .wrap { display: flex; align-items: center; gap: 14px; padding-block: 10px; }
+.deliver { display: flex; flex-direction: column; line-height: 1.25; font-size: .74rem; color: rgba(255,255,255,.75); border: 1px solid transparent; border-radius: 8px; padding: 4px 8px; cursor: pointer; background: transparent; text-align: start; flex: none; }
+.deliver b { color: #fff; font-size: .9rem; }
+.deliver:hover { border-color: rgba(255,255,255,.5); }
+.ssearch { flex: 1; display: flex; border-radius: 10px; overflow: hidden; background: #fff; min-width: 0; box-shadow: 0 0 0 0 var(--gold); transition: box-shadow .2s ease; }
+.ssearch:focus-within { box-shadow: 0 0 0 3px var(--gold); }
+.ssearch select { border: 0; background: #F1F5F9; color: #0F172A; font: inherit; font-size: .82rem; padding: 0 10px; border-inline-end: 1px solid #E2E8F0; max-width: 150px; }
+.ssearch input { flex: 1; border: 0; font: inherit; padding: 11px 12px; color: #0F172A; min-width: 0; outline: none; }
+.ssearch button { border: 0; background: var(--gold); color: #fff; padding: 0 18px; cursor: pointer; font-size: 1.1rem; }
+.acct, .cartbtn { display: flex; flex-direction: column; line-height: 1.25; font-size: .74rem; color: rgba(255,255,255,.75); padding: 4px 8px; border-radius: 8px; border: 1px solid transparent; background: transparent; cursor: pointer; text-align: start; flex: none; }
+.acct b, .cartbtn b { color: #fff; font-size: .9rem; }
+.acct:hover, .cartbtn:hover { border-color: rgba(255,255,255,.5); }
+.cartbtn { flex-direction: row; align-items: flex-end; gap: 6px; position: relative; }
+.cartbtn .ic { font-size: 1.7rem; line-height: 1; }
+.cartbtn .cnt { position: absolute; top: -2px; inset-inline-start: 22px; background: var(--gold); color: #fff; font-weight: 800; font-size: .78rem; min-width: 20px; height: 20px; border-radius: 99px; display: grid; place-items: center; padding: 0 5px; }
+.cartbtn .cnt.bump { animation: bump .5s ease; }
+@keyframes bump { 40% { transform: scale(1.5); } }
+.dept { background: var(--green); }
+.dept .wrap { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding-block: 4px; }
+.dept button, .dept a { flex: none; color: #fff; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 5px 10px; font-size: .86rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.dept button:hover, .dept a:hover { border-color: rgba(255,255,255,.6); }
+.dept .all { font-weight: 800; }
+@media (max-width: 760px) { .sbar .wrap { flex-wrap: wrap; } .ssearch { order: 3; flex-basis: 100%; } .acct { display: none; } .deliver { flex: 1; } }
+
+/* hero carousel */
+.mhero { position: relative; height: clamp(220px, 32vw, 380px); overflow: hidden; background: var(--green-deep); }
+.mslide { position: absolute; inset: 0; display: flex; align-items: center; opacity: 0; transition: opacity .8s ease; }
+.mslide.on { opacity: 1; }
+.mslide .bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.08); transition: transform 6s linear; }
+.mslide.on .bg { transform: scale(1); }
+.mslide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(4,25,14,.9), rgba(4,25,14,.3) 70%); }
+.mslide .in { position: relative; z-index: 1; color: #fff; display: flex; flex-direction: column; gap: 10px; max-width: 560px; transform: translateY(20px); opacity: .3; transition: all .8s cubic-bezier(.2,.8,.2,1) .2s; }
+.mslide.on .in { transform: none; opacity: 1; }
+.mslide h2 { font-size: clamp(1.5rem, 3.6vw, 2.6rem); font-weight: 800; line-height: 1.25; }
+.mslide h2 span { color: #E2BE72; }
+.mslide p { opacity: .9; }
+.mhero .nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 70px; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 1.6rem; cursor: pointer; border-radius: 8px; }
+.mhero .nav:hover { background: rgba(255,255,255,.3); }
+.mhero .prev { inset-inline-start: 10px; } .mhero .next { inset-inline-end: 10px; }
+.mhero .dots { position: absolute; bottom: 14px; inset-inline: 0; display: flex; justify-content: center; gap: 6px; z-index: 2; }
+.mhero .dots button { width: 9px; height: 9px; border: 0; border-radius: 99px; background: rgba(255,255,255,.5); cursor: pointer; padding: 0; transition: width .3s ease; }
+.mhero .dots button.on { width: 26px; background: var(--gold); }
+
+/* tiles overlap hero (Amazon style) */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -70px; position: relative; z-index: 3; }
+.tile { background: var(--surface); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px -18px rgba(0,0,0,.35); }
+.tile h3 { font-size: 1.05rem; font-weight: 800; }
+.tile .g4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile .g4 button { border: 0; background: transparent; padding: 0; cursor: pointer; text-align: start; display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--fg); }
+.tile .g4 .th { aspect-ratio: 1; max-width: 100%; border-radius: 10px; background: #F4F6F5 center / contain no-repeat; display: grid; place-items: center; font-size: 2rem; overflow: hidden; transition: transform .3s ease; }
+.tile .g4 button:hover .th { transform: scale(1.05); }
+.tile .lnk { font-size: .85rem; font-weight: 700; color: var(--green); background: none; border: 0; cursor: pointer; text-align: start; padding: 0; }
+.tile.cta { background: linear-gradient(160deg, var(--green-deep), var(--green)); color: #fff; justify-content: space-between; }
+.tile.cta p { opacity: .9; font-size: .9rem; }
+@media (max-width: 1000px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; margin-top: -40px; } }
+
+/* rows */
+.row-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 18px; }
+.row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.row-head h2 { font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.timer { background: #C0392B; color: #fff; border-radius: 8px; padding: 2px 10px; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.hscroll { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: thin; }
+.hscroll > * { scroll-snap-align: start; }
+.arrows { display: flex; gap: 6px; }
+.arrows button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 1.1rem; }
+.deal { flex: 0 0 200px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; border: 0; background: transparent; text-align: start; padding: 0; color: var(--fg); }
+.deal .th { height: 180px; border-radius: 12px; background: #F4F6F5; display: grid; place-items: center; overflow: hidden; }
+.deal .th img { max-width: 88%; max-height: 88%; transition: transform .4s ease; }
+.deal:hover .th img { transform: scale(1.08); }
+.deal .off { align-self: flex-start; background: #C0392B; color: #fff; font-size: .78rem; font-weight: 800; padding: 1px 8px; border-radius: 6px; }
+.deal .claim { height: 6px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
+.deal .claim i { display: block; height: 100%; background: #C0392B; }
+.deal small { color: var(--muted); font-size: .76rem; }
+.deal b { font-size: .88rem; line-height: 1.45; }
+
+/* results */
+.results { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; margin-top: 18px; align-items: start; }
+.filters { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 120px); max-height: calc(100vh - 140px); overflow: auto; }
+.filters h4 { font-size: .9rem; font-weight: 800; margin-bottom: 4px; }
+.filters label { display: flex; align-items: center; gap: 8px; font-size: .86rem; padding: 2px 0; cursor: pointer; }
+.filters .stars-f button { display: flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 2px 0; cursor: pointer; font-size: .86rem; color: var(--fg); }
+.filters .stars-f button.on { color: var(--green); font-weight: 800; }
+.prange { display: flex; gap: 6px; align-items: center; }
+.prange input { width: 100%; font: inherit; font-size: .85rem; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; color: var(--fg); background: var(--surface); min-width: 0; }
+.rbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; font-size: .9rem; }
+.rbar select { font: inherit; font-size: .85rem; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; color: var(--fg); background: var(--surface); }
+.active-f { display: flex; flex-wrap: wrap; gap: 6px; }
+.active-f button { border: 1px solid var(--line); background: var(--green-soft); color: var(--green); border-radius: 99px; padding: 1px 10px; font-size: .78rem; font-weight: 700; cursor: pointer; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.pc { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s ease, transform .25s ease; position: relative; }
+.pc:hover { box-shadow: 0 16px 34px -20px rgba(0,0,0,.45); transform: translateY(-3px); }
+.pc .th { height: 120px; background: #F4F6F5; display: grid; place-items: center; overflow: hidden; cursor: pointer; border: 0; padding: 0; width: 100%; }
+.pc .th img { max-width: 86%; max-height: 86%; transition: transform .4s ease; }
+.pc:hover .th img { transform: scale(1.07); }
+.pc .th .svgph { width: 55%; height: 55%; }
+.pc .badge { position: absolute; top: 8px; inset-inline-start: 8px; z-index: 1; }
+.pc .fav { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 1; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255,255,255,.95); cursor: pointer; font-size: 1rem; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.pc .fav.on { color: #C0392B; }
+.pc .b { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.pc .ship, .pc .moq { display: none; }
+.pc .seller { font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc .rate { font-size: .72rem; }
+.pc .price b { font-size: 1.05rem; }
+.pc .price s, .pc .price .chip { font-size: .7rem; }
+.pc .t { font-size: .84rem; font-weight: 700; line-height: 1.5; color: var(--fg); background: none; border: 0; padding: 0; text-align: start; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pc .t:hover { color: var(--green); }
+.rate { display: flex; align-items: center; gap: 4px; font-size: .78rem; color: var(--muted); }
+.rate .st { color: #E3A008; letter-spacing: 1px; }
+.price { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.price b { font-size: 1.25rem; font-weight: 800; color: var(--fg); }
+.price b sup { font-size: .7rem; }
+.price s { font-size: .78rem; color: var(--muted); }
+.price small { font-size: .74rem; color: var(--muted); }
+.moq { font-size: .76rem; color: var(--muted); }
+.seller { font-size: .76rem; color: var(--green); font-weight: 700; background: none; border: 0; padding: 0; text-align: start; cursor: pointer; }
+.ship { font-size: .76rem; color: var(--fg); }
+.pc .acts { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
+.pc .acts .btn { flex: 1; padding: 5px 6px; font-size: .76rem; }
+.btn-cart { background: var(--gold); color: #fff; border-radius: 99px !important; }
+.btn-rfq { background: var(--surface); border: 1px solid var(--line) !important; color: var(--fg); border-radius: 99px !important; }
+.empty { grid-column: 1 / -1; text-align: center; padding: 40px; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+.ftoggle { display: none; }
+@media (max-width: 1250px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 1050px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) { .results { grid-template-columns: 1fr; } .filters { display: none; position: static; max-height: none; } .filters.open { display: flex; } .ftoggle { display: inline-flex; } .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .grid { grid-template-columns: 1fr 1fr; gap: 8px; } .pc .th { height: 140px; } .pc .acts { flex-direction: column; } }
+
+/* sellers row */
+.sl .lg .sllg { display: block; width: 100%; height: 100%; background-size: 1000% 1000%; background-repeat: no-repeat; background-color: #fff; border-radius: inherit; }
+.sellers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.sl { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); transition: border-color .2s ease, transform .2s ease; }
+.sl:hover { border-color: var(--green); transform: translateY(-2px); }
+.sl .lg { width: 54px; height: 54px; border-radius: 12px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; font-weight: 800; color: #00843D; overflow: hidden; padding: 4px; flex: none; }
+.sl .lg img { max-width: 100%; max-height: 100%; }
+.sl b { display: block; font-size: .9rem; line-height: 1.4; }
+.sl small { color: var(--muted); font-size: .76rem; }
+@media (max-width: 900px) { .sellers { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .sellers { grid-template-columns: 1fr; } }
+
+/* modal */
+.ov { position: fixed; inset: 0; background: rgba(4,15,9,.6); z-index: 70; display: flex; align-items: center; justify-content: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+.ov.open { opacity: 1; pointer-events: auto; }
+.modal { background: var(--surface); border-radius: 18px; width: min(1000px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: 1fr 1.1fr 280px; gap: 20px; padding: 22px; position: relative; transform: translateY(30px) scale(.97); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+.ov.open .modal { transform: none; }
+.modal > * { min-width: 0; }
+.modal .x { position: absolute; top: 10px; inset-inline-end: 10px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--sunken); cursor: pointer; font-size: 1.1rem; z-index: 2; }
+.mgal { display: flex; flex-direction: column; gap: 8px; }
+.mgal .main { aspect-ratio: 1; max-width: 100%; background: #F4F6F5; border-radius: 14px; display: grid; place-items: center; overflow: hidden; cursor: zoom-in; }
+.mgal .main img { max-width: 90%; max-height: 90%; transition: transform .3s ease; }
+.mgal .main:hover img { transform: scale(1.35); }
+.mgal .main .svgph { width: 70%; height: 70%; }
+.mgal .thumbs { display: flex; gap: 6px; }
+.mgal .thumbs button { width: 56px; height: 56px; border-radius: 8px; border: 2px solid var(--line); background: #F4F6F5; padding: 3px; cursor: pointer; display: grid; place-items: center; overflow: hidden; }
+.mgal .thumbs button.on { border-color: var(--gold); }
+.mgal .thumbs img { max-width: 100%; max-height: 100%; }
+.minfo { display: flex; flex-direction: column; gap: 8px; }
+.minfo h2 { font-size: 1.3rem; font-weight: 800; line-height: 1.45; }
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tiers button { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px; text-align: center; cursor: pointer; }
+.tiers button.on { border-color: var(--green); background: var(--green-soft); }
+.tiers b { display: block; font-size: 1.05rem; color: var(--fg); }
+.tiers small { color: var(--muted); font-size: .72rem; }
+.specs { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.specs th { text-align: start; color: var(--muted); font-weight: 600; padding: 5px 0; width: 40%; border-bottom: 1px solid var(--line); }
+.specs td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+.buybox { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; align-self: start; }
+.buybox .big { font-size: 1.6rem; font-weight: 800; }
+.qty { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.qty button { width: 38px; height: 38px; border: 0; background: var(--sunken); cursor: pointer; font-size: 1.1rem; }
+.qty input { flex: 1; border: 0; text-align: center; font: inherit; font-weight: 800; width: 50px; color: var(--fg); background: var(--surface); min-width: 0; }
+.buybox .btn { width: 100%; border-radius: 99px; }
+.sellercard { display: flex; gap: 10px; align-items: center; font-size: .82rem; padding-top: 8px; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { .modal { grid-template-columns: 1fr 1fr; } .buybox { grid-column: 1 / -1; } }
+@media (max-width: 600px) { .modal { grid-template-columns: 1fr; padding: 16px; } }
+
+/* cart drawer */
+.drawer { position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: min(420px, 100%); background: var(--surface); z-index: 80; transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(0,0,0,.3); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+[dir="rtl"] .drawer { inset-inline-end: auto; inset-inline-start: 0; transform: translateX(105%); }
+.drawer.open { transform: none !important; }
+.drawer:not(.open) { visibility: hidden; pointer-events: none; transition: transform .35s cubic-bezier(.2,.8,.2,1), visibility 0s linear .35s; }
+.drawer.open { visibility: visible; }
+.drawer header { display: flex; justify-content: space-between; align-items: center; padding: 16px; border-bottom: 1px solid var(--line); }
+.drawer header h3 { font-size: 1.1rem; font-weight: 800; }
+.drawer .items { flex: 1; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+.ci2 { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ci2 .th { width: 64px; height: 64px; border-radius: 10px; background: #F4F6F5; display: grid; place-items: center; overflow: hidden; }
+.ci2 .th img { max-width: 90%; max-height: 90%; }
+.ci2 .th .svgph { width: 80%; height: 80%; }
+.ci2 b { font-size: .86rem; line-height: 1.45; display: block; }
+.ci2 .r { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; font-size: .82rem; }
+.ci2 .qty { height: 30px; }
+.ci2 .qty button { width: 28px; height: 28px; }
+.ci2 .qty input { width: 54px; font-size: .82rem; }
+.drawer footer { padding: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.drawer footer .tot { display: flex; justify-content: space-between; font-size: 1.05rem; font-weight: 800; }
+.drawer .f { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; font-weight: 600; }
+.drawer .f input, .drawer .f select { font: inherit; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; color: var(--fg); background: var(--surface); min-width: 0; }
+.fly { position: fixed; z-index: 90; width: 46px; height: 46px; border-radius: 50%; background: var(--gold); display: grid; place-items: center; font-size: 1.2rem; pointer-events: none; transition: all .7s cubic-bezier(.5,-0.3,.7,1); }
+.note { font-size: .76rem; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+.note::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.chip-red { background: #FDECEC; color: #C0392B; }
+@media (prefers-reduced-motion: reduce) { .mslide .bg, .mslide .in, .modal, .drawer, .fly { transition: none !important; } }
+.freg { width: 100%; font: inherit; font-size: .86rem; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--surface); color: var(--fg); }
+.preg { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; } .preg:hover { color: var(--green); }
+</style>
+
+<div class="sbar">
+  <div class="wrap">
+    <button class="deliver" id="deliverBtn" type="button"><span>📍 التوصيل إلى</span><b id="deliverTo">السوق المحلي</b></button>
+    <form class="ssearch" id="ssearch" role="search">
+      <select id="scat" aria-label="القسم"></select>
+      <input id="sq" type="search" placeholder="ابحث في السوق: زجاج، كابلات، تمور، ألمنيوم…" aria-label="ابحث في السوق" autocomplete="off">
+      <button type="submit" aria-label="بحث">🔍</button>
+    </form>
+    <button class="acct" type="button" onclick="location.href='dashboard.html'"><span>أهلاً، سجّل دخولك</span><b>الحساب والطلبات</b></button>
+    <button class="cartbtn" id="cartBtn" type="button" aria-label="السلة"><span class="ic">🛒</span><span class="cnt" id="cartCnt">0</span><b>السلة</b></button>
+  </div>
+</div>
+<nav class="dept" aria-label="أقسام السوق">
+  <div class="wrap" id="deptNav"></div>
+</nav>
+
+<main id="top">
+  <section class="mhero" id="mhero">
+    <div id="mslides"></div>
+    <button class="nav prev" id="hPrev" aria-label="السابق">›</button>
+    <button class="nav next" id="hNext" aria-label="التالي">‹</button>
+    <div class="dots" id="hDots"></div>
+  </section>
+
+  <div class="wrap">
+    <div class="tiles" id="tiles"></div>
+
+    <div class="row-card">
+      <div class="row-head"><h2>⚡ عروض اليوم <span class="timer num" id="dealTimer">--:--:--</span></h2><div class="arrows"><button type="button" data-sc="deals" data-d="1" aria-label="السابق">›</button><button type="button" data-sc="deals" data-d="-1" aria-label="التالي">‹</button></div></div>
+      <div class="hscroll" id="deals"></div>
+    </div>
+
+    <div class="row-card">
+      <div class="row-head"><h2>🏆 الأكثر طلباً في السوق الخليجي</h2><div class="arrows"><button type="button" data-sc="best" data-d="1" aria-label="السابق">›</button><button type="button" data-sc="best" data-d="-1" aria-label="التالي">‹</button></div></div>
+      <div class="hscroll" id="best"></div>
+    </div>
+
+    <div class="results" id="results">
+      <aside class="filters" id="filters" aria-label="الفلاتر">
+        <div><h4>القسم</h4><div id="fCat"></div></div>
+        <div><h4>نوع البائع</h4><label><input type="checkbox" name="fk" value="factory" checked> مصانع</label><label><input type="checkbox" name="fk" value="supplier" checked> موردون</label><label><input type="checkbox" name="fk" value="outlet" checked> منافذ بيع</label></div>
+        <div><h4>التوثيق</h4><label><input type="checkbox" id="fVer"> ✓ مصانع موثّقة فقط</label><label><input type="checkbox" id="fLocal"> 🇦🇪 صنع في الإمارات</label></div>
+        <div class="stars-f"><h4>تقييم البائع</h4><div id="fRate"></div></div>
+        <div><h4>السعر (درهم)</h4><div class="prange"><input id="pMin" type="number" inputmode="decimal" placeholder="من" aria-label="أقل سعر"><span>–</span><input id="pMax" type="number" inputmode="decimal" placeholder="إلى" aria-label="أعلى سعر"></div></div>
+        <div><h4>إمارة البائع</h4><select id="fReg" class="freg" aria-label="إمارة البائع"></select></div>
+        <div><h4>يُشحن إلى</h4><div id="fMk"></div></div>
+        <button class="btn btn-line btn-sm" id="fClear" type="button">مسح كل الفلاتر</button>
+      </aside>
+      <div style="min-width:0">
+        <div class="rbar">
+          <div style="display:flex;flex-direction:column;gap:6px"><span id="rCount"></span><div class="active-f" id="activeF"></div></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn btn-line btn-sm ftoggle" id="fToggle" type="button">⚙ الفلاتر</button><label style="font-size:.85rem">ترتيب: <select id="sort"><option value="rel">الأكثر صلة</option><option value="pa">السعر: من الأقل</option><option value="pd">السعر: من الأعلى</option><option value="rate">الأعلى تقييماً</option><option value="new">الأحدث</option></select></label></div>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p class="note" style="margin-top:10px">الأسعار والتقييمات والتوثيق والمخزون أمثلة توضيحية لعرض فكرة السوق، وليست عروضاً صادرة عن الشركات المذكورة. منتجات الأعضاء المصوّرة منقولة من موقع المنصة السابق.</p>
+      </div>
+    </div>
+
+    <div class="row-card">
+      <div class="row-head"><h2>🏭 تسوّق حسب المصنع</h2><a class="more" href="factories.html">كل المصانع ←</a></div>
+      <div class="sellers" id="sellers"></div>
+    </div>
+
+    <div class="row-card" id="recentBox" hidden>
+      <div class="row-head"><h2>👁 شاهدتها مؤخراً</h2></div>
+      <div class="hscroll" id="recent"></div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</main>
+
+<div class="ov" id="ov" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="modal"></div></div>
+<aside class="drawer" id="drawer" aria-label="سلة المشتريات" aria-hidden="true">
+  <header><h3>🛒 سلة الطلب</h3><button class="btn btn-sm btn-line" id="dClose" type="button">إغلاق ✕</button></header>
+  <div class="items" id="dItems"></div>
+  <footer id="dFoot"></footer>
+</aside>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fmt = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  var tt; function toast(m) { var t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 2600); }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-toast]"); if (b) toast(b.getAttribute("data-toast")); });
+  var PROFILE = "factory.html";
+
+  /* ---------- Catalogue ---------- */
+  var CATS = [["food", "الصناعات الغذائية", "🍞"], ["build", "مواد البناء", "🧱"], ["plastic", "البلاستيك والتغليف", "🧪"], ["elec", "الكهرباء والتكييف", "🔌"], ["glass", "الزجاج", "🪟"], ["metal", "المعادن والألمنيوم", "⚙️"], ["petro", "البتروكيماويات", "⚗️"], ["med", "الطبي والأدوية", "💊"], ["furn", "الأثاث", "🪑"]];
+  var CN = {}; CATS.forEach(function (c) { CN[c[0]] = c[1]; });
+  var MK = ["المحلي", "الخليجي", "الأفريقي", "الآسيوي", "الأوروبي"];
+  var KIND = { factory: "مصنع", supplier: "مورد", outlet: "منفذ بيع" };
+  // id, name, cat, seller, kind, img, price, old, unit, moq, rating, reviews, verified, local, markets, days, isNew, specs
+  var P = [
+    [1, "حليب طازج كامل الدسم – 1 لتر × 12", "food", "مزارع العين", "factory", "", 66, 72, "كرتون", 20, 4.6, 214, 1, 1, [0, 1], 2, 0, [["الحجم", "12 × 1 لتر"], ["التخزين", "مبرّد 2–5 °م"], ["المعالجة", "مبستر"]]],
+    [2, "تمور خلاص معبأة – 1 كجم × 10", "food", "الفوعة", "factory", "", 145, 0, "كرتون", 10, 4.7, 96, 1, 1, [0, 1, 2], 3, 0, [["الوزن", "10 × 1 كجم"], ["الصنف", "خلاص"], ["التعبئة", "علب كرتونية"]]],
+    [3, "زيت دوار الشمس – 1.5 لتر × 12", "food", "إفكو", "factory", "", 118, 130, "كرتون", 30, 4.5, 158, 1, 1, [0, 1, 2], 2, 0, [["الحجم", "12 × 1.5 لتر"], ["الاستخدام", "طبخ وقلي"], ["التعبئة", "عبوات PET"]]],
+    [4, "مياه شرب معبأة – 500 مل × 24", "food", "منفذ جملة للأغذية – الشارقة", "outlet", "", 22, 0, "كرتون", 50, 4.2, 73, 0, 1, [0, 1], 1, 0, [["الحجم", "24 × 500 مل"], ["النوع", "مياه معبأة"], ["المنشأ", "إنتاج محلي"]]],
+    [5, "وحدة مناولة هواء (AHU) حسب الطلب", "elec", "إس كيه إم للتكييف", "factory", "p4", 38500, 0, "وحدة", 1, 4.8, 41, 1, 1, [0, 1, 2], 21, 1, [["السعة", "حسب الطلب 2,000–40,000 CFM"], ["الضمان", "سنتان"], ["التركيب", "متاح"]]],
+    [6, "وحدة تكييف مجمّعة على السطح (Rooftop Packaged)", "elec", "ريم للتصنيع - الشرق الأوسط وأفريقيا", "factory", "", 24800, 27500, "وحدة", 1, 4.7, 28, 1, 1, [0, 1], 28, 1, [["القدرة", "5–25 طن تبريد"], ["الاستخدام", "مبانٍ تجارية"], ["الضمان", "سنتان"]]],
+    [7, "أغشية انكماش متعددة الطبقات (Shrink Film)", "plastic", "إنتربلاست", "factory", "", 9.5, 0, "كجم", 500, 4.5, 133, 1, 1, [0, 1, 2], 7, 0, [["السماكة", "25–150 ميكرون"], ["العرض", "حسب الطلب"], ["الاستخدام", "تغليف المنصات والعبوات"]]],
+    [8, "Masking Tape شريط تغطية للدهانات", "plastic", "مورد مواد التغليف – عجمان", "supplier", "p7", 3.1, 3.6, "لفة", 1000, 4.3, 88, 0, 0, [0, 1, 2, 3], 5, 0, [["العرض", "24 / 48 مم"], ["الحرارة", "حتى 80 °م"], ["الاستخدام", "دهانات ومعارض"]]],
+    [9, "زجاج مسطح شفاف 6 مم – 3210×2250", "glass", "الإمارات للزجاج المسطح", "factory", "", 32, 0, "م²", 500, 4.7, 61, 1, 1, [0, 1, 2, 3], 10, 0, [["السماكة", "6 مم"], ["المقاس", "3210 × 2250 مم"], ["النوع", "Clear Float"]]],
+    [10, "زجاج عازل مزدوج للواجهات (DGU)", "glass", "الإمارات للزجاج", "factory", "", 210, 235, "م²", 100, 4.7, 39, 1, 1, [0, 1, 4], 12, 0, [["التركيب", "6 + 12 هواء + 6 مم"], ["الطلاء", "Low-E حسب الطلب"], ["الاستخدام", "واجهات المباني"]]],
+    [11, "أنابيب HDPE ضغط PN16 قطر 110 مم", "plastic", "كوزموبلاست", "factory", "", 38, 0, "متر", 600, 4.6, 117, 1, 1, [0, 1, 2], 6, 0, [["القطر", "110 مم"], ["الضغط", "PN16"], ["المواصفة", "ISO 4427"]]],
+    [12, "كابلات نحاس 4×16 مم² جهد منخفض", "elec", "دوكاب", "factory", "", 88, 96, "متر", 1000, 4.6, 75, 1, 1, [0, 1, 2], 8, 0, [["المقطع", "4 × 16 مم²"], ["العزل", "XLPE"], ["الجهد", "0.6/1 ك.ف"]]],
+    [13, "حديد تسليح B500B قطر 16 مم", "metal", "إمستيل", "factory", "", 2450, 0, "طن", 25, 4.6, 22, 1, 1, [0, 1], 9, 1, [["الدرجة", "B500B"], ["الأطوال", "12 م"], ["الشهادات", "MTC"]]],
+    [14, "قطاعات ألمنيوم معمارية مبثوقة", "metal", "الخليج للبثق", "factory", "", 17.5, 0, "كجم", 1000, 4.5, 47, 1, 1, [0, 1, 4], 14, 0, [["السبيكة", "6063-T5"], ["التشطيب", "بودرة / أنودايز"], ["الألوان", "حسب الطلب"]]],
+    [15, "حبيبات بولي إيثيلين HDPE", "petro", "مورد المواد الخام البلاستيكية – جبل علي", "supplier", "", 4700, 4950, "طن", 20, 4.5, 34, 0, 0, [0, 1, 2, 3, 4], 5, 0, [["الدرجة", "نفخ وحقن"], ["التعبئة", "أكياس 25 كجم"], ["المنشأ", "إنتاج محلي"]]],
+    [16, "بلوك أسمنتي معزول 20 سم", "build", "الفجيرة للمنتجات الخرسانية", "factory", "", 4.2, 0, "حبة", 3000, 4.2, 58, 1, 1, [0], 3, 0, [["المقاس", "20 × 20 × 40 سم"], ["العزل", "بوليسترين"], ["المطابقة", "مطابقة وزارة الصناعة والتكنولوجيا المتقدمة"]]],
+    [17, "مجاري هواء حلزونية (Spiral Duct) قطر 300 مم", "elec", "ليمينار لصناعات التكييف", "factory", "", 85, 95, "متر", 50, 4.4, 191, 1, 1, [0, 1, 2], 4, 0, [["القطر", "300 مم"], ["الخامة", "صاج مجلفن"], ["الاستخدام", "أنظمة التكييف المركزي"]]],
+    [18, "محلول ملحي وريدي 0.9% – 500 مل", "med", "الخليج للحقن", "factory", "", 4.6, 0, "عبوة", 2000, 4.7, 66, 1, 1, [0, 1, 2], 6, 0, [["التركيز", "0.9%"], ["العبوة", "كيس مرن"], ["التسجيل", "مؤسسة الإمارات للدواء"]]],
+    [19, "أثاث مكتبي متكامل – محطة عمل", "furn", "بافكو", "factory", "", 1850, 2100, "طقم", 10, 4.4, 29, 1, 1, [0, 1], 15, 1, [["المقاس", "160 × 80 سم"], ["الخامة", "MDF + معدن"], ["التركيب", "متاح داخل الدولة"]]],
+    [20, "حليب الإبل الطازج – 1 لتر × 6", "food", "كاميليشس", "factory", "", 72, 80, "كرتون", 20, 4.6, 302, 1, 1, [0, 1], 2, 1, [["الحجم", "6 × 1 لتر"], ["التخزين", "مبرّد 2–5 °م"], ["المعالجة", "مبستر"]]],
+    [21, "بلاط بورسلين 60×60 سم", "build", "سيراميك رأس الخيمة", "factory", "", 38, 0, "م²", 200, 4.5, 118, 1, 1, [0, 1, 2, 4], 10, 0, [["المقاس", "60 × 60 سم"], ["التشطيب", "مطفي / لامع"], ["الاستخدام", "أرضيات وجدران"]]],
+    [22, "حاويات طعام بلاستيكية للاستخدام الواحد", "plastic", "هوت باك", "factory", "", 0.32, 0, "حبة", 20000, 4.3, 54, 1, 1, [0, 1, 2], 7, 1, [["السعة", "500 مل"], ["الغطاء", "محكم"], ["الاستخدام", "مطاعم وتوصيل"]]],
+    [23, "يوريا محببة 46%", "petro", "مورد الأسمدة والكيماويات – أبوظبي", "supplier", "", 1390, 0, "طن", 100, 4.2, 12, 0, 0, [2, 3], 18, 0, [["النيتروجين", "46%"], ["التعبئة", "50 كجم / جامبو"], ["الشحن", "سائب أو أكياس"]]],
+    [24, "وحدة حمّام جاهزة (Bathroom Pod)", "build", "صبحا للبناء المعياري", "factory", "", 21500, 24000, "وحدة", 1, 4.4, 37, 1, 1, [0, 1], 20, 0, [["الأبعاد", "حسب التصميم"], ["التصنيع", "معياري مسبق الصنع"], ["التوصيل", "مع التركيب"]]]
+  ];
+  /* emirate of each sample seller (from the research list of UAE manufacturers) */
+  var SREG = { "مزارع العين": "AUH", "الفوعة": "AUH", "إفكو": "SHJ", "منفذ جملة للأغذية – الشارقة": "SHJ", "إس كيه إم للتكييف": "SHJ", "ريم للتصنيع - الشرق الأوسط وأفريقيا": "DXB", "إنتربلاست": "SHJ", "مورد مواد التغليف – عجمان": "AJM", "الإمارات للزجاج المسطح": "AUH", "الإمارات للزجاج": "DXB", "كوزموبلاست": "SHJ", "دوكاب": "DXB", "إمستيل": "AUH", "الخليج للبثق": "DXB", "مورد المواد الخام البلاستيكية – جبل علي": "DXB", "الفجيرة للمنتجات الخرسانية": "FUJ", "ليمينار لصناعات التكييف": "DXB", "الخليج للحقن": "DXB", "بافكو": "UAQ", "كاميليشس": "DXB", "سيراميك رأس الخيمة": "RAK", "هوت باك": "DXB", "مورد الأسمدة والكيماويات – أبوظبي": "AUH", "صبحا للبناء المعياري": "RAK" };
+  if (window.MIGOLDP) { CATS.push(["other", "منتجات صناعية متنوعة", "📦"]); MIGOLDP.forEach(function (o, i) { P.push([1000 + i, o[0], o[2], "مورد مسجّل في المنصة", "supplier", o[3] >= 0 ? "SP:" + o[3] + ":" + o[4] : "", 0, 0, "", 0, 0, 0, 0, 1, [0], 0, 0, o[1] ? [["الوصف", o[1]]] : [], o[5]]); }); }
+  /* every sample listing gets a real product photo from the platform's member listings */
+  var REN = { 3: ["جبنة موزاريلا – قالب 2.5 كجم", "مزارع العين", [["الوزن", "2.5 كجم"], ["التخزين", "مبرّد 2–5 °م"], ["الاستخدام", "مطاعم ومخابز"]]], 4: ["عصير طازج – 1 لتر × 6", "منفذ جملة للأغذية – الشارقة", [["الحجم", "6 × 1 لتر"], ["النوع", "عصير طبيعي"]]], 15: ["راتنجات البوليستر غير المشبعة", "مورد المواد الخام البلاستيكية – جبل علي", [["النوع", "راتنج بوليستر"], ["التعبئة", "براميل 220 كجم"]]], 18: ["حقن طبية معقمة للاستخدام الواحد – 5 مل", "الخليج للحقن", [["السعة", "5 مل"], ["التعقيم", "أكسيد الإيثيلين"], ["التسجيل", "مؤسسة الإمارات للدواء"]]], 20: ["بيض مائدة طازج – 30 بيضة", "مزارع العين", [["العدد", "30 بيضة"], ["الحجم", "كبير"]]], 21: ["أرضيات خشبية صلبة", "مورد الأرضيات – دبي", [["الخامة", "خشب صلب"], ["التشطيب", "مطفي / لامع"]]], 22: ["أكياس ورقية لتغليف الأطعمة", "هوت باك", [["الخامة", "ورق كرافت"], ["الاستخدام", "مطاعم ومخابز"]]], 23: ["مادة مانعة لتكتل اليوريا", "مورد الأسمدة والكيماويات – أبوظبي", [["الاستخدام", "مصانع الأسمدة"], ["التعبئة", "براميل"]]], 24: ["خزائن حمّام جاهزة حسب الطلب", "صبحا للبناء المعياري", [["الأبعاد", "حسب التصميم"], ["الخامة", "مقاومة للرطوبة"]]] };
+  var SPM = { 1: 202, 2: 485, 3: 235, 4: 199, 6: 410, 7: 556, 12: 326, 14: 36, 15: 70, 17: 450, 18: 469, 19: 512, 20: 226, 21: 481, 22: 20, 23: 212, 24: 477 };
+  P.forEach(function (p) { var r = REN[p[0]]; if (r) { p[1] = r[0]; p[3] = r[1]; p[17] = r[2]; } var o = window.MIGOLDP && MIGOLDP[SPM[p[0]]]; if (o && o[3] >= 0) p[5] = "SP:" + o[3] + ":" + o[4]; else if (p[0] === 13) p[5] = "cat-metal"; else if (p[0] === 16) p[5] = "cat-build"; else if (p[0] === 9 || p[0] === 10) p[5] = p[5] || "cat-glass"; else if (p[0] === 11) p[5] = p[5] || "cat-plastic2"; });
+  P = P.filter(function (p) { return p[5]; });
+  /* seller profile: every product opens its factory page in the directory */
+  function NNs(t) { return String(t || "").replace(/[ةه]/g, "ه").replace(/[ىي]/g, "ي").replace(/[أإآ]/g, "ا").replace(/\s+/g, " ").replace(/^(مصنع|شركة|الشركة|مؤسسة)\s+/, "").replace(/\s*(ذ\.م\.م|ش\.ذ\.م\.م|المحدودة)\.?$/, "").trim().toLowerCase(); }
+  var FIDX = {}; (window.MIGOLDFAC || []).forEach(function (o, i) { FIDX[NNs(o[0])] = i; });
+  var FURLI = {}; (window.MIGOLDFAC || []).forEach(function (o, i) { if (o[7]) FURLI[o[7]] = i; });
+  P.forEach(function (p) { if (p[0] >= 1000 && window.MIGP2F) { var u = MIGP2F[p[0] - 1000], fi = u ? FURLI[u] : null; if (fi != null) { p[19] = fi; p[3] = MIGOLDFAC[fi][0]; p[4] = MIGOLDFAC[fi][3] === "مصنع" ? "factory" : "supplier"; } } });
+  function SELLER(p) { var fi = p[19] != null ? p[19] : FIDX[NNs(p[3])]; if (fi == null) { var k = NNs(p[3]); Object.keys(FIDX).some(function (n) { if (k.length > 3 && (n.indexOf(k) > -1 || k.indexOf(n) > -1)) { fi = FIDX[n]; return true; } }); } return fi != null ? "company.html#" + fi : "factories.html#q=" + encodeURIComponent(p[3]); }
+  var IMG = {}; P.forEach(function (p) { IMG[p[0]] = p; }); CATS.forEach(function (c) { CN[c[0]] = c[1]; });
+  var ICON = { food: "M4 10h16v10H4zM6 10V7a6 3 0 0 1 12 0v3", build: "M3 21h18M5 21V9h14v12M9 9V5h6v4M8 13h2M14 13h2M8 17h2M14 17h2", plastic: "M9 3h6v4l2 3v11H7V10l2-3z", elec: "M13 2 4 14h7l-1 8 9-12h-7z", glass: "M4 4h16v16H4zM4 4l16 16M14 4l6 6", metal: "M3 7h18v4H3zM3 13h18v4H3z", petro: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3", med: "M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z", furn: "M5 10h14v4H5zM7 14v6M17 14v6M7 10V5h10v5" };
+  var CCOL = { food: "#D2172A", build: "#8B6B4A", plastic: "#1F6E8C", elec: "#C99A06", glass: "#5FA8C2", metal: "#5B6B7A", petro: "#00843D", med: "#B03A48", furn: "#7A5A3A" };
+  /* real category photos (from the platform's own product listings) for items without their own photo */
+  var FBI = { 9: "cat-glass", 10: "cat-glass", 11: "cat-plastic2" };
+  P.forEach(function (p) { if (!p[5] && FBI[p[0]]) p[5] = FBI[p[0]]; });
+  ICON.other = "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"; CCOL.other = "#64748B";
+  function thumb(p, cls) { if (p[5] && p[5].indexOf("SP:") === 0) { var a = p[5].split(":"), c = +a[2]; return '<span class="spr" role="img" aria-label="' + p[1].replace(/"/g, "") + '" style="background-image:url(img/old/pr' + a[1] + '.jpg);background-position:' + (c % 10) * 100 / 9 + '% ' + Math.floor(c / 10) * 100 / 9 + '%"></span>'; } if (p[5]) return '<img src="img/' + p[5] + '.jpg" alt="' + p[1] + '" loading="lazy">'; var c = CCOL[p[2]]; return '<svg class="svgph ' + (cls || "") + '" viewBox="0 0 24 24" fill="' + c + '22" stroke="' + c + '" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ICON[p[2]] + '"/></svg>'; }
+  function stars(r) { var f = Math.round(r * 2) / 2, s = ""; for (var i = 1; i <= 5; i++) s += i <= f ? "★" : (i - .5 === f ? "⯪" : "☆"); return s; }
+  function money(v) { return fmt.format(v); }
+  function priceHtml(p, big) { if (!p[6]) return '<div class="price"><b style="font-size:.95rem;color:var(--green,#00843D)">السعر عند الطلب</b></div>'; var off = p[7] ? Math.round((1 - p[6] / p[7]) * 100) : 0; return '<div class="price"><b class="num">' + money(p[6]) + '<sup> د.إ</sup></b><small>/ ' + p[8] + '</small>' + (p[7] ? '<s class="num">' + money(p[7]) + '</s><span class="chip chip-red">-' + off + '%</span>' : '') + '</div>'; }
+
+  /* ---------- Deliver-to ---------- */
+  var dIdx = 0;
+  $("#deliverBtn").onclick = function () { dIdx = (dIdx + 1) % MK.length; $("#deliverTo").textContent = "السوق " + MK[dIdx]; F.mk = dIdx; syncMk(); render(); toast("الأسعار ومدة الشحن محسوبة للسوق " + MK[dIdx]); };
+
+  /* ---------- Departments + search ---------- */
+  $("#scat").innerHTML = '<option value="">كل الأقسام</option>' + CATS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join("");
+  $("#deptNav").innerHTML = '<button class="all" data-c="">☰ كل الأقسام</button><button data-special="deals">⚡ عروض اليوم</button><button data-special="new">🆕 وصل حديثاً</button>' + CATS.map(function (c) { return '<button data-c="' + c[0] + '">' + c[2] + ' ' + c[1] + '</button>'; }).join("") + '<a href="dashboard.html#rfq">📝 طلبات عروض الأسعار</a><a href="factories.html">🏭 دليل المصانع</a>';
+  $("#deptNav").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.special === "deals") { $("#deals").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); return; } if (b.dataset.special === "new") { $("#sort").value = "new"; F.sort = "new"; render(); goResults(); return; } setCat(b.dataset.c); goResults(); });
+  $("#ssearch").addEventListener("submit", function (e) { e.preventDefault(); F.q = $("#sq").value.trim(); setCat($("#scat").value, true); render(); goResults(); });
+  function goResults() { $("#results").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" }); }
+
+  /* ---------- Hero carousel ---------- */
+  var HS = [["hero", "منتجات <span>المصانع الإماراتية</span><br>بسعر المصنع مباشرة", "اشترِ بالجملة من مصانع في الإمارات السبع، أو اطلب عرض سعر لكميتك.", "تسوّق الآن", ""], ["m1", "أوصل منتجك إلى <span>السوق الخليجي</span>", "شحن بري وبحري من موانئ الدولة إلى أسواق دول مجلس التعاون.", "منتجات تُشحن للخليج", "gulf"], ["m3", "<span>عروض الجملة</span> على مواد البناء", "خصومات على الكميات الكبيرة من الأسمنت والبلاط والزجاج (أمثلة توضيحية).", "تصفح مواد البناء", "build"], ["m2", "<span>الصناعات الغذائية</span> الوطنية", "من الحليب والتمور إلى الزيوت والمياه المعبأة.", "تسوّق الغذائية", "food"]];
+  $("#mslides").innerHTML = HS.map(function (h, i) { return '<div class="mslide' + (i ? "" : " on") + '"><span class="bg" style="background-image:url(img/' + h[0] + '.jpg)"></span><div class="wrap" style="width:100%"><div class="in"><h2>' + h[1] + '</h2><p>' + h[2] + '</p><button class="btn btn-gold" style="align-self:flex-start" data-hc="' + h[4] + '">' + h[3] + ' ←</button></div></div></div>'; }).join("");
+  $("#hDots").innerHTML = HS.map(function (h, i) { return '<button aria-label="شريحة ' + (i + 1) + '"' + (i ? "" : ' class="on"') + '></button>'; }).join("");
+  var hc = 0, hT;
+  function hShow(n) { hc = (n + HS.length) % HS.length; $$(".mslide").forEach(function (s, i) { s.classList.toggle("on", i === hc); }); $$("#hDots button").forEach(function (d, i) { d.classList.toggle("on", i === hc); }); }
+  function hAuto() { clearInterval(hT); if (!reduced) hT = setInterval(function () { hShow(hc + 1); }, 5500); }
+  $("#hNext").onclick = function () { hShow(hc + 1); hAuto(); }; $("#hPrev").onclick = function () { hShow(hc - 1); hAuto(); };
+  $("#hDots").addEventListener("click", function (e) { var i = $$("#hDots button").indexOf(e.target); if (i > -1) { hShow(i); hAuto(); } });
+  $("#mhero").addEventListener("click", function (e) { var b = e.target.closest("[data-hc]"); if (!b) return; var v = b.dataset.hc; if (v === "gulf") { F.mk = 1; dIdx = 1; $("#deliverTo").textContent = "السوق الخليجي"; syncMk(); render(); } else setCat(v); goResults(); });
+  hAuto();
+
+  /* ---------- Tiles ---------- */
+  function tileProducts(ids) { return ids.map(function (id) { var p = IMG[id]; return '<button data-open="' + id + '"><span class="th">' + thumb(p) + '</span><span>' + p[1].split(" – ")[0].split(" ").slice(0, 3).join(" ") + '</span></button>'; }).join(""); }
+  $("#tiles").innerHTML =
+    '<div class="tile"><h3>الصناعات الغذائية</h3><div class="g4">' + tileProducts([1, 2, 3, 20]) + '</div><button class="lnk" data-cat="food">تسوّق كل الغذائية ←</button></div>' +
+    '<div class="tile"><h3>التكييف والكهرباء</h3><div class="g4">' + tileProducts([5, 6, 12, 17]) + '</div><button class="lnk" data-cat="elec">اكتشف المزيد ←</button></div>' +
+    '<div class="tile"><h3>تسوّق حسب القسم</h3><div class="g4">' + [["build", "cat-build"], ["glass", "cat-glass"], ["med", "e1"], ["plastic", "cat-plastic"]].map(function (c) { return '<button data-cat="' + c[0] + '"><span class="th"><img src="img/' + c[1] + '.jpg" alt="' + CN[c[0]] + '" loading="lazy"></span><span>' + CN[c[0]] + '</span></button>'; }).join("") + '</div><button class="lnk" data-cat="">كل الأقسام ←</button></div>' +
+    '<div class="tile cta"><h3>هل لديك مصنع؟</h3><p>اعرض منتجاتك أمام مشترين من 5 أسواق، واحصل على طلبات فعلية وأوامر توريد حقيقية. التسجيل بباقات تناسب حجم مصنعك وإنتاجه.</p><div style="display:flex;flex-direction:column;gap:8px"><a class="btn btn-gold" href="dashboard.html">ابدأ البيع على المنصة</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="factory.html">شاهد صفحة مصنع</a></div></div>';
+  $("#tiles").addEventListener("click", function (e) { var c = e.target.closest("[data-cat]"); if (c) { setCat(c.dataset.cat); goResults(); } });
+
+  /* ---------- Deals + best sellers ---------- */
+  var DEALS = P.filter(function (p) { return p[7]; });
+  $("#deals").innerHTML = DEALS.map(function (p, i) { var off = Math.round((1 - p[6] / p[7]) * 100), claimed = 30 + (i * 17) % 60; return '<button class="deal" data-open="' + p[0] + '"><span class="th">' + thumb(p) + '</span><span class="off">خصم ' + off + '%</span><b>' + p[1] + '</b><span class="price"><b class="num" style="font-size:1rem">' + money(p[6]) + ' د.إ</b><s class="num">' + money(p[7]) + '</s></span><span class="claim"><i style="width:' + claimed + '%"></i></span><small>تم حجز ' + claimed + '% من الكمية</small></button>'; }).join("");
+  var BEST = P.filter(function (p) { return p[14].indexOf(1) > -1; }).sort(function (a, b) { return b[11] - a[11]; }).slice(0, 10);
+  $("#best").innerHTML = BEST.map(function (p, i) { return '<button class="deal" data-open="' + p[0] + '"><span class="th" style="position:relative">' + thumb(p) + '<span class="chip chip-gold" style="position:absolute;top:8px;inset-inline-start:8px">#' + (i + 1) + '</span></span><b>' + p[1] + '</b><span class="rate"><span class="st">' + stars(p[10]) + '</span><span class="num">' + p[11] + '</span></span><span class="price"><b class="num" style="font-size:1rem">' + money(p[6]) + ' د.إ</b><small>/ ' + p[8] + '</small></span></button>'; }).join("");
+  document.addEventListener("click", function (e) { var a = e.target.closest(".arrows button"); if (!a) return; $("#" + a.dataset.sc).scrollBy({ left: +a.dataset.d * 640, behavior: reduced ? "auto" : "smooth" }); });
+  function dealTick() { var n = new Date(), end = new Date(n); end.setHours(23, 59, 59, 999); var ms = end - n, h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3); $("#dealTimer").textContent = "ينتهي خلال " + String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); }
+  dealTick(); setInterval(dealTick, 1000);
+
+  /* ---------- Filters + results ---------- */
+  var F = { cat: "", q: "", kinds: ["factory", "supplier", "outlet"], ver: false, local: false, rate: 0, min: "", max: "", mk: -1, reg: "", sort: "rel" };
+  function REG(p) { return p[0] >= 1000 ? "" : (SREG[p[3]] || MIGREG.seller(p[3])); }
+  $("#fCat").innerHTML = '<label><input type="radio" name="fc" value="" checked> كل الأقسام</label>' + CATS.map(function (c) { return '<label><input type="radio" name="fc" value="' + c[0] + '"> ' + c[2] + ' ' + c[1] + ' <span class="muted num" style="margin-inline-start:auto;font-size:.75rem">' + P.filter(function (p) { return p[2] === c[0]; }).length + '</span></label>'; }).join("");
+  $("#fRate").innerHTML = [4.5, 4, 0].map(function (r) { return '<button type="button" data-r="' + r + '"' + (r === 0 ? ' class="on"' : '') + '>' + (r ? '<span class="st" style="color:#E3A008">' + stars(r) + '</span> ' + r + ' فأعلى' : 'أي تقييم') + '</button>'; }).join("");
+  $("#fMk").innerHTML = '<label><input type="radio" name="fm" value="-1" checked> أي سوق</label>' + MK.map(function (m, i) { return '<label><input type="radio" name="fm" value="' + i + '"> السوق ' + m + '</label>'; }).join("");
+  function setCat(c, keepQ) { F.cat = c || ""; if (!keepQ) { F.q = ""; $("#sq").value = ""; } var r = document.querySelector('input[name="fc"][value="' + F.cat + '"]'); if (r) r.checked = true; $("#scat").value = F.cat; render(); }
+  function syncMk() { var r = document.querySelector('input[name="fm"][value="' + F.mk + '"]'); if (r) r.checked = true; }
+  $("#filters").addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.name === "fc") { F.cat = t.value; $("#scat").value = F.cat; }
+    if (t.name === "fk") F.kinds = $$('input[name="fk"]:checked').map(function (i) { return i.value; });
+    if (t.id === "fVer") F.ver = t.checked;
+    if (t.id === "fLocal") F.local = t.checked;
+    if (t.name === "fm") F.mk = +t.value;
+    if (t.id === "fReg") F.reg = t.value;
+    render();
+  });
+  $("#fRate").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; F.rate = +b.dataset.r; $$("#fRate button").forEach(function (x) { x.classList.toggle("on", x === b); }); render(); });
+  ["#pMin", "#pMax"].forEach(function (id) { $(id).addEventListener("input", function () { F.min = $("#pMin").value; F.max = $("#pMax").value; render(); }); });
+  $("#sort").addEventListener("change", function () { F.sort = this.value; render(); });
+  $("#fToggle").onclick = function () { $("#filters").classList.toggle("open"); };
+  function clearAll() { F = { cat: "", q: "", kinds: ["factory", "supplier", "outlet"], ver: false, local: false, rate: 0, min: "", max: "", mk: -1, reg: "", sort: F.sort }; $("#fReg").value = ""; $("#sq").value = ""; $("#scat").value = ""; $("#pMin").value = ""; $("#pMax").value = ""; $("#fVer").checked = false; $("#fLocal").checked = false; $$('input[name="fk"]').forEach(function (i) { i.checked = true; }); document.querySelector('input[name="fc"][value=""]').checked = true; syncMk(); $$("#fRate button").forEach(function (x) { x.classList.toggle("on", x.dataset.r === "0"); }); render(); }
+  $("#fClear").onclick = clearAll;
+  $("#activeF").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; var k = b.dataset.k; if (k === "cat") setCat(""); else if (k === "q") { F.q = ""; $("#sq").value = ""; } else if (k === "ver") { F.ver = false; $("#fVer").checked = false; } else if (k === "local") { F.local = false; $("#fLocal").checked = false; } else if (k === "rate") { F.rate = 0; $$("#fRate button").forEach(function (x) { x.classList.toggle("on", x.dataset.r === "0"); }); } else if (k === "price") { F.min = F.max = ""; $("#pMin").value = $("#pMax").value = ""; } else if (k === "mk") { F.mk = -1; syncMk(); } else if (k === "reg") { F.reg = ""; $("#fReg").value = ""; } render(); });
+  var SHOWN = 48;
+  function list() {
+    var q = F.q.toLowerCase();
+    var l = P.filter(function (p) {
+      return (!F.cat || p[2] === F.cat) && F.kinds.indexOf(p[4]) > -1 && (!F.ver || p[12]) && (!F.local || p[13]) && p[10] >= F.rate && (F.min === "" || p[6] >= +F.min) && (F.max === "" || p[6] <= +F.max) && (F.mk < 0 || p[14].indexOf(F.mk) > -1) && (!F.reg || REG(p) === F.reg) && (!q || (p[1] + p[3] + CN[p[2]]).toLowerCase().indexOf(q) > -1);
+    });
+    var s = F.sort;
+    l.sort(function (a, b) { return s === "pa" ? a[6] - b[6] : s === "pd" ? b[6] - a[6] : s === "rate" ? b[10] - a[10] : s === "new" ? (b[16] - a[16]) || (b[0] - a[0]) : (b[12] - a[12]) || (b[11] - a[11]); });
+    return l;
+  }
+  function render() {
+    var l = list(), total = l.length; l = l.slice(0, SHOWN); var mb = $("#gMore"); if (!mb) { mb = document.createElement("button"); mb.id = "gMore"; mb.type = "button"; mb.className = "btn btn-line"; mb.style.cssText = "display:block;margin:16px auto 0"; mb.onclick = function () { SHOWN += 48; render(); }; $("#grid").after(mb); } mb.hidden = total <= SHOWN; mb.textContent = "عرض المزيد (" + (total - SHOWN) + " منتج آخر)";
+    $("#rCount").innerHTML = '<b class="num">' + total + '</b> منتج' + (F.q ? ' لـ "<b>' + F.q.replace(/[<>&"]/g, "") + '</b>"' : '') + (F.cat ? ' في <b>' + CN[F.cat] + '</b>' : '');
+    var af = [];
+    if (F.cat) af.push(["cat", CN[F.cat]]); if (F.q) af.push(["q", "بحث: " + F.q.replace(/[<>&"]/g, "")]); if (F.ver) af.push(["ver", "موثّق"]); if (F.local) af.push(["local", "صنع في الإمارات"]); if (F.rate) af.push(["rate", F.rate + "★ فأعلى"]); if (F.min !== "" || F.max !== "") af.push(["price", (F.min || 0) + " – " + (F.max || "∞") + " د.إ"]); if (F.mk >= 0) af.push(["mk", "يُشحن للسوق " + MK[F.mk]]); if (F.reg) af.push(["reg", "📍 " + MIGREG.name(F.reg)]);
+    $("#activeF").innerHTML = af.map(function (a) { return '<button data-k="' + a[0] + '">' + a[1] + ' ✕</button>'; }).join("");
+    $("#grid").innerHTML = l.length ? l.map(function (p, i) {
+      var ship = F.mk >= 0 ? (F.mk === 0 ? 1 : F.mk === 1 ? 3 : 12) + p[15] : p[15];
+      return '<article class="pc" style="animation:cin .5s ease ' + Math.min(i, 12) * 40 + 'ms both">' +
+        (p[12] ? '<span class="badge chip chip-green">✓ موثّق</span>' : p[16] ? '<span class="badge chip chip-gold">جديد</span>' : '') +
+        '<button class="fav' + (FAV[p[0]] ? " on" : "") + '" data-fav="' + p[0] + '" aria-label="المفضلة">' + (FAV[p[0]] ? "♥" : "♡") + '</button>' +
+        '<button class="th" data-open="' + p[0] + '" aria-label="' + p[1] + '">' + thumb(p) + '</button>' +
+        '<div class="b"><button class="t" data-open="' + p[0] + '">' + p[1] + '</button>' +
+        (p[10] ? '<span class="rate"><span class="st">' + stars(p[10]) + '</span><span class="num">' + p[10] + ' (' + p[11] + ')</span></span>' : '') + priceHtml(p) +
+        (p[9] ? '<span class="moq">أقل كمية: <b class="num">' + fmt.format(p[9]) + '</b> ' + p[8] + '</span>' : '') +
+        (p[15] ? '<span class="ship">🚚 جاهز للشحن خلال <b class="num">' + ship + '</b> يوم' + (p[13] ? ' · 🇦🇪 صنع في الإمارات' : '') + '</span>' : '<span class="ship">🇦🇪 منتج عضو في المنصة</span>') +
+        '<button class="seller" data-seller="' + p[3] + '">' + KIND[p[4]] + ': ' + p[3] + '</button>' + (REG(p) ? '<a class="preg" href="region.html#' + REG(p) + '">📍 ' + MIGREG.name(REG(p)) + '</a>' : '') +
+        '<div class="acts">' + (p[6] ? '<button class="btn btn-cart" data-add="' + p[0] + '">أضف للسلة</button>' : '') + '<button class="btn btn-rfq" data-rfq="' + p[0] + '"' + (p[6] ? '' : ' style="flex:1"') + '>طلب سعر</button></div></div></article>';
+    }).join("") : '<div class="empty">لا توجد منتجات بهذه الفلاتر. <button class="btn btn-sm btn-green" id="emptyClear" type="button">مسح الفلاتر</button></div>';
+    var ec = $("#emptyClear"); if (ec) ec.onclick = clearAll;
+  }
+  var st = document.createElement("style"); st.textContent = "@keyframes cin{from{opacity:.2;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}@media (prefers-reduced-motion: reduce){.pc{animation:none!important}}"; document.head.appendChild(st);
+
+  /* ---------- Sellers ---------- */
+  var SELL = [["الإمارات للزجاج المسطح", "الزجاج", "", 4.7], ["إس كيه إم للتكييف", "التكييف", "", 4.8], ["كوزموبلاست", "البلاستيك", "", 4.6], ["دوكاب", "الكابلات", "", 4.6], ["إمستيل", "الحديد والصلب", "", 4.6], ["الخليج للبثق", "الألمنيوم", "", 4.5], ["مزارع العين", "الغذائية", "", 4.6], ["الخليج للحقن", "الطبي", "", 4.7]];
+  /* shop by factory: member factories with their real logos, each opening its profile page */
+  (function () { var F = window.MIGOLDFAC || [], cnt = {}; P.forEach(function (p) { if (p[19] != null) cnt[p[19]] = (cnt[p[19]] || 0) + 1; });
+    var L = F.map(function (o, i) { return [o, i]; }).filter(function (a) { return a[0][5] >= 0 && a[0][3] === "مصنع"; }).sort(function (a, b) { return (cnt[b[1]] || 0) - (cnt[a[1]] || 0); }).slice(0, 12);
+    $("#sellers").innerHTML = L.map(function (a) { var o = a[0], c = o[6]; return '<a class="sl" href="company.html#' + a[1] + '"><span class="lg"><i class="sllg" style="background-image:url(img/old/lg' + o[5] + '.jpg);background-position:' + (c % 10) * 100 / 9 + '% ' + Math.floor(c / 10) * 100 / 9 + '%"></i></span><span><b>' + o[0] + '</b><small>' + o[1] + (cnt[a[1]] ? ' · ' + cnt[a[1]] + ' منتج' : '') + '</small></span></a>'; }).join(""); })();
+  document.addEventListener("click", function (e) { var s = e.target.closest("[data-seller]"); if (!s) return; F.q = s.dataset.seller; $("#sq").value = F.q; F.cat = ""; render(); goResults(); closeModal(); });
+
+  /* ---------- Favourites + recently viewed (per-viewer convenience) ---------- */
+  var FAV = {}, RECENT = [];
+  try { FAV = JSON.parse(localStorage.getItem("mig-fav") || "{}"); RECENT = JSON.parse(localStorage.getItem("mig-recent") || "[]"); } catch (e) {}
+  function save() { try { localStorage.setItem("mig-fav", JSON.stringify(FAV)); localStorage.setItem("mig-recent", JSON.stringify(RECENT)); localStorage.setItem("mig-cart", JSON.stringify(CART)); } catch (e) {} }
+  document.addEventListener("click", function (e) { var f = e.target.closest("[data-fav]"); if (!f) return; var id = f.dataset.fav; FAV[id] = !FAV[id]; f.classList.toggle("on", FAV[id]); f.textContent = FAV[id] ? "♥" : "♡"; save(); toast(FAV[id] ? "أُضيف للمفضلة" : "أُزيل من المفضلة"); });
+  function renderRecent() { var l = RECENT.map(function (id) { return IMG[id]; }).filter(Boolean); $("#recentBox").hidden = !l.length; $("#recent").innerHTML = l.map(function (p) { return '<button class="deal" data-open="' + p[0] + '"><span class="th">' + thumb(p) + '</span><b>' + p[1] + '</b><span class="price"><b class="num" style="font-size:1rem">' + money(p[6]) + ' د.إ</b></span></button>'; }).join(""); }
+
+  /* ---------- Quick view ---------- */
+  var cur = null, tier = 0;
+  function tiers(p) { return [[p[9], p[6]], [p[9] * 5, +(p[6] * .95).toFixed(2)], [p[9] * 20, +(p[6] * .9).toFixed(2)]]; }
+  function openModal(id) {
+    var p = IMG[id]; if (!p) return;
+    if (!p[6]) { cur = null; $("#modal").innerHTML = '<button class="x" id="mx" aria-label="إغلاق">✕</button><div class="mgal"><div class="main" id="mMain">' + thumb(p) + '</div></div><div class="minfo"><span class="chip chip-gold" style="align-self:flex-start">🇦🇪 منتج عضو في المنصة</span><h2 id="mTitle">' + p[1] + '</h2>' + priceHtml(p) + '<table class="specs"><tr><th>القسم</th><td>' + CN[p[2]] + '</td></tr>' + p[17].map(function (s) { return '<tr><th>' + s[0] + '</th><td>' + s[1] + '</td></tr>'; }).join("") + '<tr><th>المورد</th><td>' + p[3] + '</td></tr></table><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" type="button" data-rfq="' + p[0] + '">📝 اطلب عرض سعر</button><a class="btn btn-line" href="' + p[18] + '" target="_blank" rel="noopener">صفحة المنتج الكاملة ↗</a></div></div>'; $("#ov").classList.add("open"); $("#ov").setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; $("#mx").focus(); return; }
+    cur = p; tier = 0;
+    RECENT = [p[0]].concat(RECENT.filter(function (x) { return x !== p[0]; })).slice(0, 10); save(); renderRecent();
+    var T = tiers(p), extra = P.filter(function (x) { return x[2] === p[2] && x[0] !== p[0]; }).slice(0, 2);
+    $("#modal").innerHTML = '<button class="x" id="mx" aria-label="إغلاق">✕</button>' +
+      '<div class="mgal"><div class="main" id="mMain">' + thumb(p) + '</div><div class="thumbs">' + [p].concat(extra).map(function (x, i) { return '<button' + (i ? '' : ' class="on"') + ' data-sw="' + x[0] + '">' + thumb(x) + '</button>'; }).join("") + '</div><span class="note">صور المنتجات يرفعها المصنع من لوحته.</span></div>' +
+      '<div class="minfo"><a class="seller" href="' + SELLER(p) + '">زيارة ملف ' + p[3] + ' ←</a><h2 id="mTitle">' + p[1] + '</h2><span class="rate"><span class="st">' + stars(p[10]) + '</span><span class="num">' + p[10] + ' · ' + p[11] + ' تقييم</span>' + (p[12] ? ' · <span class="chip chip-green">✓ موثّق</span>' : '') + (p[13] ? ' <span class="chip chip-gold">🇦🇪 صنع في الإمارات</span>' : '') + '</span>' + priceHtml(p) +
+      '<b style="font-size:.9rem">أسعار الجملة حسب الكمية</b><div class="tiers" id="tiers">' + T.map(function (t, i) { return '<button' + (i ? '' : ' class="on"') + ' data-t="' + i + '"><b class="num">' + money(t[1]) + '</b><small>من ' + fmt.format(t[0]) + ' ' + p[8] + '</small></button>'; }).join("") + '</div>' +
+      '<table class="specs"><tr><th>القسم</th><td>' + CN[p[2]] + '</td></tr>' + p[17].map(function (s) { return '<tr><th>' + s[0] + '</th><td>' + s[1] + '</td></tr>'; }).join("") + '<tr><th>يُشحن إلى</th><td>' + p[14].map(function (m) { return "السوق " + MK[m]; }).join("، ") + '</td></tr></table></div>' +
+      '<div class="buybox"><span class="big num" id="bbPrice"></span><span class="ship">🚚 جاهز للشحن خلال <b>' + p[15] + '</b> يوم</span><span style="color:var(--ok, #00843D);font-weight:700;font-size:.9rem">✓ متوفر · الكمية تكفي لطلبات كبيرة</span><label class="f" style="font-size:.82rem;font-weight:600">الكمية (' + p[8] + ')<div class="qty"><button type="button" id="qm" aria-label="إنقاص">−</button><input id="mQty" type="number" inputmode="numeric" value="' + p[9] + '" min="' + p[9] + '" step="' + p[9] + '" aria-label="الكمية"><button type="button" id="qp" aria-label="زيادة">+</button></div></label><span class="moq" id="bbTot"></span>' +
+      '<button class="btn btn-cart" id="mAdd" type="button">أضف للسلة</button><button class="btn btn-green" id="mRfq" type="button">اطلب عرض سعر مخصص</button><div class="sellercard"><span class="lg" style="width:40px;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-weight:800;color:#00843D">' + p[3].replace(/^(مصنع|شركة|الشركة|مورد|منشأة|موزع)\s+/, "").charAt(0) + '</span><div><b>' + p[3] + '</b><br><span class="muted">' + KIND[p[4]] + ' · يرد خلال 24 ساعة</span></div></div><a class="btn btn-line btn-sm" href="' + SELLER(p) + '">ملف ' + KIND[p[4]] + '</a></div>';
+    updBB();
+    $("#ov").classList.add("open"); $("#ov").setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
+    $("#mx").focus();
+  }
+  function updBB() { if (!cur) return; var q = Math.max(cur[9], +$("#mQty").value || cur[9]), T = tiers(cur), u = T[0][1]; T.forEach(function (t, i) { if (q >= t[0]) { u = t[1]; tier = i; } }); $$("#tiers button").forEach(function (b, i) { b.classList.toggle("on", i === tier); }); $("#bbPrice").textContent = money(u) + " د.إ / " + cur[8]; $("#bbTot").textContent = "الإجمالي التقريبي: " + money(u * q) + " د.إ"; }
+  function closeModal() { $("#ov").classList.remove("open"); $("#ov").setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; cur = null; }
+  document.addEventListener("click", function (e) { var o = e.target.closest("[data-open]"); if (o) { openModal(+o.dataset.open); } });
+  $("#ov").addEventListener("click", function (e) {
+    if (e.target.id === "ov" || e.target.id === "mx") { closeModal(); return; }
+    var sw = e.target.closest("[data-sw]"); if (sw) { $("#mMain").innerHTML = thumb(IMG[+sw.dataset.sw]); $$(".mgal .thumbs button").forEach(function (b) { b.classList.toggle("on", b === sw); }); return; }
+    var t = e.target.closest("#tiers button"); if (t) { $("#mQty").value = tiers(cur)[+t.dataset.t][0]; updBB(); return; }
+    if (e.target.id === "qm" || e.target.id === "qp") { var q = $("#mQty"); q.value = Math.max(cur[9], (+q.value || 0) + (e.target.id === "qp" ? cur[9] : -cur[9])); updBB(); return; }
+    if (e.target.id === "mAdd") { addCart(cur[0], +$("#mQty").value, e.target); closeModal(); return; }
+    if (e.target.id === "mRfq") { var id = cur[0]; closeModal(); rfq(id); }
+  });
+  $("#ov").addEventListener("input", function (e) { if (e.target.id === "mQty") updBB(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeModal(); closeDrawer(); } });
+
+  /* ---------- Cart ---------- */
+  var CART = {};
+  try { CART = JSON.parse(localStorage.getItem("mig-cart") || "{}"); } catch (e) {}
+  function cartCount() { return Object.keys(CART).length; }
+  function addCart(id, q, from) {
+    var p = IMG[id]; q = Math.max(p[9], q || p[9]); CART[id] = (CART[id] || 0) + q; save();
+    var c = $("#cartCnt"); c.textContent = cartCount(); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+    if (from && !reduced) { var r = from.getBoundingClientRect(), t = $("#cartBtn").getBoundingClientRect(), f = document.createElement("div"); f.className = "fly"; f.textContent = "📦"; f.style.left = r.left + r.width / 2 - 23 + "px"; f.style.top = r.top - 10 + "px"; document.body.appendChild(f); requestAnimationFrame(function () { f.style.left = t.left + 10 + "px"; f.style.top = t.top + "px"; f.style.transform = "scale(.4)"; f.style.opacity = ".4"; }); setTimeout(function () { f.remove(); }, 750); }
+    toast("✓ أُضيف للسلة: " + p[1]);
+    renderDrawer();
+  }
+  document.addEventListener("click", function (e) { var a = e.target.closest("[data-add]"); if (a) addCart(+a.dataset.add, 0, a); var r = e.target.closest("[data-rfq]"); if (r) rfq(+r.dataset.rfq); });
+  function rfq(id) { var p = IMG[id]; CART[id] = CART[id] || p[9]; save(); $("#cartCnt").textContent = cartCount(); renderDrawer(true); openDrawer(); }
+  var sent = false, rfqMode = false;
+  function renderDrawer(asRfq) {
+    if (asRfq !== undefined) rfqMode = asRfq;
+    var ids = Object.keys(CART), tot = 0;
+    if (sent) { $("#dItems").innerHTML = '<div class="empty" style="border-style:solid"><b style="font-size:1.1rem;color:var(--green)">✓ تم إرسال طلبك (مثال)</b><br>رقم الطلب <b class="num">PO-' + (52000 + ids.length * 7) + '</b>. سترد المصانع بعروضها في لوحتك، وسيصلك إشعار عبر واتساب.</div>'; $("#dFoot").innerHTML = '<button class="btn btn-green" id="dNew" type="button">طلب جديد</button>'; return; }
+    $("#dItems").innerHTML = ids.length ? ids.map(function (id) { var p = IMG[id], q = CART[id]; tot += p[6] * q; return '<div class="ci2"><span class="th">' + thumb(p) + '</span><div><b>' + p[1] + '</b><small class="muted">' + p[3] + '</small><div class="r"><div class="qty"><button type="button" data-cq="' + id + '" data-d="-1" aria-label="إنقاص">−</button><input type="number" value="' + q + '" data-ci="' + id + '" aria-label="الكمية"><button type="button" data-cq="' + id + '" data-d="1" aria-label="زيادة">+</button></div><b class="num">' + money(p[6] * q) + ' د.إ</b></div><button class="seller" data-rm="' + id + '" style="color:#C0392B">حذف</button></div></div>'; }).join("") : '<div class="empty">السلة فارغة. أضف منتجات من السوق.</div>';
+    $("#dFoot").innerHTML = ids.length ? '<div class="tot"><span>الإجمالي التقريبي</span><span class="num">' + money(tot) + ' د.إ</span></div><div class="seg" id="dMode" style="align-self:stretch;display:flex"><button type="button" class="' + (rfqMode ? "" : "on") + '" data-m="0" style="flex:1">طلب شراء مباشر</button><button type="button" class="' + (rfqMode ? "on" : "") + '" data-m="1" style="flex:1">طلب عرض سعر</button></div><label class="f">التوصيل إلى<select id="dTo">' + MK.map(function (m, i) { return '<option' + (i === dIdx ? " selected" : "") + '>السوق ' + m + '</option>'; }).join("") + '</select></label><label class="f">المدينة / الإمارة<input id="dCity" value="دبي"></label><label class="f">الجوال (واتساب)<input id="dPh" dir="ltr" value="+971 5X XXX XXXX"></label><button class="btn btn-gold" id="dSend" type="button">' + (rfqMode ? "إرسال طلب عرض السعر للمصانع" : "إرسال طلب الشراء") + '</button><span class="note">لا يُرسَل الطلب فعلياً في هذا النموذج.</span>' : '';
+  }
+  function openDrawer() { $("#drawer").classList.add("open"); $("#drawer").setAttribute("aria-hidden", "false"); }
+  function closeDrawer() { $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden", "true"); }
+  $("#cartBtn").onclick = function () { renderDrawer(); openDrawer(); };
+  $("#dClose").onclick = closeDrawer;
+  $("#drawer").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cq]"); if (b) { var id = b.dataset.cq, p = IMG[id]; CART[id] = Math.max(p[9], CART[id] + (+b.dataset.d) * p[9]); save(); renderDrawer(); return; }
+    var r = e.target.closest("[data-rm]"); if (r) { delete CART[r.dataset.rm]; save(); $("#cartCnt").textContent = cartCount(); renderDrawer(); return; }
+    var m = e.target.closest("#dMode button"); if (m) { renderDrawer(m.dataset.m === "1"); return; }
+    if (e.target.id === "dSend") { sent = true; renderDrawer(); toast("✓ تم إرسال الطلب (مثال)"); return; }
+    if (e.target.id === "dNew") { sent = false; CART = {}; save(); $("#cartCnt").textContent = 0; renderDrawer(false); }
+  });
+  $("#drawer").addEventListener("change", function (e) { var i = e.target.closest("[data-ci]"); if (i) { var p = IMG[i.dataset.ci]; CART[i.dataset.ci] = Math.max(p[9], +i.value || p[9]); save(); renderDrawer(); } });
+
+  $("#cartCnt").textContent = cartCount();
+  render(); renderRecent(); renderDrawer();
+  /* Deep links from other pages */
+  (function () {
+    $("#fReg").innerHTML = MIGREG.opts(""); var rg0 = MIGREG.take(); if (rg0) { F.reg = rg0; $("#fReg").value = rg0; }
+    var h = (location.hash || "").slice(1), q = "", op = "";
+    try { q = sessionStorage.getItem("mig-q") || ""; op = sessionStorage.getItem("mig-open") || ""; sessionStorage.removeItem("mig-q"); sessionStorage.removeItem("mig-open"); } catch (x) {}
+    function kinds(k) { F.kinds = k; $$('input[name="fk"]').forEach(function (i) { i.checked = k.indexOf(i.value) > -1; }); }
+    if (h === "sellers") kinds(["supplier", "outlet"]); else if (h === "suppliers") kinds(["supplier"]); else if (h === "outlets") kinds(["outlet"]); else if (h === "factories-only") kinds(["factory"]);
+    else if (h.indexOf("cat-") === 0) setCat(h.slice(4), true);
+    if (q) { F.q = q; $("#sq").value = q; }
+    render();
+    if (h === "deals") $("#deals").scrollIntoView();
+    else if (h && h !== "top") setTimeout(goResults, 300);
+    else if (F.reg) setTimeout(goResults, 300);
+    if (op) setTimeout(function () { openModal(+op); }, 500);
+    if (h === "cart") { renderDrawer(); openDrawer(); }
+  })();
+
+
+  /* Utility bar */
+  var NOW = new Date();
+  try { $("#hijri").textContent = new Intl.DateTimeFormat("ar-AE-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(NOW); } catch (e) {}
+  $("#greg").textContent = new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(NOW);
+  function clock() { $("#clk").textContent = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Dubai" }).format(new Date()); }
+  clock(); setInterval(clock, 1000);
+  var fs = 15; function setFs(v) { fs = Math.max(13, Math.min(19, v)); document.body.style.fontSize = fs + "px"; }
+  $("#fsUp").onclick = function () { setFs(fs + 1); }; $("#fsDn").onclick = function () { setFs(fs - 1); };
+  $("#thm").onclick = function () { var r = document.documentElement, c = r.getAttribute("data-theme"); var dark = c ? c === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.setAttribute("data-theme", dark ? "light" : "dark"); };
+})();
+</script>

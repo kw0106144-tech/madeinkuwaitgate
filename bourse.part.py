@@ -1,0 +1,121 @@
+# -*- coding: utf-8 -*-
+PAGES['bourse'] = ('البورصة الصناعية – صنع في الإمارات', 'home', COMMON_CSS + '''
+.btiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.btile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; color: var(--fg); transition: transform .2s ease, border-color .2s ease; }
+.btile:hover { transform: translateY(-3px); border-color: var(--green); }
+.btile small { color: var(--muted); font-size: .8rem; }
+.btile b { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.chg { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; font-weight: 800; padding: 1px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; align-self: flex-start; }
+.chg.up { background: #E3F6EA; color: #00843D; } .chg.dn { background: #FDECEC; color: #B42318; } .chg.st { background: var(--gold-soft); color: var(--gold-deep); }
+.btab { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.btab table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: .9rem; }
+.btab th { text-align: start; background: var(--sunken); color: var(--muted); font-weight: 700; font-size: .78rem; padding: 10px 12px; white-space: nowrap; }
+.btab td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: middle; font-variant-numeric: tabular-nums; }
+.btab tr { cursor: pointer; } .btab tr:hover td { background: var(--green-soft); }
+.btab a { color: var(--fg); font-weight: 800; }
+.spark { width: 120px; height: 34px; display: block; }
+.bdet { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; }
+.chartcard { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.chead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.chead .px { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ranges { display: inline-flex; background: var(--sunken); border-radius: 10px; padding: 4px; }
+.ranges button { border: 0; background: transparent; padding: 5px 12px; border-radius: 8px; font-weight: 700; font-size: .84rem; color: var(--muted); cursor: pointer; font-variant-numeric: tabular-nums; }
+.ranges button.on { background: var(--surface); color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.cwrap { position: relative; width: 100%; height: 340px; }
+.cwrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: .82rem; box-shadow: 0 10px 24px -12px rgba(0,0,0,.35); white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .12s ease; }
+.tip b { font-variant-numeric: tabular-nums; }
+.kv3 { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; font-size: .9rem; }
+.kv3 dt { color: var(--muted); } .kv3 dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.rel { display: flex; flex-direction: column; gap: 8px; }
+.rel a { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font-weight: 700; font-size: .88rem; }
+.rel a:hover { border-color: var(--green); }
+.bnav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.bnav a { flex: none; border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 6px 12px; font-weight: 700; font-size: .84rem; color: var(--fg); }
+.bnav a.on { background: var(--green); border-color: var(--green); color: #fff; }
+@media (max-width: 1000px) { .btiles { grid-template-columns: 1fr 1fr; } .bdet { grid-template-columns: 1fr; } .cwrap { height: 260px; } }
+''', '''
+<div id="bhero"></div>
+<main class="wrap pbody2" id="top"><div id="bbody" style="display:flex;flex-direction:column;gap:18px"></div><p class="note2" id="basof"></p></main>
+''', '''
+/* UAE listed industrial names (ADX / DFM). Prices come only from the real market feed REAL.market; without it the names are listed without a price. */
+var LNK_ = { "البتروكيماويات": [["البتروكيماويات في السوق", "market.html#cat-petro"], ["رادار قطاع البتروكيماويات", "radar.html#petro"]], "الأسمدة والكيماويات": [["البتروكيماويات في السوق", "market.html#cat-petro"], ["رادار قطاع البتروكيماويات", "radar.html#petro"]], "مواد البناء": [["مواد البناء في السوق", "market.html#cat-build"], ["رادار قطاع مواد البناء", "radar.html#build"]], "المعادن": [["المعادن في السوق", "market.html#cat-metal"], ["رادار قطاع الحديد والمعادن", "radar.html#metal"]], "الحديد والصلب": [["المعادن في السوق", "market.html#cat-metal"], ["رادار قطاع الحديد والمعادن", "radar.html#metal"]], "الصناعات الغذائية": [["الأغذية في السوق", "market.html#cat-food"], ["رادار القطاع الغذائي", "radar.html#food"]], "الأدوية": [["الطبي والأدوية في السوق", "market.html#cat-med"], ["دليل المصانع", "factories.html"]], "الطاقة": [["مشاريع الطاقة", "projects.html"]], "المؤشر العام": [["دليل المصانع", "factories.html"], ["المشاريع الصناعية", "projects.html"]] };
+var SEC_ = { "BOROUGE": "البتروكيماويات", "FERTIGLB": "الأسمدة والكيماويات", "EMSTEEL": "الحديد والصلب", "AGTHIA": "الصناعات الغذائية", "RAKCEC": "مواد البناء", "JULPHAR": "الأدوية", "GCEM": "مواد البناء", "FCI": "مواد البناء", "FBI": "مواد البناء", "RAKCC": "مواد البناء", "UCC": "مواد البناء", "NCC": "مواد البناء", "ADNOCGAS": "الطاقة", "TAQA": "الطاقة", "DEWA": "الطاقة" };
+function lnk_(sec, sym) { if (LNK_[sec]) return LNK_[sec]; if (LNK_[SEC_[sym]]) return LNK_[SEC_[sym]]; var t = sec || ""; return /بتروكيم/.test(t) ? LNK_["البتروكيماويات"] : /أسمدة/.test(t) ? LNK_["الأسمدة والكيماويات"] : /حديد|صلب/.test(t) ? LNK_["الحديد والصلب"] : /إسمنت|أسمنت|البناء|سيراميك/.test(t) ? LNK_["مواد البناء"] : /غذائ|مرطبات|مشروبات/.test(t) ? LNK_["الصناعات الغذائية"] : /دوائ|أدوية/.test(t) ? LNK_["الأدوية"] : /طاقة|غاز|كهرباء/.test(t) ? LNK_["الطاقة"] : [["دليل المصانع", "factories.html"]]; }
+function isIdx_(m) { return m.kind === "index" || m.type === "index" || /^(FADGI|FADX15|ADI|DFMGI|DFMI)$/i.test(m.symbol) || /^مؤشر/.test(m.name_ar || ""); }
+function exch_(m) { var t = (m.exchange || "") + " " + (m.source_url || "") + " " + m.symbol; return /DFM/i.test(t) ? "DFM" : /ADX|ABU ?DHABI/i.test(t) ? "ADX" : ""; }
+var INS = [
+ ["s-FADGI", "مؤشر فوتسي سوق أبوظبي العام", "FADGI", null, 0, "نقطة", "مؤشر", "المؤشر العام", LNK_["المؤشر العام"], "", "", "ADX"],
+ ["s-DFMGI", "المؤشر العام لسوق دبي المالي", "DFMGI", null, 0, "نقطة", "مؤشر", "المؤشر العام", LNK_["المؤشر العام"], "", "", "DFM"],
+ ["s-BOROUGE", "بروج", "BOROUGE", null, 0, "د.إ", "سهم", "البتروكيماويات", LNK_["البتروكيماويات"], "", "", "ADX"],
+ ["s-FERTIGLB", "فيرتيغلوب", "FERTIGLB", null, 0, "د.إ", "سهم", "الأسمدة والكيماويات", LNK_["الأسمدة والكيماويات"], "", "", "ADX"],
+ ["s-EMSTEEL", "إمستيل", "EMSTEEL", null, 0, "د.إ", "سهم", "الحديد والصلب", LNK_["الحديد والصلب"], "", "", "ADX"],
+ ["s-AGTHIA", "مجموعة أغذية", "AGTHIA", null, 0, "د.إ", "سهم", "الصناعات الغذائية", LNK_["الصناعات الغذائية"], "", "", "ADX"],
+ ["s-RAKCEC", "سيراميك رأس الخيمة", "RAKCEC", null, 0, "د.إ", "سهم", "مواد البناء", LNK_["مواد البناء"], "", "", "ADX"],
+ ["s-JULPHAR", "الخليج للصناعات الدوائية (جلفار)", "JULPHAR", null, 0, "د.إ", "سهم", "الأدوية", LNK_["الأدوية"], "", "", "ADX"],
+ ["s-FCI", "صناعات أسمنت الفجيرة", "FCI", null, 0, "د.إ", "سهم", "مواد البناء", LNK_["مواد البناء"], "", "", "ADX"],
+ ["s-NCC", "الأسمنت الوطنية", "NCC", null, 0, "د.إ", "سهم", "مواد البناء", LNK_["مواد البناء"], "", "", "DFM"]
+];
+/* real closes (research feed): UAE instruments and international commodity references only */
+var RMK_ = window.REAL && REAL.market && REAL.market.length ? REAL.market.filter(function (m) { return m && m.close != null && !/TADAWUL|saudi|stats[.]gov|[.]sa[/]|[.]sa$/i.test((m.source_url || "") + " " + (m.exchange || "")) && m.symbol !== "TASI" && !/^[0-9]{4}$/.test(m.symbol); }) : [];
+if (RMK_.length) {
+  var uae_ = RMK_.some(function (m) { return isIdx_(m) || exch_(m); });
+  var R_ = RMK_.map(function (m) {
+    var al = /LME|ALUM/i.test(m.symbol), rb = /REBAR/i.test(m.symbol), ix = isIdx_(m), ex = exch_(m);
+    var sec = al ? "المعادن" : rb ? "الحديد والصلب" : ix ? "المؤشر العام" : (m.sector_ar || SEC_[m.symbol] || "الصناعة");
+    return [rb ? "rebar" : al ? "aluminum" : "s-" + m.symbol, m.name_ar || m.symbol, (al || rb) ? "—" : m.symbol, +m.close, +(m.change_pct || 0), al ? "$/طن" : rb ? (m.unit_ar || "د.إ/طن") : ix ? "نقطة" : "د.إ", ix ? "مؤشر" : (al || rb) ? "سلعة" : "سهم", sec, lnk_(sec, m.symbol), m.as_of_date || "", m.source_url || "", ex];
+  });
+  /* a feed with UAE instruments replaces the list; a feed with commodity references only is added after the UAE names */
+  INS = uae_ ? R_ : INS.concat(R_.filter(function (r) { return r[0] === "rebar" || r[0] === "aluminum"; }));
+}
+function rng(seed) { var s = seed; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function asof() { var x = INS.filter(function (i) { return i[9]; }), st = x.filter(function (i) { return i[11]; }).length, al = x.some(function (i) { return i[0] === "aluminum"; }); var pend = "تظهر آخر أسعار الإغلاق للأسهم والمؤشرات هنا فور ربط موجز الأسعار من سوق أبوظبي للأوراق المالية (ADX) وسوق دبي المالي (DFM)."; if (!x.length) { $("#basof").innerHTML = pend + " المنصة لا تقدّم توصيات استثمارية."; return; } $("#basof").innerHTML = "آخر سعر إغلاق حقيقي بتاريخ " + x[0][9] + " (" + (st ? "الأسهم والمؤشرات من سوق أبوظبي للأوراق المالية ADX وسوق دبي المالي DFM" : "") + (st && al ? "، و" : "") + (al ? "الألومنيوم من تسوية بورصة لندن للمعادن" : "") + "، ومصدر كل سعر في صفحة الأداة). " + (st ? "" : pend + " ") + "الرسم التاريخي توضيحي يصل إلى آخر سعر حقيقي، والمنصة لا تقدّم توصيات استثمارية."; }
+function series(ins) { if (ins[3] == null) return []; var n = 260, h = 0; String(ins[0]).split("").forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) % 99991; }); var r = rng(h + 7), v = [ins[3]]; for (var i = 1; i < n; i++) { var p = v[0] * (1 + (r() - .5) * .028 - .0004); v.unshift(p); } v[n - 1] = ins[3]; v[n - 2] = ins[3] / (1 + ins[4] / 100); var out = [], d = new Date(); var k = n - 1; var day = new Date(d); while (k >= 0) { if (day.getDay() !== 0 && day.getDay() !== 6) { out.unshift([new Date(day), v[k]]); k--; } day.setDate(day.getDate() - 1); } return out; }
+var DATA = {}; INS.forEach(function (x) { DATA[x[0]] = series(x); });
+function f2(v, u) { if (v == null || !isFinite(v)) return "—"; return v >= 1000 ? Math.round(v).toLocaleString("en-US") : v.toFixed(2); }
+function chg(c) { return '<span class="chg ' + (c > 0 ? "up" : c < 0 ? "dn" : "st") + '">' + (c > 0 ? "▲ +" + c.toFixed(1) + "%" : c < 0 ? "▼ " + c.toFixed(1) + "%" : "● مستقر") + '</span>'; }
+function chgX(x) { return x[3] == null ? '<span class="chg st">' + (x[11] || "—") + '</span>' : chg(x[4]); }
+function dAr(d, o) { return new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", o || { day: "numeric", month: "short", year: "numeric" }).format(d); }
+function spark(id) { if (!DATA[id].length) return '<span class="muted">—</span>'; var s = DATA[id].slice(-60), mn = Math.min.apply(null, s.map(function (p) { return p[1]; })), mx = Math.max.apply(null, s.map(function (p) { return p[1]; })), w = 120, h = 34; var pts = s.map(function (p, i) { return (w - i / (s.length - 1) * w).toFixed(1) + "," + (h - 3 - (p[1] - mn) / ((mx - mn) || 1) * (h - 6)).toFixed(1); }); var last = pts[pts.length - 1].split(","); return '<svg class="spark" viewBox="0 0 120 34" aria-hidden="true"><polyline points="' + pts.join(" ") + '" fill="none" stroke="#00843D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + last[0] + '" cy="' + last[1] + '" r="3" fill="#00843D"/></svg>'; }
+function overview() {
+  $("#bhero").innerHTML = HERO("m4.jpg", "البورصة الصناعية", "البورصة الصناعية", "أسهم الشركات الصناعية المدرجة في سوق أبوظبي للأوراق المالية (ADX) وسوق دبي المالي (DFM)، والمؤشرات العامة للسوقين: البتروكيماويات والأسمدة والحديد والصلب ومواد البناء والأغذية والأدوية.", "");
+  var tiles = INS.slice(0, 4).map(function (x) { return '<a class="btile" href="#' + x[0] + '"><small>' + x[1] + (x[2] !== "—" ? " (" + x[2] + ")" : "") + '</small><b>' + f2(x[3]) + (x[3] == null ? '' : ' <small>' + x[5] + '</small>') + '</b>' + chgX(x) + '</a>'; }).join("");
+  var rows = INS.map(function (x) { return '<tr data-go="' + x[0] + '"><td><a href="#' + x[0] + '">' + x[1] + '</a><br><small class="muted">' + x[6] + ' · ' + x[7] + (x[2] !== "—" ? " · " + x[2] : "") + (x[11] ? " · " + x[11] : "") + '</small></td><td><b>' + f2(x[3]) + '</b>' + (x[3] == null ? '' : ' <small class="muted">' + x[5] + '</small>') + '</td><td>' + chgX(x) + '</td><td>' + spark(x[0]) + '</td></tr>'; }).join("");
+  $("#bbody").innerHTML = '<div class="btiles">' + tiles + '</div><div class="btab"><table><thead><tr><th>السهم / المؤشر / السلعة</th><th>آخر سعر</th><th>التغيّر اليومي</th><th>اتجاه توضيحي</th></tr></thead><tbody>' + rows + '</tbody></table></div><span class="note2">آخر الأسعار كما تظهر في شريط المنصة؛ السلاسل التاريخية والرسوم توضيحية إلى أن تُربط بمزوّد بيانات أسعار مرخّص من السوقين. المعلومات للاطلاع فقط وليست توصية استثمارية.</span>';
+}
+var RANGES = [["1ش", 22], ["3ش", 66], ["6ش", 130], ["سنة", 260]], rg = 1;
+function chart(id) {
+  var x = INS.filter(function (i) { return i[0] === id; })[0], all = DATA[id], s = all.slice(-RANGES[rg][1]); if (s.length < 2 || !$("#cw")) return;
+  var box = $("#cw"), W = box.clientWidth, H = box.clientHeight, P = { l: 56, r: 12, t: 12, b: 26 };
+  var mn = Math.min.apply(null, s.map(function (p) { return p[1]; })), mx = Math.max.apply(null, s.map(function (p) { return p[1]; })), pad = (mx - mn) * .12 || 1; mn -= pad; mx += pad;
+  function X(i) { return W - P.r - i / (s.length - 1) * (W - P.l - P.r); }
+  function Y(v) { return P.t + (1 - (v - mn) / (mx - mn)) * (H - P.t - P.b); }
+  var step = (mx - mn) / 4, g = "", lab = "";
+  for (var k = 0; k <= 4; k++) { var v = mn + step * k, y = Y(v); g += '<line x1="' + P.l + '" x2="' + (W - P.r) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>'; lab += '<text x="' + (P.l - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="Cairo">' + f2(v) + '</text>'; }
+  var xt = ""; [0, .5, 1].forEach(function (f) { var i = Math.round(f * (s.length - 1)); xt += '<text x="' + X(i) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="11" fill="var(--muted)" font-family="Cairo">' + dAr(s[i][0], { day: "numeric", month: "short" }) + '</text>'; });
+  var line = s.map(function (p, i) { return (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p[1]).toFixed(1); }).join(" ");
+  var area = line + " L" + X(s.length - 1) + " " + (H - P.b) + " L" + X(0) + " " + (H - P.b) + " Z";
+  var lx = X(s.length - 1), ly = Y(s[s.length - 1][1]);
+  $("#csvg").setAttribute("viewBox", "0 0 " + W + " " + H);
+  $("#csvg").innerHTML = '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00843D" stop-opacity=".22"/><stop offset="1" stop-color="#00843D" stop-opacity="0"/></linearGradient></defs>' + g + lab + xt + '<path d="' + area + '" fill="url(#ga)"/><path d="' + line + '" fill="none" stroke="#00843D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="' + lx + '" cy="' + ly + '" r="5" fill="#00843D" stroke="var(--surface)" stroke-width="2"/><line id="xh" y1="' + P.t + '" y2="' + (H - P.b) + '" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/><circle id="xd" r="5" fill="#00843D" stroke="var(--surface)" stroke-width="2" opacity="0"/>';
+  $("#rchg").textContent = "(الرسم توضيحي)";
+  box.onpointermove = function (e) { var r = box.getBoundingClientRect(), mxp = e.clientX - r.left, i = Math.round((W - P.r - mxp) / (W - P.l - P.r) * (s.length - 1)); i = Math.max(0, Math.min(s.length - 1, i)); var px = X(i), py = Y(s[i][1]); var xh = $("#xh"), xd = $("#xd"); xh.setAttribute("x1", px); xh.setAttribute("x2", px); xh.setAttribute("opacity", ".6"); xd.setAttribute("cx", px); xd.setAttribute("cy", py); xd.setAttribute("opacity", "1"); var t = $("#tip"); t.style.left = px + "px"; t.style.top = py + "px"; t.style.opacity = 1; t.innerHTML = dAr(s[i][0]) + '<br><b>' + f2(s[i][1]) + ' ' + x[5] + '</b>'; };
+  box.onpointerleave = function () { $("#tip").style.opacity = 0; $("#xh").setAttribute("opacity", "0"); $("#xd").setAttribute("opacity", "0"); };
+}
+function detail(id) {
+  var x = INS.filter(function (i) { return i[0] === id; })[0], s = DATA[id], has = s.length > 1;
+  var EXN = { ADX: "سوق أبوظبي للأوراق المالية (ADX)", DFM: "سوق دبي المالي (DFM)" };
+  $("#bhero").innerHTML = HERO("m4.jpg", '<a href="bourse.html">البورصة الصناعية</a> › ' + x[1], x[1] + (x[2] !== "—" ? " (" + x[2] + ")" : ""), x[6] + " · قطاع " + x[7] + (x[11] ? " · " + EXN[x[11]] : ""), "");
+  var main = has ? '<div class="chartcard"><div class="chead"><div><small class="muted">آخر سعر</small><div class="px">' + f2(x[3]) + ' <small style="font-size:1rem" class="muted">' + x[5] + '</small></div>' + chg(x[4]) + ' <span class="muted" style="font-size:.84rem" id="rchg"></span></div><div class="ranges" id="ranges">' + RANGES.map(function (r, i) { return '<button type="button"' + (i === rg ? ' class="on"' : '') + ' data-r="' + i + '">' + r[0] + '</button>'; }).join("") + '</div></div><div class="cwrap" id="cw"><svg id="csvg" role="img" aria-label="رسم سعر ' + x[1] + '"></svg><div class="tip" id="tip"></div></div><span class="note2">الرسم توضيحي؛ يُربط لاحقاً بمزوّد بيانات أسعار مرخّص.</span></div>'
+    : '<div class="chartcard"><div class="chead"><div><small class="muted">آخر سعر</small><div class="px">—</div>' + chgX(x) + '</div></div><p>يظهر آخر سعر إغلاق والرسم البياني هنا فور ربط موجز الأسعار من ' + (EXN[x[11]] || "السوق") + '. يمكنك متابعة السعر الرسمي على الموقع الرسمي للسوق.</p><a class="btn btn-line btn-sm" style="align-self:flex-start" target="_blank" rel="noopener" href="' + (x[11] === "DFM" ? "https://www.dfm.ae/" : "https://www.adx.ae/") + '">الموقع الرسمي للسوق ↗</a></div>';
+  $("#bbody").innerHTML = '<nav class="bnav">' + INS.map(function (i) { return '<a href="#' + i[0] + '"' + (i[0] === id ? ' class="on"' : '') + '>' + i[1] + '</a>'; }).join("") + '</nav><div class="bdet">' + main +
+    '<aside style="display:flex;flex-direction:column;gap:16px"><div class="card2"><h2>ملخص</h2><dl class="kv3"><dt>آخر سعر</dt><dd>' + f2(x[3]) + (x[3] == null ? '' : ' ' + x[5]) + '</dd><dt>التغيّر اليومي</dt><dd>' + chgX(x) + '</dd><dt>النوع</dt><dd>' + x[6] + '</dd><dt>القطاع</dt><dd>' + x[7] + '</dd>' + (x[11] ? '<dt>السوق</dt><dd>' + x[11] + '</dd>' : '') + (x[10] ? '<dt>المصدر</dt><dd><a href="' + x[10] + '" target="_blank" rel="noopener">صفحة السعر ↗</a></dd>' : '') + '</dl></div><div class="card2"><h2>مرتبط في المنصة</h2><div class="rel">' + x[8].map(function (r) { return '<a href="' + r[1] + '">' + r[0] + ' ←</a>'; }).join("") + '</div></div></aside></div>';
+  if (!has) return;
+  chart(id);
+  $("#ranges").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; rg = +b.dataset.r; $$("#ranges button").forEach(function (z) { z.classList.toggle("on", z === b); }); chart(id); });
+}
+function route() { var h = (location.hash || "").slice(1); if (DATA[h]) detail(h); else overview(); window.scrollTo(0, 0); }
+document.addEventListener("click", function (e) { var r = e.target.closest("tr[data-go]"); if (r && !e.target.closest("a")) location.hash = r.dataset.go; });
+asof(); route(); window.addEventListener("hashchange", route);
+var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { var h = (location.hash || "").slice(1); if (DATA[h]) chart(h); }, 150); });
+''')

@@ -1,0 +1,328 @@
+<style>
+/* Dashboard layout: side nav + panel */
+.dash { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 22px; padding-block: 20px 48px; align-items: start; }
+.dnav { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 80px); }
+.who { display: flex; gap: 10px; align-items: center; padding: 8px 8px 14px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.who .lg { width: 52px; height: 52px; border-radius: 12px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; padding: 5px; flex: none; }
+.who .lg img { max-width: 100%; max-height: 100%; }
+.who b { display: block; font-size: .92rem; line-height: 1.4; }
+.who small { color: var(--green); font-size: .76rem; font-weight: 600; }
+.dnav button { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; text-align: start; padding: 9px 10px; border-radius: 10px; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .9rem; }
+.dnav button:hover { background: var(--sunken); color: var(--fg); }
+.dnav button.on { background: var(--green-soft); color: var(--green); }
+.dnav .badge { margin-inline-start: auto; background: var(--gold); color: #fff; font-size: .7rem; border-radius: 99px; padding: 0 8px; }
+.dnav .sep { font-size: .72rem; color: var(--muted); padding: 10px 10px 2px; font-weight: 700; }
+.panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.ph { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.ph h1 { font-size: clamp(1.3rem, 2.4vw, 1.7rem); font-weight: 800; }
+.ph p { color: var(--muted); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.kpi span { font-size: .8rem; color: var(--muted); }
+.kpi b { font-size: 1.7rem; font-weight: 800; }
+.kpi small { font-size: .76rem; color: var(--green); font-weight: 600; }
+.two { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+.two > * { min-width: 0; }
+.tw { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.tw table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .88rem; }
+.tw th { text-align: start; background: var(--sunken); color: var(--muted); font-weight: 700; font-size: .78rem; padding: 10px 12px; white-space: nowrap; }
+.tw td { padding: 11px 12px; border-top: 1px solid var(--line); vertical-align: middle; }
+.tw tr:hover td { background: var(--green-soft); }
+.sub { display: block; color: var(--muted); font-size: .78rem; }
+.chip-red { background: #FDECEC; color: #C0392B; }
+.chip-amber { background: #FFF4E0; color: #A86400; }
+.bar { height: 10px; border-radius: 99px; background: var(--sunken); overflow: hidden; }
+.bar b { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--green)); border-radius: 99px; }
+.opp { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.opp .m { width: 54px; text-align: center; font-weight: 800; color: var(--green); font-size: 1.15rem; flex: none; line-height: 1.2; }
+.opp .m small { display: block; font-size: .65rem; color: var(--muted); font-weight: 600; }
+.opp > div { flex: 1; min-width: 0; }
+.todo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: .9rem; }
+.todo li { display: flex; align-items: center; gap: 8px; }
+.todo .ck { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; font-size: .7rem; flex: none; }
+.todo li.done { color: var(--muted); }
+.todo li.done .ck { background: var(--green); border-color: var(--green); color: #fff; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools select, .tools input, .f input, .f select, .f textarea { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.seg { display: inline-flex; background: var(--sunken); border-radius: 10px; padding: 4px; flex-wrap: wrap; }
+.seg button { border: 0; background: transparent; padding: 5px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--muted); }
+.seg button.on { background: var(--surface); color: var(--green); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.dir { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.dir .top { display: flex; gap: 10px; align-items: center; }
+.dir .av { width: 42px; height: 42px; border-radius: 10px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-weight: 800; flex: none; }
+.stars { color: var(--gold-deep); font-weight: 700; font-size: .85rem; }
+.ctypes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.ct { cursor: pointer; position: relative; }
+.ct input { position: absolute; opacity: 0; pointer-events: none; }
+.ct span { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.ct span b { font-size: 1rem; }
+.ct span small { color: var(--muted); font-size: .8rem; line-height: 1.6; }
+.ct input:checked + span { border-color: var(--green); background: var(--green-soft); }
+.ct input:focus-visible + span { outline: 2px solid var(--gold); outline-offset: 2px; }
+.fg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.f { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; }
+.f.full { grid-column: 1 / -1; }
+.f textarea { min-height: 90px; resize: vertical; font-weight: 400; }
+.okbox { background: var(--green-soft); color: var(--green); border-radius: 12px; padding: 14px 16px; font-weight: 600; }
+.mks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.mk { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; text-align: start; }
+.mk.on { border-color: var(--green); background: var(--green-soft); }
+.mk b { font-size: .95rem; }
+.mk .n { font-size: 1.6rem; font-weight: 800; color: var(--green); line-height: 1.2; }
+.mk small { color: var(--muted); font-size: .76rem; }
+.hb { display: grid; grid-template-columns: 130px 1fr 36px; gap: 10px; align-items: center; font-size: .86rem; }
+.hb .t { height: 12px; background: var(--sunken); border-radius: 99px; overflow: hidden; }
+.hb .t b { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid3 { grid-template-columns: repeat(2, 1fr); } .ctypes { grid-template-columns: repeat(2, 1fr); } .mks { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 900px) {
+  .dash { grid-template-columns: 1fr; }
+  .dnav { position: static; flex-direction: row; overflow-x: auto; }
+  .who, .dnav .sep { display: none; }
+  .dnav button { white-space: nowrap; }
+  .two { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .grid3, .fg, .ctypes { grid-template-columns: 1fr; } .mks { grid-template-columns: repeat(2, 1fr); } .hb { grid-template-columns: 96px 1fr 32px; } }
+
+.dnav .logout { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid #F3C9C9; color: #B42318; font-weight: 800; background: #FFF5F5; text-decoration: none; }
+.dnav .logout:hover { background: #B42318; color: #fff; border-color: #B42318; }
+</style>
+
+<main class="wrap dash" id="top">
+  <nav class="dnav" id="dnav" aria-label="لوحة المصنع">
+    <div class="who"><span class="lg" role="img" aria-label="شعار الإمارات للزجاج المسطح" style="color:var(--green);font-weight:900;font-size:.9rem;letter-spacing:.5px">EFG</span><div><b>الإمارات للزجاج المسطح</b><small>✓ حساب مصنع موثّق</small></div></div>
+    <button data-t="overview" class="on">نظرة عامة</button>
+    <span class="sep">الفرص</span>
+    <button data-t="tenders">المناقصات الحكومية <span class="badge">5</span></button>
+    <button data-t="rfq">طلبات عروض الأسعار <span class="badge">6</span></button>
+    <button data-t="projects">المشاريع الكبرى</button>
+    <button data-t="awards">نتائج الترسيات</button>
+    <button data-t="markets">الأسواق الخمسة</button>
+    <span class="sep">الخدمات</span>
+    <button data-t="directory">المقاولون والاستشاريون والشحن</button>
+    <button data-t="consult">طلب استشارة</button>
+    <span class="sep">مصنعي</span>
+    <button data-t="profile">ملف المصنع</button>
+    <button data-t="myrfq">طلبات واردة لي <span class="badge">3</span></button>
+    <button data-t="products">منتجاتي</button>
+    <button data-t="orders">أوامر التوريد</button>
+    <button data-t="stats">الإحصاءات</button>
+    <button data-t="seo">SEO صفحة مصنعي</button>
+    <span class="sep">الحساب</span>
+    <button data-t="billing">اشتراكي وفواتيري</button>
+    <button data-t="team">المستخدمون والإشعارات</button>
+    <a class="logout" href="home.html" data-logout>🚪 تسجيل الخروج</a>
+  </nav>
+  <div class="panel" id="panel"></div>
+</main>
+<div class="lgate" id="lgate" role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="lgbox" id="lgF" autocomplete="on" novalidate>
+    <img src="img/logo-site.png" alt="منصة صنع في الإمارات" class="lglogo">
+    <h2 id="lgT">دخول المصانع</h2>
+    <p class="muted">سجّل الدخول باسم المستخدم وكلمة المرور المرسلين إلى بريدك بعد التسجيل.</p>
+    <label class="lgf">اسم المستخدم<input id="lgU" name="username" autocomplete="username" dir="ltr" required></label>
+    <label class="lgf">كلمة المرور<span class="lgpw"><input id="lgP" name="password" type="password" autocomplete="current-password" dir="ltr" required><button type="button" id="lgEye" aria-label="إظهار كلمة المرور">👁</button></span></label>
+    <label class="lgr"><input type="checkbox" id="lgR"> تذكرني على هذا الجهاز</label>
+    <p class="lgerr" id="lgE" role="alert"></p>
+    <button class="btn btn-green" type="submit" style="width:100%">تسجيل الدخول</button>
+    <div class="lgl"><a href="https://wa.me/971569855558?text=%D9%86%D8%B3%D9%8A%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%B1" target="_blank" rel="noopener">نسيت كلمة المرور؟</a><a href="register.html">ليس لديك حساب؟ سجّل مصنعك</a></div>
+  </form>
+</div>
+<style>
+.lgate{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,rgba(0,60,30,.92),rgba(0,0,0,.85)),url(img/hero.jpg) center/cover;display:grid;place-items:center;padding:16px}
+.lgbox{width:min(420px,100%);background:var(--surface,#fff);color:var(--fg,#111);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border-top:5px solid #D2172A}
+.lgbox h2{font-size:1.4rem}.lglogo{height:46px;align-self:center}
+.lgf{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
+.lgf input{font:inherit;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;background:var(--surface,#fff);color:var(--fg,#111);width:100%}
+.lgf input:focus{outline:2px solid #00843D;border-color:#00843D}
+.lgpw{position:relative;display:block}.lgpw button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:1rem}
+.lgr{display:flex;gap:8px;align-items:center;font-size:.86rem}
+.lgerr{color:#B42318;font-weight:700;font-size:.86rem;min-height:1.2em}
+.lgl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.84rem;font-weight:700}
+body.lg-on{overflow:hidden}
+</style>
+<script>
+(function () {
+  /* Front-end sign-in gate for the factory dashboard. Production: replace check() with a call to the platform's auth API (server-side sessions). */
+  var DEMO = { u: "efg-demo", h: "78b675d862afb0252671953a0966caace9f55df6c45a78a217b661efe6037d00", n: "الإمارات للزجاج المسطح" };
+  var g = document.getElementById("lgate"), K = "mig-auth";
+  function authed() { try { return sessionStorage.getItem(K) || localStorage.getItem(K); } catch (x) { return null; } }
+  if (authed()) { g.remove(); return; }
+  document.body.classList.add("lg-on");
+  function sha(t) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
+  document.getElementById("lgEye").onclick = function () { var p = document.getElementById("lgP"); p.type = p.type === "password" ? "text" : "password"; };
+  document.getElementById("lgF").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var u = document.getElementById("lgU").value.trim().toLowerCase(), p = document.getElementById("lgP").value, er = document.getElementById("lgE");
+    if (!u || !p) { er.textContent = "أدخل اسم المستخدم وكلمة المرور."; return; }
+    if (!(window.crypto && crypto.subtle)) { er.textContent = "المتصفح لا يدعم تسجيل الدخول الآمن."; return; }
+    sha(p).then(function (h) {
+      var A = []; try { A = JSON.parse(localStorage.getItem("mig-accts") || "[]"); } catch (x) {}
+      A.push(DEMO);
+      var ok = A.filter(function (a) { return String(a.u).toLowerCase() === u && a.h === h; })[0];
+      if (!ok) { er.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة."; document.getElementById("lgP").select(); return; }
+      try { (document.getElementById("lgR").checked ? localStorage : sessionStorage).setItem(K, ok.u); } catch (x) {}
+      document.body.classList.remove("lg-on"); g.remove();
+    });
+  });
+  setTimeout(function () { document.getElementById("lgU").focus(); }, 50);
+})();
+</script>
+
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-logout]");if(!a)return;e.preventDefault();try{["mig-plan","mig-cart","mig-reg1","mig-gate","mig-auth"].forEach(function(k){localStorage.removeItem(k);sessionStorage.removeItem(k);});sessionStorage.setItem("mig-bye","1");}catch(x){}location.href="home.html";});})();</script>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var tt; function toast(m) { var t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 2600); }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-toast]"); if (b) toast(b.getAttribute("data-toast")); });
+  var TODAY = new Date("2026-11-16T12:00:00");
+  function days(d) { return Math.ceil((new Date(d + "T23:59:00") - TODAY) / 864e5); }
+  function dAr(d) { return new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "short" }).format(new Date(d + "T12:00:00")); }
+  function dl(d) { var n = days(d); return '<span class="chip ' + (n <= 10 ? "chip-red" : n <= 18 ? "chip-amber" : "chip-green") + '">' + dAr(d) + ' · ' + n + ' يوم</span>'; }
+  var MK = { local: "المحلي", gulf: "الخليجي", africa: "الأفريقي", asia: "الآسيوي", europe: "الأوروبي" };
+
+  /* Sample data – replace with platform data */
+  var T = [
+    ["GT-2026-4417", "توريد زجاج آمن مقسّى لمبانٍ صحية", "جهة حكومية – قطاع الصحة – أبوظبي", "gov", "local", "2026-12-08", "4.2 مليون", 92],
+    ["GT-2026-4390", "زجاج واجهات لمجمّع مدارس", "جهة حكومية – قطاع التعليم – دبي", "gov", "local", "2026-12-15", "6.8 مليون", 88],
+    ["GT-2026-4352", "نوافذ زجاج مزدوج لمشروع إسكان مواطنين", "جهة حكومية – قطاع الإسكان – الشارقة", "gov", "local", "2026-12-20", "9.1 مليون", 84],
+    ["GT-2026-4318", "زجاج مسطح 6 مم لمبانٍ إدارية", "دائرة بلدية – رأس الخيمة", "gov", "local", "2026-11-27", "1.6 مليون", 95],
+    ["GT-2026-4302", "توريد زجاج لمحطات قطار", "جهة حكومية – قطاع النقل – مسقط", "gov", "gulf", "2026-12-28", "3.3 مليون", 71],
+    ["RFQ-88210", "زجاج شفاف 8 مم – 4,000 م² لبرج مكتبي", "مقاول عام – دبي", "pvt", "local", "2026-11-30", "720 ألف", 97],
+    ["RFQ-88197", "زجاج 4 مم لمصنع أثاث", "مصنع أثاث – عجمان", "pvt", "local", "2026-11-26", "180 ألف", 90],
+    ["RFQ-88174", "زجاج مسطح 5 مم – 20 حاوية", "مستورد مواد بناء – نيروبي", "pvt", "africa", "2026-12-02", "1.4 مليون", 86],
+    ["RFQ-88160", "زجاج واجهات 10 مم لفندق", "مطوّر عقاري – الدوحة", "pvt", "gulf", "2026-12-06", "2.2 مليون", 89],
+    ["RFQ-88142", "ألواح زجاج 3 مم لمصنع مرايا", "مصنع مرايا – القاهرة", "pvt", "africa", "2026-12-10", "460 ألف", 80],
+    ["RFQ-88101", "زجاج شفاف 12 مم لواجهات", "مطوّر عقاري – ميلانو", "pvt", "europe", "2026-12-18", "950 ألف", 74]
+  ];
+  /* Real UAE projects and awards from published sources (research: projects.json / awards.json) — [name, owner, emirate, value (AED m), stage, expected completion, source] */
+  var PR = [["مبنى المسافرين الجديد في مطار آل مكتوم الدولي", "حكومة دبي", "DXB", 128000, "التنفيذ", "", ""], ["الخط الأزرق لمترو دبي", "هيئة الطرق والمواصلات", "DXB", 20500, "التنفيذ", "2029-09", ""], ["مشروع نوايف الشرقية ونوايف الغربية – جزيرة الحديريات", "مدن القابضة", "AUH", 5000, "الترسية", "", ""], ["مدار مول – الجادة", "أرادَ", "SHJ", 2180, "التنفيذ", "2028-12", ""], ["مشروع ديزاين كوارتر", "مِراس", "DXB", 2000, "الترسية", "", ""], ["مشروع أستيرا من أستون مارتن", "دار جلوبال", "RAK", 900, "الترسية", "2028", ""], ["مجمع فندق روف الجادة", "أرادَ", "SHJ", 397, "التنفيذ", "2027-12", ""]];
+  var AW = [["AUH", "عقد البناء الرئيسي لمشروع ميسان في جزيرة الريم", "مجموعة تروجان للإنشاءات", "مدن القابضة", 1000, "2025-12-12", "https://www.wam.ae/en/article/bn5rrg7-modon-awards-aed1-billion-construction-contract"], ["SHJ", "عقد بناء مدار مول في الجادة", "يونيك", "أرادَ", 2180, "2025-09", "https://www.arada.com/en/latest-news/arada-awards-aed2-18bn-contract-to-unec-to-build-madar-mall-at-aljada-a-new-family-entertainment-destination-for-the-uae/"], ["SHJ", "عقد إنشاء مجمع فندق روف الجادة", "شركة المباني الحديثة للمقاولات", "أرادَ", 397, "2025-10", "https://www.wam.ae/en/article/bm8fi2f-arada-awards-aed397-million-contract-for-rove"], ["DXB", "عقد تطوير مشروع ديزاين كوارتر", "شركة الإنشاءات العربية", "مِراس", 2000, "2025-03-12", "https://enterpriseam.com/uae/2025/03/12/arabian-construction-secures-aed-2-bn-contract-for-design-quarter-development-from-meraas/"], ["RAK", "عقد أعمال الطرق والخدمات في شمال رأس الخيمة – الحزمة C1", "كومبايند جروب للمقاولات (Combined Group)", "دائرة الخدمات العامة – حكومة رأس الخيمة", 479.85, "2025-07", "https://megaproject.com/news/oilandgas/combined-group-signs-130-6-million-road-works-contract-in-ras-al-khaimah-uae"], ["DXB", "عقد أعمال مشروع تطوير شارع القدرة", "وايد آدمز", "هيئة الطرق والمواصلات", 798, "2025-02", "https://guest.meed.com/local-firm-wins-217m-al-qudra-road-works-contract"]];
+  function aed(m) { return m >= 1000 ? (Math.round(m / 100) / 10).toLocaleString("en-US") + " مليار" : m.toLocaleString("en-US") + " مليون"; }
+  function dYM(d) { if (!d) return "—"; if (d.length === 10) return dAr(d); var p = d.split("-"); return p.length === 2 ? new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { month: "long", year: "numeric" }).format(new Date(+p[0], +p[1] - 1, 15)) : '<span class="num">' + d + '</span>'; }
+  /* Service directory: real UAE entities with factual public descriptions (no ratings; the platform does not provide or mediate financing or insurance) */
+  var DIR = [["contractor", "مجموعة تروجان للإنشاءات", "أبوظبي", 0, "المقاول الرئيسي لمشروع ميسان في جزيرة الريم (مدن القابضة)"], ["contractor", "شركة الإنشاءات العربية", "دبي", 0, "عقد تطوير مشروع ديزاين كوارتر (مِراس)"], ["contractor", "شركة المباني الحديثة للمقاولات", "الشارقة", 0, "عقد إنشاء مجمع فندق روف الجادة (أرادَ)"], ["consultant", "وزارة الصناعة والتكنولوجيا المتقدمة", "أبوظبي", 0, "البرنامج الوطني للقيمة المحلية المضافة (ICV) وعلامة «صنع في الإمارات» وتقييم المطابقة"], ["consultant", "مجلس أبوظبي للجودة والمطابقة", "أبوظبي", 0, "شهادات المطابقة والجودة للمنتجات"], ["shipping", "مجموعة موانئ أبوظبي", "أبوظبي", 0, "موانئ ومناطق اقتصادية (كيزاد) وخدمات لوجستية وبحرية"], ["shipping", "موانئ دبي العالمية", "دبي", 0, "ميناء جبل علي والمنطقة الحرة لجبل علي (جافزا)"], ["insurance", "الاتحاد لائتمان الصادرات", "أبوظبي", 0, "تأمين ائتمان الصادرات والتجارة للمصدّرين الإماراتيين"], ["bank", "مصرف الإمارات للتنمية", "أبوظبي", 0, "برامج تمويل القطاع الصناعي والمنشآت الصغيرة والمتوسطة (للاطلاع؛ المنصة لا تقدّم التمويل ولا تتوسط فيه)"]];
+  var DT = { contractor: "مقاولون", consultant: "جودة ومطابقة", shipping: "موانئ وشحن", insurance: "تأمين الصادرات", bank: "تمويل" };
+  var MKD = [["local", 486, [["مواد البناء", 92], ["الغذائية", 81], ["البلاستيك", 64], ["الكهربائية", 52], ["الزجاج", 41]]], ["gulf", 312, [["الغذائية", 88], ["مواد البناء", 70], ["الزجاج", 49], ["التغليف", 47], ["الأدوية", 33]]], ["africa", 158, [["مواد البناء", 74], ["البلاستيك", 61], ["الغذائية", 58], ["الزجاج", 36], ["الأدوية", 29]]], ["asia", 121, [["البتروكيماويات", 95], ["الألمنيوم", 66], ["الأسمدة", 52], ["البلاستيك", 40], ["الزجاج", 18]]], ["europe", 68, [["الألمنيوم", 80], ["البتروكيماويات", 57], ["الأغذية", 30], ["الزجاج", 21], ["التجميل", 15]]]];
+  var MAXO = 486;
+  var S = { tab: "overview", mk: "", reg: MIGREG.take(), dir: "", market: "gulf", sent: false };
+  function TR(t) { return t[4] === "local" ? (MIGREG.of(t[2]) || MIGREG.seller(t[1], t[2])) : ""; }
+
+  function row(t) {
+    return '<tr><td class="num">' + t[0] + '</td><td><b>' + t[1] + '</b><span class="sub">القيمة التقديرية ' + t[6] + ' درهم</span></td><td>' + t[2] + '</td><td>' + MK[t[4]] + (TR(t) ? '<a class="sub" href="region.html#' + TR(t) + '">📍 ' + MIGREG.name(TR(t)) + '</a>' : '') + '</td><td>' + dl(t[5]) + '</td><td><span class="chip chip-green num">' + t[7] + '%</span></td><td><button class="btn btn-sm btn-green" data-toast="يفتح كراسة الطلب ونموذج التقديم">قدّم عرضك</button></td></tr>';
+  }
+  function head(eb, h, p, extra) { return '<div class="ph"><div><span class="chip chip-gold">' + eb + '</span><h1>' + h + '</h1><p>' + p + '</p></div>' + (extra || "") + '</div>'; }
+  function mkSel() { return '<div class="tools"><select id="mkSel" aria-label="السوق"><option value="">كل الأسواق</option>' + Object.keys(MK).map(function (k) { return '<option value="' + k + '"' + (S.mk === k ? " selected" : "") + '>السوق ' + MK[k] + '</option>'; }).join("") + '</select><select id="regSel" aria-label="الإمارة">' + MIGREG.opts(S.reg, "كل الإمارات") + '</select><button class="btn btn-sm btn-line" data-toast="ستصلك الطلبات الجديدة في قطاعك على البريد والواتساب">🔔 تنبيهات قطاعي</button></div>'; }
+  function list(kind) {
+    var l = T.filter(function (t) { return t[3] === kind && (!S.mk || t[4] === S.mk) && (!S.reg || TR(t) === S.reg); }).sort(function (a, b) { return b[7] - a[7]; });
+    return '<div class="tw"><table><thead><tr><th>الرقم</th><th>الطلب</th><th>الجهة</th><th>السوق / الإمارة</th><th>الإغلاق</th><th>التطابق</th><th></th></tr></thead><tbody>' + (l.length ? l.map(row).join("") : '<tr><td colspan="7" class="empty">لا توجد طلبات ' + (S.reg ? 'في إمارة ' + MIGREG.name(S.reg) : 'في هذا السوق') + ' حالياً.</td></tr>') + '</tbody></table></div>';
+  }
+  var V = {
+    overview: function () {
+      var top = T.slice().sort(function (a, b) { return b[7] - a[7]; }).slice(0, 4);
+      return head("لوحة المصنع", "أهلاً، الإمارات للزجاج المسطح", "لديك " + T.length + " فرصة مفتوحة تطابق منتجاتك في 5 أسواق.", '<a class="btn btn-line" href="factory.html">صفحة مصنعي العامة</a> <a class="btn btn-line" href="home.html" data-logout style="color:#B42318;border-color:#F3C9C9">🚪 خروج</a>') +
+        '<div class="kpis"><div class="kpi"><span>زيارات صفحة المصنع</span><b class="num">3,284</b><small>▲ 22% عن الشهر الماضي</small></div><div class="kpi"><span>طلبات أسعار واردة لك</span><b class="num">14</b><small>3 بانتظار ردّك</small></div><div class="kpi"><span>فرص مطابقة مفتوحة</span><b class="num">' + T.length + '</b><small>أقربها يغلق بعد ' + Math.min.apply(null, T.map(function (t) { return days(t[5]); })) + ' أيام</small></div><div class="kpi"><span>عروض مقدَّمة هذا الشهر</span><b class="num">6</b><small>فزت بـ 1</small></div></div>' +
+        '<div class="two"><div class="card"><h2>أعلى الفرص تطابقاً</h2>' + top.map(function (t) { return '<div class="opp"><span class="m num">' + t[7] + '%<small>تطابق</small></span><div><b>' + t[1] + '</b><span class="sub">' + t[2] + ' · السوق ' + MK[t[4]] + '</span></div>' + dl(t[5]) + '</div>'; }).join("") + '<div class="tools"><button class="btn btn-green" data-go="tenders">المناقصات الحكومية</button><button class="btn btn-line" data-go="rfq">طلبات الأسعار</button></div></div>' +
+        '<div class="card"><h2>اكتمال ملف المصنع</h2><div class="tools" style="justify-content:space-between"><b class="num">64%</b><span class="sub">الملف المكتمل يظهر أولاً في البحث</span></div><div class="bar"><b style="width:64%"></b></div><ul class="todo"><li class="done"><span class="ck">✓</span>الشعار وبيانات التواصل</li><li class="done"><span class="ck">✓</span>النبذة والرؤية والقيم</li><li class="done"><span class="ck">✓</span>القطاع والقطاع الفرعي</li><li><span class="ck"></span>صور المصنع (0 من 5)</li><li><span class="ck"></span>فيديو جولة المصنع</li><li><span class="ck"></span>الشهادات والاعتمادات</li><li><span class="ck"></span>أسواق التصدير</li></ul><button class="btn btn-gold" data-go="profile">أكمل الملف</button></div></div>';
+    },
+    tenders: function () { return head("مشتريات حكومية", "المناقصات وطلبات التوريد الحكومية", "مرتبة حسب نسبة تطابقها مع منتجاتك.", mkSel()) + list("gov"); },
+    rfq: function () { return head("القطاع الخاص", "طلبات عروض الأسعار", "طلبات شراء من مقاولين ومطوّرين ومصانع وتجار داخل الدولة وخارجها.", mkSel()) + list("pvt"); },
+    projects: function () {
+      return head("ذكاء السوق", "المشاريع الحكومية والخاصة الكبرى", "مشاريع معلنة في الإمارات تحتاج الزجاج ومواد الواجهات: اعرف أين سيكون الطلب على منتجاتك قبل طرح العقود.") +
+        '<div class="tw"><table><thead><tr><th>المشروع</th><th>المالك</th><th>الإمارة</th><th>القيمة (درهم)</th><th>المرحلة</th><th>الإنجاز المتوقع</th><th></th></tr></thead><tbody>' + PR.map(function (p) { return '<tr><td><b>' + p[0] + '</b></td><td>' + p[1] + '</td><td><a href="region.html#' + p[2] + '">' + MIGREG.name(p[2]) + '</a></td><td class="num">' + aed(p[3]) + '</td><td><span class="chip ' + (/طرح|الترسية/.test(p[4]) ? "chip-gold" : "chip-green") + '">' + p[4] + '</span></td><td style="min-width:110px">' + dYM(p[5]) + '</td><td><button class="btn btn-sm btn-line" data-toast="ستصلك فرص هذا المشروع فور الإعلان عنها">متابعة</button></td></tr>'; }).join("") + '</tbody></table></div><span class="note">مشاريع حقيقية من مصادر منشورة (الجهات المالكة ووسائل الإعلام الرسمية)؛ القيم كما أُعلنت.</span>';
+    },
+    awards: function () {
+      return head("نتائج الترسية", "من فاز بالعقود", "ترسيات معلنة في الإمارات: الفائز والجهة المرسية والقيمة، لتعرف من يبني ومن يشتري المواد.") +
+        '<div class="tw"><table><thead><tr><th>الإمارة</th><th>العقد</th><th>الفائز</th><th>الجهة المرسية</th><th>قيمة الترسية (درهم)</th><th>التاريخ</th><th>المصدر</th></tr></thead><tbody>' + AW.map(function (a) { var me = a[2].indexOf("الإمارات للزجاج المسطح") > -1; return '<tr><td>' + MIGREG.name(a[0]) + '</td><td><b>' + a[1] + '</b></td><td>' + (me ? '<span class="chip chip-green">مصنعك ✓</span> ' : "") + a[2] + '</td><td>' + a[3] + '</td><td class="num">' + aed(a[4]) + '</td><td>' + dYM(a[5]) + '</td><td>' + (a[6] ? '<a href="' + a[6] + '" target="_blank" rel="noopener">المصدر ↗</a>' : '<span class="sub">مصدر منشور</span>') + '</td></tr>'; }).join("") + '</tbody></table></div>';
+    },
+    markets: function () {
+      var m = MKD.filter(function (x) { return x[0] === S.market; })[0];
+      return head("الأسواق", "وسّع إنتاجك لخمسة أسواق", "عدد الطلبات المفتوحة في كل سوق، والقطاعات الأكثر طلباً فيه.") +
+        '<div class="mks">' + MKD.map(function (x) { return '<button class="mk' + (x[0] === S.market ? " on" : "") + '" data-mk="' + x[0] + '"><b>السوق ' + MK[x[0]] + '</b><span class="n num">' + x[1] + '</span><small>طلب مفتوح</small><div class="bar"><b style="width:' + (x[1] / MAXO * 100) + '%"></b></div></button>'; }).join("") + '</div>' +
+        '<div class="two"><div class="card"><h2>أكثر القطاعات طلباً في السوق ' + MK[m[0]] + '</h2>' + m[2].map(function (r) { return '<div class="hb"><span>' + r[0] + '</span><span class="t"><b style="width:' + (r[1] / m[2][0][1] * 100) + '%"></b></span><span class="num">' + r[1] + '</span></div>'; }).join("") + '</div>' +
+        '<div class="card"><h2>متطلبات دخول هذا السوق</h2><ul class="todo"><li class="done"><span class="ck">✓</span>ملف مصنع موثّق</li><li><span class="ck"></span>شهادة منشأ</li><li><span class="ck"></span>شريك شحن لهذا السوق</li><li><span class="ck"></span>تأمين ائتمان المشتري</li></ul><div class="tools"><button class="btn btn-green" data-go="rfq" data-mkf="' + m[0] + '">طلبات هذا السوق</button><button class="btn btn-line" data-go="directory" data-dir="shipping">شركات الشحن</button></div></div></div>';
+    },
+    directory: function () {
+      var l = DIR.filter(function (d) { return !S.dir || d[0] === S.dir; });
+      return head("الدليل", "مقاولون واستشاريون وشحن وتأمين وتمويل", "من يشتري منتجك، ومن يوصله، وأين تجد خدمات المطابقة وتأمين الصادرات والتمويل الصناعي.") +
+        '<div class="seg" id="dirSeg"><button data-k=""' + (!S.dir ? ' class="on"' : "") + '>الكل</button>' + Object.keys(DT).map(function (k) { return '<button data-k="' + k + '"' + (S.dir === k ? ' class="on"' : "") + '>' + DT[k] + '</button>'; }).join("") + '</div>' +
+        '<div class="grid3">' + l.map(function (d) { return '<article class="dir"><div class="top"><span class="av">' + d[1].replace(/^(شركة|مؤسسة|مجموعة|مجلس|وزارة|مصرف|موانئ|دار|بيت|برنامج)\s+/, "").charAt(0) + '</span><div><b style="display:block;line-height:1.4">' + d[1] + '</b><span class="sub">' + d[2] + '</span></div></div><p class="sub">' + d[4] + '</p><div class="tools" style="justify-content:space-between"><span class="chip chip-gray">' + DT[d[0]] + '</span>' + (d[3] ? '<span class="stars">★ <span class="num">' + d[3] + '</span></span>' : '<span class="sub">جهة إماراتية</span>') + '</div><button class="btn btn-sm btn-line" data-toast="بيانات التواصل الرسمية تظهر في دليل الجهات (مثال)">تواصل</button></article>'; }).join("") + '</div>';
+    },
+    consult: function () {
+      if (S.sent) return head("الاستشارات", "تم استلام طلبك", "") + '<div class="okbox">تم تسجيل طلب الاستشارة (مثال). يتواصل معك مستشار متخصص خلال يومي عمل.</div><button class="btn btn-line" data-again style="align-self:flex-start">طلب استشارة أخرى</button>';
+      var c = [["admin", "إدارية", "الهيكل التنظيمي، الحوكمة، الموارد البشرية، أنظمة ERP"], ["finance", "مالية", "دراسات الجدوى، التسعير، خفض التكاليف، إعداد ملفات التمويل"], ["marketing", "تسويقية", "دخول أسواق جديدة، التصدير، الهوية، المعارض"], ["production", "إنتاجية", "رفع الطاقة الإنتاجية، الجودة، الأتمتة، القيمة الوطنية المضافة (ICV)"]];
+      return head("الاستشارات", "اطلب استشارة لزيادة إنتاجك", "مستشارون معتمدون على المنصة في أربعة مجالات.") +
+        '<form class="card" id="cForm" novalidate><div class="ctypes">' + c.map(function (x, i) { return '<label class="ct"><input type="radio" name="ct" id="ct-' + x[0] + '" value="' + x[0] + '"' + (i === 2 ? " checked" : "") + '><span><b>' + x[1] + '</b><small>' + x[2] + '</small></span></label>'; }).join("") + '</div>' +
+        '<div class="fg"><label class="f">اسم المسؤول<input id="c-n" value="مدير المبيعات"></label><label class="f">الجوال<input id="c-p" dir="ltr" value="+971 5X XXX XXXX"></label><label class="f">طريقة الاستشارة<select id="c-m"><option>زيارة للمصنع</option><option>اجتماع عن بُعد</option><option>تقرير مكتوب</option></select></label><label class="f">الموعد<select id="c-w"><option>خلال أسبوع</option><option>خلال شهر</option></select></label><label class="f full">وصف التحدي<textarea id="c-d">نرغب في دخول السوق الأفريقي بالزجاج المسطح: من أهم المستوردين؟ وما التسعير المناسب؟ وكيف يتم الشحن؟</textarea></label></div><button class="btn btn-green" type="submit" style="align-self:flex-start">إرسال الطلب</button></form>';
+    },
+    profile: function () {
+      return head("مصنعي", "تعديل ملف المصنع", "كل ما هنا يظهر في صفحة المصنع العامة.", '<a class="btn btn-line" href="factory.html">معاينة الصفحة</a>') +
+        '<form class="card" id="pForm" novalidate><h2>الصور والفيديو</h2><div class="okbox" style="background:var(--sunken);color:var(--muted);text-align:center;border:2px dashed var(--line)">اسحب صور المصنع هنا أو اضغط للرفع · أول 5 صور تظهر في السلايدر</div><label class="f">رابط فيديو جولة المصنع (يوتيوب)<input id="p-v" dir="ltr" placeholder="https://youtube.com/..."></label>' +
+        '<h2>الأرقام</h2><div class="fg"><label class="f">الطاقة الإنتاجية<input id="p-c" value="600 طن/يوم"></label><label class="f">سنة التأسيس<input id="p-y" placeholder="مثال: 2009"></label><label class="f">عدد الموظفين<input id="p-e" placeholder="مثال: 450"></label><label class="f">السماكات<input id="p-t" value="3 – 12 مم"></label></div>' +
+        '<h2>أسواق التصدير</h2><div class="tools">' + Object.keys(MK).map(function (k, i) { return '<label class="chip chip-gray" style="padding:6px 12px;cursor:pointer"><input type="checkbox" id="pm-' + k + '"' + (i < 2 ? " checked" : "") + '> السوق ' + MK[k] + '</label>'; }).join("") + '</div>' +
+        '<h2>السوشيال ميديا</h2><div class="fg"><label class="f">إكس<input id="p-x" dir="ltr" value="x.com/..."></label><label class="f">لينكدإن<input id="p-l" dir="ltr" value="linkedin.com/company/..."></label><label class="f">إنستغرام<input id="p-i" dir="ltr" placeholder="instagram.com/..."></label><label class="f">يوتيوب<input id="p-yt" dir="ltr" placeholder="youtube.com/@..."></label></div><button class="btn btn-green" type="submit" style="align-self:flex-start">حفظ التعديلات</button></form>';
+    },
+    products: function () {
+      var P = [["زجاج مسطح شفاف 3 مم", "عادي", "منشور", 312], ["زجاج مسطح شفاف 4 مم", "عادي", "منشور", 280], ["زجاج مسطح شفاف 5 مم", "عادي", "منشور", 244], ["زجاج مسطح شفاف 6 مم", "واجهات", "منشور", 901], ["زجاج مسطح شفاف 8 مم", "واجهات", "منشور", 455], ["زجاج مسطح شفاف 10 مم", "واجهات", "منشور", 620], ["زجاج مسطح شفاف 12 مم", "واجهات", "بانتظار المراجعة", 0]], lim = window.MIGPLAN ? ({ visitor: 0, profile: 0, basic: 30, premium: 80, partner: 200, strategic: 9999 })[MIGPLAN.key || "partner"] || 200 : 200;
+      return head("مصنعي", "منتجاتي", "إدارة منتجات المصنع في السوق الإلكتروني.", '<button class="btn btn-green" data-toast="نموذج إضافة منتج: الاسم، الصور، المواصفات، السعر، الحد الأدنى للطلب، الأسواق (مثال)">+ إضافة منتج</button>') +
+        '<div class="kpis"><div class="kpi"><span>المنتجات المنشورة</span><b class="num">6</b><small>من حد باقتك: ' + (lim >= 9999 ? "غير محدود" : lim) + '</small></div><div class="kpi"><span>مشاهدات المنتجات (30 يوماً)</span><b class="num">2,812</b><small>+22%</small></div><div class="kpi"><span>طلبات سعر على المنتجات</span><b class="num">18</b><small>هذا الشهر</small></div><div class="kpi"><span>بانتظار المراجعة</span><b class="num">1</b><small>منتج</small></div></div>' +
+        '<div class="tw"><table><thead><tr><th>المنتج</th><th>التصنيف</th><th>الحالة</th><th>المشاهدات</th><th></th></tr></thead><tbody>' + P.map(function (x) { return '<tr><td><b>' + x[0] + '</b></td><td>' + x[1] + '</td><td>' + (x[2] === "منشور" ? '<span class="chip chip-green">منشور</span>' : '<span class="chip chip-gold">' + x[2] + '</span>') + '</td><td class="num">' + x[3] + '</td><td><button class="btn btn-sm btn-line" data-toast="تعديل المنتج (مثال)">تعديل</button> <button class="btn btn-sm btn-line" data-toast="تم تمييز المنتج في السوق (حسب الباقة)">تمييز</button></td></tr>'; }).join("") + '</tbody></table></div>';
+    },
+    orders: function () {
+      var O = [["PO-26-3301", "مقاول واجهات – دبي", "زجاج 6 مم – 1,200 م²", "86,400", "قيد التجهيز"], ["PO-26-3288", "مقاول عام – أبوظبي", "زجاج 10 مم – 800 م²", "92,000", "تم الشحن"], ["PO-26-3270", "مصنع أثاث – عجمان", "زجاج 4 مم – 300 م²", "14,100", "تم التسليم"]];
+      return head("مصنعي", "أوامر التوريد", "أوامر الشراء المؤكدة من المشترين عبر المنصة.") +
+        '<div class="tw"><table><thead><tr><th>أمر الشراء</th><th>المشتري</th><th>البند</th><th>القيمة (درهم)</th><th>الحالة</th><th></th></tr></thead><tbody>' + O.map(function (x) { return '<tr><td class="num">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + x[2] + '</td><td class="num">' + x[3] + '</td><td><span class="chip ' + (x[4] === "تم التسليم" ? "chip-green" : "chip-gold") + '">' + x[4] + '</span></td><td><a class="btn btn-sm btn-line" href="track.html">تتبع</a></td></tr>'; }).join("") + '</tbody></table></div>';
+    },
+    stats: function () {
+      var D = [120, 180, 150, 210, 260, 240, 300, 280, 350, 330, 410, 460], mx = 460;
+      return head("مصنعي", "الإحصاءات", "أداء صفحة المصنع ومنتجاته خلال آخر 12 أسبوعاً.") +
+        '<div class="kpis"><div class="kpi"><span>زيارات صفحة المصنع</span><b class="num">3,290</b><small>+31%</small></div><div class="kpi"><span>نقرات واتساب واتصال</span><b class="num">146</b><small>+12%</small></div><div class="kpi"><span>طلبات أسعار</span><b class="num">18</b><small>معدل تحويل 0.5%</small></div><div class="kpi"><span>ظهور في نتائج البحث</span><b class="num">12,800</b><small>من Google</small></div></div>' +
+        '<div class="card"><h2>الزيارات الأسبوعية</h2><div style="display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:150px">' + D.map(function (v, i) { return '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%"><small class="num" style="font-size:.66rem">' + v + '</small><i style="display:block;width:100%;height:' + (v / mx * 110) + 'px;border-radius:6px 6px 0 0;background:linear-gradient(0deg,#00843D,#2FA968)"></i><small style="font-size:.64rem;color:var(--muted)">أ' + (i + 1) + '</small></div>'; }).join("") + '</div></div>' +
+        '<div class="card"><h2>من أين يأتي الزوار؟</h2>' + [["أبوظبي", 32], ["دبي", 26], ["الشارقة والإمارات الشمالية", 14], ["سلطنة عُمان", 9], ["الكويت", 7], ["أخرى", 12]].map(function (r) { return '<div style="display:grid;grid-template-columns:minmax(0,150px) 1fr 40px;gap:8px;align-items:center;font-size:.84rem"><span>' + r[0] + '</span><span style="height:8px;background:var(--sunken);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:' + r[1] * 2.5 + '%;background:var(--green)"></i></span><b class="num">' + r[1] + '%</b></div>'; }).join("") + '</div><span class="note">أرقام توضيحية؛ تُحسب من Google Analytics في الموقع الفعلي.</span>';
+    },
+    seo: function () {
+      var t = "الإمارات للزجاج المسطح – زجاج طافٍ إماراتي | صنع في الإمارات", d = "مصنع للزجاج الطافي في مدينة أبوظبي الصناعية (آيكاد) بطاقة 600 طن يومياً. زجاج مسطح شفاف وعاكس ومنخفض الانبعاث للمباني والسيارات.";
+      return head("مصنعي", "SEO صفحة مصنعي", "حسّن ظهور صفحة مصنعك ومنتجاتك في Google.") +
+        '<div class="two"><form class="card" id="seoF" onsubmit="event.preventDefault();toast(\'تم الحفظ (مثال)\')"><h2>بيانات البحث</h2><label class="f">عنوان الصفحة في Google<input id="st" value="' + t + '"></label><small class="muted" id="stc"></small><label class="f">الوصف<textarea id="sd" rows="3">' + d + '</textarea></label><small class="muted" id="sdc"></small><label class="f">الكلمات المفتاحية<input value="زجاج مسطح, زجاج واجهات, مصنع زجاج الإمارات, Float glass"></label><label class="f">رابط الصفحة<input dir="ltr" value="madeinuaegate.ae/factories/emirates-float-glass/"></label><button class="btn btn-green" style="align-self:flex-start">حفظ</button></form>' +
+        '<div class="card"><h2>معاينة في Google</h2><div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;color:#202124;font-family:Arial,sans-serif"><div style="color:#188038;font-size:.8rem" dir="ltr">madeinuaegate.ae › factories › emirates-float-glass</div><div id="pt" style="color:#1a0dab;font-size:1.1rem;margin:2px 0"></div><div id="pd" style="color:#4d5156;font-size:.86rem"></div></div><h2 style="margin-top:12px">قائمة التحقق</h2><ul class="todo"><li class="done"><span class="ck">✓</span>شعار وصور بنص بديل</li><li class="done"><span class="ck">✓</span>وصف المنتجات (7 منتجات)</li><li><span class="ck"></span>أضف شهادة ISO وملف PDF للكتالوج</li><li><span class="ck"></span>أضف فيديو تعريفي قصير</li><li class="done"><span class="ck">✓</span>بيانات منظمة Manufacturer + Product</li></ul></div></div>';
+    },
+    billing: function () {
+      var p = window.MIGPLAN && MIGPLAN.key ? MIGPLAN.key : "partner", N = { profile: ["تسجيل بيانات فقط", 4000], basic: ["الأساسية", 10000], premium: ["المميزة", 25000], partner: ["الشريك الأساسي", 50000], strategic: ["الشريك الاستراتيجي", 100000], visitor: ["الشريك الأساسي", 50000] }[p] || ["الشريك الأساسي", 50000];
+      return head("الحساب", "اشتراكي وفواتيري", "", '<a class="btn btn-gold" href="register.html#plans">ترقية الباقة</a>') +
+        '<div class="kpis"><div class="kpi"><span>باقتك الحالية</span><b style="font-size:1.2rem">' + N[0] + '</b><small>سنوية</small></div><div class="kpi"><span>الرسوم</span><b class="num">' + N[1].toLocaleString("en-US") + '</b><small>درهم + 5% ضريبة القيمة المضافة</small></div><div class="kpi"><span>بداية الاشتراك</span><b class="num" style="font-size:1.1rem">2026-03-01</b><small>تلقائي</small></div><div class="kpi"><span>ينتهي في</span><b class="num" style="font-size:1.1rem">2027-02-28</b><small>تذكير قبل 30 يوماً</small></div></div>' +
+        '<div class="tw"><table><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>البيان</th><th>المبلغ شامل الضريبة</th><th>الحالة</th><th></th></tr></thead><tbody><tr><td class="num">INV-2026-10231</td><td class="num">2026-03-01</td><td>اشتراك ' + N[0] + ' – سنة</td><td class="num">' + (N[1] * 1.05).toLocaleString("en-US") + ' د.إ</td><td><span class="chip chip-green">مدفوعة إلكترونياً</span><span class="sub">بطاقة · Apple Pay · Google Pay</span></td><td><button class="btn btn-sm btn-line" data-toast="تنزيل الفاتورة الضريبية PDF (مثال)">⬇ PDF</button></td></tr></tbody></table></div><span class="note">الدفع إلكتروني فقط عبر بوابة الدفع. الفاتورة الضريبية تصدر باسم المشغّل «مجمع للتعامل الإلكتروني ايتندر جيت» – رقم التسجيل الضريبي (TRN) <span class="num">104120863600003</span>.</span>';
+    },
+    team: function () {
+      return head("الحساب", "المستخدمون والإشعارات", "") +
+        '<div class="tw"><table><thead><tr><th>المستخدم</th><th>الدور</th><th>البريد</th></tr></thead><tbody><tr><td><b>مدير الحساب</b></td><td>مالك الحساب</td><td dir="ltr">admin@factory.example</td></tr><tr><td><b>مسؤول المبيعات</b></td><td>طلبات الأسعار والعروض</td><td dir="ltr">sales@factory.example</td></tr><tr><td><b>مسؤول التسويق</b></td><td>المنتجات والصفحة</td><td dir="ltr">marketing@factory.example</td></tr></tbody></table></div>' +
+        '<div class="card"><h2>الإشعارات</h2><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> مناقصات قطاعي الجديدة</label> <label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> طلبات أسعار واردة</label> <label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> ترسيات في قطاعي</label> <label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox"> تقرير أسبوعي بالبريد</label><div class="tools"><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> البريد</label><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> واتساب</label><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox"> رسائل SMS</label></div></div>';
+    },
+    myrfq: function () {
+      var r = [["RFQ-IN-1042", "مقاول واجهات – دبي", "زجاج شفاف 6 مم – 1,200 م²", "دبي", "جديد"], ["RFQ-IN-1039", "مقاول عام – أبوظبي", "زجاج 10 مم – 800 م²", "أبوظبي", "جديد"], ["RFQ-IN-1031", "مصنع أثاث – الشارقة", "زجاج 4 مم – 3,000 م²", "الشارقة", "جديد"], ["RFQ-IN-1020", "مطوّر عقاري – الكويت", "زجاج 8 مم – 5,000 م²", "الكويت", "تم الرد"]];
+      return head("مصنعي", "طلبات أسعار واردة لك", "طلبات أرسلها مشترون من صفحة مصنعك مباشرة.") +
+        '<div class="tw"><table><thead><tr><th>الرقم</th><th>المشتري</th><th>الطلب</th><th>التسليم</th><th>الحالة</th><th></th></tr></thead><tbody>' + r.map(function (x) { return '<tr><td class="num">' + x[0] + '</td><td><b>' + x[1] + '</b></td><td>' + x[2] + '</td><td>' + x[3] + '</td><td><span class="chip ' + (x[4] === "جديد" ? "chip-gold" : "chip-green") + '">' + x[4] + '</span></td><td><button class="btn btn-sm btn-green" data-toast="يفتح نموذج إرسال عرض السعر للمشتري">ردّ بعرض سعر</button></td></tr>'; }).join("") + '</tbody></table></div>';
+    }
+  };
+  var NEED = { awards: "awards", projects: "projects", tenders: "tenders", rfq: "rfq" };
+  $("#panel").addEventListener("click", function (e) { if (!window.MIGPLAN) return; var f = NEED[S.tab]; if (!f || MIGPLAN.can(f)) return; var it = e.target.closest("tr .btn, tr a, .opp, .dir .btn"); if (!it) return; e.preventDefault(); e.stopPropagation(); try { sessionStorage.setItem("mig-gate", { awards: "تفاصيل الترسيات", projects: "تفاصيل المشاريع", tenders: "تفاصيل المناقصة والتقديم", rfq: "تفاصيل طلب عرض السعر والتقديم" }[S.tab]); } catch (x) {} location.href = "register.html#" + (f === "awards" || f === "projects" ? "partner" : "basic"); }, true);
+  var who = document.querySelector(".who small"); if (who && window.MIGPLAN) who.textContent = "✓ " + MIGPLAN.plan.n + (isFinite(MIGPLAN.plan.products) ? " · حتى " + MIGPLAN.plan.products + " منتج" : " · منتجات غير محدودة");
+  function seoLive() { var a = document.getElementById("st"); if (!a) return; function u() { $("#pt").textContent = $("#st").value; $("#pd").textContent = $("#sd").value; $("#stc").textContent = $("#st").value.length + " حرفاً (المثالي 30–65)"; $("#sdc").textContent = $("#sd").value.length + " حرفاً (المثالي 70–160)"; } $("#st").oninput = u; $("#sd").oninput = u; u(); }
+  function render() { $$("#dnav button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === S.tab); });  $("#panel").innerHTML = V[S.tab](); seoLive(); if (location.hash.slice(1) !== S.tab) { try { history.replaceState(null, "", "#" + S.tab); } catch (x) { } } }
+  function fromHash() { var h = (location.hash || "").slice(1); if (V[h]) S.tab = h; else if (DT[h]) { S.tab = "directory"; S.dir = h; } try { var mk = sessionStorage.getItem("mig-market"); if (mk !== null) { S.market = ["local", "gulf", "africa", "asia", "europe"][+mk] || S.market; sessionStorage.removeItem("mig-market"); } } catch (x) {} }
+  fromHash(); window.addEventListener("hashchange", function () { fromHash(); render(); window.scrollTo(0, 0); });
+  $("#dnav").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { S.tab = b.dataset.t; render(); } });
+  $("#panel").addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]"); if (g) { if (g.dataset.mkf) S.mk = g.dataset.mkf; if (g.dataset.dir) S.dir = g.dataset.dir; S.tab = g.dataset.go; render(); window.scrollTo(0, 0); return; }
+    var m = e.target.closest("[data-mk]"); if (m) { S.market = m.dataset.mk; render(); return; }
+    var d = e.target.closest("#dirSeg button"); if (d) { S.dir = d.dataset.k; render(); return; }
+    if (e.target.closest("[data-again]")) { S.sent = false; render(); }
+  });
+  $("#panel").addEventListener("change", function (e) { if (e.target.id === "mkSel") { S.mk = e.target.value; render(); } if (e.target.id === "regSel") { S.reg = e.target.value; if (S.reg) S.mk = "local"; render(); } });
+  $("#panel").addEventListener("submit", function (e) { e.preventDefault(); if (e.target.id === "cForm") { S.sent = true; render(); } else toast("تم حفظ التعديلات (مثال)"); });
+  render();
+})();
+</script>

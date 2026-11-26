@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Builds the site into a self-contained folder for Cloudflare Pages.
+#   bash deploy/build.sh <out-dir>      (default: _stage)
+# Read-only for the repository: it writes only into <out-dir>.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="${1:-$ROOT/_stage}"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+rm -rf "$OUT"
+MIG_OUT="$TMP/site/" python3 "$ROOT/site.py"
+# the generator links data/ img/ media/ into its output; Pages needs real files
+cp -RL "$TMP/site" "$OUT"
+# build-only and private files never go online
+rm -f "$OUT"/data/*.py "$OUT"/data/*.md 2>/dev/null || true
+
+# Headers. The temporary *.pages.dev address must never be indexed by search engines
+# (the live domain still serves the old site); the security headers apply everywhere.
+cat > "$OUT/_headers" <<'H'
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), geolocation=(), payment=()
+
+/data/*
+  Cache-Control: public, max-age=3600
+H
+
+python3 "$ROOT/deploy/check.py" "$OUT"
