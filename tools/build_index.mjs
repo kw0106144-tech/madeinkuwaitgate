@@ -1,0 +1,45 @@
+// Builds Sheikha's search index from the site's public data files:  node tools/build_index.mjs <out.json>
+// Public data only (no contact fields). Tender and RFQ status is computed from the deadline on the build day (UAE time).
+import fs from "node:fs";
+import vm from "node:vm";
+import path from "node:path";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const out = process.argv[2] || path.join(ROOT, "_stage/data/sheikha-index.json");
+const box = { window: {}, MIG: {} };
+box.window = box; vm.createContext(box);
+for (const f of ["oldfac", "factories", "oldprod", "oldtend", "oldrfq", "real", "projects", "zones"]) {
+  const p = path.join(ROOT, "data", f + ".js");
+  try { vm.runInContext(fs.readFileSync(p, "utf8"), box, { filename: p }); } catch (e) { console.error("index: could not load " + f + ".js: " + e.message); process.exit(1); }
+}
+const today = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10); // Asia/Dubai (UTC+4, no DST)
+const soon = new Date(Date.parse(today) + 7 * 864e5).toISOString().slice(0, 10);
+const D = /^\d{4}-\d\d-\d\d$/;
+const st = (deadline, fallback) => {
+  if (D.test(deadline || "")) return deadline < today ? "closed" : deadline <= soon ? "closing_soon" : "open";
+  return fallback === "منتهية" ? "closed" : "unknown";
+};
+const s = v => (v == null ? "" : String(v)).trim();
+const R = box.REAL || {}, M = box.MIG || {};
+const idx = { built: today, factories: [], products: [], tenders: [], rfqs: [], projects: [], news: [], zones: [] };
+
+(box.MIGFAC || []).forEach((f, i) => idx.factories.push({ id: "x" + i, name: s(f.name_ar), en: s(f.name_en), sector: s(f.sector_ar), place: s(f.city), products: (f.main_products_ar || []).join("، "), kind: "public_source", url: "/factories.html" }));
+(box.MIGOLDFAC || []).forEach((f, i) => idx.factories.push({ id: String(i), name: s(f[0]), sector: s(f[1]), place: s(f[2]), products: (f[9] || []).join("، "), about: s(f[8]).slice(0, 300), kind: "member", url: "/company.html#" + i }));
+(box.MIGOLDP || []).forEach((p, i) => idx.products.push({ id: "p" + i, name: s(p[0]), about: s(p[1]).slice(0, 200), cat: s(p[2]), url: "/market.html" }));
+
+const seen = new Set();
+const tender = t => { if (!t.title || seen.has(t.key)) return; seen.add(t.key); delete t.key; idx.tenders.push(t); };
+(R.tenders || []).forEach(t => tender({ key: s(t.ref), id: s(t.ref), title: s(t.title_ar), buyer: s(t.entity_ar), market: "ae", place: s(t.city), sector: s(t.sector_ar), type: s(t.procurement_type), published: s(t.publish_date), deadline: s(t.closing_date), status: st(t.closing_date), official: s(t.source_url), url: "/tenders.html" }));
+(box.MIGTEND || []).forEach(t => tender({ key: s(t[0]).replace(/^OFF:/, ""), id: s(t[0]), title: s(t[3]), buyer: s(t[4]), market: "ae", place: s(t[5]), sector: s(t[6]), deadline: s(t[9]), status: st(t[9], t[2]), official: s(t[11]), url: "/tenders.html" }));
+(R.tenders_intl || []).forEach(t => tender({ key: s(t.ref), id: s(t.ref), title: s(t.title_ar), buyer: s(t.entity_ar), market: s(t.market), country: s(t.country_ar), place: s(t.city), sector: s(t.sector_ar), published: s(t.publish_date), deadline: s(t.closing_date), status: st(t.closing_date), official: s(t.source_url), url: "/tenders.html" }));
+(box.MIGRFQ || []).forEach(r => idx.rfqs.push({ id: s(r[0]), title: s(r[2]), about: s(r[3]).slice(0, 300), place: s(r[4]), qty: s(r[5]), posted: s(r[1]), deadline: s(r[6]), status: st(r[6]), url: "/rfqs.html" }));
+(M.PROJECTS_REAL || M.PROJECTS || []).forEach(p => idx.projects.push({ id: s(p[0]), name: s(p[1]), place: s(p[2]) + (p[3] ? "، " + s(p[3]) : ""), type: s(p[4]), owner: s(p[7]), materials: (p[13] || []).map(x => s(x[0])).join("، "), url: "/project.html#" + s(p[0]) }));
+(R.news || []).forEach(n => idx.news.push({ title: s(n.title_ar), about: s(n.summary_ar).slice(0, 300), date: s(n.date), cat: s(n.category_ar), url: "/news.html" }));
+(box.MIGZONES || []).forEach(z => idx.zones.push({ id: s(z.id), name: s(z.name_ar), type: s(z.type), place: s(z.city), sectors: (z.focus_sectors_ar || []).join("، "), url: "/cities.html" }));
+
+const txt = JSON.stringify(idx);
+if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/.test(txt.replace(/info@madeinuaegate\.ae/g, ""))) { console.error("index: an e-mail address reached the index"); process.exit(1); }
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, txt);
+const open = idx.tenders.filter(t => t.status === "open" || t.status === "closing_soon").length;
+console.log(`index: ${idx.factories.length} companies, ${idx.products.length} products, ${idx.tenders.length} tenders (${open} open), ${idx.rfqs.length} rfqs, ${idx.projects.length} projects, ${idx.news.length} news, ${idx.zones.length} zones; ${(txt.length / 1024) | 0} KB`);

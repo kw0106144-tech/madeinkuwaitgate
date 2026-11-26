@@ -31,4 +31,7 @@ https://:project.pages.dev/*
   Cache-Control: public, max-age=3600
 H
 
+# Sheikha's search index (public data only; tender / RFQ status from the deadline on the build day)
+node "$ROOT/tools/build_index.mjs" "$OUT/data/sheikha-index.json"
+
 python3 "$ROOT/deploy/check.py" "$OUT"
