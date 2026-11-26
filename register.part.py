@@ -178,7 +178,7 @@ PAGES['register'] = ('التسجيل والباقات – صنع في الإما
 </main>
 ''', PLANS_JS + r'''
 $("#plansGrid").innerHTML = plansHTML(true);
-try { var gt = sessionStorage.getItem("mig-gate"); if (gt) { sessionStorage.removeItem("mig-gate"); $("#plans").insertAdjacentHTML("afterbegin", '<div class="warn2" style="background:var(--gold-soft);border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700">🔒 لعرض ' + gt.replace(/[<>&"]/g, "") + ' سجّل منشأتك واختر الباقة المناسبة. القوائم متاحة للتصفح، والتفاصيل والتقديم للمشتركين.</div>'); } } catch (x) {}
+try { var gt = sessionStorage.getItem("mig-gate"); if (gt) { sessionStorage.removeItem("mig-gate"); $("#plans").insertAdjacentHTML("afterbegin", '<div class="warn2" style="background:var(--gold-soft);border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700">🔒 لعرض <span>' + gt.replace(/[<>&"]/g, "").replace(": ", "</span>: <span>") + '</span> سجّل منشأتك واختر الباقة المناسبة. القوائم متاحة للتصفح، والتفاصيل والتقديم للمشتركين.</div>'); } } catch (x) {}
 var ALL = PLANS.map(function (p) { return [p[0], p[1], p[2], p[5]]; }).concat([["profile", "تسجيل بيانات فقط", "4,000", "بدون منتجات"]]);
 var LIM = { profile: 0, basic: 30, premium: 80, partner: 200, strategic: Infinity };
 var plan = "partner";
