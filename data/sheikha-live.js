@@ -39,6 +39,11 @@
     + ".shk-live[hidden]{display:none}"
     + ".shk-vw{position:relative;width:100%;aspect-ratio:3/4;-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,transparent 100%);background:center/cover no-repeat}"
     + ".shk-vw video{width:100%;height:100%;object-fit:cover;display:block}"
+    + ".shk-vw.key{aspect-ratio:auto;height:clamp(250px,40vh,440px);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);background:none!important}"
+    + ".shk-vw.key video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}"
+    + ".shk-cv{display:none;height:100%;width:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}"
+    + ".shk-vw.key .shk-cv{display:block}"
+    + ".shk-live.k{width:auto}"
     + ".shk-ctl{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}"
     + ".shk-ctl button{border:0;border-radius:22px;padding:9px 15px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}"
     + ".shk-end{background:#DC2626;color:#fff}.shk-mic{background:#fff;color:#0F172A}"
@@ -55,10 +60,43 @@
     + '<button type="button" class="shk-dot"><i></i><span></span></button>'
     + '<div class="shk-bub" hidden role="dialog"><button type="button" class="shk-bx" aria-label="✕">✕</button><p></p>'
     + '<button type="button" class="shk-big"></button><div class="shk-row"><button type="button" class="shk-chat"></button><button type="button" class="shk-reg"></button></div></div>'
-    + '<div class="shk-live" hidden><div class="shk-vw" style="background-image:url(' + FIG + ')"><video id="shk-video" autoplay playsinline></video>'
+    + '<div class="shk-live" hidden><div class="shk-vw" style="background-image:url(' + FIG + ')"><video id="shk-video" autoplay playsinline></video><canvas class="shk-cv"></canvas>'
     + '<span class="shk-ai"></span><div class="shk-msg"></div><div class="shk-ctl"></div></div></div>';
   var q = function (s) { return root.querySelector(s); };
-  var fig = q(".shk-fig"), dot = q(".shk-dot"), bub = q(".shk-bub"), big = q(".shk-big"), live = q(".shk-live"), vw = q(".shk-vw"), vid = q("video"), msg = q(".shk-msg"), ctl = q(".shk-ctl");
+  var fig = q(".shk-fig"), dot = q(".shk-dot"), bub = q(".shk-bub"), big = q(".shk-big"), live = q(".shk-live"), vw = q(".shk-vw"), vid = q("video"), cv = q(".shk-cv"), msg = q(".shk-msg"), ctl = q(".shk-ctl");
+
+  /* The live avatar stands on a plain chroma-green background: each frame is drawn into the canvas with the green made transparent
+     (soft edge + green spill removed), so Sheikha stands on the page itself while she talks. The canvas is about 420 px tall; a frame
+     costs a few milliseconds. If a frame cannot be read, the plain video with faded edges is shown instead. */
+  var K = { on: false, raf: 0, ctx: null, w: 0, h: 0 };
+  function keyFrame() {
+    K.raf = 0;
+    if (!K.on) return;
+    if (vid.readyState >= 2 && vid.videoWidth) {
+      var vw0 = vid.videoWidth, vh0 = vid.videoHeight, sx = Math.round(vw0 * 0.14), sw = vw0 - 2 * sx;
+      var H = Math.min(420, vh0), W = Math.round(sw * H / vh0);
+      if (W !== K.w || H !== K.h) { cv.width = W; cv.height = H; K.w = W; K.h = H; }
+      try {
+        K.ctx.drawImage(vid, sx, 0, sw, vh0, 0, 0, W, H);
+        var im = K.ctx.getImageData(0, 0, W, H), d = im.data, i, r, g, b, m, x;
+        for (i = 0; i < d.length; i += 4) {
+          r = d[i]; g = d[i + 1]; b = d[i + 2]; m = r > b ? r : b; x = g - m;
+          if (x > 70) d[i + 3] = 0;
+          else if (x > 22) { d[i + 3] = Math.round(255 * (70 - x) / 48); d[i + 1] = m; }
+          else if (x > 0) d[i + 1] = m;
+        }
+        K.ctx.putImageData(im, 0, 0);
+      } catch (e) { keyOff(); return; }
+    }
+    K.raf = requestAnimationFrame(keyFrame);
+  }
+  function keyOn() {
+    if (K.on || !cv.getContext || !window.requestAnimationFrame) return;
+    try { K.ctx = cv.getContext("2d", { willReadFrequently: true }); } catch (e) { K.ctx = null; }
+    if (!K.ctx) return;
+    K.on = true; vw.className = "shk-vw key"; live.className = "shk-live k"; K.raf = requestAnimationFrame(keyFrame);
+  }
+  function keyOff() { K.on = false; if (K.raf) cancelAnimationFrame(K.raf); K.raf = 0; vw.className = "shk-vw"; live.className = "shk-live"; }
 
   function paint() {
     root.setAttribute("dir", EN() ? "ltr" : "rtl"); root.setAttribute("lang", EN() ? "en" : "ar");
@@ -116,7 +154,7 @@
   }
   function token() {
     return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ persona: "sheikha", lang: EN() ? "en" : "ar" }), credentials: "same-origin" })
-      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.sessionToken) { var e = new Error(j.code || "token"); e.code = j.code; throw e; } return j.sessionToken; }); });
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.sessionToken) { var e = new Error(j.code || "token"); e.code = j.code; throw e; } return j; }); });
   }
   function fail(code) {
     st.busy = false; st.live = false; st.client = null; showLive(false);
@@ -136,14 +174,15 @@
     Promise.all([token(), loadSdk()]).then(function (a) {
       if (!st.busy) return;
       var A = a[1], c;
-      try { c = A.createClient(a[0], { metrics: { disableClientMetrics: true }, api: { retry: { maxAttempts: 1 } } }); } catch (e) { fail("start"); return; }
+      st.stand = a[0].stand === true;
+      try { c = A.createClient(a[0].sessionToken, { metrics: { disableClientMetrics: true }, api: { retry: { maxAttempts: 1 } } }); } catch (e) { fail("start"); return; }
       st.client = c;
       var E = A.AnamEvent || {};
       var on = function (k, fn) { if (E[k]) c.addListener(E[k], function (x, y) { if (st.client !== c) return; try { fn(x, y); } catch (z) {} }); };
       on("MIC_PERMISSION_DENIED", function () { stop(); fail("mic"); });
       on("SESSION_READY", function () { st.busy = false; st.live = true; controls("live"); msg.textContent = ""; });
-      on("VIDEO_PLAY_STARTED", function () { vw.style.backgroundImage = "none"; });
-      on("CONNECTION_CLOSED", function () { if (st.client === c) { st.client = null; st.live = false; st.busy = false; vw.style.backgroundImage = "url(" + FIG + ")"; showLive(false); paint(); openBub(false); } });
+      on("VIDEO_PLAY_STARTED", function () { vw.style.backgroundImage = "none"; if (st.stand) keyOn(); });
+      on("CONNECTION_CLOSED", function () { if (st.client === c) { keyOff(); st.client = null; st.live = false; st.busy = false; vw.style.backgroundImage = "url(" + FIG + ")"; showLive(false); paint(); openBub(false); } });
       var pr; try { pr = c.streamToVideoElement(vid.id); } catch (e) { pr = Promise.reject(e); }
       Promise.resolve(pr).then(null, function () { if (st.client === c) { stop(); fail("start"); } });
     }, function (e) { fail(e && e.code ? e.code : (e && e.message === "sdk" ? "sdk" : "start")); });
@@ -151,6 +190,7 @@
   function stop() {
     var c = st.client; st.client = null; st.busy = false; st.live = false;
     if (c) { try { c.stopStreaming(); } catch (e) {} }
+    keyOff();
     try { vid.srcObject = null; } catch (e) {}
     vw.style.backgroundImage = "url(" + FIG + ")"; msg.textContent = "";
     showLive(false);

@@ -1,6 +1,40 @@
 // Mints a short-lived Anam session token for Sheikha. The Anam key stays on the server (Pages secret ANAM_API_KEY).
 export const PERSONAS = Object.freeze({ sheikha: "cb39378a-2f7c-4e5f-a329-1755edcef75e", sultan: "4d015334-5227-48d5-9792-cb3e1f4e1b5a" });
-const TOKEN_URL = "https://api.anam.ai/v1/auth/session-token";
+const TOKEN_URL = "https://api.anam.ai/v1/auth/session-token", PERSONA_URL = "https://api.anam.ai/v1/personas/";
+/* The website's call shows Sheikha standing on the page: the same persona (prompt, voice, LLM, tools, settings — read from Anam at
+   each call, so the Lab stays the one place to change her) with her chroma-green avatar, keyed out in the browser (data/sheikha-live.js).
+   Anything that cannot be copied faithfully → the saved persona as it is (her normal background; the page then fades its edges). */
+export const LIVE_AVATAR = Object.freeze({ sheikha: "beecbfff-fe66-45ab-9065-c80322209299" });
+const isId = v => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
+const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+const DIRECTOR = ["presetStyle", "expressivity", "customStylePrompt", "customIdlingStylePrompt"];
+export function liveConfig(p, avatarId) {
+  if (!isObj(p) || !isId(avatarId)) return null;
+  const voiceId = isObj(p.voice) ? p.voice.id : "", prompt = isObj(p.brain) ? p.brain.systemPrompt : "";
+  if (!isId(voiceId) || !isId(p.llmId) || typeof prompt !== "string" || !prompt.trim()) return null;
+  if (p.enableAudioPassthrough === true || (Array.isArray(p.knowledge) && p.knowledge.length)) return null;
+  if (p.voiceSpeed != null && Number(p.voiceSpeed) !== 0) return null; // no ephemeral field for a speed set in the Lab
+  const tools = Array.isArray(p.tools) ? p.tools : [], ids = Array.isArray(p.toolIds) ? p.toolIds.filter(isId) : [];
+  if (tools.length > ids.length || (Array.isArray(p.toolIds) && ids.length !== p.toolIds.length)) return null; // a tool would be lost
+  const c = { name: String(p.name || "Sheikha").slice(0, 120), avatarId, voiceId, llmId: p.llmId, systemPrompt: prompt };
+  if (typeof p.avatarModel === "string" && p.avatarModel) c.avatarModel = p.avatarModel;
+  if (typeof p.languageCode === "string" && p.languageCode && p.languageCode !== "inherit") c.languageCode = p.languageCode;
+  if (isObj(p.voiceDetectionOptions) && Object.keys(p.voiceDetectionOptions).length) c.voiceDetectionOptions = p.voiceDetectionOptions;
+  if (isObj(p.voiceGenerationOptions) && Object.keys(p.voiceGenerationOptions).length) c.voiceGenerationOptions = p.voiceGenerationOptions;
+  if (isObj(p.directorNotes)) { const d = {}; for (const k of DIRECTOR) if (p.directorNotes[k] != null) d[k] = p.directorNotes[k]; if (Object.keys(d).length) c.directorNotes = d; }
+  if (typeof p.initialMessage === "string" && p.initialMessage.trim()) c.initialMessage = p.initialMessage;
+  if (typeof p.skipGreeting === "boolean") c.skipGreeting = p.skipGreeting;
+  if (typeof p.uninterruptibleGreeting === "boolean") c.uninterruptibleGreeting = p.uninterruptibleGreeting;
+  if (typeof p.dynamicDirectorNotes === "boolean") c.dynamicDirectorNotes = p.dynamicDirectorNotes;
+  if (ids.length) c.toolIds = ids;
+  if (Number(p.maxSessionLengthSeconds) > 0) c.maxSessionLengthSeconds = Number(p.maxSessionLengthSeconds);
+  return c;
+}
+async function readPersona(key, id) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
+  try { const r = await fetch(PERSONA_URL + id, { signal: ctl.signal, headers: { Authorization: "Bearer " + key, Accept: "application/json" } }); return r.ok ? await r.json() : null; }
+  catch (e) { return null; } finally { clearTimeout(tm); }
+}
 const HOUR_PER_IP = 6, DAY_ALL = 150; // per isolate (no shared store yet); Anam's own concurrency limit still applies
 const hits = new Map(); let day = "", dayN = 0;
 
@@ -21,15 +55,21 @@ export async function session(env, request, body) {
   if (!key) return { status: 503, json: { error: "المكالمة غير مفعّلة بعد / calls are not switched on yet", code: "sheikha_off" } };
   const why = limited(request.headers.get("CF-Connecting-IP") || "0");
   if (why) return { status: 429, json: { error: "حاول بعد شوي / please try again later", code: why } };
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
-  try {
-    const r = await fetch(TOKEN_URL, { method: "POST", signal: ctl.signal,
+  const live = body.stand === false ? null : liveConfig(await readPersona(key, PERSONAS.sheikha), LIVE_AVATAR.sheikha);
+  const send = cfg => {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+    return fetch(TOKEN_URL, { method: "POST", signal: ctl.signal,
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ personaConfig: { personaId: PERSONAS.sheikha }, expiresInSeconds: 600, maxSessions: 1, clientLabel: "madeinuaegate-sheikha" }) });
+      body: JSON.stringify({ personaConfig: cfg, expiresInSeconds: 600, maxSessions: 1, clientLabel: "madeinuaegate-sheikha" + (cfg.personaId ? "" : "-stand") }) })
+      .finally(() => clearTimeout(tm));
+  };
+  try {
+    let stand = !!live, r = await send(live || { personaId: PERSONAS.sheikha });
+    if (live && r.status >= 400 && r.status < 500) { console.error("sheikha session: standing config refused", r.status); stand = false; r = await send({ personaId: PERSONAS.sheikha }); }
     let j = null; try { j = await r.json(); } catch (e) { /* not JSON */ }
     if (!r.ok || !j || typeof j.sessionToken !== "string") { console.error("sheikha session: anam", r.status); return { status: 502, json: { error: "تعذّر بدء المكالمة / could not start the call", code: "anam_error" } }; }
-    return { status: 200, json: { sessionToken: j.sessionToken, persona: "sheikha" } };
+    return { status: 200, json: { sessionToken: j.sessionToken, persona: "sheikha", stand } };
   } catch (e) {
     return { status: 504, json: { error: "تعذّر بدء المكالمة / could not start the call", code: "anam_timeout" } };
-  } finally { clearTimeout(tm); }
+  }
 }
