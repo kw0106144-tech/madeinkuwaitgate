@@ -1444,7 +1444,8 @@
     var on = d.querySelector("#regF .stp.on"), need = [], files = [];
     if (!on) return { need: need, files: files };
     [].forEach.call(on.querySelectorAll("[required]"), function (x) { if (x.type === "file" || x.type === "checkbox") return; if (!String(x.value || "").trim()) need.push(fieldName(x)); });
-    [].forEach.call(on.querySelectorAll('input[type="file"]'), function (x) { if (!x.files || !x.files.length) files.push(fieldName(x)); });
+    /* the files the step requires (their label carries «*»); the optional ones are his choice */
+    [].forEach.call(on.querySelectorAll('input[type="file"]'), function (x) { var l = x.closest ? x.closest("label") : null; if ((!x.files || !x.files.length) && l && /\*/.test(String(l.textContent || ""))) files.push(fieldName(x)); });
     if (on.querySelector("canvas.sig")) files.push(T("التوقيع", "the signature"));
     if (on.querySelector('input[type="checkbox"]#o-terms') && !on.querySelector("#o-terms").checked) files.push(T("مربع الإقرار والموافقة على الشروط", "the terms box"));
     return { need: need, files: files };
@@ -1457,7 +1458,8 @@
       regFields(a).forEach(function (x) { if (x[1] != null && String(x[1]).trim() !== "" && setVal(d, x[0], x[1])) got.push(fieldName(d.querySelector(x[0]))); });
       /* the sectors: the page's own checkboxes, ticked from the activity's words (the visitor can change them) */
       var cw = String((a.categories || "") + " " + (a.activity || "")), tick = 0;
-      if (a.categories || a.activity) for (var k in CATS) if (CATS.hasOwnProperty(k) && CATS[k].test(cw)) { var cb = d.querySelector('#regF input[name="cat"][value="' + k + '"]'); if (cb && !cb.checked) { cb.checked = true; tick++; try { cb.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {} } }
+      var ck = "," + String(a.categories || "").toLowerCase().replace(/\s+/g, "") + ",";
+      if (a.categories || a.activity) for (var k in CATS) if (CATS.hasOwnProperty(k) && (CATS[k].test(cw) || ck.indexOf("," + k + ",") > -1)) { var cb = d.querySelector('#regF input[name="cat"][value="' + k + '"]'); if (cb && !cb.checked) { cb.checked = true; tick++; try { cb.dispatchEvent(new Event("change", { bubbles: true })); } catch (e) {} } }
       if (tick) got.push(T("القطاعات", "Categories"));
       show(d, "#form");
       var nd = regNeeds(d), st = regStep(d), ttl = stepTitle(d);
@@ -1491,6 +1493,7 @@
     var fin = function (msg, toLLM) { if (done) return; done = true; clearTimeout(to); clearInterval(poll); try { w.removeEventListener("mig:inquiry", h); } catch (e) {} w.__migSheikhaSubmit = 0; if (msg) say(msg); res(toLLM || msg); };
     var h = function (e) {
       var x = (e && e.detail) || {};
+      if (x.ref && !x.error && x.ok !== false) { try { window.dispatchEvent(new CustomEvent("mig:agent-action", { detail: { tool: "sheikha_submit_form", ok: true } })); } catch (z) {} }
       if (x.ref && !x.error && x.ok !== false) fin("✅ " + T("انرسل برقم ", "Sent — reference ") + x.ref, "SENT: the platform answered with reference " + x.ref + (reg ? ". Tell the visitor his registration request is in; the payment is his own, online only, on the secure payment page, and the account is activated after payment." : ". Say the reference number once."));
       else fin("⚠️ " + (x.code === "offline" ? T("ما انرسل: خادم المنصة غير متاح الحين.", "Not sent: the platform's server is not reachable right now.") : T("ما انرسل: ", "Not sent: ") + String(x.error || x.code || "")), "NOT SENT: " + String(x.error || x.code || "the platform refused it") + ". Say it was not sent and why; never say it was sent.");
     };
