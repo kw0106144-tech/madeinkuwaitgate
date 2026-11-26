@@ -40,7 +40,7 @@ export function _clearTokenCache() { TOK.clear(); }
 export async function ngToken(cfg) {
   const k = cfg.host + "|" + (await sha256(cfg.api_key)).slice(0, 16), c = TOK.get(k);
   if (c && c.exp > Date.now()) return c.token;
-  const r = await call(`https://${cfg.host}/identity/auth/access-token`, { method: "POST", headers: { Authorization: "Basic " + cfg.api_key, "Content-Type": "application/vnd.ni-identity.v1+json", Accept: "application/vnd.ni-identity.v1+json" } });
+  const r = await call(`https://${cfg.host}/identity/auth/access-token`, { method: "POST", headers: { Authorization: "Basic " + cfg.api_key, "Content-Type": "application/vnd.ni-identity.v1+json", Accept: "application/vnd.ni-identity.v1+json" }, body: "" }); // an explicit empty body (Content-Length: 0): the gateway refuses a POST without a length
   if (!r.ok || !r.json || !r.json.access_token) throw provErr(r, "token");
   const token = String(r.json.access_token);
   TOK.set(k, { token, exp: Date.now() + Math.max(0, (+r.json.expires_in || 300) - 30) * 1000 });

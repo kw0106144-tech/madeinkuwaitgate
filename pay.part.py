@@ -74,7 +74,7 @@ function req(path, o) {
       return r.json().then(function (j) { return { st: r.status, ok: r.ok, j: j || {} }; });
     }).then(function (x) {
       if (done) return; done = true; clearTimeout(tm);
-      if (x.ok) res(x.j); else rej({ code: x.j.code || "http_" + x.st, status: x.st });
+      if (x.ok) res(x.j); else rej({ code: x.j.code || "http_" + x.st, status: x.st, pcode: String(x.j.provider_code || "").replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 60) });
     }).catch(function (e) { if (done) return; done = true; clearTimeout(tm); rej(e && e.code ? e : { code: "offline" }); });
   });
 }
@@ -141,6 +141,7 @@ function checkout() {
     if (c === "state") { load(); return; }
     er.innerHTML = c === "pay_off" ? msg("warn", "⏳", T("صفحة الدفع الآمنة تفتح قريباً جداً", "The secure payment page opens very soon"), T("رابط فاتورتك يبقى صالحاً؛ احفظه وعُد إليه للدفع. لم يتم أي خصم.", "Your invoice link stays valid; keep it and come back to pay. Nothing was charged."))
       : msg("err", "⚠️", c === "offline" ? T("تعذّر الوصول إلى خادم المنصة الآن", "We could not reach the platform's server right now") : c === "rate_limited" ? T("محاولات كثيرة متتالية", "Too many attempts in a row") : T("بوابة الدفع لا تستجيب الآن", "The payment gateway is not responding right now"), T("لم يتم أي خصم. حاول مرة أخرى بعد قليل.", "Nothing was charged. Please try again shortly."));
+    if (e && e.pcode) er.innerHTML += '<p class="paycode" dir="ltr" style="font-size:.78rem;color:#6B7280;margin:6px 0 0">' + T("رمز الخطأ للدعم الفني: ", "Error code for support: ") + e.pcode + "</p>";
   });
 }
 function waiting() { hero(T("جارٍ تأكيد الدفع…", "Confirming the payment…"), ""); box(msg("info", '<span class="paysp" aria-hidden="true"></span>', T("جارٍ تأكيد الدفع مع البوابة…", "Confirming the payment with the gateway…"), T("أبقِ الصفحة مفتوحة، قد يستغرق ذلك حتى دقيقة.", "Please keep this page open; this can take up to a minute."))); }
