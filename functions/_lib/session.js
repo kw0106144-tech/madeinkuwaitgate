@@ -53,8 +53,8 @@ export async function session(env, request, body) {
   if (who !== "sheikha") return { status: 403, json: { error: "هذه المكالمة غير متاحة / not available", code: "persona_off" } }; // Sultan needs member sign-in (next phase)
   const key = String(env.ANAM_API_KEY || "").trim();
   if (!key) return { status: 503, json: { error: "المكالمة غير مفعّلة بعد / calls are not switched on yet", code: "sheikha_off" } };
-  const why = limited(request.headers.get("CF-Connecting-IP") || "0");
-  if (why) return { status: 429, json: { error: "حاول بعد شوي / please try again later", code: why } };
+  const lim = limited(request.headers.get("CF-Connecting-IP") || "0");
+  if (lim) return { status: 429, json: { error: "حاول بعد شوي / please try again later", code: lim } };
   const pRead = body.stand === false ? null : await readPersona(key, PERSONAS.sheikha);
   const live = pRead ? liveConfig(pRead, LIVE_AVATAR.sheikha) : null;
   let why = body.stand === false ? "asked" : !pRead ? "persona_read" : !live ? "config" : "";
