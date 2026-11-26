@@ -30,9 +30,12 @@ async function call(url, init) {
   return { status: r.status, ok: r.ok, json: j };
 }
 function provErr(r, step) {
-  const j = (r && r.json) || {}, c = j.code || j.errorCode || (Array.isArray(j.errors) && j.errors[0] && (j.errors[0].errorCode || j.errors[0].code)) || "";
+  const j = (r && r.json) || {}, e0 = Array.isArray(j.errors) && j.errors[0] ? j.errors[0] : {};
+  // the most specific reason first: N-Genius puts it in errors[0].errorCode (e.g. a field name), j.code is only the HTTP status again
+  const c = e0.errorCode || e0.code || j.errorCode || (typeof j.code === "string" ? j.code : "") || "";
+  if (e0.message || e0.localizedMessage) console.warn("ngenius", step, r && r.status, String(e0.errorCode || ""), String(e0.localizedMessage || e0.message || "").slice(0, 160));
   return new ApiError(502, "provider_error", "بوابة الدفع لم تُكمل الطلب، حاول بعد قليل. / The payment gateway did not complete the request, please try again shortly.",
-    { provider_code: `${step}:http_${r ? r.status : 0}` + (/^[A-Za-z0-9_.-]{1,40}$/.test(String(c)) ? ":" + c : "") });
+    { provider_code: `${step}:http_${r ? r.status : 0}` + (/^[A-Za-z0-9_.-]{1,60}$/.test(String(c)) ? ":" + c : "") });
 }
 
 const TOK = new Map(); // host|key hash → {token, exp}
