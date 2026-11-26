@@ -23,7 +23,7 @@ export async function sendMail(env, m) {
     const r = await fetch(RESEND_URL, {
       method: "POST", signal: ctl.signal,
       headers: { Authorization: "Bearer " + String(env.RESEND_API_KEY).trim(), "Content-Type": "application/json", ...(m.id ? { "Idempotency-Key": clip(m.id, 200) } : {}) },
-      body: JSON.stringify({ from: fmtFrom(SENDER), to: [m.to], reply_to: m.replyTo || undefined, subject: clip(m.subject, 200), text: m.text, html: m.html }),
+      body: JSON.stringify({ from: fmtFrom(SENDER), to: [m.to], reply_to: m.replyTo || String((env && env.MAIL_REPLY_TO) || "info@madeinuaegate.ae"), subject: clip(m.subject, 200), text: m.text, html: m.html }),
     });
     let j = {}; try { j = (await r.json()) || {}; } catch (e) { /* empty body */ }
     if (!r.ok || !j.id) { console.warn("mail: resend refused", r.status, clip(j.name || "", 60)); return { sent: false, error: "resend " + r.status }; }
