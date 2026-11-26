@@ -91,7 +91,7 @@
 
 <main class="wrap dash" id="top">
   <nav class="dnav" id="dnav" aria-label="لوحة المصنع">
-    <div class="who"><span class="lg" role="img" aria-label="شعار الإمارات للزجاج المسطح" style="color:var(--green);font-weight:900;font-size:.9rem;letter-spacing:.5px">EFG</span><div><b>الإمارات للزجاج المسطح</b><small>✓ حساب مصنع موثّق</small></div></div>
+    <div class="who" translate="no"><span class="lg" aria-hidden="true" style="color:var(--green);font-weight:900;font-size:1.1rem">🏭</span><div><b id="whoN"></b><small id="whoP"></small></div></div>
     <button data-t="overview" class="on">نظرة عامة</button>
     <span class="sep">الفرص</span>
     <button data-t="tenders">المناقصات الحكومية <span class="badge">5</span></button>
@@ -116,67 +116,62 @@
   </nav>
   <div class="panel" id="panel"></div>
 </main>
-<div class="lgate" id="lgate" role="dialog" aria-modal="true" aria-labelledby="lgT">
-  <form class="lgbox" id="lgF" autocomplete="on" novalidate>
-    <img src="img/logo-site.png" alt="منصة صنع في الإمارات" class="lglogo">
-    <h2 id="lgT">دخول المصانع</h2>
-    <p class="muted">سجّل الدخول باسم المستخدم وكلمة المرور المرسلين إلى بريدك بعد التسجيل.</p>
-    <label class="lgf">اسم المستخدم<input id="lgU" name="username" autocomplete="username" dir="ltr" required></label>
-    <label class="lgf">كلمة المرور<span class="lgpw"><input id="lgP" name="password" type="password" autocomplete="current-password" dir="ltr" required><button type="button" id="lgEye" aria-label="إظهار كلمة المرور">👁</button></span></label>
-    <label class="lgr"><input type="checkbox" id="lgR"> تذكرني على هذا الجهاز</label>
-    <p class="lgerr" id="lgE" role="alert"></p>
-    <button class="btn btn-green" type="submit" style="width:100%">تسجيل الدخول</button>
-    <div class="lgl"><a href="https://wa.me/971569855558?text=%D9%86%D8%B3%D9%8A%D8%AA%20%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D9%85%D8%B1%D9%88%D8%B1" target="_blank" rel="noopener">نسيت كلمة المرور؟</a><a href="register.html">ليس لديك حساب؟ سجّل مصنعك</a></div>
-  </form>
+<div class="lgate" id="lgate" role="dialog" aria-modal="true" aria-labelledby="lgT" translate="no" hidden>
+  <div class="lgbox">
+    <img src="img/logo-site.png" alt="" class="lglogo">
+    <h2 id="lgT"></h2>
+    <p class="muted" id="lgD"></p>
+    <div id="lgHost"></div>
+    <div class="lgl"><a href="register.html" id="lgReg"></a><a href="home.html" id="lgHome"></a></div>
+  </div>
 </div>
 <style>
-.lgate{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,rgba(0,60,30,.92),rgba(0,0,0,.85)),url(img/hero.jpg) center/cover;display:grid;place-items:center;padding:16px}
-.lgbox{width:min(420px,100%);background:var(--surface,#fff);color:var(--fg,#111);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border-top:5px solid #D2172A}
-.lgbox h2{font-size:1.4rem}.lglogo{height:46px;align-self:center}
-.lgf{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.9rem}
-.lgf input{font:inherit;border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;background:var(--surface,#fff);color:var(--fg,#111);width:100%}
-.lgf input:focus{outline:2px solid #00843D;border-color:#00843D}
-.lgpw{position:relative;display:block}.lgpw button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:1rem}
-.lgr{display:flex;gap:8px;align-items:center;font-size:.86rem}
-.lgerr{color:#B42318;font-weight:700;font-size:.86rem;min-height:1.2em}
+.lgate{position:fixed;inset:0;z-index:9000;background:linear-gradient(135deg,rgba(0,60,30,.92),rgba(0,0,0,.85)),url(img/hero.jpg) center/cover;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.lgate[hidden]{display:none}
+.lgbox{width:min(420px,100%);background:var(--surface,#fff);color:var(--fg,#111);border-radius:20px;padding:26px 24px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);border-top:5px solid #D2172A;margin:auto;box-sizing:border-box}
+.lgbox h2{font-size:1.4rem;margin:0}.lgbox .muted{margin:0}.lglogo{height:46px;align-self:center}
 .lgl{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.84rem;font-weight:700}
 body.lg-on{overflow:hidden}
+.acc-f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.acc-f .full{grid-column:1/-1}
+@media (max-width:560px){.acc-f{grid-template-columns:1fr}}
 </style>
 <script>
 (function () {
-  /* Front-end sign-in gate for the factory dashboard. Production: replace check() with a call to the platform's auth API (server-side sessions). */
-  var DEMO = { u: "efg-demo", h: "78b675d862afb0252671953a0966caace9f55df6c45a78a217b661efe6037d00", n: "الإمارات للزجاج المسطح" };
-  var g = document.getElementById("lgate"), K = "mig-auth";
-  function authed() { try { return sessionStorage.getItem(K) || localStorage.getItem(K); } catch (x) { return null; } }
-  if (authed()) { g.remove(); return; }
-  document.body.classList.add("lg-on");
-  function sha(t) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
-  document.getElementById("lgEye").onclick = function () { var p = document.getElementById("lgP"); p.type = p.type === "password" ? "text" : "password"; };
-  document.getElementById("lgF").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var u = document.getElementById("lgU").value.trim().toLowerCase(), p = document.getElementById("lgP").value, er = document.getElementById("lgE");
-    if (!u || !p) { er.textContent = "أدخل اسم المستخدم وكلمة المرور."; return; }
-    if (!(window.crypto && crypto.subtle)) { er.textContent = "المتصفح لا يدعم تسجيل الدخول الآمن."; return; }
-    sha(p).then(function (h) {
-      var A = []; try { A = JSON.parse(localStorage.getItem("mig-accts") || "[]"); } catch (x) {}
-      A.push(DEMO);
-      var ok = A.filter(function (a) { return String(a.u).toLowerCase() === u && a.h === h; })[0];
-      if (!ok) { er.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة."; document.getElementById("lgP").select(); return; }
-      try { (document.getElementById("lgR").checked ? localStorage : sessionStorage).setItem(K, ok.u); } catch (x) {}
-      document.body.classList.remove("lg-on"); g.remove();
-    });
-  });
-  setTimeout(function () { document.getElementById("lgU").focus(); }, 50);
+  /* The factory dashboard opens only for a signed-in member (data/mig-api.js: e-mail code, the session is checked by the server).
+     A cached member shows the dashboard at once; GET /api/me confirms it (a refused session brings the sign-in card back). */
+  var L = function (ar, en) { return window.MIGLANG === "en" ? en : ar; };
+  var g = document.getElementById("lgate");
+  document.getElementById("lgT").textContent = L("دخول المصانع", "Factory sign-in");
+  document.getElementById("lgD").textContent = L("ادخل برمز يصلك على بريدك الإلكتروني، بدون كلمة مرور.", "Sign in with a code sent to your e-mail — no password.");
+  document.getElementById("lgReg").textContent = L("ليس لديك حساب؟ سجّل مصنعك", "No account yet? Register your factory");
+  document.getElementById("lgHome").textContent = L("العودة للرئيسية", "Back to the home page");
+  var F = null;
+  function show() {
+    if (!g.hidden) return;
+    g.hidden = false; document.body.classList.add("lg-on");
+    if (!window.MIGAPI) { document.getElementById("lgHost").innerHTML = '<p class="lgerr" role="alert" style="color:#B42318;font-weight:700">' + L("تعذّر تحميل الدخول، حدّث الصفحة.", "Sign-in could not load, please reload the page.") + "</p>"; return; }
+    F = MIGAPI.signin(document.getElementById("lgHost"), { onDone: function () { setTimeout(hide, 300); MIGAPI.toast(L("أهلاً بك، تم تسجيل الدخول.", "Welcome, you are signed in.")); } });
+  }
+  function hide() { if (F) { F.destroy(); F = null; } g.hidden = true; document.body.classList.remove("lg-on"); }
+  window.MIGDASHGATE = { show: show, hide: hide };
+  if (!window.MIGAPI || !MIGAPI.member()) show();
+  if (window.MIGAPI && MIGAPI.token()) MIGAPI.me().then(function (m) { if (m) hide(); else show(); }, function (e) { if (e && e.code === "offline" && MIGAPI.member()) return; show(); });
+  window.addEventListener("mig:logout", show);
 })();
 </script>
 
-<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-logout]");if(!a)return;e.preventDefault();try{["mig-plan","mig-cart","mig-reg1","mig-gate","mig-auth"].forEach(function(k){localStorage.removeItem(k);sessionStorage.removeItem(k);});sessionStorage.setItem("mig-bye","1");}catch(x){}location.href="home.html";});})();</script>
+<script>(function(){document.addEventListener("click",function(e){var a=e.target.closest("[data-logout]");if(!a)return;e.preventDefault();try{["mig-plan","mig-cart","mig-reg1","mig-gate","mig-auth"].forEach(function(k){localStorage.removeItem(k);sessionStorage.removeItem(k);});}catch(x){}var go=function(){try{sessionStorage.setItem("mig-bye","1");}catch(x){}location.href="home.html";};if(window.MIGAPI)MIGAPI.logout().then(go,go);else go();});})();</script>
 
 <script>
 (function () {
   "use strict";
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var L = function (ar, en) { return window.MIGLANG === "en" ? en : ar; };
+  var esc = function (x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  /* the signed-in member (data/mig-api.js; the server's answer) */
+  function ME() { return window.MIGAPI ? MIGAPI.member() : null; }
+  function whoName() { var m = ME(); return m ? (m.company || m.name || m.email) : ""; }
   var tt; function toast(m) { var t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 2600); }
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-toast]"); if (b) toast(b.getAttribute("data-toast")); });
   var TODAY = new Date("2026-11-16T12:00:00");
@@ -224,7 +219,7 @@ body.lg-on{overflow:hidden}
   var V = {
     overview: function () {
       var top = T.slice().sort(function (a, b) { return b[7] - a[7]; }).slice(0, 4);
-      return head("لوحة المصنع", "أهلاً، الإمارات للزجاج المسطح", "لديك " + T.length + " فرصة مفتوحة تطابق منتجاتك في 5 أسواق.", '<a class="btn btn-line" href="factory.html">صفحة مصنعي العامة</a> <a class="btn btn-line" href="home.html" data-logout style="color:#B42318;border-color:#F3C9C9">🚪 خروج</a>') +
+      return head("لوحة المصنع", '<span translate="no">' + L("أهلاً، ", "Welcome, ") + esc(whoName()) + '</span>', "لديك " + T.length + " فرصة مفتوحة تطابق منتجاتك في 5 أسواق.", '<a class="btn btn-line" href="factory.html">صفحة مصنعي العامة</a> <a class="btn btn-line" href="home.html" data-logout style="color:#B42318;border-color:#F3C9C9">🚪 خروج</a>') +
         '<div class="kpis"><div class="kpi"><span>زيارات صفحة المصنع</span><b class="num">3,284</b><small>▲ 22% عن الشهر الماضي</small></div><div class="kpi"><span>طلبات أسعار واردة لك</span><b class="num">14</b><small>3 بانتظار ردّك</small></div><div class="kpi"><span>فرص مطابقة مفتوحة</span><b class="num">' + T.length + '</b><small>أقربها يغلق بعد ' + Math.min.apply(null, T.map(function (t) { return days(t[5]); })) + ' أيام</small></div><div class="kpi"><span>عروض مقدَّمة هذا الشهر</span><b class="num">6</b><small>فزت بـ 1</small></div></div>' +
         '<div class="two"><div class="card"><h2>أعلى الفرص تطابقاً</h2>' + top.map(function (t) { return '<div class="opp"><span class="m num">' + t[7] + '%<small>تطابق</small></span><div><b>' + t[1] + '</b><span class="sub">' + t[2] + ' · السوق ' + MK[t[4]] + '</span></div>' + dl(t[5]) + '</div>'; }).join("") + '<div class="tools"><button class="btn btn-green" data-go="tenders">المناقصات الحكومية</button><button class="btn btn-line" data-go="rfq">طلبات الأسعار</button></div></div>' +
         '<div class="card"><h2>اكتمال ملف المصنع</h2><div class="tools" style="justify-content:space-between"><b class="num">64%</b><span class="sub">الملف المكتمل يظهر أولاً في البحث</span></div><div class="bar"><b style="width:64%"></b></div><ul class="todo"><li class="done"><span class="ck">✓</span>الشعار وبيانات التواصل</li><li class="done"><span class="ck">✓</span>النبذة والرؤية والقيم</li><li class="done"><span class="ck">✓</span>القطاع والقطاع الفرعي</li><li><span class="ck"></span>صور المصنع (0 من 5)</li><li><span class="ck"></span>فيديو جولة المصنع</li><li><span class="ck"></span>الشهادات والاعتمادات</li><li><span class="ck"></span>أسواق التصدير</li></ul><button class="btn btn-gold" data-go="profile">أكمل الملف</button></div></div>';
@@ -291,14 +286,24 @@ body.lg-on{overflow:hidden}
         '<div class="card"><h2>معاينة في Google</h2><div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;color:#202124;font-family:Arial,sans-serif"><div style="color:#188038;font-size:.8rem" dir="ltr">madeinuaegate.ae › factories › emirates-float-glass</div><div id="pt" style="color:#1a0dab;font-size:1.1rem;margin:2px 0"></div><div id="pd" style="color:#4d5156;font-size:.86rem"></div></div><h2 style="margin-top:12px">قائمة التحقق</h2><ul class="todo"><li class="done"><span class="ck">✓</span>شعار وصور بنص بديل</li><li class="done"><span class="ck">✓</span>وصف المنتجات (7 منتجات)</li><li><span class="ck"></span>أضف شهادة ISO وملف PDF للكتالوج</li><li><span class="ck"></span>أضف فيديو تعريفي قصير</li><li class="done"><span class="ck">✓</span>بيانات منظمة Manufacturer + Product</li></ul></div></div>';
     },
     billing: function () {
-      var p = window.MIGPLAN && MIGPLAN.key ? MIGPLAN.key : "partner", N = { profile: ["تسجيل بيانات فقط", 4000], basic: ["الأساسية", 10000], premium: ["المميزة", 25000], partner: ["الشريك الأساسي", 50000], strategic: ["الشريك الاستراتيجي", 100000], visitor: ["الشريك الأساسي", 50000] }[p] || ["الشريك الأساسي", 50000];
-      return head("الحساب", "اشتراكي وفواتيري", "", '<a class="btn btn-gold" href="register.html#plans">ترقية الباقة</a>') +
-        '<div class="kpis"><div class="kpi"><span>باقتك الحالية</span><b style="font-size:1.2rem">' + N[0] + '</b><small>سنوية</small></div><div class="kpi"><span>الرسوم</span><b class="num">' + N[1].toLocaleString("en-US") + '</b><small>درهم + 5% ضريبة القيمة المضافة</small></div><div class="kpi"><span>بداية الاشتراك</span><b class="num" style="font-size:1.1rem">2026-03-01</b><small>تلقائي</small></div><div class="kpi"><span>ينتهي في</span><b class="num" style="font-size:1.1rem">2027-02-28</b><small>تذكير قبل 30 يوماً</small></div></div>' +
-        '<div class="tw"><table><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>البيان</th><th>المبلغ شامل الضريبة</th><th>الحالة</th><th></th></tr></thead><tbody><tr><td class="num">INV-2026-10231</td><td class="num">2026-03-01</td><td>اشتراك ' + N[0] + ' – سنة</td><td class="num">' + (N[1] * 1.05).toLocaleString("en-US") + ' د.إ</td><td><span class="chip chip-green">مدفوعة إلكترونياً</span><span class="sub">بطاقة · Apple Pay · Google Pay</span></td><td><button class="btn btn-sm btn-line" data-toast="تنزيل الفاتورة الضريبية PDF (مثال)">⬇ PDF</button></td></tr></tbody></table></div><span class="note">الدفع إلكتروني فقط عبر بوابة الدفع. الفاتورة الضريبية تصدر باسم المشغّل «مجمع للتعامل الإلكتروني ايتندر جيت» – رقم التسجيل الضريبي (TRN) <span class="num">104120863600003</span>.</span>';
+      /* the member's plan as the server returned it (data/plan.js ← GET /api/me); fees: the published yearly prices of the plans */
+      var m = ME(), p = window.MIGPLAN ? MIGPLAN.key : "visitor", FEE = { profile: 4000, basic: 10000, premium: 25000, partner: 50000, strategic: 100000 };
+      var until = m && m.plan_until && p !== "visitor" ? m.plan_until.slice(0, 10) : "";
+      return head("الحساب", "اشتراكي وفواتيري", "", '<a class="btn btn-gold" href="register.html#plans">' + (p === "visitor" ? L("اختر باقة", "Choose a plan") : L("ترقية الباقة", "Upgrade the plan")) + '</a>') +
+        '<div class="kpis" translate="no"><div class="kpi"><span>' + L("باقتك الحالية", "Your plan") + '</span><b style="font-size:1.2rem">' + esc(MIGPLAN.name(p)) + '</b><small>' + (p === "visitor" ? L("لا توجد باقة مفعّلة", "No active plan") : L("سنوية", "Yearly")) + '</small></div>' +
+        (FEE[p] ? '<div class="kpi"><span>' + L("الرسوم", "Fee") + '</span><b class="num">' + FEE[p].toLocaleString("en-US") + '</b><small>' + L("درهم + 5% ضريبة القيمة المضافة", "AED + 5% VAT") + '</small></div>' : '') +
+        '<div class="kpi"><span>' + L("ينتهي في", "Ends on") + '</span><b class="num" style="font-size:1.1rem">' + (until || "—") + '</b><small>' + esc(m ? m.email : "") + '</small></div></div>' +
+        '<div class="card" translate="no"><p class="muted" style="margin:0">' + L("سجل فواتيرك يظهر هنا قريباً.", "Your invoice history will appear here soon.") + '</p></div><span class="note">الدفع إلكتروني فقط عبر بوابة الدفع. الفاتورة الضريبية تصدر باسم المشغّل «مجمع للتعامل الإلكتروني ايتندر جيت» – رقم التسجيل الضريبي (TRN) <span class="num">104120863600003</span>.</span>';
     },
     team: function () {
+      var m = ME() || {};
       return head("الحساب", "المستخدمون والإشعارات", "") +
-        '<div class="tw"><table><thead><tr><th>المستخدم</th><th>الدور</th><th>البريد</th></tr></thead><tbody><tr><td><b>مدير الحساب</b></td><td>مالك الحساب</td><td dir="ltr">admin@factory.example</td></tr><tr><td><b>مسؤول المبيعات</b></td><td>طلبات الأسعار والعروض</td><td dir="ltr">sales@factory.example</td></tr><tr><td><b>مسؤول التسويق</b></td><td>المنتجات والصفحة</td><td dir="ltr">marketing@factory.example</td></tr></tbody></table></div>' +
+        '<form class="card" id="accF" novalidate translate="no"><h2>' + L("بيانات حسابي", "My account") + '</h2><div class="acc-f">' +
+        '<label class="f full">' + L("البريد الإلكتروني (للدخول)", "E-mail (for sign-in)") + '<input dir="ltr" value="' + esc(m.email || "") + '" readonly></label>' +
+        '<label class="f">' + L("الاسم", "Name") + '<input id="a-n" maxlength="120" autocomplete="name" value="' + esc(m.name || "") + '"></label>' +
+        '<label class="f">' + L("الشركة / المصنع", "Company / factory") + '<input id="a-c" maxlength="160" autocomplete="organization" value="' + esc(m.company || "") + '"></label>' +
+        '<label class="f">' + L("الهاتف", "Phone") + '<input id="a-p" dir="ltr" type="tel" maxlength="30" autocomplete="tel" placeholder="+971" value="' + esc(m.phone || "") + '"></label></div>' +
+        '<p class="mig-er" id="a-er" role="alert" style="color:#B42318;font-weight:700;margin:0"></p><button class="btn btn-green" type="submit" style="align-self:flex-start">' + L("حفظ", "Save") + '</button></form>' +
         '<div class="card"><h2>الإشعارات</h2><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> مناقصات قطاعي الجديدة</label> <label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> طلبات أسعار واردة</label> <label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> ترسيات في قطاعي</label> <label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox"> تقرير أسبوعي بالبريد</label><div class="tools"><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> البريد</label><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox" checked> واتساب</label><label class="chip chip-gray" style="padding:6px 12px"><input type="checkbox"> رسائل SMS</label></div></div>';
     },
     myrfq: function () {
@@ -309,7 +314,21 @@ body.lg-on{overflow:hidden}
   };
   var NEED = { awards: "awards", projects: "projects", tenders: "tenders", rfq: "rfq" };
   $("#panel").addEventListener("click", function (e) { if (!window.MIGPLAN) return; var f = NEED[S.tab]; if (!f || MIGPLAN.can(f)) return; var it = e.target.closest("tr .btn, tr a, .opp, .dir .btn"); if (!it) return; e.preventDefault(); e.stopPropagation(); try { sessionStorage.setItem("mig-gate", { awards: "تفاصيل الترسيات", projects: "تفاصيل المشاريع", tenders: "تفاصيل المناقصة والتقديم", rfq: "تفاصيل طلب عرض السعر والتقديم" }[S.tab]); } catch (x) {} location.href = "register.html#" + (f === "awards" || f === "projects" ? "partner" : "basic"); }, true);
-  var who = document.querySelector(".who small"); if (who && window.MIGPLAN) who.textContent = "✓ " + MIGPLAN.plan.n + (isFinite(MIGPLAN.plan.products) ? " · حتى " + MIGPLAN.plan.products + " منتج" : " · منتجات غير محدودة");
+  function paintWho() {
+    var m = ME(), n = $("#whoN"), p = $("#whoP"); if (!n || !p) return;
+    n.textContent = whoName(); n.title = m ? m.email : "";
+    if (!window.MIGPLAN) { p.textContent = ""; return; }
+    var pl = MIGPLAN.plan; p.textContent = MIGPLAN.key === "visitor" ? L("حساب بدون باقة مفعّلة", "Account without an active plan") : "✓ " + MIGPLAN.name() + (isFinite(pl.products) ? L(" · حتى " + pl.products + " منتج", " · up to " + pl.products + " products") : L(" · منتجات غير محدودة", " · unlimited products"));
+  }
+  paintWho();
+  /* the member arrived or changed (sign-in, GET /api/me, saved details): his name, plan and account tabs again */
+  window.addEventListener("mig:me", function () { paintWho(); if (/^(overview|billing|team)$/.test(S.tab)) render(); });
+  function saveAcc(f) {
+    var er = $("#a-er"), b = f.querySelector('button[type="submit"]'); er.textContent = "";
+    if (!window.MIGAPI) return;
+    b.disabled = true;
+    MIGAPI.save({ name: $("#a-n").value, company: $("#a-c").value, phone: $("#a-p").value }).then(function () { b.disabled = false; toast(L("تم حفظ بياناتك.", "Your details were saved.")); }, function (x) { b.disabled = false; er.textContent = MIGAPI.errText(x); });
+  }
   function seoLive() { var a = document.getElementById("st"); if (!a) return; function u() { $("#pt").textContent = $("#st").value; $("#pd").textContent = $("#sd").value; $("#stc").textContent = $("#st").value.length + " حرفاً (المثالي 30–65)"; $("#sdc").textContent = $("#sd").value.length + " حرفاً (المثالي 70–160)"; } $("#st").oninput = u; $("#sd").oninput = u; u(); }
   function render() { $$("#dnav button").forEach(function (b) { b.classList.toggle("on", b.dataset.t === S.tab); });  $("#panel").innerHTML = V[S.tab](); seoLive(); if (location.hash.slice(1) !== S.tab) { try { history.replaceState(null, "", "#" + S.tab); } catch (x) { } } }
   function fromHash() { var h = (location.hash || "").slice(1); if (V[h]) S.tab = h; else if (DT[h]) { S.tab = "directory"; S.dir = h; } try { var mk = sessionStorage.getItem("mig-market"); if (mk !== null) { S.market = ["local", "gulf", "africa", "asia", "europe"][+mk] || S.market; sessionStorage.removeItem("mig-market"); } } catch (x) {} }
@@ -322,7 +341,7 @@ body.lg-on{overflow:hidden}
     if (e.target.closest("[data-again]")) { S.sent = false; render(); }
   });
   $("#panel").addEventListener("change", function (e) { if (e.target.id === "mkSel") { S.mk = e.target.value; render(); } if (e.target.id === "regSel") { S.reg = e.target.value; if (S.reg) S.mk = "local"; render(); } });
-  $("#panel").addEventListener("submit", function (e) { e.preventDefault(); if (e.target.id === "cForm") { S.sent = true; render(); } else toast("تم حفظ التعديلات (مثال)"); });
+  $("#panel").addEventListener("submit", function (e) { e.preventDefault(); if (e.target.id === "accF") { saveAcc(e.target); return; } if (e.target.id === "cForm") { S.sent = true; render(); } else toast("تم حفظ التعديلات (مثال)"); });
   render();
 })();
 </script>
