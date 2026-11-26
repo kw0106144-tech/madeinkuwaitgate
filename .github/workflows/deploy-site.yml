@@ -66,8 +66,15 @@ jobs:
             code=$(curl -sL -o /dev/null -w '%{http_code}' "https://$PAGES_PROJECT.pages.dev$p")
             echo "$p -> $code"; test "$code" = 200
           done
+          # the production alias can serve the previous deployment's Functions for a little while: retry
           for p in /api/inquiries/health /api/pay/health; do
-            body=$(curl -s -w ' %{http_code}' "https://$PAGES_PROJECT.pages.dev$p")
-            echo "$p -> $body"; case "$body" in *' 200') ;; *) exit 1 ;; esac
+            ok=0
+            for i in 1 2 3 4 5 6 7 8; do
+              body=$(curl -s -w ' %{http_code}' "https://$PAGES_PROJECT.pages.dev$p" || true)
+              echo "$p -> $body"
+              case "$body" in *'"ok":true'*' 200') ok=1; break ;; esac
+              sleep 10
+            done
+            test "$ok" = 1
             echo "- \`$p\`: ${body% *}" >> "$GITHUB_STEP_SUMMARY"
           done

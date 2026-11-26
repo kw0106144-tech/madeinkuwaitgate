@@ -59,7 +59,7 @@ else
 fi
 if printf '%s' "$DBID" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
   set_id "$DBID"
-  echo "- database id: \`$DBID\`" >> "$SUM"
+  echo "D1 $D1_NAME database id: $DBID"; echo "- database id: \`$DBID\`" >> "$SUM"
   D1_OK=1
   for f in schema/*.sql; do
     [ -f "$f" ] || continue
