@@ -45,7 +45,7 @@
      sultan_send_email answer him through data/sultan-tools.js (loaded by advisor.html). Both share the screen tools (sheikha_navigate,
      sheikha_search) and the platform's data tool (sheikha_lookup). */
   var PERS = {
-    sheikha: { name: ["شيخة", "Sheikha"], api: "/sheikha/session", fig: "img/sheikha-stand.webp", head: "img/sheikha.webp", f: 1,
+    sheikha: { name: ["شيخة", "Sheikha"], api: "/sheikha/session", fig: "img/sheikha-desk.webp", head: "img/sheikha.webp", f: 1, desk: 1,
       role: ["مسؤولة التسجيل في المنصة", "the platform's registration officer"], langs: ["تتكلم عربي وإنجليزي", "Speaks Arabic & English"],
       screen: ["شاشة شيخة", "Sheikha's screen"], ai: ["شيخة · مساعدة بالذكاء الاصطناعي", "Sheikha · AI assistant"],
       tip: ["قول لها مثلاً: «ودّيني المناقصات» · «دوّري لي على مصانع ألمنيوم في الشارقة» · «أبي أرسل طلب عرض سعر» · «سجّلي مصنعي»", "Try: “take me to tenders” · “find aluminium factories in Sharjah” · “I want to send a quote request” · “register my factory”"],

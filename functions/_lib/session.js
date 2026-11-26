@@ -4,6 +4,7 @@ const TOKEN_URL = "https://api.anam.ai/v1/auth/session-token", PERSONA_URL = "ht
 /* The website's call shows Sheikha standing on the page: the same persona (prompt, voice, LLM, tools, settings — read from Anam at
    each call, so the Lab stays the one place to change her) with her chroma-green avatar, keyed out in the browser (data/sheikha-live.js).
    Anything that cannot be copied faithfully → the saved persona as it is (her normal background; the page then fades its edges). */
+export const SHEIKHA_STAND = false;
 export const LIVE_AVATAR = Object.freeze({ sheikha: "beecbfff-fe66-45ab-9065-c80322209299" });
 const isId = v => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
@@ -57,9 +58,11 @@ export async function session(env, request, body) {
   if (!key) return { status: 503, json: { error: "المكالمة غير مفعّلة بعد / calls are not switched on yet", code: "sheikha_off" } };
   const lim = limited(request.headers.get("CF-Connecting-IP") || "0");
   if (lim) return { status: 429, json: { error: "حاول بعد شوي / please try again later", code: lim } };
-  const pRead = body.stand === false ? null : await readPersona(key, PERSONAS.sheikha);
+  /* owner decision 2026-11-26 (Lab): Sheikha seated at her desk in her own office, the persona exactly as saved (avatar, voice, LLM,
+     prompt, knowledge, tools). The standing chroma-green copy (liveConfig + LIVE_AVATAR) is kept for SHEIKHA_STAND = true. */
+  const pRead = !SHEIKHA_STAND || body.stand === false ? null : await readPersona(key, PERSONAS.sheikha);
   const lc = {}, live = pRead ? liveConfig(pRead, LIVE_AVATAR.sheikha, lc) : null;
-  let why = body.stand === false ? "asked" : !pRead ? "persona_read" : !live ? "config_" + (lc.why || "") : "";
+  let why = !SHEIKHA_STAND ? "desk" : body.stand === false ? "asked" : !pRead ? "persona_read" : !live ? "config_" + (lc.why || "") : "";
   const send = cfg => {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
     return fetch(TOKEN_URL, { method: "POST", signal: ctl.signal,

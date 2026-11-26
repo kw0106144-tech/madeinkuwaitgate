@@ -191,9 +191,9 @@
   /* ---------- geometry: where the face is on the stage, where the free wall is (all in stage px) ---------- */
   /* head = the persona's head with hair and normal talking motion, fractions of the stream frame (measured on the live avatars' Anam
      previews, 1152×768: OpenCV face boxes at 2 fps + landmarks); eye / cheek / chin lines; the neck (turtleneck / collar) columns */
-  /* Sheikha: measured on her live avatar's own idle video (1152×768, hijab included): head 0.31–0.63 wide, 0–0.66 high */
+  /* Sheikha: seated at her desk (her Lab avatar «Fatima», 1152×768 preview, hijab included): head 0.30–0.62 wide, 0.04–0.64 high */
   /* Sultan (advisor.html): seated at his desk, measured on his avatar's Anam preview (1152×768, ghutra included): head 0.37–0.66 wide, 0.13–0.62 high */
-  var FACES = { sheikha: { head: [0.31, 0.0, 0.635, 0.66], eye: 0.33, cheek: 0.45, chin: 0.64, neck: [0.38, 0.585] },
+  var FACES = { sheikha: { head: [0.30, 0.04, 0.62, 0.64], eye: 0.35, cheek: 0.45, chin: 0.61, neck: [0.37, 0.6] },
     sultan: { head: [0.37, 0.13, 0.66, 0.62], eye: 0.4, cheek: 0.49, chin: 0.6, neck: [0.42, 0.6] } };
   function faceOf(p, ov) {
     p = FACES[p] ? p : "sheikha";
