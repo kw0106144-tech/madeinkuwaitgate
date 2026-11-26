@@ -10,6 +10,7 @@
   var FIG = "img/sheikha-stand.webp";
   var st = { busy: false, live: false };
   var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+  var PHONE = function () { return !!(window.matchMedia && matchMedia("(max-width: 640px)").matches); };
   var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   var css = ""
@@ -36,7 +37,7 @@
     + ".shk.r{left:auto;right:0}.shk.r .shk-fig{margin:0 6px 0 0}.shk.r .shk-dot{left:auto;right:calc(6px + 18%)}"
     + ".shk.r .shk-bub{left:auto;right:calc(clamp(230px,36vh,400px) * .62)}"
     + ".shk.r .shk-bub:before{left:auto;right:-9px;border-right-color:transparent;border-left:10px solid #fff;border-right:0}"
-    + "@media (max-width:640px){.shk-fig{height:205px}.shk-bub,.shk.r .shk-bub{position:fixed;left:12px;right:12px;width:auto;bottom:214px}.shk-bub:before{display:none}.shk-dot{bottom:8px}}"
+    + "@media (max-width:640px){.shk-fig{height:150px}.shk-bub p{font-size:14px;margin-bottom:8px}.shk-big{min-height:42px;font-size:15.5px}.shk-bub,.shk.r .shk-bub{position:fixed;left:12px;right:12px;width:auto;bottom:158px}.shk-bub:before{display:none}.shk-dot{bottom:8px}}"
     + "@media (prefers-reduced-motion:reduce){.shk-breathe,.shk-big.pulse{animation:none}}";
   var sEl = document.createElement("style"); sEl.textContent = css; document.head.appendChild(sEl);
 
@@ -87,7 +88,7 @@
     paint(); document.body.appendChild(root);
     if (window.MIGAPI && MIGAPI.paintReg) MIGAPI.paintReg(); /* «📝 سجّل مصنعك» hidden for an active member */
     /* the invitation opens by itself once per tab session, a moment after the page settles; ✕ → never by itself again in this tab */
-    if (!ss("shk-shut") && !ss("shk-invited")) setTimeout(function () { if (!ss("shk-shut") && !document.documentElement.classList.contains("mig-gated")) { ss("shk-invited", "1"); openBub(true); } }, 2500);
+    if (!ss("shk-shut") && !ss("shk-invited")) setTimeout(function () { if (!ss("shk-shut") && !document.documentElement.classList.contains("mig-gated")) { ss("shk-invited", "1"); openBub(true); if (PHONE()) setTimeout(function () { if (!st.live && !bub.hidden && !bub.matches(":hover") && !bub.contains(document.activeElement)) bub.hidden = true; }, 9000); } }, PHONE() ? 6000 : 2500);
   }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
   window.SHEIKHA_LIVE = { open: start, close: function () { if (window.SHEIKHA_CALL) window.SHEIKHA_CALL.close(); }, invite: function () { openBub(true); }, state: function () { return { busy: st.busy, live: st.live }; } };

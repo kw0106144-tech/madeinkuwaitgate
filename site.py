@@ -51,6 +51,13 @@ SHARED_CSS = '''
 .btn-intl:hover { background: var(--green-soft); }
 
 .util button { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 6px; padding: 0 9px; cursor: pointer; font-size: .78rem; line-height: 1.8; }
+/* phones: the top bar is ONE line — the language, theme and text-size buttons; the e-mail, phone and shortcuts are in the menu and the footer */
+@media (max-width: 640px) {
+  .util .wrap { flex-wrap: nowrap; padding-block: 4px; gap: 8px; }
+  .util .wrap > .g:first-child { display: none; }
+  .util .g { flex-wrap: nowrap; gap: 6px; width: 100%; justify-content: space-between; }
+  .util #hijri, .util #clk { display: none; }
+}
 .site-nav { align-items: center; flex-wrap: nowrap !important; gap: 0 !important; }
 .site-nav > a, .site-nav .dd > a { white-space: nowrap; font-size: .88rem !important; padding: 6px 8px !important; display: inline-block; }
 main#top { scroll-margin-top: 400px; }
