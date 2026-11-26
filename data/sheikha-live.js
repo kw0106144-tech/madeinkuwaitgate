@@ -85,6 +85,7 @@
 
   function mount() {
     paint(); document.body.appendChild(root);
+    if (window.MIGAPI && MIGAPI.paintReg) MIGAPI.paintReg(); /* «📝 سجّل مصنعك» hidden for an active member */
     /* the invitation opens by itself once per tab session, a moment after the page settles; ✕ → never by itself again in this tab */
     if (!ss("shk-shut") && !ss("shk-invited")) setTimeout(function () { if (!ss("shk-shut")) { ss("shk-invited", "1"); openBub(true); } }, 2500);
   }

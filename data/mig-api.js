@@ -287,7 +287,14 @@
   function onDash() { return /(^|\/)dashboard(\.html)?$/.test(location.pathname); }
   function hdrBtn() { return document.querySelector('.hdr-acts a[href^="' + DASH + '"]'); }
   function label(m) { var s = (m && (m.company || m.name || m.email)) || ""; return s.length > 26 ? s.slice(0, 25) + "…" : s; }
+  /* an active member does not need «التسجيل»: hidden while signed in with a plan that has not ended (shown again after sign-out) */
+  function activeMember() { var k = planOf(ME); return !!(token() && ME && k !== "visitor" && !(ME.plan_until && Date.parse(ME.plan_until) < new Date().getTime())); }
+  function paintReg() {
+    var on = activeMember(), r = document.querySelectorAll('.hdr-acts a[href^="register.html"], .shk-reg'), i;
+    for (i = 0; i < r.length; i++) r[i].style.display = on ? "none" : "";
+  }
   function paintHeader() {
+    paintReg();
     var a = hdrBtn(); if (!a) return;
     if (!a.hasAttribute("data-mig-login")) a.setAttribute("data-mig-login", "");
     if (token() && ME) { a.setAttribute("translate", "no"); a.classList.add("mig-chip"); a.setAttribute("data-mig-chg", "1"); a.textContent = "👤 " + (label(ME) || T("حسابي", "My account")); a.title = T("لوحة المصنع", "Factory dashboard") + " · " + (ME.email || ""); }
@@ -303,7 +310,7 @@
 
   window.MIGAPI = {
     request: request, token: token, me: me, member: function () { return token() ? ME : null; }, save: save, logout: logout,
-    open: open, needLogin: needLogin, signin: signinForm, errText: errText, toast: toast, esc: esc
+    active: activeMember, paintReg: paintReg, open: open, needLogin: needLogin, signin: signinForm, errText: errText, toast: toast, esc: esc
   };
   function boot() {
     paintHeader();
