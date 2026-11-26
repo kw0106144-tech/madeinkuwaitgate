@@ -105,7 +105,7 @@ function show(j) {
   var i = j && j.invoice; if (!i || !i.no) { bad(); return; }
   var st = String(i.status || ""), g = j.gateway || {};
   hero(T("دفع الفاتورة", "Invoice payment") + " " + i.no, i.company || "");
-  if (st === "paid") { hero(T("تم الدفع", "Payment received"), i.company || ""); box(card(i) + paidMsg(i)); return; }
+  if (st === "paid") { hero(T("تم الدفع", "Payment received"), i.company || ""); box(card(i) + paidMsg(i, j)); return; }
   if (st === "void") { box(card(i) + msg("warn", "⛔", T("هذه الفاتورة ملغاة", "This invoice was cancelled"), T("تواصل معنا إن كنت تحتاج فاتورة جديدة.", "Contact us if you need a new invoice.")) + '<div class="paya">' + contact() + "</div>"); return; }
   if (st === "refunded") { box(card(i) + msg("warn", "↩", T("تم رد مبلغ هذه الفاتورة", "This invoice was refunded"), "") + '<div class="paya">' + contact() + "</div>"); return; }
   if (st !== "open") { bad(); return; }
@@ -120,8 +120,12 @@ function show(j) {
     + '<div id="payEr" role="alert"></div><div class="paya">' + copyBtn() + "</div>");
   $("#payGo").onclick = checkout; wireCopy();
 }
-function paidMsg(i) {
-  return msg("ok", "✓", T("تم استلام الدفع، شكراً لك", "Payment received, thank you"), i.sandbox ? T("هذه دفعة تجريبية في وضع الاختبار (Sandbox)؛ لم يُخصم أي مبلغ فعلي.", "This is a test payment in Sandbox mode; no real money was taken.") : T("تم تسجيل الدفع على فاتورتك. احتفظ برقم الفاتورة للرجوع إليه.", "The payment is recorded on your invoice. Keep the invoice number for reference."))
+function paidMsg(i, j) {
+  var a = j && j.activation, t = i.sandbox ? T("هذه دفعة تجريبية في وضع الاختبار (Sandbox)؛ لم يُخصم أي مبلغ فعلي ولا تُفعَّل بها باقة.", "This is a test payment in Sandbox mode; no real money was taken and it activates no plan.")
+    : a && a.status === "done" ? T("تم تفعيل باقتك حتى ", "Your plan is active until ") + day(a.plan_until) + T(". ادخل إلى حسابك ببريد الشركة الذي سجّلت به.", ". Sign in with the company e-mail you registered with.")
+    : a && a.status === "pending" ? T("يكتمل تفعيل باقتك قريباً؛ حدّث هذه الصفحة بعد قليل.", "Your plan activation completes shortly; refresh this page in a little while.")
+    : T("تم تسجيل الدفع على فاتورتك. احتفظ برقم الفاتورة للرجوع إليه.", "The payment is recorded on your invoice. Keep the invoice number for reference.");
+  return msg("ok", "✓", T("تم استلام الدفع، شكراً لك", "Payment received, thank you"), t)
     + '<div class="paya">' + link("home.html", "btn-green", "🏠 " + T("الصفحة الرئيسية", "Home page")) + contact() + "</div>";
 }
 function checkout() {
@@ -144,7 +148,7 @@ function poll() {
   clearTimeout(POLL);
   req("/pay/invoice?t=" + encodeURIComponent(TOKEN)).then(function (j) {
     var i = j && j.invoice; if (!i) { bad(); return; }
-    if (i.status === "paid") { hero(T("تم الدفع", "Payment received"), i.company || ""); box(card(i) + paidMsg(i)); return; }
+    if (i.status === "paid") { hero(T("تم الدفع", "Payment received"), i.company || ""); box(card(i) + paidMsg(i, j)); return; }
     if (i.status !== "open") { show(j); return; }
     var la = j.last_attempt;
     if (la && /^(failed|cancelled)$/.test(la.status)) {

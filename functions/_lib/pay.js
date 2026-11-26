@@ -12,6 +12,7 @@
 // open → paid exactly once (guarded UPDATE); no card data and no request bodies are stored or logged.
 import { ApiError, needDb, line, now, iso, rid, ipHash, rateOk, safeEq, TOKEN_RX, noTable } from "./db.js";
 import { ngConfig, ngCreateOrder, ngGetOrder } from "./pay-ngenius.js";
+import { activate, activationState } from "./pay-activate.js";
 
 const PAY_OFF = "صفحة الدفع الآمنة تفتح قريباً جداً، ورابط فاتورتك يبقى صالحاً. / The secure payment page opens very soon; your invoice link stays valid.";
 const NOT_FOUND = "رابط الدفع غير صحيح. / This payment link is not valid.";
@@ -49,6 +50,7 @@ export async function applyResult(env, ev, pay) {
   try { result = await decide(env, ev, inv, pay); }
   catch (e) { await setResult(env, ev, "error:" + line((e && (e.code || e.message)) || "exception", 60)); throw e; }
   await setResult(env, ev, result);
+  if (result === "paid" || result === "duplicate") await activate(env, await invById(env, inv.id)); // live only; retried later when it fails
   return { result };
 }
 async function decide(env, ev, inv, pay) {
@@ -96,8 +98,11 @@ export async function invoiceView(env, request, url) {
     try { await requery(env, last, "view"); inv = await invById(env, inv.id); last = await lastPayment(env, inv.id); }
     catch (e) { if (!(e instanceof ApiError)) throw e; /* the gateway did not answer: show what we know */ }
   }
+  let activation = await activationState(env, inv);
+  if (activation && activation.status === "pending" && (await rateOk(env, "act|" + inv.id, 3, 300))) { await activate(env, inv); activation = await activationState(env, inv); }
   const cfg = ngConfig(env);
   return {
+    activation,
     invoice: { no: inv.no, status: inv.status, plan: inv.plan, plan_name: inv.plan_name_ar, plan_name_en: inv.plan_name_en, period_days: inv.period_days, net_minor: inv.net_minor, vat_bp: inv.vat_bp,
       vat_minor: inv.vat_minor, total_minor: inv.total_minor, currency: inv.currency, company: inv.company, issued_at: inv.issued_at, paid_at: inv.paid_at, sandbox: inv.status === "paid" && inv.paid_mode !== "live" },
     gateway: { ready: inv.status === "open" && cfg.ready, mode: cfg.mode },
