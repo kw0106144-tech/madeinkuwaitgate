@@ -50,7 +50,11 @@
     + ".shk-msg{position:absolute;left:8%;right:8%;bottom:58px;text-align:center;background:rgba(255,255,255,.95);color:#0F172A;border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.18)}"
     + ".shk-msg:empty{display:none}"
     + ".shk-ai{position:absolute;top:10%;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.72);color:#fff;border-radius:12px;padding:3px 9px;font-size:11px;white-space:nowrap}"
-    + "@media (max-width:640px){.shk-fig{height:205px}.shk-bub{position:fixed;left:12px;right:12px;width:auto;bottom:214px}.shk-bub:before{display:none}.shk-dot{bottom:8px}.shk-live{width:70vw}}"
+    + ".shk.r{left:auto;right:0}.shk.r .shk-fig{margin:0 6px 0 0}.shk.r .shk-dot{left:auto;right:calc(6px + 18%)}"
+    + ".shk.r .shk-bub{left:auto;right:calc(clamp(230px,36vh,400px) * .62)}"
+    + ".shk.r .shk-bub:before{left:auto;right:-9px;border-right-color:transparent;border-left:10px solid #fff;border-right:0}"
+    + ".shk.r .shk-live{left:auto;right:4px}"
+    + "@media (max-width:640px){.shk-fig{height:205px}.shk-bub,.shk.r .shk-bub{position:fixed;left:12px;right:12px;width:auto;bottom:214px}.shk-bub:before{display:none}.shk-dot{bottom:8px}.shk-live{width:70vw}}"
     + "@media (prefers-reduced-motion:reduce){.shk-breathe,.shk-big.pulse{animation:none}}";
   var sEl = document.createElement("style"); sEl.textContent = css; document.head.appendChild(sEl);
 
@@ -99,7 +103,7 @@
   function keyOff() { K.on = false; if (K.raf) cancelAnimationFrame(K.raf); K.raf = 0; vw.className = "shk-vw"; live.className = "shk-live"; }
 
   function paint() {
-    root.setAttribute("dir", EN() ? "ltr" : "rtl"); root.setAttribute("lang", EN() ? "en" : "ar");
+    root.setAttribute("dir", EN() ? "ltr" : "rtl"); root.setAttribute("lang", EN() ? "en" : "ar"); root.className = EN() ? "shk r" : "shk";
     fig.setAttribute("aria-label", T("شيخة، مساعدة المنصة", "Sheikha, the platform's assistant"));
     q(".shk-dot span").textContent = T("شيخة", "Sheikha");
     q(".shk-bub p").textContent = T("حياكم الله في منصة صنع في الإمارات! 👋 أنا شيخة. تبي أدوّر لك على مصنع، ولا منتج، ولا مناقصة؟",
@@ -116,7 +120,8 @@
   q(".shk-bx").onclick = shutBub;
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !bub.hidden) shutBub(); });
   big.onclick = start;
-  q(".shk-chat").onclick = function () { bub.hidden = true; var b = document.querySelector(".sanad-btn"); if (b) b.click(); else location.href = "contact.html"; };
+  /* 💬 «اكتبلي»: the platform's own WhatsApp (the same number as the site's header) */
+  q(".shk-chat").onclick = function () { bub.hidden = true; window.open("https://wa.me/971569855558?text=" + encodeURIComponent(T("مرحبا، أبي أستفسر عن منصة صنع في الإمارات", "Hello, I have a question about Made in UAE Gate")), "_blank", "noopener"); };
   q(".shk-reg").onclick = function () { location.href = "register.html"; };
 
   function controls(mode) {
