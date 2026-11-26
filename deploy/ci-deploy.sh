@@ -79,6 +79,18 @@ MODE="$(printf '%s' "${NGENIUS_ENV:-}" | tr 'A-Z' 'a-z' | tr -d '[:space:]')"
 if [ "$MODE" = "live" ] || [ "$MODE" = "sandbox" ]; then printf '\n[vars]\nNGENIUS_ENV = "%s"\n' "$MODE" >> wrangler.toml; else MODE="sandbox (default)"; fi
 echo "- N-Genius mode: $MODE" >> "$SUM"
 
+# ---- secrets the owner never has to make: generated here, never printed, never stored anywhere else ----
+#   AUTH_SECRET (signs sign-in tokens): made once when neither GitHub nor the Pages project has it, then kept on Pages.
+#   SHEIKHA_CONNECT_CODE: a fresh one-time code at every deploy, used below to connect Sheikha's web tools, so nobody holds it.
+HAVE="$($WR pages secret list --project-name "$PAGES_PROJECT" 2>/dev/null || true)"
+if [ -z "${AUTH_SECRET:-}" ] && ! printf '%s' "$HAVE" | grep -qw AUTH_SECRET; then
+  if openssl rand -hex 32 | tr -d '\n' | $WR pages secret put AUTH_SECRET --project-name "$PAGES_PROJECT" >/dev/null 2>&1; then echo "- AUTH_SECRET: generated once (kept on Cloudflare)" >> "$SUM"; fi
+fi
+if [ -z "${SHEIKHA_CONNECT_CODE:-}" ]; then SHEIKHA_CONNECT_CODE="$(openssl rand -hex 24)"; export SHEIKHA_CONNECT_CODE; fi
+echo "::add-mask::$SHEIKHA_CONNECT_CODE"
+printf '%s' "$SHEIKHA_CONNECT_CODE" | $WR pages secret put SHEIKHA_CONNECT_CODE --project-name "$PAGES_PROJECT" >/dev/null 2>&1 || true
+unset HAVE
+
 # ---- Pages secrets kept in this repository's GitHub secrets (never printed; set before the upload so this deployment uses them) ----
 echo "### Pages secrets" >> "$SUM"
 for NAME in ANAM_API_KEY NGENIUS_API_KEY NGENIUS_OUTLET_REF NGENIUS_WEBHOOK_SECRET WEBSEARCH_KEY RESEND_API_KEY AUTH_SECRET; do
@@ -107,7 +119,7 @@ URL="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' "$TMP/deploy.log" | tail -1 ||
 echo "### Deployed" >> "$SUM"
 echo "${URL:-see log}" >> "$SUM"
 
-# ---- Sheikha's internet-search tools in Anam (only when the GitHub secret SHEIKHA_CONNECT_CODE exists) ----
+# ---- Sheikha's internet-search tools in Anam (with this deploy's one-time connect code) ----
 # /api/sheikha/web/connect creates or updates the two Anam tools server to server; the tool secret never passes through CI.
 # It answers only tool names and ids (printed for the owner's record); the persona is not changed here.
 if [ -n "${SHEIKHA_CONNECT_CODE:-}" ]; then
