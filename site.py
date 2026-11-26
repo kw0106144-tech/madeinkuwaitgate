@@ -238,7 +238,7 @@ _CH_V = _hl.md5(open(B + 'data/call-holo.js', 'rb').read()).hexdigest()[:8] if o
 SHEIKHA_JS = ('<script>window.MIGVER_CH="?v=%s";</script>' % _CH_V if _CH_V else '') + '<script src="data/captions.js" charset="utf-8" defer></script><script src="data/holo.js" defer></script><script src="data/sheikha-call.js" charset="utf-8" defer></script><script src="data/sheikha-live.js" defer></script>'
 def page(title, active, css, body, js, main=False, key=''):
     head = '<title>%s</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n%s%s\n<style>%s%s%s</style>\n' % (title, seo_head(key, title) if main else '', FONTS, BASE_CSS, SHARED_CSS, css)
-    html = '<script src="data/i18n.js"></script>' + head + '<script src="data/plan.js"></script><script src="data/mig-api.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + SHEIKHA_JS + '<script src="data/seo.js"></script>'
+    html = '<script src="data/i18n.js"></script>' + head + '<script src="data/plan.js"></script><script src="data/mig-api.js"></script><script src="data/mig-inquiry.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + SHEIKHA_JS + '<script src="data/seo.js"></script>'
     html = html.replace('{{LOGO_OGC}}', FAC_ICON)
     html = html.replace('@media (prefers-color-scheme: dark)', '@media not all').replace('matchMedia("(prefers-color-scheme: dark)").matches', '(document.documentElement.getAttribute("data-theme") === "dark")')
     if main:
@@ -264,13 +264,24 @@ pages = {}
 # home
 css, body, js = split_part(B + 'home2.part.html')
 body = body.replace('<div class="scroll-prog" id="sprog"></div><button class="totop" id="totop" aria-label="العودة للأعلى">↑</button>', '')
-pages['home'] = ('منصة صنع في الإمارات', 'home', css, fix(body), js.replace('{{DASH}}', 'dashboard.html').replace('{{PROFILE}}', 'factory.html'))
+# counts on the home page come from the data files (the browser updates them again from the loaded data where it can)
+import json as _json
+def _count(fn, var):
+    try:
+        for ln in open(B + 'data/' + fn, encoding='utf-8'):
+            if ln.startswith(var + '='):
+                return str(len(_json.loads(ln[len(var) + 1:].strip().rstrip(';'))))
+        return '0'
+    except Exception:
+        return '0'
+body = body.replace('{{N_PROD}}', _count('oldprod.js', 'window.MIGOLDP')).replace('{{N_RFQ}}', _count('oldrfq.js', 'window.MIGRFQ'))
+pages['home'] = ('منصة صنع في الإمارات', 'home', css, fix(body), js.replace('{{DASH}}', 'dashboard.html').replace('{{PROFILE}}', 'factories.html'))
 # market
 css, body, js = split_part(B + 'market.part.html')
 pages['market'] = ('سوق صنع في الإمارات', 'market', css + '\n.spr { display: block; width: 100%; aspect-ratio: 1; background-size: 1000% 1000%; background-repeat: no-repeat; }\n.th { width: 100%; min-width: 0; } .th > .spr { width: 100%; height: 100%; min-width: 64px; min-height: 64px; }', body, '<script src="data/oldprod.js"></script><script src="data/oldfac.js"></script>' + js)
 # dashboard
 css, body, js = split_part(B + 'dash.part.html')
-pages['dashboard'] = ('لوحة المصنع – صنع في الإمارات', 'rfq', css, body, js)
+pages['dashboard'] = ('لوحة المصنع – صنع في الإمارات', 'rfq', css, body, '<script src="data/oldrfq.js"></script>' + js)
 # factory profile
 pm = prof[prof.index('<main class="wrap" id="top">'):prof.index('<footer class="site-ftr">')]
 pj = '<script>' + re.findall(r'<script>(.*?)</script>', prof, re.S)[-1] + '</script>'
@@ -302,7 +313,9 @@ var o=document.createElement("div");o.className="pdov";o.innerHTML='<div class="
 document.body.appendChild(o);o.addEventListener("click",function(ev){if(ev.target===o||ev.target.closest(".x")||ev.target.closest("[data-close]")){o.remove();}});});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.querySelector(".pdov");if(o)o.remove();}});
 })();</script>"""
-pages['factory'] = ('ملف المصنع – ' + FAC_NAME if FAC_NAME else 'ملف المصنع – صنع في الإمارات', 'factories', '', pm, pj + PDET)
+# factory.html was a sample factory profile (illustrative products, markets, photos and a request form that sent nothing): retired.
+# The URL stays as a pointer to the directory, where every member's real profile is (company.html#N).
+pages['factory'] = ('دليل المصانع – صنع في الإمارات', 'factories', '', '<main class="wrap" id="top" style="padding:48px 16px;min-height:40vh"><h1 style="font-size:1.3rem">ملفات المصانع في دليل المصانع</h1><p>ملف كل مصنع عضو في المنصة في <a href="factories.html">دليل المصانع</a>.</p></main>', '<script>location.replace("factories.html");</script>')
 pj_fix = pj.replace('data-toast="يفتح صفحة المنتج في السوق"', '')
 # new pages
 for key, (title, active, css2, body2, js2) in PAGES.items():
@@ -332,7 +345,7 @@ t = pages['cities']; pages['cities'] = (t[0], t[1], t[2], t[3], '<script src="da
 t = pages['event']; pages['event'] = (t[0], t[1], t[2], t[3], '<script src="data/world.js"></script>' + t[4])
 t = pages['map']; pages['map'] = (t[0], t[1], t[2], t[3], '<script src="data/world.js"></script><script src="data/zones.js"></script><script src="data/samap.js"></script><script src="data/projects.js"></script>' + t[4])
 t = pages['radar']; pages['radar'] = (t[0], t[1], t[2], t[3], '<script src="data/projects.js"></script><script src="data/registry.js"></script>' + t[4])
-t = pages['region']; pages['region'] = (t[0], t[1], t[2], t[3], '<script src="data/products.js"></script><script src="data/projects.js"></script>' + t[4])
+t = pages['region']; pages['region'] = (t[0], t[1], t[2], t[3], '<script src="data/products.js"></script><script src="data/projects.js"></script><script src="data/oldprod.js"></script><script src="data/oldfac.js"></script>' + t[4])
 for k in ['winners', 'agencies', 'contractors', 'entity']:
     t = pages[k]; pages[k] = (t[0], t[1], t[2], t[3], '<script src="data/registry.js"></script>' + t[4])
 t = pages['export-market']; pages['export-market'] = (t[0], t[1], t[2], t[3], '<script src="data/world.js"></script><script src="data/exportmap.js"></script>' + t[4])
@@ -342,5 +355,5 @@ for key, (title, active, css, body, js) in pages.items():
     open(OUT + key + '.html', 'w').write(page(title, active, css, body, js, main=False, key=key))
     if key == 'home':
         open(OUT + 'index.html', 'w').write(page(title, active, css, body, js, main=True, key=key))
-seo_files(OUT, list(pages.keys()))
+seo_files(OUT, [k for k in pages.keys() if k != 'factory'])
 print(sorted(os.listdir(OUT)))

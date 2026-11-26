@@ -18,15 +18,9 @@
     for (i = 0; i < L.length; i++) { for (var j = 0; j < L[i][3].length; j++) if (t.indexOf(L[i][3][j]) > -1) return L[i][0]; }
     return "";
   }
-  /* Sellers without an address in the sample data get a stable region from their name. */
-  var SELLER = {};
-  var MAIN = ["DXB", "AUH", "SHJ", "DXB", "AUH", "AJM", "RAK", "SHJ", "UAQ", "FUJ"];
+  /* the emirate of a seller from its address (or its name, e.g. «… – الشارقة»); unknown stays unknown ("") — never guessed */
   function seller(name, city) {
-    var c = of(city); if (c) return c;
-    if (SELLER[name]) return SELLER[name];
-    c = of(name); if (c) return c;
-    var h = 0; String(name).split("").forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) % 9973; });
-    return MAIN[h % MAIN.length];
+    return of(city) || of(name) || "";
   }
   function opts(sel, all) { return '<option value="">' + (all || "كل الإمارات") + '</option>' + L.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === sel ? " selected" : "") + '>' + r[1] + '</option>'; }).join(""); }
   var IMG = {"AUH": ["img/rg-AUH.jpg", ""], "DXB": ["img/rg-DXB.jpg", ""], "SHJ": ["img/rg-SHJ.jpg", ""], "AJM": ["img/rg-AJM.jpg", ""], "UAQ": ["img/rg-UAQ.jpg", ""], "RAK": ["img/rg-RAK.jpg", ""], "FUJ": ["img/rg-FUJ.jpg", ""]};

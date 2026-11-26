@@ -1,5 +1,5 @@
-/* Saudi projects & material leads — SAMPLE DATA for the prototype.
-   Replace with a licensed feed (e.g. a BNC data licence / API), public sources (Etimad), or entries submitted on the platform. */
+/* UAE projects announced in published sources (MIG.PROJECTS_REAL, each with its source URL); MIG.LEADS is empty (no sample leads).
+   The project list can later come from a licensed feed or from entries submitted on the platform. */
 window.MIG = window.MIG || {};
 MIG.REGIONS = ["إمارة أبوظبي","إمارة دبي","إمارة الشارقة","إمارة عجمان","إمارة أم القيوين","إمارة رأس الخيمة","إمارة الفجيرة"];
 MIG.SECTORS = ["سكني", "تجاري", "بنية تحتية", "صناعي", "صحي", "تعليمي", "ضيافة وسياحة", "طاقة ومياه"];
@@ -15,7 +15,7 @@ MIG.NEWS = [];
 MIG.proj = function (id) { for (var i = 0; i < MIG.PROJECTS.length; i++) if (MIG.PROJECTS[i][0] === id) return MIG.PROJECTS[i]; return null; };
 MIG.fmtVal = function (m) { if (m === null || m === undefined || m === "") return "غير معلنة"; return m >= 1000 ? (m / 1000).toFixed(m % 1000 ? 1 : 0) + " مليار" : m + " مليون"; };
 MIG.money = function (m) { return (m === null || m === undefined || m === "") ? "قيمة غير معلنة" : MIG.fmtVal(m) + " درهم"; };
-/* Real projects (researched, with source URLs) replace the sample set; sample contractor leads are re-attached to a real project in the same region. */
+/* the researched projects (with source URLs) are the project list */
 if (MIG.PROJECTS_REAL && MIG.PROJECTS_REAL.length) {
   if (0) MIG.LEADS.forEach(function (l) { for (var i = 0; i < MIG.PROJECTS_REAL.length; i++) if (MIG.PROJECTS_REAL[i][2] === l[7]) { l[3] = MIG.PROJECTS_REAL[i][0]; return; } l[3] = MIG.PROJECTS_REAL[0][0]; });
   MIG.PROJECTS = MIG.PROJECTS_REAL;

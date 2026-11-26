@@ -41,28 +41,8 @@ def hero(img, crumb, title, text, acts=''):
             '<h1>%s</h1><p>%s</p>%s</div></section>') % (img, crumb, title, text, ('<div class="acts">%s</div>' % acts) if acts else '')
 
 OPPS_JS = '''
-var OPPS = [
- ["MSG-GT4417","gov","توريد مواسير HDPE ووصلات PN16 لشبكة مياه","جهة حكومية – قطاع المياه","أبوظبي","المحلي","مواد البناء",3,"4.2 مليون"],
- ["MSG-RF8210","pvt","حديد قنوات (Channels) بدرجة S275JR لمشروع صناعي","مقاول عام – المنامة","البحرين","الخليجي","المعادن والألمنيوم",1,"780 ألف"],
- ["MSG-GT4390","gov","زجاج آمن مقسّى لمبانٍ صحية","جهة حكومية – قطاع الصحة","الشارقة","المحلي","الزجاج",6,"2.8 مليون"],
- ["MSG-RF8197","pvt","كابلات نحاس جهد منخفض مع Datasheet وشهادات اختبار","مقاول كهرباء – دبي","دبي","المحلي","الكهرباء والكابلات",2,"1.1 مليون"],
- ["MSG-RF8174","pvt","تمور معبأة 1 كجم لسلسلة متاجر","سلسلة تجزئة – الكويت","الكويت","الخليجي","الصناعات الغذائية",9,"380 ألف"],
- ["MSG-GT4352","gov","أثاث مدرسي لـ 40 مدرسة","جهة حكومية – قطاع التعليم","رأس الخيمة","المحلي","الأثاث",14,"6.5 مليون"],
- ["MSG-RF8160","pvt","عبوات بلاستيك للأغذية 500 مل","مصنع عصائر – مسقط","عُمان","الخليجي","البلاستيك والمطاط",5,"210 ألف"],
- ["MSG-RF8142","pvt","بلوك أسمنتي معزول – 200 ألف حبة","مستورد مواد بناء – نيروبي","كينيا","الأفريقي","مواد البناء",11,"640 ألف"],
- ["MSG-GT4318","gov","محاليل وريدية لمستشفيات حكومية","جهة حكومية – قطاع الصحة","عجمان","المحلي","الأدوية والطبي",0,"3.3 مليون"],
- ["MSG-RF8101","pvt","حبيبات بولي إيثيلين HDPE – 500 طن","مصنع عبوات – هو تشي منه","فيتنام","الآسيوي","البتروكيماويات",16,"2.4 مليون"],
- ["MSG-RF8093","pvt","قطاعات ألمنيوم لواجهات فندق","مطوّر عقاري – ميلانو","إيطاليا","الأوروبي","المعادن والألمنيوم",20,"950 ألف"],
- ["MSG-RF8088","pvt","ألواح PVC للأسقف","مقاول – القاهرة","مصر","الأفريقي","البلاستيك والمطاط",7,"330 ألف"],
- ["MSG-GT4301","gov","خرسانة جاهزة لمشروع طرق","جهة حكومية – قطاع النقل","الفجيرة","المحلي","مواد البناء",24,"5.1 مليون"],
- ["MSG-RF8070","pvt","زيت نخيل 17 لتر – 3 حاويات","موزع أغذية – الدوحة","قطر","الخليجي","الصناعات الغذائية",4,"190 ألف"],
- ["MSG-RF8061","pvt","ميثانول صناعي – 2,000 طن","مصنع كيماويات – روتردام","هولندا","الأوروبي","البتروكيماويات",27,"3.9 مليون"],
- ["MSG-RF8305","pvt","مضخات طرد مركزي لمحطة معالجة","شركة مياه – الشارقة","الشارقة","المحلي","مواد البناء",12,"870 ألف"],
- ["MSG-GT4460","gov","إنارة LED لطرق داخلية","بلدية – أم القيوين","أم القيوين","المحلي","الكهرباء والكابلات",18,"2.05 مليون"],
- ["MSG-RF8311","pvt","عصائر معبأة لفنادق","مجموعة فنادق – المنامة","البحرين","الخليجي","الصناعات الغذائية",8,"260 ألف"],
- ["MSG-RF8320","pvt","أنابيب ري HDPE 63 مم","مزارع – الخرطوم","السودان","الأفريقي","البلاستيك والمطاط",13,"410 ألف"],
- ["MSG-RF8333","pvt","زجاج شفاف 6 مم – حاويتان","مستورد – مومباي","الهند","الآسيوي","الزجاج",15,"520 ألف"]
-];
+/* the opportunities: ONLY the real tenders of data/real.js (REAL.tenders inside the UAE, REAL.tenders_intl abroad), each with its source */
+var OPPS = [];
 function realOpps(openOnly) {
   if (!(window.REAL && REAL.tenders && REAL.tenders.length)) return null;
   var now = new Date(); now.setHours(0, 0, 0, 0);
@@ -81,7 +61,7 @@ function realIntl(openOnly) {
     return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar, (t.city ? t.city + " – " : "") + t.country_ar, MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.source_url, t.ref, t.source_name, t.publish_date, t.closing_date];
   }).filter(function (o) { return !openOnly || o[7] > 0; });
 }
-var RO_ = realOpps(false), RI_ = realIntl(false); if (RO_) { OPPS = RO_.concat(RI_ && RI_.length ? RI_ : OPPS.filter(function (o) { return o[5] !== "المحلي"; })); window.MIG_REAL_OPPS = true; }
+var RO_ = realOpps(false), RI_ = realIntl(false); OPPS = (RO_ || []).concat(RI_ || []); window.MIG_REAL_OPPS = true;
 '''
 
 # ---------------- OPPORTUNITY DETAIL ----------------
@@ -128,29 +108,26 @@ function show() {
     return;
   }
   if (window.MIGPLAN) { var mk = { "المحلي": "local", "الخليجي": "gulf", "الأفريقي": "africa", "الآسيوي": "asia", "الأوروبي": "europe" }[t[5]]; if (!MIGPLAN.can("tenders") || !MIGPLAN.market(mk)) { try { sessionStorage.setItem("mig-gate", "تفاصيل الفرصة: " + t[2]); } catch (x) {} location.replace("register.html#" + (!MIGPLAN.can("tenders") ? (mk === "local" ? "basic" : mk === "gulf" ? "premium" : mk === "africa" ? "partner" : "strategic") : (mk === "gulf" ? "premium" : mk === "africa" ? "partner" : "strategic"))); return; } }
-  var gov = t[1] === "gov", loc = t[5] === "المحلي", end = t[13] ? new Date(t[13] + "T15:00:00") : closeOf(t), pub = new Date(); pub.setDate(pub.getDate() - 6);
+  var gov = t[1] === "gov", loc = t[5] === "المحلي", end = t[13] ? new Date(t[13] + "T15:00:00") : null;
   var stage = t[7] <= 0 ? 2 : 1;
-  $("#ohero").innerHTML = HERO(gov ? "m1.jpg" : "m3.jpg", '<a href="dashboard.html#' + (gov ? "tenders" : "rfq") + '">' + (gov ? "المناقصات الحكومية" : "طلبات عروض الأسعار") + '</a> › ' + t[0], t[2], t[3] + ' · ' + t[4] + ' · السوق ' + t[5], '<a class="btn btn-gold" href="#offer">قدّم عرضك الآن</a><button class="btn" style="background:rgba(255,255,255,.14);color:#fff" type="button" id="saveO">⭐ حفظ الفرصة</button><button class="btn" style="background:rgba(255,255,255,.14);color:#fff" type="button" id="shareO">🔗 مشاركة</button>');
+  $("#ohero").innerHTML = HERO(gov ? "m1.jpg" : "m3.jpg", '<a href="dashboard.html#' + (gov ? "tenders" : "rfq") + '">' + (gov ? "المناقصات الحكومية" : "طلبات عروض الأسعار") + '</a> › ' + t[0], t[2], t[3] + ' · ' + t[4] + ' · السوق ' + t[5], '<a class="btn btn-gold" href="#offer">كيف أقدّم؟</a><button class="btn" style="background:rgba(255,255,255,.14);color:#fff" type="button" id="shareO">🔗 مشاركة</button>');
   var reqs = DESC[t[6]] || ["مطابقة المواصفات المطلوبة", "شهادة المنشأ"];
   if (!loc) reqs = reqs.filter(function (r) { return !/ICV|الإمارات|ECAS|بلدية دبي|أبوظبي|مختبر دبي/.test(r); }).concat(["الالتزام بشروط التسجيل والمواصفات المعتمدة في بلد الجهة الطارحة"]);
   var sim = OPPS.filter(function (o) { return o[6] === t[6] && o[0] !== t[0]; }).slice(0, 4);
   $("#odet").innerHTML =
     '<div style="display:flex;flex-direction:column;gap:18px;min-width:0">' +
     '<div class="card2 cin"><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip chip-gray" dir="ltr">' + t[0] + '</span>' + (t[9] ? '<a class="chip chip-green" href="' + t[9] + '" target="_blank" rel="noopener">' + (/mof\\.gov\\.ae|esupply|adgpg|\\.gov\\.ae/.test(t[9]) ? 'الإعلان الرسمي على بوابة المشتريات ↗' : 'مصدر الإعلان ↗') + '</a>' + (t[11] ? '<span class="chip chip-gray" style="white-space:normal;max-width:100%;overflow-wrap:anywhere">' + t[11] + '</span>' : '') : '') + '<span class="chip ' + (gov ? "chip-green" : "chip-gold") + '">' + (gov ? "مناقصة حكومية" : "طلب عرض سعر") + '</span><span class="chip chip-gray">' + t[6] + '</span><span class="chip ' + (t[7] <= 3 ? "chip-red" : t[7] <= 10 ? "chip-amber" : "chip-green") + '">' + (t[7] === 0 ? "يُغلق اليوم" : "يُغلق بعد " + t[7] + " يوم") + '</span></div>' +
-    '<div class="facts2"><div><small>القيمة التقديرية</small><b>' + (t[8] ? t[8] + ' درهم' : 'غير معلنة') + '</b></div><div><small>تاريخ الطرح</small><b>' + (t[12] ? dAr(new Date(t[12] + 'T12:00:00')) : dAr(pub)) + '</b></div><div><small>آخر موعد للتقديم</small><b>' + (t[13] ? dAr(new Date(t[13] + 'T12:00:00')) : dAr(end)) + '</b></div><div><small>مكان التسليم</small><b>' + t[4] + '</b></div><div><small>السوق</small><b>' + t[5] + '</b></div><div><small>' + (t[11] ? 'نوع الطرح' : 'مدة التنفيذ') + '</small><b>' + (t[11] || (gov ? "6 أشهر" : "30–60 يوماً")) + '</b></div></div></div>' +
+    '<div class="facts2"><div><small>القيمة التقديرية</small><b>' + (t[8] ? t[8] + ' درهم' : 'غير معلنة') + '</b></div><div><small>تاريخ الطرح</small><b>' + (t[12] ? dAr(new Date(t[12] + 'T12:00:00')) : 'غير معلن') + '</b></div><div><small>آخر موعد للتقديم</small><b>' + (t[13] ? dAr(new Date(t[13] + 'T12:00:00')) : 'غير معلن') + '</b></div><div><small>مكان التسليم</small><b>' + t[4] + '</b></div><div><small>السوق</small><b>' + t[5] + '</b></div><div><small>' + (t[11] ? 'نوع الطرح' : 'مدة التنفيذ') + '</small><b>' + (t[11] || (gov ? "6 أشهر" : "30–60 يوماً")) + '</b></div></div></div>' +
     '<div class="card2 cin" style="animation-delay:.08s"><h2>وصف الطلب</h2><p>' + (gov ? "تطرح " + t[3] + " منافسة عامة لـ" : "يطلب " + t[3] + " عروض أسعار لـ") + t[2] + '، وفق الشروط والمواصفات الواردة في كراسة الطلب' + (loc ? '، مع مراعاة أفضلية المنتج الوطني ومعيار القيمة الوطنية المضافة (ICV) حيث ينطبق' : '') + '. المنصة تعرض الفرصة للمعلومات ولا تطرح المناقصات ولا ترسيها.</p><h2>المتطلبات</h2><ul class="reqs">' + reqs.map(function (r) { return "<li>" + r + "</li>"; }).join("") + '<li>عرض فني وعرض مالي منفصلان</li></ul></div>' +
     '<div class="card2 cin" style="animation-delay:.16s"><h2>مراحل الطلب</h2><ol class="tline">' + ["الطرح", "الاستفسارات", "إغلاق التقديم", "فتح العروض", "الترسية"].map(function (s, i) { return '<li class="' + (i < stage ? "done" : i === stage ? "now" : "") + '"><span class="d">' + (i < stage ? "✓" : i + 1) + '</span>' + s + '</li>'; }).join("") + '</ol></div>' +
-    '<div class="card2 cin" style="animation-delay:.24s"><h2>المستندات</h2><div class="docs" style="display:flex;flex-direction:column;gap:8px"><a href="#offer" data-toast="تحميل كراسة الشروط متاح للمصانع المسجّلة">📄 كراسة الشروط والمواصفات<span class="chip chip-gray">PDF</span></a><a href="#offer" data-toast="جدول الكميات متاح للمصانع المسجّلة">📊 جدول الكميات (BOQ)<span class="chip chip-gray">XLSX</span></a><a href="#offer" data-toast="نموذج العرض المالي متاح للمصانع المسجّلة">📝 نموذج العرض المالي<span class="chip chip-gray">DOCX</span></a></div></div>' +
-    '<form class="card2 cin" id="offer" novalidate style="animation-delay:.32s"><h2>قدّم عرضك</h2><div class="fgrid2"><label class="f2">اسم المصنع / الشركة<input id="o-n" placeholder="الاسم كما في الرخصة التجارية / الصناعية"></label><label class="f2">السعر الإجمالي (درهم)<input id="o-p" inputmode="decimal" value="2,640,000"></label><label class="f2">مدة التوريد (يوم)<input id="o-d" inputmode="numeric" value="45"></label><label class="f2">صلاحية العرض<select id="o-v"><option>30 يوماً</option><option>60 يوماً</option><option>90 يوماً</option></select></label><label class="f2 full">المرفقات (العرض الفني، الشهادات)<input id="o-f" type="file" multiple></label><label class="f2 full">ملاحظات<textarea id="o-x">نلتزم بالمواصفات الواردة في الكراسة، مع إمكانية التوريد على دفعتين.</textarea></label></div><button class="btn btn-green" type="submit" style="align-self:flex-start">إرسال العرض</button><span class="note2">بيانات مثال؛ لا يُرسل العرض فعلياً في هذا النموذج.</span></form>' +
+    '<div class="card2 cin" id="offer" style="animation-delay:.24s"><h2>التقديم على هذه الفرصة</h2><p>تحميل الكراسة والمستندات وتقديم العروض يتم لدى الجهة الطارحة عبر إعلانها الرسمي ووفق شروطها. المنصة تعرض الفرصة للمعلومات ولا تستقبل العروض ولا ترسي المناقصات.</p><div style="display:flex;gap:8px;flex-wrap:wrap">' + (t[9] ? '<a class="btn btn-green" href="' + t[9] + '" target="_blank" rel="noopener">افتح الإعلان الرسمي ↗</a>' : '') + '<a class="btn btn-line" href="contact.html">استفسر من فريق المنصة</a></div></div>' +
     '</div>' +
-    '<aside class="side2"><div class="card2"><h2>الوقت المتبقي</h2><div class="cdown" id="cd"><div><b>0</b><span>يوم</span></div><div><b>0</b><span>ساعة</span></div><div><b>0</b><span>دقيقة</span></div><div><b>0</b><span>ثانية</span></div></div><a class="btn btn-gold" href="#offer">قدّم عرضك</a></div>' +
+    '<aside class="side2"><div class="card2"><h2>الوقت المتبقي</h2><div class="cdown" id="cd"><div><b>0</b><span>يوم</span></div><div><b>0</b><span>ساعة</span></div><div><b>0</b><span>دقيقة</span></div><div><b>0</b><span>ثانية</span></div></div><a class="btn btn-gold" href="#offer">كيف أقدّم؟</a></div>' +
     '<div class="card2"><h2>الجهة الطارحة</h2><b>' + t[3] + '</b><span class="muted">📍 ' + t[4] + ' · السوق ' + t[5] + '</span><span class="muted">' + (t[9] ? "التفاصيل الملزمة في الإعلان الرسمي لدى الجهة" : gov ? "جهة حكومية" : "مشترٍ على المنصة") + '</span><a class="btn btn-line btn-sm" href="dashboard.html#' + (gov ? "tenders" : "rfq") + '">كل طلبات الجهة</a></div>' +
     '<div class="card2"><h2>فرص مشابهة</h2><div class="sim" style="display:flex;flex-direction:column;gap:8px">' + (sim.length ? sim.map(function (o) { return '<a href="#' + o[0].toLowerCase() + '"><b>' + o[2] + '</b><br><small class="muted">' + o[5] + ' · يُغلق بعد ' + o[7] + ' يوم</small></a>'; }).join("") : '<span class="muted">لا توجد فرص مشابهة حالياً.</span>') + '</div></div></aside>';
   clearInterval(cdT);
-  function tick() { var ms = Math.max(0, end - Date.now()), b = $$("#cd b"); b[0].textContent = Math.floor(ms / 864e5); b[1].textContent = Math.floor(ms % 864e5 / 36e5); b[2].textContent = Math.floor(ms % 36e5 / 6e4); b[3].textContent = Math.floor(ms % 6e4 / 1e3); }
+  function tick() { var ms = end ? Math.max(0, end - Date.now()) : 0, b = $$("#cd b"); b[0].textContent = Math.floor(ms / 864e5); b[1].textContent = Math.floor(ms % 864e5 / 36e5); b[2].textContent = Math.floor(ms % 36e5 / 6e4); b[3].textContent = Math.floor(ms % 6e4 / 1e3); }
   tick(); cdT = setInterval(tick, 1000);
-  $("#offer").addEventListener("submit", function (e) { e.preventDefault(); this.outerHTML = '<div class="card2"><div class="okbox2">✓ تم إرسال عرضك (مثال). رقم المتابعة OF-' + t[0].slice(-4) + '-' + (100 + t[7]) + '. ستصلك نتيجة فتح العروض في لوحة المصنع.</div><a class="btn btn-green" href="dashboard.html#tenders" style="align-self:flex-start">العودة للوحة الفرص</a></div>'; });
-  $("#saveO").onclick = function () { toast("⭐ حُفظت الفرصة في لوحتك، وسيصلك تنبيه قبل الإغلاق"); };
   $("#shareO").onclick = function () { var u = location.href; try { navigator.clipboard.writeText(u).then(function () { toast("تم نسخ رابط الفرصة"); }, function () { toast(u); }); } catch (x) { toast(u); } };
   window.scrollTo(0, 0);
 }
@@ -222,7 +199,7 @@ $("#c").innerHTML = MIGREG.opts(MIGREG.take());
 function FR(f) { return MIGREG.of(f[2]) || (f[10] === "old" ? "" : MIGREG.seller(f[0])); }
 var SHOW = 24;
 (function () { var n = $("#fsN"); if (n) n.textContent = (Math.floor(FAC.length / 10) * 10).toLocaleString("en-US") + "+"; })();
-function FURL(f) { if (f[0] === PROFILE) return "factory.html"; if (f[9]) return "https://" + String(f[9]).replace(/^https?:\\/\\//, ""); return f[8] || "factory.html"; }
+function FURL(f) { if (f[9]) return "https://" + String(f[9]).replace(/^https?:\\/\\//, ""); return f[8] || "factories.html"; }
 function FEXT(f) { return f[10] !== "old" && FURL(f).indexOf("http") === 0; }
 $("#s").innerHTML += uniq(1).map(function (x) { return "<option>" + x + "</option>"; }).join("");
 try { var pq = sessionStorage.getItem("mig-q"); if (pq) { $("#q").value = pq; sessionStorage.removeItem("mig-q"); } var pc = sessionStorage.getItem("mig-city"); if (pc) { if (MIGREG.of(pc)) $("#c").value = MIGREG.of(pc); sessionStorage.removeItem("mig-city"); } } catch (x) {}
@@ -387,6 +364,8 @@ PAGES['contact'] = ('اتصل بنا – صنع في الإمارات', 'contact
 .faq details { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); }
 .faq summary { cursor: pointer; font-weight: 700; }
 .faq p { margin-top: 8px; color: var(--muted); }
+.ferr { color: #B42318; font-weight: 700; margin: 0; }
+.f2 [aria-invalid=true] { border-color: #B42318; }
 @media (max-width: 860px) { .cgrid { grid-template-columns: 1fr; } }
 ''', '''
 %HERO%
@@ -402,47 +381,101 @@ PAGES['contact'] = ('اتصل بنا – صنع في الإمارات', 'contact
       <div class="card2 faq"><h2>أسئلة شائعة</h2>
         <details open><summary>كيف أسجّل مصنعي؟</summary><p>اختر الباقة المناسبة لحجم مصنعك، واملأ استمارة التسجيل بالرخصة التجارية / الصناعية وشهادة التسجيل الضريبي (TRN)، وادفع إلكترونياً بالبطاقة أو Apple Pay أو Google Pay. بعد التحقق تحصل على شارة "موثّق" وملف رقمي كامل.</p><a class="fgo" href="register.html#plans">📝 ابدأ التسجيل الآن ←</a></details>
         <details><summary>هل يوجد تسجيل مجاني؟</summary><p>لا يوجد تسجيل مجاني. التسجيل بباقات سنوية تُختار وفق حجم مصنعك وإنتاجه، وتتيح لك المنصة الوصول إلى طلبات التوريد وفرص البيع من الجهات والمقاولين والمشترين.</p><a class="fgo" href="register.html#plans">📦 الباقات والأسعار ←</a></details>
-        <details><summary>كيف أتابع طلب عرض السعر؟</summary><p>أدخل رقم الطلب في صفحة تتبع الطلبات لتعرف حالته والعروض التي وصلته.</p><a class="fgo" href="track.html">🎯 تتبع حالة الطلب ←</a></details>
+        <details><summary>كيف أتابع طلب عرض السعر؟</summary><p>بعد الإرسال يظهر لك رقم الطلب. يتواصل معك فريق المنصة بشأن طلبك على بريدك أو هاتفك، وللاستفسار عن طلب أرسلته اكتب رقمه في صفحة متابعة الطلب.</p><a class="fgo" href="track.html">🎯 متابعة طلب أرسلته ←</a></details>
         <details><summary>أين أجد المناقصات وطلبات الأسعار؟</summary><p>في لوحة المصنع مقسّمة حسب الإمارة والقطاع، مع رابط الإعلان الرسمي لكل مناقصة. المنصة تعرض الفرص للمعلومات ولا تطرح المناقصات ولا ترسيها.</p><a class="fgo" href="dashboard.html#tenders">📑 المناقصات وطلبات الأسعار ←</a></details>
         <details><summary>كيف أعرض منتجاتي في السوق؟</summary><p>بعد التسجيل تضيف منتجاتك من لوحة المصنع بحسب حد باقتك، فتظهر في السوق الإلكتروني للمشترين في الأسواق الخمسة.</p><a class="fgo" href="market.html">🛒 السوق الإلكتروني ←</a></details>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:20px">
-      <form class="card2" id="msgF" novalidate><h2>✉️ أرسل استفسارك أو طلبك</h2><p class="muted">املأ البيانات وسيتواصل معك ممثل القطاع المعني هاتفياً أو عبر البريد.</p><div class="fgrid2"><label class="f2">الاسم الكريم / المسؤول<input id="c-n" value="م. أحمد محمد"></label><label class="f2">رقم الهاتف / الواتساب<input id="c-p" dir="ltr" value="+971 5X XXX XXXX"></label><label class="f2">صفة المرسل<select id="c-r"><option>صاحب منشأة / مصنع وطني</option><option>مشترٍ / شركة توريدات</option><option>مستثمر محلي / خليجي</option><option>جهة حكومية / شريك</option><option>أخرى</option></select></label><label class="f2">موضوع الرسالة<input id="c-s" value="توثيق ملف المصنع"></label><label class="f2 full">تفاصيل الرسالة<textarea id="c-m">نرغب في توثيق ملف مصنعنا وإضافة 40 منتجاً إلى السوق الإلكتروني.</textarea></label></div><button class="btn btn-green" type="submit" style="align-self:flex-start">إرسال الرسالة الآن</button></form>
-      <form class="card2" id="rfq-form" novalidate><h2>📝 أرسل طلب عرض سعر (RFQ)</h2><p class="muted">يصل طلبك إلى المصانع المطابقة في القطاع، وتصلك العروض في حسابك.</p><div class="fgrid2"><label class="f2 full">المنتج المطلوب<input id="r-p" value="زجاج شفاف 6 مم"></label><label class="f2">الكمية<input id="r-q" value="1,200 م²"></label><label class="f2">مدينة التسليم<input id="r-c" value="دبي"></label><label class="f2">القطاع<select id="r-s"><option>الزجاج</option><option>مواد البناء</option><option>الصناعات الغذائية</option><option>البلاستيك والتغليف</option><option>الكهرباء والتكييف</option><option>المعادن والألمنيوم</option></select></label><label class="f2">آخر موعد للعروض<select id="r-d"><option>خلال أسبوع</option><option>خلال أسبوعين</option><option>خلال شهر</option></select></label><label class="f2 full">المواصفات<textarea id="r-x">زجاج شفاف لواجهات مشروع سكني، التسليم على دفعتين.</textarea></label></div><button class="btn btn-gold" type="submit" style="align-self:flex-start">إرسال طلب عرض السعر</button></form>
+      <form class="card2" id="msgF" novalidate><h2>✉️ أرسل استفسارك أو طلبك</h2><p class="muted">تصل رسالتك إلى فريق المنصة، ويتواصل معك على بريدك أو هاتفك. الحقول المعلّمة بـ * مطلوبة.</p><div class="fgrid2" id="msgFlds"><label class="f2">الاسم الكريم / المسؤول *<input id="c-n" maxlength="120" autocomplete="name" required></label><label class="f2">البريد الإلكتروني *<input id="c-e" type="email" dir="ltr" maxlength="254" autocomplete="email" required></label><label class="f2">رقم الهاتف / الواتساب<input id="c-p" type="tel" dir="ltr" maxlength="24" autocomplete="tel" placeholder="+971"></label><label class="f2">الشركة / المنشأة<input id="c-co" maxlength="160" autocomplete="organization"></label><label class="f2">صفة المرسل<select id="c-r"><option>صاحب منشأة / مصنع وطني</option><option>مشترٍ / شركة توريدات</option><option>مستثمر محلي / خليجي</option><option>جهة حكومية / شريك</option><option>أخرى</option></select></label><label class="f2">موضوع الرسالة<input id="c-s" maxlength="200"></label><label class="f2 full">تفاصيل الرسالة *<textarea id="c-m" maxlength="4800" required></textarea></label></div><p class="ferr" id="msgErr" role="alert" hidden></p><button class="btn btn-green" type="submit" style="align-self:flex-start">إرسال الرسالة الآن</button><div id="msgOk" hidden></div></form>
+      <form class="card2" id="rfq-form" novalidate><h2>📝 أرسل طلب عرض سعر (RFQ)</h2><p class="muted">يصل طلبك إلى فريق المنصة، ويتواصل معك بشأن عروض الأسعار على بريدك أو هاتفك. الحقول المعلّمة بـ * مطلوبة.</p><div class="fgrid2" id="rfqFlds"><label class="f2 full">المنتج المطلوب *<input id="r-p" maxlength="200" required></label><label class="f2">الكمية<input id="r-q" maxlength="100"></label><label class="f2">مدينة التسليم<input id="r-c" maxlength="100"></label><label class="f2">القطاع<select id="r-s"><option value="">اختر القطاع</option><option>الزجاج</option><option>مواد البناء</option><option>الصناعات الغذائية</option><option>البلاستيك والتغليف</option><option>الكهرباء والتكييف</option><option>المعادن والألمنيوم</option><option>البتروكيماويات والكيماويات</option><option>الطبي والأدوية</option><option>الأثاث</option><option>أخرى</option></select></label><label class="f2">آخر موعد للعروض<select id="r-d"><option value="">بدون موعد محدد</option><option>خلال أسبوع</option><option>خلال أسبوعين</option><option>خلال شهر</option></select></label><label class="f2 full">المواصفات والتفاصيل<textarea id="r-x" maxlength="4800"></textarea></label><label class="f2">الاسم *<input id="r-n" maxlength="120" autocomplete="name" required></label><label class="f2">الشركة<input id="r-co" maxlength="160" autocomplete="organization"></label><label class="f2">البريد الإلكتروني *<input id="r-e" type="email" dir="ltr" maxlength="254" autocomplete="email" required></label><label class="f2">الهاتف<input id="r-ph" type="tel" dir="ltr" maxlength="24" autocomplete="tel" placeholder="+971"></label></div><p class="ferr" id="rfqErr" role="alert" hidden></p><button class="btn btn-gold" type="submit" style="align-self:flex-start">إرسال طلب عرض السعر</button><div id="rfqOk" hidden></div></form>
     </div>
   </div>
 </main>
 ''', '''
 document.addEventListener("click", function (e) { var c = e.target.closest("[data-copy]"); if (!c) return; var v = c.dataset.copy; try { navigator.clipboard.writeText(v).then(function () { toast("تم النسخ: " + v); }, function () { toast(v); }); } catch (x) { toast(v); } });
-$("#msgF").addEventListener("submit", function (e) { e.preventDefault(); this.innerHTML = '<div class="okbox2">✓ تم استلام رسالتك (مثال). سيتواصل معك ممثل القطاع المعني خلال يوم عمل.</div>'; });
-$("#rfq-form").addEventListener("submit", function (e) { e.preventDefault(); this.innerHTML = '<div class="okbox2">✓ تم إرسال طلب عرض السعر (مثال). رقم الطلب RFQ-88412. تابعه من <a href="track.html">صفحة تتبع الطلب</a>.</div>'; });
+/* the two forms are real: POST /api/inquiries (data/mig-inquiry.js); only the platform's reference is shown as sent.
+   Field ids stay as they are (Sheikha fills them: data/sheikha-call.js sheikha_fill_contact / sheikha_fill_rfq, and presses submit). */
+var EN = window.MIGLANG === "en", T = function (a, e) { return EN ? e : a; }, NL = String.fromCharCode(10);
+function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function fv(id) { var el = $("#" + id); return el ? String(el.value || "").trim() : ""; }
+var EMAIL = /^[^@ ]+@[^@ ]+[.][A-Za-z]{2,}$/;
+function wire(o) {
+  var f = $("#" + o.form), key = window.MIGINQ ? MIGINQ.key() : "", busy = false;
+  function err(m, id) { var e = $("#" + o.err); e.textContent = m; e.hidden = !m; if (id) { var x = $("#" + id); if (x) { x.setAttribute("aria-invalid", "true"); try { x.focus(); } catch (z) {} } } }
+  f.addEventListener("input", function (e) { if (e.target.removeAttribute) e.target.removeAttribute("aria-invalid"); });
+  f.addEventListener("submit", function (e) {
+    e.preventDefault(); if (busy) return; err("");
+    for (var i = 0; i < o.req.length; i++) if (!fv(o.req[i][0])) { err(T("أكمل: ", "Please fill in: ") + T(o.req[i][1], o.req[i][2]), o.req[i][0]); try { window.dispatchEvent(new CustomEvent("mig:inquiry", { detail: { error: $("#" + o.err).textContent, code: "missing", kind: o.kind } })); } catch (z) {} return; }
+    if (!EMAIL.test(fv(o.mail))) { err(T("اكتب بريداً إلكترونياً صحيحاً.", "Enter a valid e-mail address."), o.mail); try { window.dispatchEvent(new CustomEvent("mig:inquiry", { detail: { error: $("#" + o.err).textContent, code: "invalid_email", kind: o.kind } })); } catch (z) {} return; }
+    if (!window.MIGINQ) { err(T("تعذّر تحميل الإرسال، حدّث الصفحة.", "Sending could not load, please reload the page.")); return; }
+    var b = f.querySelector('button[type="submit"]'), bt = b.textContent; busy = true; b.disabled = true; b.textContent = T("جارٍ الإرسال…", "Sending…");
+    MIGINQ.send(o.kind, o.fields(), { key: key, page: "contact.html" + (o.kind === "rfq" ? "#rfq-form" : "") }).then(function (r) {
+      busy = false; b.disabled = false; b.textContent = bt; b.hidden = true; $("#" + o.flds).hidden = true;
+      var ok = $("#" + o.ok); ok.hidden = false;
+      ok.innerHTML = '<div class="okbox2">✓ ' + esc(T(o.okAr, o.okEn)) + '<br>' + esc(T("رقم الطلب", "Reference")) + ': <b class="num"><bdi dir="ltr">' + esc(r.ref) + '</bdi></b> · ' + esc(T("احتفظ به للمتابعة.", "Keep it for follow-up.")) + '</div><button class="btn btn-line btn-sm" type="button" data-again style="align-self:flex-start;margin-top:8px">' + esc(T("إرسال طلب آخر", "Send another")) + '</button>';
+    }, function (x) {
+      busy = false; b.disabled = false; b.textContent = bt;
+      err(x.error, x.field && o.ids[x.field]);
+    });
+  });
+  f.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-again]")) return;
+    o.clear.forEach(function (id) { var x = $("#" + id); if (x) x.value = ""; });
+    key = MIGINQ.key(); $("#" + o.ok).hidden = true; $("#" + o.ok).innerHTML = ""; $("#" + o.flds).hidden = false; f.querySelector('button[type="submit"]').hidden = false;
+  });
+}
+wire({ form: "msgF", flds: "msgFlds", err: "msgErr", ok: "msgOk", kind: "contact", mail: "c-e",
+  req: [["c-n", "الاسم", "your name"], ["c-e", "البريد الإلكتروني", "your e-mail"], ["c-m", "تفاصيل الرسالة", "the message"]],
+  ids: { name: "c-n", email: "c-e", phone: "c-p", company: "c-co", subject: "c-s", message: "c-m" },
+  clear: ["c-s", "c-m"],
+  okAr: "وصلت رسالتك إلى فريق المنصة، وسيتواصل معك على بريدك أو هاتفك.", okEn: "Your message reached the platform's team; they will contact you by e-mail or phone.",
+  fields: function () { var r = $("#c-r"), role = r ? r.options[r.selectedIndex].text : ""; return { name: fv("c-n"), email: fv("c-e"), phone: fv("c-p"), company: fv("c-co"), subject: fv("c-s"), message: (role ? T("صفة المرسل: ", "Sender: ") + role + NL + NL : "") + fv("c-m") }; } });
+wire({ form: "rfq-form", flds: "rfqFlds", err: "rfqErr", ok: "rfqOk", kind: "rfq", mail: "r-e",
+  req: [["r-p", "المنتج المطلوب", "the product"], ["r-n", "الاسم", "your name"], ["r-e", "البريد الإلكتروني", "your e-mail"]],
+  ids: { product: "r-p", quantity: "r-q", city: "r-c", sector: "r-s", deadline: "r-d", message: "r-x", name: "r-n", company: "r-co", email: "r-e", phone: "r-ph" },
+  clear: ["r-p", "r-q", "r-c", "r-x"],
+  okAr: "وصل طلب عرض السعر إلى فريق المنصة، وسيتواصل معك بشأن العروض على بريدك أو هاتفك.", okEn: "Your quote request reached the platform's team; they will contact you about offers by e-mail or phone.",
+  fields: function () { var s = $("#r-s"), d = $("#r-d"); return { product: fv("r-p"), quantity: fv("r-q"), city: fv("r-c"), sector: s && s.value ? s.options[s.selectedIndex].text : "", deadline: d && d.value ? d.options[d.selectedIndex].text : "", message: fv("r-x"), name: fv("r-n"), company: fv("r-co"), email: fv("r-e"), phone: fv("r-ph") }; } });
+/* a product chosen elsewhere (market, profile pages) arrives in the RFQ form */
+try { var pq = sessionStorage.getItem("mig-rfq-product"); if (pq) { sessionStorage.removeItem("mig-rfq-product"); $("#r-p").value = pq.slice(0, 200); } } catch (x) {}
 if (location.hash === "#rfq-form") setTimeout(function () { $("#rfq-form").scrollIntoView({ block: "start" }); }, 200);
 ''')
 
 # ---------------- TRACK RFQ ----------------
-PAGES['track'] = ('تتبع حالة الطلب – صنع في الإمارات', 'rfq', COMMON_CSS + '''
-.trk { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; }
-.trk li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: .82rem; position: relative; }
-.trk .d { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--line); background: var(--surface); display: grid; place-items: center; z-index: 1; transition: all .4s ease; }
-.trk li.done .d { border-color: var(--green); background: var(--green); color: #fff; }
-.trk li.now .d { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 0 7px rgba(210,23,42,.25); }
-.trk li::before { content: ""; position: absolute; top: 19px; inset-inline-start: -50%; width: 100%; height: 3px; background: var(--line); }
-.trk li:first-child::before { display: none; }
-.trk li.done::before, .trk li.now::before { background: var(--green); }
+PAGES['track'] = ('متابعة طلب – صنع في الإمارات', 'rfq', COMMON_CSS + '''
+.ferr { color: #B42318; font-weight: 700; margin: 0; }
+.f2 [aria-invalid=true] { border-color: #B42318; }
+.tkgrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .tkgrid { grid-template-columns: 1fr; } }
 ''', '''
 %HERO%
 <main class="wrap pbody2" id="top">
-  <form class="tools2" id="tf"><input type="search" id="tn" value="RFQ-88412" aria-label="رقم الطلب" placeholder="رقم الطلب، مثل RFQ-88412"><input id="tp" dir="ltr" value="+971 5X XXX XXXX" aria-label="رقم الهاتف المتحرك"><button class="btn btn-green" type="submit">تتبع الطلب</button></form>
-  <div id="tr"></div>
+  <div class="tkgrid">
+    <form class="card2" id="tf" novalidate><h2>🎯 استفسر عن طلب أرسلته</h2><p class="muted">اكتب رقم الطلب الذي ظهر لك بعد الإرسال (يبدأ بـ MUAE) وبريدك الإلكتروني، ويصل استفسارك إلى فريق المنصة ليرد عليك بحالة الطلب على بريدك.</p><div class="fgrid2" id="tFlds"><label class="f2">رقم الطلب *<input id="tn" dir="ltr" maxlength="40" placeholder="MUAE-" autocomplete="off" required></label><label class="f2">البريد الإلكتروني *<input id="te" type="email" dir="ltr" maxlength="254" autocomplete="email" required></label><label class="f2">الاسم *<input id="tnm" maxlength="120" autocomplete="name" required></label><label class="f2">الهاتف<input id="tp" type="tel" dir="ltr" maxlength="24" autocomplete="tel" placeholder="+971"></label><label class="f2 full">ملاحظات<textarea id="tx" maxlength="2000"></textarea></label></div><p class="ferr" id="tErr" role="alert" hidden></p><button class="btn btn-green" type="submit" style="align-self:flex-start">إرسال الاستفسار</button><div id="tOk" hidden></div></form>
+    <div class="card2"><h2>كيف تتم متابعة طلبك؟</h2><ol style="margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px"><li>ترسل طلب عرض السعر أو رسالتك من صفحة <a href="contact.html#rfq-form">اتصل بنا</a>، فيظهر لك رقم الطلب.</li><li>يصل الطلب إلى فريق المنصة ويراجعه.</li><li>يتواصل معك الفريق على بريدك أو هاتفك بشأن طلبك.</li></ol><p class="muted" style="margin:0">لا تعرض هذه الصفحة حالة الطلب مباشرة بعد؛ الرد على استفسارك يصلك من فريق المنصة.</p><a class="btn btn-line" href="contact.html#rfq-form" style="align-self:flex-start">أرسل طلب عرض سعر جديد</a></div>
+  </div>
 </main>
 ''', '''
+var EN = window.MIGLANG === "en", T = function (a, e) { return EN ? e : a; }, NL = String.fromCharCode(10);
+function esc(x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function fv(id) { return String($("#" + id).value || "").trim(); }
+var key = window.MIGINQ ? MIGINQ.key() : "", busy = false;
+function err(m, id) { var e = $("#tErr"); e.textContent = m; e.hidden = !m; if (id) { $("#" + id).setAttribute("aria-invalid", "true"); try { $("#" + id).focus(); } catch (z) {} } }
+$("#tf").addEventListener("input", function (e) { if (e.target.removeAttribute) e.target.removeAttribute("aria-invalid"); });
 $("#tf").addEventListener("submit", function (e) {
-  e.preventDefault(); var n = $("#tn").value.trim() || "RFQ-88412", st = 2;
-  var S = [["📝", "تم الاستلام"], ["🔎", "مراجعة المنصة"], ["🏭", "إرسال للمصانع"], ["💬", "استقبال العروض"], ["✅", "الاختيار والتوريد"]];
-  $("#tr").innerHTML = '<div class="card2 cin"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><h2>الطلب <span dir="ltr">' + n.replace(/[<>&"]/g, "") + '</span></h2><span class="chip chip-gold">قيد التنفيذ</span></div><ol class="trk">' + S.map(function (s, i) { return '<li class="' + (i < st ? "done" : i === st ? "now" : "") + '"><span class="d">' + (i < st ? "✓" : s[0]) + '</span>' + s[1] + '</li>'; }).join("") + '</ol><p class="muted">أُرسل طلبك إلى 7 مصانع مطابقة، ووصلت 3 عروض حتى الآن. ستصلك العروض الجديدة عبر واتساب.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-green" href="dashboard.html#myrfq">عرض العروض الواردة</a><a class="btn btn-line" href="contact.html">تواصل مع الدعم</a></div><span class="note2">حالة توضيحية لعرض الفكرة.</span></div>';
+  e.preventDefault(); if (busy) return; err("");
+  var ref = fv("tn").toUpperCase();
+  if (!/^MUAE-[0-9]{4}-[0-9]{6,}$/.test(ref)) { err(T("اكتب رقم الطلب كما ظهر لك، مثل MUAE-2026-000123.", "Type the reference as it was shown to you, like MUAE-2026-000123."), "tn"); return; }
+  if (!/^[^@ ]+@[^@ ]+[.][A-Za-z]{2,}$/.test(fv("te"))) { err(T("اكتب بريداً إلكترونياً صحيحاً.", "Enter a valid e-mail address."), "te"); return; }
+  if (!fv("tnm")) { err(T("أكمل: الاسم", "Please fill in: your name"), "tnm"); return; }
+  if (!window.MIGINQ) { err(T("تعذّر تحميل الإرسال، حدّث الصفحة.", "Sending could not load, please reload the page.")); return; }
+  var b = $("#tf").querySelector('button[type="submit"]'), bt = b.textContent; busy = true; b.disabled = true; b.textContent = T("جارٍ الإرسال…", "Sending…");
+  MIGINQ.send("contact", { name: fv("tnm"), email: fv("te"), phone: fv("tp"), subject: T("استفسار عن حالة الطلب ", "Status of request ") + ref, message: T("رقم الطلب: ", "Reference: ") + ref + (fv("tx") ? NL + NL + fv("tx") : "") }, { key: key, page: "track.html" }).then(function (r) {
+    busy = false; b.disabled = false; b.textContent = bt; b.hidden = true; $("#tFlds").hidden = true; $("#tOk").hidden = false;
+    $("#tOk").innerHTML = '<div class="okbox2">✓ ' + esc(T("وصل استفسارك إلى فريق المنصة، وسيرد عليك بحالة الطلب على بريدك.", "Your enquiry reached the platform's team; they will reply with the status by e-mail.")) + '<br>' + esc(T("رقم الاستفسار", "Enquiry reference")) + ': <b class="num"><bdi dir="ltr">' + esc(r.ref) + '</bdi></b></div>';
+  }, function (x) { busy = false; b.disabled = false; b.textContent = bt; err(x.error, { email: "te", name: "tnm", phone: "tp" }[x.field]); });
 });
-$("#tf").requestSubmit ? $("#tf").requestSubmit() : $("#tf").dispatchEvent(new Event("submit"));
 ''')
 
 # ---------------- INTERNATIONAL ----------------
@@ -528,7 +561,7 @@ HEROS = {
  'cities': ('m1.jpg', 'المناطق الصناعية والحرة', 'دليل المناطق الصناعية والحرة في دولة الإمارات', 'الخريطة الصناعية للإمارات السبع؛ استكشف المدن والمناطق الصناعية والمناطق الحرة والمينائية، من كيزاد والرويس في أبوظبي وجافزا في دبي إلى الحمرية وراكز والفجيرة، وقطاعاتها المستهدفة.', '<a class="btn btn-gold" href="dashboard.html#profile">سجّل مصنعك بالدليل الآن 🏭</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="contact.html#rfq-form">أرسل طلب عرض سعر (RFQ) 📝</a>'),
  'media-center': ('v0.jpg', 'المركز الإعلامي', 'المركز الإعلامي', 'أحدث الأخبار الصناعية، واللقاءات التلفزيونية، وتغطيات المؤتمرات، وأجندة المعارض.', ''),
  'contact': ('m1.jpg', 'اتصل بنا', 'تواصل مع إدارة منصة صنع في الإمارات', 'يسعدنا استقبال استفسارات المصانع الوطنية، وطلبات التوثيق، وشراكات التوريد، ومقترحات التعاون الاقتصادي والتجاري المحلي والدولي.', ''),
- 'track': ('m3.jpg', '<a href="dashboard.html#rfq">طلبات الأسعار</a> › تتبع الطلب', 'تتبع حالة الطلب', 'أدخل رقم الطلب لمعرفة مرحلته والعروض الواردة عليه.', ''),
+ 'track': ('m3.jpg', '<a href="contact.html#rfq-form">طلب عرض سعر</a> › متابعة طلب', 'متابعة طلب أرسلته', 'استفسر عن طلب أرسلته إلى المنصة برقمه، ويرد عليك فريق المنصة بحالته.', ''),
  'intl': ('m4.jpg', 'المنصات الدولية', 'بوابات ومنصات الصناعة الدولية والخليجية', 'دليلك المباشر لاستكشاف المنصات الصناعية في دول مجلس التعاون الخليجي والعالم، وتسهيل التبادل التجاري والمناقصات وسلاسل الإمداد المشتركة.', ''),
  'about': ('hero-poster.jpg', 'عن المنصة', 'عن منصة صنع في الإمارات', 'المرجع الرقمي الأول لربط المصانع والموردين بالمشترين المحليين والدوليين، ودعم التحول الرقمي للقطاع الصناعي تماشياً مع رؤية «نحن الإمارات 2031» والاستراتيجية الوطنية للصناعة والتكنولوجيا المتقدمة.', '<a class="btn btn-gold" href="dashboard.html#profile">سجّل مصنعك معنا الآن 🏭</a>'),
  'useful-links': ('m4.jpg', '<a href="about.html">عن المنصة</a> › مواقع تهمك', 'مواقع تهمك', 'روابط الجهات الحكومية الداعمة للقطاع الصناعي في دولة الإمارات.', ''),
