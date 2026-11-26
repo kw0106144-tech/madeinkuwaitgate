@@ -350,6 +350,7 @@
 
   /* the pinned SDK, loaded once (SRI; jsDelivr, then the same bytes from unpkg); when neither loads, this page does not try again for
      10 minutes (the next «ابدأ» says so at once instead of waiting for the CDNs again) */
+  function warm() {}
   function loadSdk() {
     if (window.anam && typeof window.anam.createClient === "function") return Promise.resolve(window.anam);
     if (sdkP) return sdkP;
@@ -416,7 +417,7 @@
      words of her greeting arrive). SHEIKHA_CALL.timing() = the last call's marks; a "mig:live-timing" event carries them at «ready» and
      «voice». After SLOW_MS without a session the status says the connection is slow instead of a frozen «نوصلك…» (never over the
      browser's microphone question). Nothing of it leaves the page. */
-  var SLOW_MS = 7000, TM = null;
+  var SLOW_MS = 10000, TM = null; /* Anam: a call's setup is usually 4-5 s and can reach 10 s — «slow» only after that */
   var PERF = window.performance && typeof window.performance.now === "function" ? function () { return window.performance.now(); } : function () { return Date.now(); };
   function tmStart(me) { TM = me.tm = { t0: PERF(), persona: persona, marks: {}, server: "" }; }
   function tmMark(me, k) {
@@ -1610,6 +1611,14 @@
     _key: function (on) { if (on) keyOn(); else keyOff(); return K.on; },
     /* the last call's start, in ms after the «ابدأ» tap (tmMark) — null before the first call */
     timing: function () { return TM ? tmOut(TM) : null; },
+    /* sheikha-live.js calls it when her box opens: the pinned SDK comes into the cache and the browser opens its connections to Anam
+       before the visitor taps «اضغط هنا ونتكلم», so the tap does not wait for a download (nothing is started, no token is asked for) */
+    warm: function () {
+      if (warm.done) return; warm.done = true;
+      try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) {}
+      ["https://api.anam.ai", "https://cdn.jsdelivr.net"].forEach(function (h) { try { var l = document.createElement("link"); l.rel = "preconnect"; l.href = h; l.crossOrigin = "anonymous"; document.head.appendChild(l); } catch (e) {} });
+      loadSdk().then(null, function () {});
+    },
     /* 🌐 lang() = {current, def, stored, applied, warn}; lang(code) = the person's choice (tests, the console) */
     lang: function (code) { if (code != null && code !== "") langSet(code); return { current: callLang(), def: langDef(), stored: langStored(), applied: LG.applied, warn: LG.warn }; },
     /* «وضع الإزعاج»: noise() = the guard's state; noise(true | false) switches noisy-room mode (this call only) */

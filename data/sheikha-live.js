@@ -61,7 +61,7 @@
     q(".shk-chat").textContent = "💬 " + T("اكتبلي", "Write to me");
     q(".shk-reg").textContent = "📝 " + T("سجّل مصنعك", "Register your factory");
   }
-  function openBub(pulse) { if (st.busy || st.live) return; bub.hidden = false; if (pulse && !RM) { big.classList.remove("pulse"); void big.offsetWidth; big.classList.add("pulse"); } }
+  function openBub(pulse) { if (st.busy || st.live) return; bub.hidden = false; try { if (window.SHEIKHA_CALL && SHEIKHA_CALL.warm) SHEIKHA_CALL.warm(); } catch (e) {} if (pulse && !RM) { big.classList.remove("pulse"); void big.offsetWidth; big.classList.add("pulse"); } }
   function shutBub() { bub.hidden = true; ss("shk-shut", "1"); }
   fig.onclick = function () { if (st.busy || st.live) return; if (bub.hidden) openBub(true); else shutBub(); };
   dot.onclick = function () { if (!st.busy && !st.live) openBub(true); };
