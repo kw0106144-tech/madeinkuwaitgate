@@ -229,9 +229,15 @@ GATES = {
  'project': ('projects', 'تفاصيل المشروع وحزم المواد'),
  'radar': ('radar', 'تقرير رادار الفرص القطاعي'),
 }
+# Sheikha on every page (Janna's live call ported from Made in Egypt Gate): the captions, the holographic workspace, the call itself and
+# her standing figure — in this order (data/sheikha-call.js must run before data/sheikha-live.js: inside the call's shared screen it marks
+# the page as embedded). data/call-holo.js is loaded by the call when it opens: its version is given here (bust.py versions src= only).
+import hashlib as _hl
+_CH_V = _hl.md5(open(B + 'data/call-holo.js', 'rb').read()).hexdigest()[:8] if os.path.exists(B + 'data/call-holo.js') else ''
+SHEIKHA_JS = ('<script>window.MIGVER_CH="?v=%s";</script>' % _CH_V if _CH_V else '') + '<script src="data/captions.js" charset="utf-8" defer></script><script src="data/holo.js" defer></script><script src="data/sheikha-call.js" charset="utf-8" defer></script><script src="data/sheikha-live.js" defer></script>'
 def page(title, active, css, body, js, main=False, key=''):
     head = '<title>%s</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n%s%s\n<style>%s%s%s</style>\n' % (title, seo_head(key, title) if main else '', FONTS, BASE_CSS, SHARED_CSS, css)
-    html = '<script src="data/i18n.js"></script>' + head + '<script src="data/plan.js"></script><script src="data/mig-api.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + '<script src="data/sheikha-live.js" defer></script><script src="data/seo.js"></script>'
+    html = '<script src="data/i18n.js"></script>' + head + '<script src="data/plan.js"></script><script src="data/mig-api.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + SHEIKHA_JS + '<script src="data/seo.js"></script>'
     html = html.replace('{{LOGO_OGC}}', FAC_ICON)
     html = html.replace('@media (prefers-color-scheme: dark)', '@media not all').replace('matchMedia("(prefers-color-scheme: dark)").matches', '(document.documentElement.getAttribute("data-theme") === "dark")')
     if main:
