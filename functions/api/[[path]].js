@@ -1,6 +1,7 @@
 // /api/* on madeinuaegate.pages.dev (and www.madeinuaegate.ae once it points here).
 import { lookup } from "../_lib/lookup.js";
 import { session } from "../_lib/session.js";
+import { record } from "../_lib/guard.js";
 
 const H = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: H });
@@ -24,6 +25,11 @@ export async function onRequest(context) {
       const o = request.headers.get("Origin");
       if (o && o !== url.origin) return json(403, { error: "forbidden", code: "origin" });
       const r = await session(env, request, body); return json(r.status, r.json);
+    }
+    if (p === "/api/ev/guard") {
+      const o = request.headers.get("Origin");
+      if (o && o !== url.origin) return json(403, { error: "forbidden", code: "origin" });
+      const r = await record(env, request, body, context.waitUntil ? x => context.waitUntil(x) : null); return json(r.status, r.json);
     }
     if (p === "/api/sheikha/lookup") return json(200, await lookup(env, url.origin, body)); // a tool answers 200 even when nothing matched
     return json(404, { error: "not found", code: "not_found" });

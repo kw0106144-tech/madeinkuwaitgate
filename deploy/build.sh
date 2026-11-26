@@ -25,7 +25,10 @@ https://:project.pages.dev/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
-  Permissions-Policy: camera=(), geolocation=(), payment=()
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()
+  Strict-Transport-Security: max-age=15552000
+  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
+  X-Permitted-Cross-Domain-Policies: none
 
 /data/*
   Cache-Control: public, max-age=3600
@@ -38,6 +41,11 @@ https://:project.pages.dev/*
 /advisor*
   X-Robots-Tag: noindex, nofollow
 H
+# functions/_middleware.js (the gate: copiers, exploit probes, security headers) runs on pages and functions only; pictures, media and
+# data files are served directly with the _headers above
+cat > "$OUT/_routes.json" <<'R'
+{"version": 1, "include": ["/*"], "exclude": ["/data/*", "/img/*", "/media/*", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]}
+R
 # the invoice payment page is private (its link carries the invoice's secret): not in the sitemap
 python3 - "$OUT" <<'PY'
 import os, re, sys
