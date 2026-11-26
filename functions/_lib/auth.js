@@ -169,6 +169,7 @@ export async function authMember(req, env, token) {
   if (!s || s.member_id !== t.memberId || s.revoked_at || s.expires_at < now()) return null;
   const m = await byId(env, t.memberId);
   if (!m) return null;
+  if (!(await mayEnter(env, m.email))) return null; // a session from before the «registered companies only» rule ends here
   const hourAgo = iso(Date.now() - 3600000);
   if (!s.last_seen_at || s.last_seen_at < hourAgo) await env.DB.prepare("UPDATE auth_sessions SET last_seen_at = ? WHERE sid_hash = ?").bind(now(), sh).run();
   m._sid_hash = sh;
