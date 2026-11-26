@@ -5,9 +5,10 @@ name = "madeinuaegate"
 pages_build_output_dir = "_stage"
 compatibility_date = "2026-11-01"
 
-# D1 database muae-db (registrations, invoices, payments; schema/*.sql). The workflow looks it up (or creates it), writes its id here
+# D1 database muae-db (registrations, invoices, payments; schema/*.sql), created by the workflow on 2026-11-26. The workflow looks it up
+# by name (or creates it), writes its id here
 # in the runner's copy, applies schema/*.sql, then uploads. Without D1 the site still deploys and the APIs answer 503 db_off.
 [[d1_databases]]
 binding = "DB"
 database_name = "muae-db"
-database_id = "00000000-0000-4000-8000-000000000000"
+database_id = "4375f404-f14f-4c19-b0a1-696eaefc739e"
