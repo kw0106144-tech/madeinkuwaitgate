@@ -174,8 +174,12 @@ def main():
     say("- custom rules (%d, ours first-in-name MUAE-): %s" % (len(custom), put_phase(zid, "http_request_firewall_custom", custom)))
     rate = strip_ids([r for r in phases["http_ratelimit"] if not ours(r)])
     say("- rate limiting: %s" % (put_phase(zid, "http_ratelimit", rate + [RATE]) if not rate else "kept (the zone already has its own rate-limit rule)"))
-    if not any((r.get("action_parameters") or {}).get("id") == FREE_MANAGED for r in phases["http_request_firewall_managed"]):
-        managed = strip_ids(phases["http_request_firewall_managed"]) + [{"action": "execute", "expression": "true", "description": "MUAE-M Cloudflare Free Managed Ruleset", "action_parameters": {"id": FREE_MANAGED}}]
+    rs = cf("GET", "/zones/%s/rulesets" % zid)
+    avail = [r for r in (rs.get("result") or []) if r.get("kind") == "managed" and r.get("phase") == "http_request_firewall_managed"]
+    say("- managed rulesets this zone may run: " + (", ".join("%s (%s)" % (r.get("name"), r.get("id")) for r in avail) or "none listed"))
+    free = next((r["id"] for r in avail if "free" in str(r.get("name", "")).lower()), None) or (avail[0]["id"] if len(avail) == 1 else FREE_MANAGED)
+    if not any((r.get("action_parameters") or {}).get("id") == free for r in phases["http_request_firewall_managed"]):
+        managed = strip_ids(phases["http_request_firewall_managed"]) + [{"action": "execute", "expression": "true", "description": "MUAE-M Cloudflare Free Managed Ruleset", "action_parameters": {"id": free}}]
         say("- managed rules: %s" % put_phase(zid, "http_request_firewall_managed", managed))
     else:
         say("- managed rules: already deployed")
