@@ -11,6 +11,7 @@ import { ApiError, needDb, line, lines, now, rid, ipHash, rateOk, safeEq, TOKEN_
 import { sendMail, bilingual, mailOn } from "./mail.js";
 import { activate, activationState } from "./pay-activate.js";
 import { BANK } from "./bank.js";
+import { invoiceDocument, asAttachment } from "./invoice-doc.js";
 
 export const MAX_PROOF = Math.floor(1.6 * 1024 * 1024);   // decoded bytes
 export const MAX_PENDING = 3, MAX_TOTAL = 12;
@@ -133,7 +134,7 @@ async function mailTeam(env, origin, inv, pf) {
 }
 
 /* ---------------------------------------------------------------- the owner's review ---------------------------------------------------------------- */
-async function checkKey(env, request, i, k) {
+export async function checkKey(env, request, i, k) {
   needDb(env);
   if (!(await rateOk(env, "review|" + await ipHash(request, env), 60, 600))) throw new ApiError(429, "rate_limited", "طلبات كثيرة، حاول بعد قليل. / Too many requests, please try again shortly.");
   if (!String((env && env.AUTH_SECRET) || "").trim()) throw new ApiError(503, "review_off", "المراجعة غير متاحة: مفتاح التوقيع غير مضبوط. / Review is unavailable: the signing key is not set.");
@@ -220,10 +221,12 @@ async function mailCustomer(env, inv, kind, o) {
   const hello = { ar: `مرحباً ${q.name || ""}،`, en: `Hello ${q.name || ""},` };
   if (kind === "activated") {
     const until = DAY(o.until), signin = o.origin + "/dashboard.html";
-    const ar = `تم تفعيل حسابك في منصة صنع في الإمارات\n\n${hello.ar}\n\nوصل مبلغ الفاتورة ${inv.no} (${money(inv.total_minor)}) بالتحويل البنكي، وتم تفعيل ${inv.plan_name_ar} لشركة ${inv.company || ""} حتى ${until}.\n\nللدخول: افتح ${signin} واكتب بريد الشركة (${inv.email})، وسيصلك كود دخول من 6 أرقام على هذا البريد. لا توجد كلمة مرور.`;
-    const en = `Your account on Made in UAE Gate is active\n\n${hello.en}\n\nThe amount of invoice ${inv.no} (${money(inv.total_minor)}) arrived by bank transfer, and the ${inv.plan_name_en} of ${inv.company || "your company"} is active until ${until}.\n\nTo sign in: open ${signin} and type the company e-mail (${inv.email}); a 6-digit sign-in code arrives at this e-mail. There is no password.`;
+    let doc = null; try { doc = await invoiceDocument(env, inv); } catch (e) { console.error("tax invoice pdf", e && e.message); doc = null; }
+    const ar = `تم تفعيل حسابك في منصة صنع في الإمارات\n\n${hello.ar}\n\nوصل مبلغ الفاتورة ${inv.no} (${money(inv.total_minor)}) بالتحويل البنكي، وتم تفعيل ${inv.plan_name_ar} لشركة ${inv.company || ""} حتى ${until}.\n\nللدخول: افتح ${signin} واكتب بريد الشركة (${inv.email})، وسيصلك كود دخول من 6 أرقام على هذا البريد. لا توجد كلمة مرور.${doc ? "\n\nالفاتورة الضريبية مرفقة بهذا البريد (PDF)." : ""}`;
+    const en = `Your account on Made in UAE Gate is active\n\n${hello.en}\n\nThe amount of invoice ${inv.no} (${money(inv.total_minor)}) arrived by bank transfer, and the ${inv.plan_name_en} of ${inv.company || "your company"} is active until ${until}.\n\nTo sign in: open ${signin} and type the company e-mail (${inv.email}); a 6-digit sign-in code arrives at this e-mail. There is no password.${doc ? "\n\nYour tax invoice is attached to this e-mail (PDF)." : ""}`;
     return sendMail(env, { to: inv.email, id: "act-" + inv.id, subject: lang === "en" ? `Your account is active — ${inv.no} — Made in UAE Gate` : `تم تفعيل حسابك — ${inv.no} — منصة صنع في الإمارات`,
-      ...bilingual({ lang, ar, en, footAr: FOOT_AR, footEn: FOOT_EN, button: { url: signin, ar: "الدخول إلى حسابك", en: "Sign in to your account" } }) });
+      ...bilingual({ lang, ar, en, footAr: FOOT_AR, footEn: FOOT_EN, button: { url: signin, ar: "الدخول إلى حسابك", en: "Sign in to your account" } }),
+      ...(doc ? { attachments: [asAttachment(doc)] } : {}) });
   }
   const link = o.origin + "/pay.html#inv=" + inv.pay_token;
   const ar = `لم نتمكن من تأكيد التحويل للفاتورة ${inv.no}\n\n${hello.ar}\n\nراجع فريق المنصة إيصال التحويل الذي رفعتموه ولم يتمكن من تأكيده للسبب التالي:\n${o.reason}\n\nحسابكم لم يُفعَّل بعد. حوّلوا مبلغ الفاتورة كاملاً (${money(inv.total_minor)}) واكتبوا رقم الفاتورة ${inv.no} مرجعاً للتحويل، ثم ارفعوا الإيصال الصحيح من صفحة الفاتورة:\n${link}`;

@@ -212,7 +212,8 @@ function paidMsg(i, j) {
   var a = j && j.activation, t = a && a.status === "done" ? T("باقتك مفعّلة حتى ", "Your plan is active until ") + day(a.plan_until) + T(". ادخل إلى حسابك ببريد الشركة الذي سجّلت به.", ". Sign in with the company e-mail you registered with.")
     : T("تم تأكيد التحويل. يكتمل تفعيل باقتك خلال لحظات؛ حدّث الصفحة بعد قليل.", "The transfer is confirmed. Your plan activation completes in a moment; refresh this page shortly.");
   return msg("ok", "✓", T("تم تأكيد التحويل، شكراً لك", "Transfer confirmed, thank you"), t)
-    + '<div class="paya">' + link("dashboard.html", "btn-green", "🔑 " + T("الدخول إلى حسابك", "Sign in to your account")) + contact() + "</div>";
+    + '<div class="paya">' + link("dashboard.html", "btn-green", "🔑 " + T("الدخول إلى حسابك", "Sign in to your account"))
+    + link("/api/pay/invoice-pdf?t=" + encodeURIComponent(TOKEN) + "&dl=1", "btn-line", "🧾 " + T("تحميل الفاتورة الضريبية (PDF)", "Download the tax invoice (PDF)")) + contact() + "</div>";
 }
 function load() {
   readHash();
@@ -272,7 +273,8 @@ function render(j) {
       + (p.note ? '<span dir="auto">' + T("ملاحظة العميل: ", "Customer note: ") + esc(p.note) + "</span>" : "") + (p.reason ? "<span>" + T("سبب الرفض: ", "Rejection reason: ") + esc(p.reason) + "</span>" : "")
       + (/^image\//.test(p.mime) ? '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="receipt ' + p.n + '" loading="lazy"></a>' : '<a class="btn btn-line" href="' + src + '" target="_blank" rel="noopener">📄 ' + T("افتح ملف PDF", "Open the PDF") + "</a>") + "</div>";
   });
-  if (i.status === "paid") h += st("ok", T("الحساب مفعّل", "The account is active") + (a.plan_until ? T(" حتى ", " until ") + day(a.plan_until) : "") + ".");
+  if (i.status === "paid") h += st("ok", T("الحساب مفعّل", "The account is active") + (a.plan_until ? T(" حتى ", " until ") + day(a.plan_until) : "") + ".")
+    + '<div class="acts"><a class="btn btn-line" href="/api/pay/invoice-pdf?i=' + encodeURIComponent(I) + "&k=" + encodeURIComponent(K) + '" target="_blank" rel="noopener">🧾 ' + T("الفاتورة الضريبية (PDF)", "The tax invoice (PDF)") + "</a></div>";
   else if (i.status === "open") h += '<div class="st warn">' + T("تأكد من وصول ", "Check that ") + esc(money(i.total_minor)) + T(" إلى حساب ETENDER GATE PORTAL بالمرجع ", " reached the ETENDER GATE PORTAL account with the reference ") + esc(i.no) + T(" قبل التفعيل.", " before activating.") + "</div>"
     + '<div class="acts"><button class="go" type="button" id="paGo">✅ ' + T("تأكيد وصول المبلغ وتفعيل الحساب", "Confirm the money arrived and activate the account") + "</button></div>"
     + '<label style="font-weight:700">' + T("أو ارفض مع ذكر السبب (يصل للعميل):", "Or reject with a reason (sent to the customer):") + '<textarea id="paWhy" rows="2" maxlength="500"></textarea></label><div class="acts"><button class="no" type="button" id="paNo">❌ ' + T("رفض الإيصال", "Reject the receipt") + "</button></div>";
