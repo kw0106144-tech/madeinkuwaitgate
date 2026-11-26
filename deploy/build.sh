@@ -29,7 +29,20 @@ https://:project.pages.dev/*
 
 /data/*
   Cache-Control: public, max-age=3600
+
+/pay*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
 H
+# the invoice payment page is private (its link carries the invoice's secret): not in the sitemap
+python3 - "$OUT" <<'PY'
+import os, re, sys
+p = os.path.join(sys.argv[1], 'sitemap.xml')
+if os.path.exists(p):
+    s = open(p, encoding='utf-8').read()
+    open(p, 'w', encoding='utf-8').write(re.sub(r'<url><loc>[^<]*/pay\.html</loc>.*?</url>\n?', '', s))
+PY
 
 # Sheikha's search index (public data only; tender / RFQ status from the deadline on the build day)
 node "$ROOT/tools/build_index.mjs" "$OUT/data/sheikha-index.json"

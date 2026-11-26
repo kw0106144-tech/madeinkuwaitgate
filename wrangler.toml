@@ -1,0 +1,13 @@
+# Cloudflare Pages configuration of the project "madeinuaegate" — read by `wrangler pages deploy` in .github/workflows/deploy-site.yml
+# and by `wrangler pages dev` locally. The site is built by `bash deploy/build.sh _stage`; the Functions are functions/.
+# No secrets here: they are Pages secrets copied from GitHub secrets by the workflow (ANAM_API_KEY, NGENIUS_API_KEY, NGENIUS_OUTLET_REF, …).
+name = "madeinuaegate"
+pages_build_output_dir = "_stage"
+compatibility_date = "2026-11-01"
+
+# D1 database muae-db (registrations, invoices, payments; schema/*.sql). The workflow looks it up (or creates it), writes its id here
+# in the runner's copy, applies schema/*.sql, then uploads. Without D1 the site still deploys and the APIs answer 503 db_off.
+[[d1_databases]]
+binding = "DB"
+database_name = "muae-db"
+database_id = "00000000-0000-4000-8000-000000000000"

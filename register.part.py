@@ -166,13 +166,10 @@ PAGES['register'] = ('التسجيل والباقات – صنع في الإما
 
       <div class="stp" data-s="5">
         <dl class="sumbox" id="sum"></dl>
-        <div class="paym"><label><input type="radio" name="pm" value="card" checked><span><b>💳 بطاقة ائتمان أو خصم</b><small class="muted">Visa · Mastercard — تفعيل فوري</small></span></label><label><input type="radio" name="pm" value="wallet"><span><b>📱 Apple Pay · Google Pay</b><small class="muted">الدفع من المحفظة الرقمية — تفعيل فوري</small></span></label></div>
-        <div id="pmCard" class="card-f"><label class="f2">رقم البطاقة<input id="c-no" dir="ltr" inputmode="numeric" placeholder="4111 1111 1111 1111" autocomplete="off"></label><label class="f2">MM/YY<input id="c-exp" dir="ltr" placeholder="12/28" autocomplete="off"></label><label class="f2">CVV<input id="c-cvv" dir="ltr" inputmode="numeric" placeholder="123" autocomplete="off"></label></div>
-        <div id="pmWallet" class="note2" style="display:none">ستُكمل الدفع عبر Apple Pay أو Google Pay في صفحة بوابة الدفع الآمنة بعد الضغط على زر الدفع.</div>
-        <span class="note2">الدفع إلكتروني فقط عبر بوابة الدفع، ويُفعَّل الحساب فور نجاح العملية وتصلك فاتورة ضريبية بضريبة القيمة المضافة 5%. هذه بوابة دفع توضيحية؛ لا يتم أي خصم فعلي ولا تُرسل بيانات البطاقة.</span>
+        <div class="card2" id="payGw" translate="no" style="background:var(--green-soft);gap:6px"></div>
       </div>
 
-      <div class="stp" data-s="6" id="doneStep"></div>
+      <div class="stp" data-s="6" id="doneStep" translate="no"></div>
 
       <span class="err" id="err" aria-live="polite"></span>
       <div class="nav3" id="nav3"><button class="btn btn-line" type="button" id="prev">→ السابق</button><button class="btn btn-green" type="button" id="next">التالي ←</button></div>
@@ -199,10 +196,11 @@ sig.addEventListener("pointerdown", function (e) { if (!sx) sigInit(); drawing =
 sig.addEventListener("pointermove", function (e) { if (!drawing) return; var r = sig.getBoundingClientRect(); sx.lineTo(e.clientX - r.left, e.clientY - r.top); sx.stroke(); signed = true; });
 sig.addEventListener("pointerup", function () { drawing = false; });
 $("#sigClr").onclick = function () { sigInit(); signed = false; };
-/* payment method */
-$("#regF").addEventListener("change", function (e) { if (e.target.name === "pm") { var w = e.target.value === "wallet"; $("#pmWallet").style.display = w ? "" : "none"; $("#pmCard").style.display = w ? "none" : "grid"; } });
+/* payment: on N-Genius's secure hosted page after the invoice is issued — no card field on this page */
+var EN = window.MIGLANG === "en", T = function (a, e) { return EN ? e : a; };
+$("#payGw").innerHTML = '<b>💳 ' + T("الدفع الإلكتروني الآمن", "Secure online payment") + '</b><span class="muted" style="font-size:.86rem;line-height:1.8">' + T("بعد إرسال الطلب تصدر فاتورتك فوراً برسوم الباقة وضريبة القيمة المضافة 5%، ثم تدفع في صفحة الدفع الآمنة لبوابة N-Genius من Network International. لا تطلب المنصة بيانات بطاقتك ولا تحفظها.", "Once you submit, your invoice is issued at once with the plan fee and 5% VAT; you then pay on the secure payment page of N-Genius by Network International. The platform never asks for or stores your card details.") + '</span>';
 var EMI = { AUH: "أبوظبي", DXB: "دبي", SHJ: "الشارقة", AJM: "عجمان", UAQ: "أم القيوين", RAK: "رأس الخيمة", FUJ: "الفجيرة" };
-var TITLES = ["اختر باقة التسجيل", "بيانات الشركة · Company Details", "النشاط والمنتجات والقطاعات", "المستندات المطلوبة", "مسؤول التسجيل والتوقيع والختم", "ملخص الطلب والدفع", "تم تفعيل الحساب"];
+var TITLES = ["اختر باقة التسجيل", "بيانات الشركة · Company Details", "النشاط والمنتجات والقطاعات", "المستندات المطلوبة", "مسؤول التسجيل والتوقيع والختم", "ملخص الطلب والدفع", T("تم استلام الطلب وإصدار الفاتورة", "Request received, invoice issued")];
 var st = 0;
 function P() { for (var i = 0; i < ALL.length; i++) if (ALL[i][0] === plan) return ALL[i]; }
 function fee() { return +P()[2].replace(/,/g, ""); }
@@ -211,7 +209,7 @@ function go(n) {
   $$("#steps3 li").forEach(function (l) { var k = +l.dataset.s; l.classList.toggle("on", k === n); l.classList.toggle("done", k < n); l.querySelector(".n").textContent = k < n ? "✓" : k; });
   $("#pb3").style.width = (n / 6 * 100) + "%"; $("#stTitle").textContent = TITLES[n]; $("#err").textContent = "";
   $("#prev").style.visibility = n > 1 && n < 6 ? "visible" : "hidden";
-  $("#next").textContent = n === 5 ? "ادفع " + (fee() * 1.05).toLocaleString("en-US") + " درهم وفعّل الحساب" : "التالي ←";
+  $("#next").textContent = n === 5 ? T("إرسال الطلب وإصدار الفاتورة ←", "Submit and issue the invoice →") : "التالي ←";
   $("#nav3").style.display = n === 6 ? "none" : "flex"; $("#chosen").hidden = n === 6;
   if (n === 4 && !sx) setTimeout(sigInit, 50);
   if (n === 5) { var f = fee(), v = f * .05; $("#sum").innerHTML = '<dt>الباقة</dt><dd>' + P()[1] + '</dd><dt>الشركة</dt><dd>' + esc($("#r-name").value) + '</dd><dt>الإمارة</dt><dd>' + (EMI[$("#r-emi").value] || "—") + '</dd><dt>مدة التسجيل</dt><dd>سنة واحدة</dd><dt>رسوم التسجيل</dt><dd>' + f.toLocaleString("en-US") + ' درهم</dd><dt>ضريبة القيمة المضافة 5%</dt><dd>' + v.toLocaleString("en-US") + ' درهم</dd><dt><b>الإجمالي</b></dt><dd style="font-size:1.15rem;color:var(--green)">' + (f + v).toLocaleString("en-US") + ' درهم</dd>'; }
@@ -226,27 +224,74 @@ function valid(n) {
   if (n === 2) { if (!$$('input[name="cat"]:checked').length) bad.push("اختر قطاعاً واحداً على الأقل"); var cnt = $("#r-prod").value.split("\n").filter(function (x) { return x.trim(); }).length; if (LIM[plan] !== Infinity && cnt > LIM[plan] && LIM[plan] > 0) bad.push("عدد المنتجات (" + cnt + ") أكبر من حد باقتك (" + LIM[plan] + ")"); }
   if (n === 3) { if (!$("#d-cr").files.length) bad.push("الرخصة التجارية"); if (!$("#d-vat").files.length) bad.push("شهادة التسجيل الضريبي (TRN)"); if (!$("#d-logo").files.length) bad.push("شعار الشركة"); }
   if (n === 4) { if (!signed) bad.push("التوقيع"); if (!$("#o-stamp").files.length) bad.push("ختم الشركة"); if (!$("#o-terms").checked) bad.push("الإقرار والموافقة على الشروط"); }
-  if (n === 5) { if ($("input[name=pm]:checked").value === "card") { if (!/^\d{12,19}$/.test($("#c-no").value.replace(/\s/g, ""))) bad.push("رقم البطاقة"); if (!/^\d{2}\/\d{2}$/.test($("#c-exp").value.trim())) bad.push("تاريخ الانتهاء"); if (!/^\d{3,4}$/.test($("#c-cvv").value.trim())) bad.push("CVV"); } }
   $("#err").textContent = bad.length ? "أكمل: " + bad.join("، ") : "";
   return !bad.length;
 }
-function finish() {
-  var wallet = $("input[name=pm]:checked").value === "wallet", f = fee(), v = f * .05, inv = "INV-" + new Date().getFullYear() + "-" + (10000 + Math.floor(Math.random() * 89999)), name = esc($("#r-name").value), mail = esc($("#r-mail").value), user = (mail.split("@")[0] || "factory").replace(/[^A-Za-z0-9_]/g, "").slice(0, 16) || "factory", pw = Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6), exp = new Date(); exp.setFullYear(exp.getFullYear() + 1);
-  var d = function (x) { return new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(x); };
-  $("#doneStep").innerHTML = '<div class="done-box"><span class="ic">✓</span><h2>تم الدفع وتفعيل حساب ' + name + '</h2><p class="muted">أُرسلت رسالتان إلى ' + mail + ':</p></div>' +
-    '<div class="mails"><div class="mail"><div class="mh"><b>📧 الفاتورة الضريبية وإيصال الدفع</b><span>إلى: ' + mail + '</span><span>من: billing@madeinuaegate.ae</span></div><div class="mb"><b>فاتورة ضريبية رقم ' + inv + '</b><span class="muted">' + d(new Date()) + '</span><span class="muted" style="font-size:.8rem">المورّد: مجمع للتعامل الإلكتروني ايتندر جيت شركة الشخص الواحد ذ.م.م – <bdi dir="ltr">ETENDER GATE PORTAL CO. L.L.C</bdi> · عود ميثاء، دبي، الإمارات العربية المتحدة · رقم التسجيل الضريبي (TRN): <span class="num" dir="ltr">104120863600003</span></span><span class="muted" style="font-size:.8rem">المشتري: ' + name + ' · رقم التسجيل الضريبي (TRN): <span class="num" dir="ltr">' + esc($("#r-vat").value) + '</span></span><table class="inv"><tr><td>' + P()[1] + ' (اشتراك سنة)</td><td>' + f.toLocaleString("en-US") + '</td></tr><tr><td>ضريبة القيمة المضافة 5%</td><td>' + v.toLocaleString("en-US") + '</td></tr><tr><td><b>الإجمالي (درهم)</b></td><td>' + (f + v).toLocaleString("en-US") + '</td></tr></table><span>✓ تم الدفع إلكترونياً (' + (wallet ? "Apple Pay / Google Pay" : "بطاقة") + ') · رقم العملية TX-' + inv.slice(-5) + '</span></div></div>' +
-    '<div class="mail" style="animation-delay:.15s"><div class="mh"><b>🔑 بيانات حسابك في المنصة</b><span>إلى: ' + mail + '</span><span>من: accounts@madeinuaegate.ae</span></div><div class="mb"><span>مرحباً ' + esc($("#r-mgr").value) + '، تم تفعيل حساب <b>' + name + '</b> على ' + P()[1] + '.</span><div class="cred">Username: ' + user + '<br>Password: ' + pw + '<br>Valid until: ' + exp.toISOString().slice(0, 10) + '</div><span class="muted">يُطلب تغيير كلمة المرور عند أول دخول.' + (plan !== "basic" && plan !== "profile" ? " تفتح بيانات الدخول نفسها منصات «صنع في» الخليجية." : "") + '</span><a class="btn btn-green" href="dashboard.html">الدخول إلى لوحة المصنع</a></div></div></div>' +
-    '<span class="note2">رسائل توضيحية: في النسخة الفعلية تُرسل تلقائياً عبر البريد بعد نجاح الدفع.</span><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn btn-gold" href="dashboard.html">لوحة المصنع</a><a class="btn btn-line" href="home.html">الرئيسية</a></div>';
-  MIGPLAN.set(plan);
-  /* keep the issued login (username + SHA-256 of the password) so the factory can sign in to its dashboard; the backend replaces this with server-side accounts */
-  try { if (window.crypto && crypto.subtle) crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw)).then(function (b) { var h = Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""), A = JSON.parse(localStorage.getItem("mig-accts") || "[]").filter(function (x) { return x.u !== user; }); A.push({ u: user, h: h, n: $("#r-name").value.trim(), m: $("#r-mail").value.trim() }); localStorage.setItem("mig-accts", JSON.stringify(A)); }); } catch (x) {}
+/* the real registration: POST /api/inquiries (functions/api/inquiries) → the reference + the invoice issued by the server
+   (fee from the server's plan table, VAT 5 %, AED) → «ادفع الآن» on pay.html. Field ids and the wizard stay as they are (Sheikha fills
+   them and clicks #next). No card data and no files are sent. */
+var IDEM = (function () { var a = new Uint8Array(18), s = "", i; try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (i = 0; i < 18; i++) a[i] = Math.floor(Math.random() * 256); } for (i = 0; i < a.length; i++) s += "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_".charAt(a[i] % 64); return "r" + s; })();
+var FIELD_STEP = { company: 1, manager: 1, tel: 1, pob: 1, emirate: 1, address: 1, licence_no: 1, industrial_licence: 1, trn: 1, website: 1, email: 1, activity: 2, products: 2, categories: 2, officer_name: 4, officer_mobile: 4, officer_email: 4, terms: 4 };
+function fv(id) { return String($("#" + id).value || "").trim(); }
+function payload() {
+  var docs = [];
+  [["d-cr", "cr"], ["d-lic", "lic"], ["d-vat", "vat"], ["d-icv", "icv"], ["d-logo", "logo"], ["d-prof", "prof"], ["o-stamp", "stamp"]].forEach(function (d) { var el = $("#" + d[0]); if (el && el.files && el.files.length) docs.push(d[1]); });
+  return { kind: "signup", plan: plan, lang: EN ? "en" : "ar", source: "form", page: "register.html", idem: IDEM, fields: {
+    company: fv("r-name"), manager: fv("r-mgr"), tel: fv("r-tel"), pob: fv("r-pob"), emirate: fv("r-emi"), address: fv("r-addr"), licence_no: fv("r-cr"), industrial_licence: fv("r-lic"),
+    trn: fv("r-vat"), website: fv("r-web"), email: fv("r-mail"), activity: fv("r-act"), products: String($("#r-prod").value || ""),
+    categories: $$('input[name="cat"]:checked').map(function (c) { return c.value; }), officer_name: fv("o-name"), officer_mobile: fv("o-mob"), officer_email: fv("o-mail"),
+    terms: !!$("#o-terms").checked, signed: !!signed, docs: docs } };
+}
+function emit(detail) { try { window.dispatchEvent(new CustomEvent("mig:inquiry", { detail: detail })); } catch (e) { /* very old browsers */ } }
+function half(s) { var p = String(s || "").split(" / "); return p.length > 1 ? (EN ? p.slice(1).join(" / ") : p[0]) : String(s || ""); }
+function send(body) {
+  return new Promise(function (res, rej) {
+    if (!window.fetch) { rej({ code: "offline" }); return; }
+    var done = false, tm = setTimeout(function () { if (!done) { done = true; rej({ code: "offline" }); } }, 25000);
+    fetch("/api/inquiries", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      var ct = (r.headers.get("content-type") || "").toLowerCase();
+      if (ct.indexOf("json") < 0) throw { code: "offline", status: r.status };
+      return r.json().then(function (j) { return { ok: r.ok, st: r.status, j: j || {} }; });
+    }).then(function (x) {
+      if (done) return; done = true; clearTimeout(tm);
+      if (x.ok && x.j.ref) res(x.j); else rej({ code: x.j.code || "http_" + x.st, error: x.j.error || "", field: x.j.field || "", status: x.st });
+    }).catch(function (e) { if (done) return; done = true; clearTimeout(tm); rej(e && e.code ? e : { code: "offline" }); });
+  });
+}
+function aed(v) { var s = (+v || 0).toLocaleString("en-US", { maximumFractionDigits: 2 }); return EN ? "AED " + s : s + " درهم"; }
+var PLAN_EN = { profile: "Company profile only", basic: "Basic package", premium: "Premium package", partner: "Core Partner package", strategic: "Strategic Partner package" };
+function finish(r) {
+  var inv = r.invoice || {}, name = esc(fv("r-name")), pname = EN ? PLAN_EN[inv.plan || plan] || P()[1] : P()[1];
+  $("#doneStep").innerHTML = '<div class="done-box"><span class="ic">✓</span><h2>' + T("تم استلام طلب تسجيل ", "We received the registration of ") + name + '</h2><p class="muted">' + T("رقم الطلب", "Request number") + ': <b class="num"><bdi dir="ltr">' + esc(r.ref) + '</bdi></b></p></div>'
+    + (inv.no ? '<dl class="sumbox"><dt>' + T("رقم الفاتورة", "Invoice number") + '</dt><dd class="num"><bdi dir="ltr">' + esc(inv.no) + '</bdi></dd><dt>' + T("الباقة", "Plan") + '</dt><dd>' + esc(pname) + '</dd><dt>' + T("مدة التسجيل", "Registration period") + '</dt><dd>' + T("سنة واحدة", "One year") + '</dd><dt>' + T("رسوم التسجيل", "Registration fee") + '</dt><dd>' + aed(inv.net) + '</dd><dt>' + T("ضريبة القيمة المضافة 5%", "VAT 5%") + '</dt><dd>' + aed(inv.vat) + '</dd><dt><b>' + T("الإجمالي", "Total") + '</b></dt><dd style="font-size:1.15rem;color:var(--green)">' + aed(inv.total) + '</dd></dl>'
+      + '<div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0;text-align:center"><a class="btn btn-gold" id="payNow" href="' + esc(inv.pay_url) + '" style="font-size:1.15rem;padding:14px 34px;min-height:52px">💳 ' + T("ادفع الآن", "Pay now") + ' · ' + aed(inv.total) + '</a><span class="note2">' + T("الدفع في صفحة الدفع الآمنة لبوابة N-Genius. احتفظ برقم الطلب؛ رابط الدفع يبقى صالحاً حتى تدفع.", "Payment happens on the secure N-Genius payment page. Keep your request number; the payment link stays valid until you pay.") + '</span></div>' : '')
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn btn-line" href="home.html">' + T("الرئيسية", "Home") + '</a></div>';
   go(6);
+}
+function unpaying() { var p = $("#paying"); if (p && p.parentNode) p.parentNode.removeChild(p); $("#next").disabled = false; }
+function submit() {
+  $("#next").disabled = true; $("#err").textContent = "";
+  $("#regF .stp.on").insertAdjacentHTML("beforeend", '<div class="paying" id="paying" translate="no"><span class="spin"></span><b>' + T("جارٍ إرسال الطلب وإصدار الفاتورة…", "Sending your request and issuing the invoice…") + '</b></div>');
+  send(payload()).then(function (r) {
+    unpaying();
+    emit({ ref: r.ref, kind: "signup" });
+    finish(r);
+  }, function (e) {
+    unpaying();
+    var m = e.code === "offline" ? T("تعذّر الاتصال بخادم المنصة. تحقق من الاتصال وحاول مرة أخرى؛ لم يُرسل الطلب.", "We could not reach the platform's server. Check your connection and try again; the request was not sent.")
+      : e.code === "rate_limited" ? T("طلبات كثيرة خلال وقت قصير، حاول بعد قليل.", "Too many requests in a short time, please try again shortly.")
+      : e.code === "db_off" ? T("خدمة التسجيل غير متاحة مؤقتاً، حاول بعد قليل.", "Registration is temporarily unavailable, please try again shortly.")
+      : half(e.error) || T("تعذّر إرسال الطلب، حاول مرة أخرى.", "The request could not be sent, please try again.");
+    emit({ error: m, code: e.code, kind: "signup" });
+    if (e.field && FIELD_STEP[e.field] && FIELD_STEP[e.field] !== st) go(FIELD_STEP[e.field]);
+    $("#err").textContent = m;
+  });
 }
 $("#next").onclick = function () {
   if (!valid(st)) return;
   if (st < 5) { go(st + 1); return; }
-  var b = $("#next"); b.disabled = true; $("#regF .stp.on").insertAdjacentHTML("beforeend", '<div class="paying" id="paying"><span class="spin"></span><b>جارٍ الانتقال إلى بوابة الدفع الآمنة…</b></div>');
-  setTimeout(function () { $("#paying").remove(); b.disabled = false; finish(); }, 1600);
+  if ($("#next").disabled) return;
+  submit();
 };
 $("#prev").onclick = function () { if (st > 1) go(st - 1); };
 document.addEventListener("click", function (e) { var b = e.target.closest("[data-plan]"); if (!b) return; plan = b.dataset.plan; drawPick(); prodHint(); go(1); });

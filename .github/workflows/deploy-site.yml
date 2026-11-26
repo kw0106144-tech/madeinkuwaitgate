@@ -1,8 +1,8 @@
 name: deploy-site
 
-# Builds the site and uploads it to the Cloudflare Pages project "madeinuaegate".
-# Until the owner points www.madeinuaegate.ae at it, it is reachable only at the
-# temporary *.pages.dev address, which carries "noindex" (deploy/build.sh).
+# Builds the site and uploads it to the Cloudflare Pages project "madeinuaegate" with its Functions (functions/) and the D1 database
+# muae-db (binding DB, schema/*.sql). Until the owner points www.madeinuaegate.ae at it, it is reachable only at the temporary
+# *.pages.dev address, which carries "noindex" (deploy/build.sh).
 on:
   push:
     branches: [main]
@@ -23,11 +23,12 @@ concurrency:
 env:
   CLOUDFLARE_ACCOUNT_ID: 88c77c2b7595dd0ce510270175f69143
   PAGES_PROJECT: madeinuaegate
+  D1_NAME: muae-db
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -36,35 +37,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Tests (Functions)
+        run: node --test functions/_tests/*.test.mjs
+      - name: Check the schema files (additive and idempotent only)
+        run: python3 deploy/check_schema.py schema
       - name: Build and check
-        run: bash deploy/build.sh "$RUNNER_TEMP/stage"
-      - name: Upload to Cloudflare Pages
+        # _stage/ = pages_build_output_dir of wrangler.toml (git-ignored)
+        run: bash deploy/build.sh _stage
+      - name: D1, secrets, upload to Cloudflare Pages
         if: github.ref == 'refs/heads/main' && inputs.dry_run != true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ANAM_API_KEY: ${{ secrets.ANAM_API_KEY }}
-        run: |
-          set -euo pipefail
-          WR="npx --yes wrangler@4.164.0"
-          if ! $WR pages project list 2>/dev/null | grep -qw "$PAGES_PROJECT"; then
-            $WR pages project create "$PAGES_PROJECT" --production-branch main
-          fi
-          # Pages secrets kept in this repository's GitHub secrets (never printed; set before the upload so this deployment uses them)
-          for NAME in ANAM_API_KEY; do
-            VAL="${!NAME:-}"
-            if [ -n "$VAL" ]; then printf '%s' "$VAL" | $WR pages secret put "$NAME" --project-name "$PAGES_PROJECT" >/dev/null && echo "secret $NAME: set"; else echo "secret $NAME: not in GitHub secrets (kept as it is on Cloudflare)"; fi
-          done
-          unset VAL
-          $WR pages deploy "$RUNNER_TEMP/stage" --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true | tee "$RUNNER_TEMP/deploy.log"
-          URL="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' "$RUNNER_TEMP/deploy.log" | tail -1 || true)"
-          echo "### Deployed" >> "$GITHUB_STEP_SUMMARY"
-          echo "${URL:-see log}" >> "$GITHUB_STEP_SUMMARY"
+          NGENIUS_API_KEY: ${{ secrets.NGENIUS_API_KEY }}
+          NGENIUS_OUTLET_REF: ${{ secrets.NGENIUS_OUTLET_REF }}
+          NGENIUS_WEBHOOK_SECRET: ${{ secrets.NGENIUS_WEBHOOK_SECRET }}
+          WEBSEARCH_KEY: ${{ secrets.WEBSEARCH_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          NGENIUS_ENV: ${{ vars.NGENIUS_ENV }}
+        run: bash deploy/ci-deploy.sh
       - name: Smoke test
         if: github.ref == 'refs/heads/main' && inputs.dry_run != true
         run: |
           set -euo pipefail
           sleep 20
-          for p in / /market.html /factories.html /tenders.html; do
+          for p in / /market.html /factories.html /tenders.html /register.html /pay.html; do
             code=$(curl -sL -o /dev/null -w '%{http_code}' "https://$PAGES_PROJECT.pages.dev$p")
             echo "$p -> $code"; test "$code" = 200
+          done
+          for p in /api/inquiries/health /api/pay/health; do
+            body=$(curl -s -w ' %{http_code}' "https://$PAGES_PROJECT.pages.dev$p")
+            echo "$p -> $body"; case "$body" in *' 200') ;; *) exit 1 ;; esac
+            echo "- \`$p\`: ${body% *}" >> "$GITHUB_STEP_SUMMARY"
           done

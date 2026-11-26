@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# The remote part of .github/workflows/deploy-site.yml (runs in CI only, with CLOUDFLARE_API_TOKEN):
+#   1. the Pages project exists (created once);
+#   2. D1 muae-db: found with `wrangler d1 list --json`, or created; its id is written into the runner's copy of wrangler.toml
+#      (the id is not secret; it is printed in the job summary so it can be committed); every schema/*.sql is applied
+#      (deploy/check_schema.py already refused anything but CREATE … IF NOT EXISTS / INSERT OR IGNORE);
+#   3. Pages secrets copied from GitHub secrets (only those that are set; never printed);
+#   4. the upload of _stage/ + functions/ with wrangler.toml (binding DB, NGENIUS_ENV from the GitHub variable when it is valid).
+# Fail soft: when D1 cannot be reached, the D1 block is taken out of the runner's wrangler.toml, the site deploys anyway and the
+# APIs answer 503 db_off.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+WR="npx --yes wrangler@4.164.0"
+SUM="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
+D1_NAME="${D1_NAME:-muae-db}"
+PAGES_PROJECT="${PAGES_PROJECT:-madeinuaegate}"
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+
+strip_d1() { python3 - <<'PY'
+import re
+s = open('wrangler.toml', encoding='utf-8').read()
+s = re.sub(r'\n\[\[d1_databases\]\]\n(?:[^\[\n][^\n]*\n?)*', '\n', s)
+open('wrangler.toml', 'w', encoding='utf-8').write(s)
+PY
+}
+set_id() { python3 - "$1" <<'PY'
+import re, sys
+s = open('wrangler.toml', encoding='utf-8').read()
+s = re.sub(r'(?m)^database_id = "[^"]*"', 'database_id = "%s"' % sys.argv[1], s, count=1)
+open('wrangler.toml', 'w', encoding='utf-8').write(s)
+PY
+}
+find_id() { # prints the uuid of $D1_NAME, or nothing
+  $WR d1 list --json 2>"$TMP/d1list.err" > "$TMP/d1list.json" || return 1
+  python3 - "$TMP/d1list.json" "$D1_NAME" <<'PY'
+import json, sys
+t = open(sys.argv[1], encoding='utf-8').read(); i = t.find('[')
+d = json.loads(t[i:]) if i >= 0 else []
+print(next((x.get('uuid') or x.get('id') or '' for x in d if isinstance(x, dict) and x.get('name') == sys.argv[2]), ''))
+PY
+}
+
+set -e
+if ! $WR pages project list 2>/dev/null | grep -qw "$PAGES_PROJECT"; then
+  $WR pages project create "$PAGES_PROJECT" --production-branch main
+fi
+set +e
+
+# ---- D1 ----
+echo "### D1 \`$D1_NAME\`" >> "$SUM"
+DBID=""; D1_OK=0
+if DBID="$(find_id)"; then
+  if [ -z "$DBID" ]; then
+    echo "D1 $D1_NAME not found: creating it"
+    if $WR d1 create "$D1_NAME" --location eeur > "$TMP/d1create.log" 2>&1; then DBID="$(find_id || true)"; else echo "d1 create failed:"; tail -5 "$TMP/d1create.log"; fi
+  fi
+else
+  echo "d1 list failed:"; tail -5 "$TMP/d1list.err"
+fi
+if printf '%s' "$DBID" | grep -Eq '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'; then
+  set_id "$DBID"
+  echo "- database id: \`$DBID\`" >> "$SUM"
+  D1_OK=1
+  for f in schema/*.sql; do
+    [ -f "$f" ] || continue
+    if $WR d1 execute "$D1_NAME" --remote --yes --file "$f" > "$TMP/exec.log" 2>&1; then
+      echo "schema $f: applied"; echo "- schema \`$f\`: applied" >> "$SUM"
+    else
+      echo "schema $f: FAILED"; tail -8 "$TMP/exec.log"; echo "- schema \`$f\`: **failed** (see the log; the APIs answer 503 db_off until it is applied)" >> "$SUM"
+    fi
+  done
+else
+  strip_d1
+  echo "- **not reachable**: the site deploys without the binding DB; the APIs answer 503 \`db_off\` (does the API token have D1 edit rights?)" >> "$SUM"
+fi
+
+# ---- N-Genius mode (GitHub repository variable NGENIUS_ENV = sandbox | live; default sandbox) ----
+MODE="$(printf '%s' "${NGENIUS_ENV:-}" | tr 'A-Z' 'a-z' | tr -d '[:space:]')"
+if [ "$MODE" = "live" ] || [ "$MODE" = "sandbox" ]; then printf '\n[vars]\nNGENIUS_ENV = "%s"\n' "$MODE" >> wrangler.toml; else MODE="sandbox (default)"; fi
+echo "- N-Genius mode: $MODE" >> "$SUM"
+
+# ---- Pages secrets kept in this repository's GitHub secrets (never printed; set before the upload so this deployment uses them) ----
+echo "### Pages secrets" >> "$SUM"
+for NAME in ANAM_API_KEY NGENIUS_API_KEY NGENIUS_OUTLET_REF NGENIUS_WEBHOOK_SECRET WEBSEARCH_KEY RESEND_API_KEY AUTH_SECRET; do
+  VAL="${!NAME:-}"
+  if [ -n "$VAL" ]; then
+    if printf '%s' "$VAL" | $WR pages secret put "$NAME" --project-name "$PAGES_PROJECT" >/dev/null 2>"$TMP/secret.err"; then echo "secret $NAME: set"; echo "- $NAME: set" >> "$SUM"; else echo "secret $NAME: FAILED"; echo "- $NAME: **could not be set**" >> "$SUM"; fi
+  else
+    echo "secret $NAME: not in GitHub secrets (kept as it is on Cloudflare)"; echo "- $NAME: not in GitHub secrets (kept as it is on Cloudflare)" >> "$SUM"
+  fi
+done
+unset VAL
+
+# ---- upload ----
+deploy() { $WR pages deploy _stage --project-name "$PAGES_PROJECT" --branch main --commit-dirty=true 2>&1 | tee "$TMP/deploy.log"; return "${PIPESTATUS[0]}"; }
+if ! deploy; then
+  if [ "$D1_OK" = 1 ]; then
+    echo "upload failed with the D1 binding: retrying without it (the APIs answer 503 db_off)"
+    strip_d1
+    echo "- **the upload with the D1 binding failed**; deployed without it" >> "$SUM"
+    deploy || exit 1
+  else
+    exit 1
+  fi
+fi
+URL="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' "$TMP/deploy.log" | tail -1 || true)"
+echo "### Deployed" >> "$SUM"
+echo "${URL:-see log}" >> "$SUM"
