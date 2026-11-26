@@ -1,0 +1,103 @@
+// node --test functions/_tests/websearch*.test.mjs — POST /api/sheikha/web/connect (creates / updates the two Anam tools, mocked Anam)
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mockFetch, jsonRes, ANAM_KEY, toolSecretFor } from "./websearch-helpers.mjs";
+import { connect, sheikhaTools, forgetConnectFails } from "../api/sheikha/web/connect.js";
+
+const CODE = "connect-code-for-tests-only-0123";
+const env = (o = {}) => ({ ANAM_API_KEY: ANAM_KEY, SHEIKHA_CONNECT_CODE: CODE, ...o });
+const req = (code = CODE, { method = "POST", origin = "https://madeinuaegate.pages.dev", ip = "203.0.113.9" } = {}) =>
+  new Request(origin + "/api/sheikha/web/connect", { method, headers: { ...(code ? { "X-Connect-Code": code } : {}), "CF-Connecting-IP": ip } });
+const ID1 = "11111111-1111-4111-8111-111111111111", ID2 = "22222222-2222-4222-8222-222222222222", ID3 = "33333333-3333-4333-8333-333333333333";
+
+/* a small Anam: tools by id */
+function anam(initial = []) {
+  const tools = new Map(initial.map(t => [t.id, { ...t }]));
+  let next = 0;
+  const ids = [ID2, ID3];
+  return { tools, routes: [
+    { match: u => u.startsWith("https://api.anam.ai/v1/tools?"), reply: u => { const q = new URL(u).searchParams.get("search"); return { data: [...tools.values()].filter(t => t.name.includes(q)).map(t => ({ id: t.id, name: t.name, createdAt: t.createdAt, updatedAt: t.updatedAt })), meta: { next: null } }; } },
+    { match: (u, i) => u === "https://api.anam.ai/v1/tools" && i.method === "POST", reply: (u, i) => { const b = JSON.parse(i.body); const id = ids[next++]; tools.set(id, { ...b, id, createdAt: "2026-11-26T10:00:0" + next + "Z", updatedAt: "x" }); return { id, name: b.name }; } },
+    { match: (u, i) => /\/v1\/tools\/[0-9a-f-]{36}$/.test(u) && i.method === "PUT", reply: (u, i) => { const id = u.split("/").pop(), b = JSON.parse(i.body); if (!tools.has(id)) return jsonRes({}, 404); tools.set(id, { ...tools.get(id), ...b, id, updatedAt: "y" }); return { id }; } },
+  ] };
+}
+
+test("no SHEIKHA_CONNECT_CODE → 503 connect_off; wrong / missing code → 401; GET → 405; nothing sent to Anam", async () => {
+  forgetConnectFails();
+  const m = mockFetch([]);
+  try {
+    assert.equal((await connect(req(), env({ SHEIKHA_CONNECT_CODE: "" }))).status, 503);
+    assert.equal((await connect(req(), env({ SHEIKHA_CONNECT_CODE: "short" }))).status, 503);
+    assert.equal((await connect(req("wrong-code-wrong-code-wrong"), env())).status, 401);
+    assert.equal((await connect(req(null), env())).status, 401);
+    assert.equal((await connect(req(CODE, { method: "GET" }), env())).status, 405);
+    assert.equal((await connect(req(), env({ ANAM_API_KEY: "" }))).status, 409);
+    assert.equal(m.calls.length, 0);
+  } finally { m.restore(); }
+});
+
+test("repeated wrong codes from one caller → 429", async () => {
+  forgetConnectFails();
+  for (let i = 0; i < 10; i++) assert.equal((await connect(req("bad-" + i + "-xxxxxxxxxxxxxxxx", { ip: "198.51.100.1" }), env())).status, 401);
+  assert.equal((await connect(req(CODE, { ip: "198.51.100.1" }), env())).status, 429);
+});
+
+test("first run creates both tools with the derived header; the answer holds only names, ids and what was done; a second run updates in place", async () => {
+  forgetConnectFails();
+  const A = anam(), m = mockFetch(A.routes);
+  try {
+    const r = await connect(req(), env());
+    assert.equal(r.status, 200);
+    const txt = await r.text(), j = JSON.parse(txt), secret = await toolSecretFor();
+    assert.deepEqual(j, { ok: true, tools: [{ name: "sheikha_web_search", id: ID2, done: "created" }, { name: "sheikha_web_hunt", id: ID3, done: "created" }] });
+    assert.ok(!txt.includes(secret) && !txt.includes(ANAM_KEY) && !txt.includes(CODE));
+    const s = A.tools.get(ID2), h = A.tools.get(ID3);
+    assert.equal(s.config.headers["X-Sheikha-Tool"], secret);
+    assert.equal(s.config.url, "https://madeinuaegate.pages.dev/api/sheikha/web");
+    assert.equal(h.config.url, "https://madeinuaegate.pages.dev/api/sheikha/hunt");
+    assert.equal(s.type, "SERVER_WEBHOOK"); assert.equal(s.config.awaitResponse, true);
+    for (const c of m.calls) assert.equal(c.init.headers.Authorization, "Bearer " + ANAM_KEY);
+    const r2 = await connect(req(), env());
+    assert.deepEqual((await r2.json()).tools.map(t => t.done), ["updated", "updated"]);
+    assert.equal(A.tools.size, 2);
+    const puts = m.calls.filter(c => c.init.method === "PUT");
+    assert.equal(puts.length, 2);
+    assert.equal(JSON.parse(puts[0].init.body).expectedUpdatedAt, "x");
+  } finally { m.restore(); }
+});
+
+test("the oldest of two same-named tools is updated and the others are counted; an unknown origin writes the pages.dev URL", async () => {
+  forgetConnectFails();
+  const A = anam([{ id: ID1, name: "sheikha_web_search", createdAt: "2026-01-01T00:00:00Z", updatedAt: "u1", config: {} }, { id: ID3, name: "sheikha_web_search", createdAt: "2026-02-01T00:00:00Z", updatedAt: "u3", config: {} }]);
+  const m = mockFetch(A.routes);
+  try {
+    const j = await (await connect(req(CODE, { origin: "https://abc123.madeinuaegate.pages.dev" }), env())).json();
+    assert.deepEqual(j.tools[0], { name: "sheikha_web_search", id: ID1, done: "updated", duplicates: 1 });
+    assert.equal(A.tools.get(ID1).config.url, "https://madeinuaegate.pages.dev/api/sheikha/web");
+    const j2 = await (await connect(req(CODE, { origin: "https://www.madeinuaegate.ae" }), env())).json();
+    assert.equal(j2.ok, true);
+    assert.equal(A.tools.get(ID1).config.url, "https://www.madeinuaegate.ae/api/sheikha/web");
+  } finally { m.restore(); }
+});
+
+test("Anam refusing → 502 anam_refused with its status only; unreachable → 502 anam_unreachable", async () => {
+  forgetConnectFails();
+  let m = mockFetch([{ match: /api\.anam\.ai/, reply: () => jsonRes({ message: "secret detail" }, 403) }]);
+  try {
+    const r = await connect(req(), env()); const t = await r.text();
+    assert.equal(r.status, 502); assert.equal(JSON.parse(t).code, "anam_refused"); assert.equal(JSON.parse(t).anam_status, 403);
+    assert.ok(!t.includes("secret detail"));
+  } finally { m.restore(); }
+  m = mockFetch([{ match: /api\.anam\.ai/, reply: () => { throw new TypeError("network"); } }]);
+  try { const r = await connect(req(), env()); assert.equal(r.status, 502); assert.equal((await r.json()).code, "anam_unreachable"); } finally { m.restore(); }
+});
+
+test("the tool definitions: names, required parameters, no header value in the template, no {{ }}", () => {
+  const [s, h] = sheikhaTools();
+  assert.equal(s.name, "sheikha_web_search"); assert.deepEqual(s.config.parameters.required, ["query"]);
+  assert.equal(h.name, "sheikha_web_hunt"); assert.deepEqual(h.config.parameters.required, ["product"]);
+  assert.equal(s.config.headers["X-Sheikha-Tool"], "");
+  const strings = []; JSON.stringify([s, h], (k, v) => { if (typeof v === "string") strings.push(v); return v; });
+  for (const v of strings) assert.doesNotMatch(v, /\{\{|\}\}/); // Anam treats {{…}} as a template
+  for (const t of [s, h]) assert.match(t.description, /Never say a site, portal, newspaper, domain, link or any source/);
+});
