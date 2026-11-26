@@ -8,14 +8,16 @@ export const LIVE_AVATAR = Object.freeze({ sheikha: "beecbfff-fe66-45ab-9065-c80
 const isId = v => typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 const DIRECTOR = ["presetStyle", "expressivity", "customStylePrompt", "customIdlingStylePrompt"];
-export function liveConfig(p, avatarId) {
-  if (!isObj(p) || !isId(avatarId)) return null;
+export function liveConfig(p, avatarId, out) {
+  const no = w => { if (out) out.why = w; return null; };
+  if (!isObj(p) || !isId(avatarId)) return no("shape");
   const voiceId = isObj(p.voice) ? p.voice.id : "", prompt = isObj(p.brain) ? p.brain.systemPrompt : "";
-  if (!isId(voiceId) || !isId(p.llmId) || typeof prompt !== "string" || !prompt.trim()) return null;
-  if (p.enableAudioPassthrough === true || (Array.isArray(p.knowledge) && p.knowledge.length)) return null;
-  if (p.voiceSpeed != null && Number(p.voiceSpeed) !== 0) return null; // no ephemeral field for a speed set in the Lab
-  const tools = Array.isArray(p.tools) ? p.tools : [], ids = Array.isArray(p.toolIds) ? p.toolIds.filter(isId) : [];
-  if (tools.length > ids.length || (Array.isArray(p.toolIds) && ids.length !== p.toolIds.length)) return null; // a tool would be lost
+  if (!isId(voiceId)) return no("voice"); if (!isId(p.llmId)) return no("llm"); if (typeof prompt !== "string" || !prompt.trim()) return no("prompt");
+  if (p.enableAudioPassthrough === true) return no("passthrough"); if (Array.isArray(p.knowledge) && p.knowledge.length) return no("knowledge");
+  if (p.voiceSpeed != null && Number(p.voiceSpeed) !== 0) return no("voice_speed"); // no ephemeral field for a speed set in the Lab
+  const tools = Array.isArray(p.tools) ? p.tools : [];
+  const ids = Array.isArray(p.toolIds) ? p.toolIds.filter(isId) : tools.map(t => isObj(t) && (t._toolId || t.id || t.toolId)).filter(isId);
+  if (tools.length > ids.length || (Array.isArray(p.toolIds) && ids.length !== p.toolIds.length)) return no("tools"); // a tool would be lost
   const c = { name: String(p.name || "Sheikha").slice(0, 120), avatarId, voiceId, llmId: p.llmId, systemPrompt: prompt };
   if (typeof p.avatarModel === "string" && p.avatarModel) c.avatarModel = p.avatarModel;
   if (typeof p.languageCode === "string" && p.languageCode && p.languageCode !== "inherit") c.languageCode = p.languageCode;
@@ -56,8 +58,8 @@ export async function session(env, request, body) {
   const lim = limited(request.headers.get("CF-Connecting-IP") || "0");
   if (lim) return { status: 429, json: { error: "حاول بعد شوي / please try again later", code: lim } };
   const pRead = body.stand === false ? null : await readPersona(key, PERSONAS.sheikha);
-  const live = pRead ? liveConfig(pRead, LIVE_AVATAR.sheikha) : null;
-  let why = body.stand === false ? "asked" : !pRead ? "persona_read" : !live ? "config" : "";
+  const lc = {}, live = pRead ? liveConfig(pRead, LIVE_AVATAR.sheikha, lc) : null;
+  let why = body.stand === false ? "asked" : !pRead ? "persona_read" : !live ? "config_" + (lc.why || "") : "";
   const send = cfg => {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
     return fetch(TOKEN_URL, { method: "POST", signal: ctl.signal,
