@@ -193,7 +193,7 @@ function codeMail(lang, code) {
   return {
     subject: lang === "en" ? `Your sign-in code: ${code}` : `رمز الدخول: ${code}`,
     ...bilingual({
-      lang,
+      lang, code,
       ar: `رمز الدخول إلى ${SITE_NAME_AR}:\n\n${code}\n\nالرمز صالح لمدة ${CODE_MIN} دقائق ويُستخدم مرة واحدة فقط. إذا لم تطلب هذا الرمز فتجاهل الرسالة؛ لا يستطيع أحد الدخول إلى حسابك بدونه.`,
       en: `Your ${SITE_NAME_EN} sign-in code:\n\n${code}\n\nIt is valid for ${CODE_MIN} minutes and works once. If you did not ask for it, ignore this e-mail — nobody can sign in to your account without it.`,
       footAr: `${SITE_NAME_AR} · وصلتك هذه الرسالة لأن عنوان بريدك أُدخل في شاشة الدخول.`,
@@ -230,6 +230,22 @@ export async function handleAuth(req, env) {
   }
 }
 
+/* Who may sign in (owner, 2026-11-26: «دخلني منغير مايقولي اشترك»): only a company that registered on the platform — a registration
+   request (inquiries kind 'signup') from this e-mail, or a member whose plan the payment activated. Anyone else gets a clear
+   «سجّل شركتك أولاً» and no code (a registered company is not a secret: the directory lists them). */
+async function mayEnter(env, email) {
+  try {
+    const m = await env.DB.prepare("SELECT plan FROM members WHERE email = ?").bind(email).first();
+    if (m && m.plan && m.plan !== "visitor") return true;
+  } catch (e) { /* no members table yet */ }
+  try {
+    const q = await env.DB.prepare("SELECT 1 AS ok FROM inquiries WHERE email = ? AND kind = 'signup' LIMIT 1").bind(email).first();
+    if (q) return true;
+  } catch (e) { /* no inquiries table yet */ }
+  return false;
+}
+const NOT_REG = () => err(403, "not_registered", "هذا البريد غير مسجّل في المنصة. سجّل شركتك أولاً من صفحة التسجيل، وبعدها ادخل بنفس البريد. / This e-mail is not registered on the platform. Register your company first on the registration page, then sign in with the same e-mail.", { register_url: "/register.html" });
+
 async function requestCode(req, env) {
   const b = await readJson(req); const be = bodyErr(b); if (be) return be;
   if (!mailOn(env)) return err(503, "mail_off", "الدخول يُفتح قريباً جداً / sign-in opens very soon");
@@ -237,11 +253,13 @@ async function requestCode(req, env) {
   if (!isEmail(email)) return err(400, "invalid_email", "اكتب بريداً إلكترونياً صحيحاً / valid e-mail required");
   await sweep(env);
   const key = emailKey(email), ih = await ipHash(req, env);
+
   if (!(await rateOk(env, await rlKey(env, "ip", ih), CODES_PER_IP_HOUR, 3600))
     || !(await rateOk(env, await rlKey(env, "em", key), CODES_PER_EMAIL_HOUR, 3600))
     || !(await rateOk(env, await rlKey(env, "emd", key), CODES_PER_EMAIL_DAY, 86400))) return err(429, "rate_limited", "محاولات كثيرة، حاول لاحقاً / too many codes, try again later");
   // one budget of code e-mails per hour for the whole site (protects the Resend quota and the sender's reputation)
   if (!(await rateOk(env, "global", Math.max(10, parseInt(env.AUTH_CODES_PER_HOUR, 10) || CODES_GLOBAL_HOUR), 3600))) return err(429, "rate_limited", "طلبات كثيرة الآن، حاول بعد دقائق / too many sign-in requests right now, try again in a few minutes");
+  if (!(await mayEnter(env, email))) return NOT_REG();
   const code = sixDigits(), t = Date.now();
   await env.DB.prepare("UPDATE auth_codes SET used_at = ? WHERE email = ? AND used_at = ''").bind(iso(t), email).run(); // only the newest code works
   const ins = await env.DB.prepare("INSERT INTO auth_codes (email, code_hash, ip_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)").bind(email, await codeHash(env, email, code), ih, iso(t), iso(t + CODE_MIN * 60000)).run();
@@ -278,6 +296,7 @@ async function verify(req, env) {
   const used = await env.DB.prepare("UPDATE auth_codes SET used_at = ? WHERE id = ? AND used_at = ''").bind(t, row.id).run();
   if (!used.meta || used.meta.changes !== 1) return err(401, "invalid_code", "الرمز غير صحيح أو انتهت صلاحيته / invalid or expired code");
   // one account per mailbox: the row is created now (first sign-in) or reused (an earlier sign-in, or a plan the payment module activated)
+  if (!(await mayEnter(env, row.email))) return NOT_REG();
   const m = await ensureMember(env, row.email, t);
   await env.DB.prepare("UPDATE members SET last_login = ? WHERE id = ?").bind(t, m.id).run();
   return json(await issueSession(env, await byId(env, m.id)));

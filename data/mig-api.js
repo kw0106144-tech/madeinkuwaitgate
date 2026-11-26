@@ -92,6 +92,7 @@
     var c = String((e && e.code) || ""), s = e && e.status;
     if (c === "offline") return OFFMSG();
     if (c === "mail_off" || c === "auth_off" || c === "db_off" || s === 503) return T("الدخول بالبريد الإلكتروني يُفتح قريباً جداً. شكراً لصبرك، حاول مرة أخرى بعد قليل.", "E-mail sign-in opens very soon. Thank you for your patience — please try again a little later.");
+    if (c === "not_registered") return T("هذا البريد غير مسجّل في المنصة. سجّل شركتك أولاً من صفحة «التسجيل»، وبعدها ادخل بنفس البريد.", "This e-mail is not registered on the platform. Register your company first on the «Registration» page, then sign in with the same e-mail.");
     if (c === "invalid_email") return T("اكتب بريداً إلكترونياً صحيحاً.", "Enter a valid e-mail address.");
     if (c === "locked") return T("محاولات خاطئة كثيرة لهذا البريد اليوم. حاول مرة أخرى غداً.", "Too many wrong codes for this address today. Please try again tomorrow.");
     if (c === "too_many_attempts") return T("محاولات كثيرة لهذا الرمز. اطلب رمزاً جديداً.", "Too many attempts for this code. Please ask for a new one.");

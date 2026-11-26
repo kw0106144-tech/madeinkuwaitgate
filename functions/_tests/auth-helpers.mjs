@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
 const SCHEMA = readFileSync(new URL("../../schema/auth.sql", import.meta.url), "utf8");
+export const REGISTERED = [...[1, 2, 3, 4].map(i => "j.o.e+" + i + "@gmail.com"), ...Array.from({ length: 20 }, (_, i) => "u" + i + "@b.ae"), "a+x@b.ae", "a.b+c@x.ae", "a.b@x.ae", "a@b.ae", "b@c.ae", "c@b.ae", "j.o.e+x@googlemail.com", "jo.e@googlemail.com", "joe@gmail.com", "late@b.ae", "new@x.ae", "old@x.ae", "owner@factory.ae", "payer@factory.ae", "secret.person@factory.ae", "v@b.ae", "x@b.ae", "x@y.ae", "z@b.ae"];
 const plain = r => (r ? { ...r } : null);
 class Stmt {
   constructor(db, sql, args = []) { this.db = db; this.sql = sql; this.args = args; }
@@ -16,6 +17,9 @@ export class D1 {
   constructor() {
     this.db = new DatabaseSync(":memory:");
     this.db.exec(SCHEMA); this.db.exec(SCHEMA); // applied twice: the file must be idempotent
+    // sign-in is only for registered companies (functions/_lib/auth.js mayEnter): the test addresses have a registration request
+    this.db.exec("CREATE TABLE IF NOT EXISTS inquiries (email TEXT, kind TEXT)");
+    for (const e of REGISTERED) this.db.prepare("INSERT INTO inquiries (email, kind) VALUES (?, 'signup')").run(e);
   }
   prepare(sql) { return new Stmt(this.db, sql); }
   async batch(stmts) { this.db.exec("BEGIN"); try { const out = stmts.map(s => s._runSync()); this.db.exec("COMMIT"); return out.map(() => ({ success: true })); } catch (e) { this.db.exec("ROLLBACK"); throw e; } }

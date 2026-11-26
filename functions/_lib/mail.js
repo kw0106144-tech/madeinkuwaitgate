@@ -34,12 +34,38 @@ export async function sendMail(env, m) {
   } finally { clearTimeout(tm); }
 }
 
-/* a bilingual message: the visitor's language first, the other one under a line (text and HTML) */
-export function bilingual({ lang, ar, en, footAr, footEn }) {
-  const first = lang === "en" ? en : ar, second = lang === "en" ? ar : en;
+/* a bilingual message: the visitor's language first, the other one under it (text and branded HTML).
+   Optional: code (a sign-in code shown big), button {url, ar, en} (one call to action). The HTML is table-based with inline styles,
+   so it renders the same in Gmail, Outlook and phone mail apps; the logo is the site's own image. */
+const LOGO = "https://madeinuaegate.pages.dev/img/logo-site.png";
+const C = { green: "#005A2B", red: "#D2172A", ink: "#1F2937", muted: "#6B7280", line: "#E5E7EB", bg: "#F3F6F4" };
+const para = s => esc(s).replace(/\r?\n\r?\n/g, "</p><p style=\"margin:0 0 14px\">").replace(/\r?\n/g, "<br>");
+export function bilingual({ lang, ar, en, footAr, footEn, code, button }) {
+  const first = lang === "en" ? "en" : "ar", second = first === "en" ? "ar" : "en", TXT = { ar, en };
   const foot = "—\n" + footAr + "\n" + footEn;
-  const text = `${first}\n\n—\n\n${second}\n\n${foot}`;
-  const block = (s, dir) => `<div dir="${dir}" style="text-align:${dir === "rtl" ? "right" : "left"}">${esc(s).replace(/\r?\n/g, "<br>")}</div>`;
-  const html = `<div style="font-family:Arial,Tahoma,sans-serif;font-size:15px;line-height:1.8;color:#222">${block(first, lang === "en" ? "ltr" : "rtl")}<hr style="border:none;border-top:1px solid #ddd;margin:20px 0">${block(second, lang === "en" ? "rtl" : "ltr")}<div style="color:#777;font-size:12px;margin-top:24px">${block(footAr, "rtl")}${block(footEn, "ltr")}</div></div>`;
+  const text = `${TXT[first]}\n\n—\n\n${TXT[second]}${button ? "\n\n" + button.url : ""}\n\n${foot}`;
+  const font = "font-family:Tahoma,'Segoe UI',Arial,sans-serif";
+  const codeBox = code ? `<div style="margin:6px 0 18px;text-align:center"><span style="display:inline-block;${font};font-size:32px;font-weight:700;letter-spacing:8px;color:${C.green};background:#EAF4EE;border:1px dashed ${C.green};border-radius:12px;padding:12px 22px" dir="ltr">${esc(code)}</span></div>` : "";
+  const btn = l => (button && button.url ? `<div style="margin:8px 0 18px;text-align:center"><a href="${esc(button.url)}" style="display:inline-block;${font};font-size:16px;font-weight:700;color:#fff;background:${C.red};text-decoration:none;border-radius:10px;padding:13px 28px">${esc(l === "en" ? button.en : button.ar)}</a></div>` : "");
+  const block = l => {
+    const dir = l === "ar" ? "rtl" : "ltr", al = l === "ar" ? "right" : "left";
+    // the code / button sit after the block's first paragraph (where the text names them)
+    const parts = String(TXT[l] || "").split(/\r?\n\r?\n/);
+    const head = parts.shift() || "";
+    const body = parts.filter(x => !(code && x.trim() === String(code))).join("\n\n");
+    return `<td dir="${dir}" lang="${l}" style="${font};font-size:15px;line-height:1.8;color:${C.ink};text-align:${al};padding:24px 28px">`
+      + `<p style="margin:0 0 14px;font-size:16px;font-weight:700">${para(head)}</p>${codeBox}${btn(l)}<p style="margin:0 0 14px">${para(body)}</p></td>`;
+  };
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>`
+    + `<body style="margin:0;padding:0;background:${C.bg}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};padding:24px 12px"><tr><td align="center">`
+    + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid ${C.line}">`
+    + `<tr><td style="background:#fff;padding:18px 28px;border-bottom:4px solid ${C.green};text-align:center"><img src="${LOGO}" width="150" height="73" alt="منصة صنع في الإمارات · Made in UAE Gate" style="display:inline-block;border:0;max-width:150px;height:auto"></td></tr>`
+    + `<tr>${block(first)}</tr>`
+    + `<tr><td style="padding:0 28px"><div style="border-top:1px solid ${C.line}"></div></td></tr>`
+    + `<tr>${block(second)}</tr>`
+    + `<tr><td style="background:#F9FAFB;border-top:1px solid ${C.line};padding:16px 28px;${font};font-size:12px;line-height:1.7;color:${C.muted}">`
+    + `<div dir="rtl" style="text-align:right">${esc(footAr)}</div><div dir="ltr" style="text-align:left">${esc(footEn)}</div>`
+    + `<div style="text-align:center;margin-top:8px"><a href="https://wa.me/971569855558" style="color:${C.green};text-decoration:none">WhatsApp 971569855558</a> · <a href="mailto:info@madeinuaegate.ae" style="color:${C.green};text-decoration:none">info@madeinuaegate.ae</a></div></td></tr>`
+    + `</table></td></tr></table></body></html>`;
   return { text, html };
 }

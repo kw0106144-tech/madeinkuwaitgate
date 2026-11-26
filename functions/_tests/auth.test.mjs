@@ -264,3 +264,11 @@ test("no address, code or token in the logs", async () => {
     assert.ok(!all.includes(s.token));
   } finally { Object.assign(console, o); }
 });
+
+test("sign-in only for a registered company: an unknown address gets not_registered and no e-mail", async () => {
+  const env = env0(), mail = mockResend();
+  try {
+    const r = await call(handleAuth, env, "/api/auth/request", { method: "POST", body: { email: "stranger@nowhere.ae" } });
+    assert.equal(r.status, 403); assert.equal(r.data.code, "not_registered"); assert.equal(mail.sent.length, 0);
+  } finally { mail.restore(); }
+});
