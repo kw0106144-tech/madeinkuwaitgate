@@ -87,7 +87,7 @@
     paint(); document.body.appendChild(root);
     if (window.MIGAPI && MIGAPI.paintReg) MIGAPI.paintReg(); /* «📝 سجّل مصنعك» hidden for an active member */
     /* the invitation opens by itself once per tab session, a moment after the page settles; ✕ → never by itself again in this tab */
-    if (!ss("shk-shut") && !ss("shk-invited")) setTimeout(function () { if (!ss("shk-shut")) { ss("shk-invited", "1"); openBub(true); } }, 2500);
+    if (!ss("shk-shut") && !ss("shk-invited")) setTimeout(function () { if (!ss("shk-shut") && !document.documentElement.classList.contains("mig-gated")) { ss("shk-invited", "1"); openBub(true); } }, 2500);
   }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
   window.SHEIKHA_LIVE = { open: start, close: function () { if (window.SHEIKHA_CALL) window.SHEIKHA_CALL.close(); }, invite: function () { openBub(true); }, state: function () { return { busy: st.busy, live: st.live }; } };

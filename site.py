@@ -225,10 +225,26 @@ PARTNER = sbn('core', 'الشركاء الأساسيين', '🤝 الشركاء 
     ('img/ban-p-sichem.jpg', 'سيكيم للتصنيع الكيميائي (SICHEM Chemical Manufacturing): تصنيع الكيماويات المتخصصة والخلط حسب الطلب', '', 'https://www.sichem.ae')], 'register.html#partner', 'انضم إلى الشركاء الأساسيين ←')
 
 SBN_JS = """<script>(function(){var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;[].forEach.call(document.querySelectorAll(".sbn"),function(sec,k){var st=sec.querySelector(".sbn-stage"),sl=[].slice.call(st.querySelectorAll(".sbn-s")),dots=sec.querySelector(".sbn-dots"),bar=sec.querySelector(".sbn-bar i"),cur=0,T,D=5000+k*700;if(sl.length<2){sec.querySelectorAll(".sbn-nav").forEach(function(b){b.hidden=true});return}dots.innerHTML=sl.map(function(_,i){return '<button type="button" aria-label="بانر '+(i+1)+'"'+(i?'':' class="on"')+'></button>'}).join("");var db=[].slice.call(dots.children);function show(n){cur=(n+sl.length)%sl.length;sl.forEach(function(s,i){s.classList.toggle("on",i===cur)});db.forEach(function(d,i){d.classList.toggle("on",i===cur)});if(bar&&!red){bar.style.transition="none";bar.style.width="0";void bar.offsetWidth;bar.style.transition="width "+D+"ms linear";bar.style.width="100%"}}function auto(){clearInterval(T);if(!red)T=setInterval(function(){show(cur+1)},D)}sec.querySelector(".sbn-nav.n").onclick=function(){show(cur+1);auto()};sec.querySelector(".sbn-nav.p").onclick=function(){show(cur-1);auto()};dots.addEventListener("click",function(e){var i=db.indexOf(e.target);if(i>-1){show(i);auto()}});st.addEventListener("mouseenter",function(){clearInterval(T);if(bar){bar.style.transition="none"}});st.addEventListener("mouseleave",function(){show(cur);auto()});st.addEventListener("click",function(e){var a=e.target.closest(".sbn-s");if(a&&a.dataset.q){try{sessionStorage.setItem("mig-q",a.dataset.q)}catch(x){}}});var x0=null;st.addEventListener("touchstart",function(e){x0=e.touches[0].clientX},{passive:true});st.addEventListener("touchend",function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40){show(cur+(dx>0?1:-1));auto()}x0=null});show(0);auto()})})();</script>"""
-GATES = {
- 'entity': ('awards', 'تفاصيل الترسيات والشركات الفائزة'),
- 'project': ('projects', 'تفاصيل المشروع وحزم المواد'),
- 'radar': ('radar', 'تقرير رادار الفرص القطاعي'),
+# subscriber-only pages (owner decision 2026-11-26): data/plan.js MIGPLAN.gate — a visitor goes to the plans, a registered company not
+# activated yet sees «حسابك قيد التفعيل», a lower plan sees the upgrade; open inside Sheikha's shared screen (her guided tour).
+# Levels: data/plan.js FEAT (tenders / rfq = Basic; awards, projects, leads, radar = Core Partner). track.html stays open (a buyer tracks a request).
+PAGE_GATES = {
+ 'rfqs': ('rfq', 'سوق طلبات الأسعار', 'The RFQ market'),
+ 'tenders': ('tenders', 'المناقصات الحكومية', 'Government tenders'),
+ 'agencies': ('tenders', 'الجهات الحكومية', 'Government entities'),
+ 'opportunity': ('tenders', 'الفرص المفتوحة', 'Open opportunities'),
+ 'deal': ('tenders', 'دليل التمويل والشحن والتأمين', 'The finance, shipping and insurance guide'),
+ 'winners': ('awards', 'الشركات الفائزة', 'Winning companies'),
+ 'entity': ('awards', 'تفاصيل الترسيات والشركات الفائزة', 'Award details'),
+ 'projects': ('projects', 'مشاريع الإمارات', 'UAE projects'),
+ 'project': ('projects', 'تفاصيل المشروع', 'Project details'),
+ 'project-news': ('projects', 'أخبار المشاريع', 'Project news'),
+ 'contractors': ('projects', 'دليل المقاولين والموردين', 'Contractors and suppliers directory'),
+ 'leads': ('leads', 'طلبات المقاولين والاستشاريين', 'Contractor and consultant requests'),
+ 'lead': ('leads', 'تفاصيل الطلب', 'Request details'),
+ 'contractor-leads': ('leads', 'طلبات المواد من المقاولين', 'Contractor material requests'),
+ 'consultant-leads': ('leads', 'طلبات الاستشاريين', 'Consultant requests'),
+ 'radar': ('radar', 'تقرير رادار الفرص القطاعي', 'The sector opportunity radar'),
 }
 # Sheikha on every page (Janna's live call ported from Made in Egypt Gate): the captions, the holographic workspace, the call itself and
 # her standing figure — in this order (data/sheikha-call.js must run before data/sheikha-live.js: inside the call's shared screen it marks
@@ -349,8 +365,9 @@ t = pages['region']; pages['region'] = (t[0], t[1], t[2], t[3], '<script src="da
 for k in ['winners', 'agencies', 'contractors', 'entity']:
     t = pages[k]; pages[k] = (t[0], t[1], t[2], t[3], '<script src="data/registry.js"></script>' + t[4])
 t = pages['export-market']; pages['export-market'] = (t[0], t[1], t[2], t[3], '<script src="data/world.js"></script><script src="data/exportmap.js"></script>' + t[4])
-for k, (feat, ttl) in GATES.items():
-    t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>(function(){ if (window.MIGPLAN && !MIGPLAN.can("%s")) { try { sessionStorage.setItem("mig-gate", "%s"); } catch (e) {} location.replace("register.html#partner"); } })();</script>' % (feat, ttl) + t[3], t[4])
+for k, (feat, ar, en) in PAGE_GATES.items():
+    if k not in pages: raise SystemExit('PAGE_GATES: no page ' + k)
+    t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>if (window.MIGPLAN && MIGPLAN.gate) MIGPLAN.gate(%s, %s, %s);</script>' % (_json.dumps(feat), _json.dumps(ar, ensure_ascii=False), _json.dumps(en)) + t[3], t[4])
 for key, (title, active, css, body, js) in pages.items():
     open(OUT + key + '.html', 'w').write(page(title, active, css, body, js, main=False, key=key))
     if key == 'home':
