@@ -55,7 +55,9 @@ export async function session(env, request, body) {
   if (!key) return { status: 503, json: { error: "المكالمة غير مفعّلة بعد / calls are not switched on yet", code: "sheikha_off" } };
   const why = limited(request.headers.get("CF-Connecting-IP") || "0");
   if (why) return { status: 429, json: { error: "حاول بعد شوي / please try again later", code: why } };
-  const live = body.stand === false ? null : liveConfig(await readPersona(key, PERSONAS.sheikha), LIVE_AVATAR.sheikha);
+  const pRead = body.stand === false ? null : await readPersona(key, PERSONAS.sheikha);
+  const live = pRead ? liveConfig(pRead, LIVE_AVATAR.sheikha) : null;
+  let why = body.stand === false ? "asked" : !pRead ? "persona_read" : !live ? "config" : "";
   const send = cfg => {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
     return fetch(TOKEN_URL, { method: "POST", signal: ctl.signal,
@@ -65,10 +67,13 @@ export async function session(env, request, body) {
   };
   try {
     let stand = !!live, r = await send(live || { personaId: PERSONAS.sheikha });
-    if (live && r.status >= 400 && r.status < 500) { console.error("sheikha session: standing config refused", r.status); stand = false; r = await send({ personaId: PERSONAS.sheikha }); }
+    if (live && r.status >= 400 && r.status < 500) {
+      let t = ""; try { t = (await r.text()).replace(/[^\x20-\x7E]+/g, " ").slice(0, 300); } catch (e) { /* none */ }
+      console.error("sheikha session: standing config refused", r.status, t); why = "refused_" + r.status + (t ? ": " + t : ""); stand = false; r = await send({ personaId: PERSONAS.sheikha });
+    }
     let j = null; try { j = await r.json(); } catch (e) { /* not JSON */ }
     if (!r.ok || !j || typeof j.sessionToken !== "string") { console.error("sheikha session: anam", r.status); return { status: 502, json: { error: "تعذّر بدء المكالمة / could not start the call", code: "anam_error" } }; }
-    return { status: 200, json: { sessionToken: j.sessionToken, persona: "sheikha", stand } };
+    return { status: 200, json: { sessionToken: j.sessionToken, persona: "sheikha", stand, ...(why ? { stand_why: why } : {}) } };
   } catch (e) {
     return { status: 504, json: { error: "تعذّر بدء المكالمة / could not start the call", code: "anam_timeout" } };
   }
