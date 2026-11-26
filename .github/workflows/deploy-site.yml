@@ -58,6 +58,6 @@ jobs:
           set -euo pipefail
           sleep 20
           for p in / /market.html /factories.html /tenders.html; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "https://$PAGES_PROJECT.pages.dev$p")
+            code=$(curl -sL -o /dev/null -w '%{http_code}' "https://$PAGES_PROJECT.pages.dev$p")
             echo "$p -> $code"; test "$code" = 200
           done
