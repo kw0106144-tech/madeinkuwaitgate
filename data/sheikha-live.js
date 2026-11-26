@@ -1,55 +1,91 @@
-/* «كلّمي شيخة»: a live video call with Sheikha (Anam) on every page. ES5 only.
-   The page asks the platform for a short-lived session token (/api/sheikha/session; the Anam key never reaches the browser), then
-   loads the pinned Anam JS SDK (exact file + Subresource Integrity) and streams Sheikha into a small window. Nothing is stored. */
+/* «شيخة» standing at the bottom-left of every page, like Janna on Made in Egypt Gate: a cut-out of the real Sheikha (her Anam avatar),
+   no box and no background, with an invitation bubble beside her («🎥 اضغط هنا ونتكلم», «💬 اكتبلي», «📝 سجّل مصنعك»).
+   🎥 starts her live video call IN PLACE: the live video takes her spot, its edges faded into the page (no frame), with small controls.
+   The page asks the platform for a short-lived session token (/api/sheikha/session; the Anam key never reaches the browser), then loads
+   the pinned Anam JS SDK (exact file + Subresource Integrity). Nothing about the visitor is stored. ES5 only. */
 (function () {
   if (window.__sheikhaLive) return; window.__sheikhaLive = 1;
   var EN = function () { return window.MIGLANG === "en"; };
   var T = function (ar, en) { return EN() ? en : ar; };
   var SDK_V = "4.29.1", SDK_SRI = "sha384-S+prKbl1DuQHFJl/uMWM/WVzZuZuToG2n+SqaNi51unIiPRH746eVdsfYGdAyYPf";
   var SDK_URLS = ["https://cdn.jsdelivr.net/npm/@anam-ai/js-sdk@" + SDK_V + "/dist/umd/anam.js", "https://unpkg.com/@anam-ai/js-sdk@" + SDK_V + "/dist/umd/anam.js"];
-  var API = "/api/sheikha/session";
-  var IMG = "img/sheikha.webp";
+  var API = "/api/sheikha/session", FIG = "img/sheikha-stand.webp";
   var st = { client: null, busy: false, live: false };
+  var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) { return null; } };
+  var RM = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   var css = ""
-    + ".shk-btn{position:fixed;z-index:61;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:40px;border:2px solid #fff;background:#005A2B;color:#fff;font:700 14px/1.2 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 22px rgba(0,0,0,.25)}"
-    + ".shk-btn img{width:44px;height:44px;border-radius:50%;display:block;object-fit:cover}"
-    + ".shk-btn:hover{filter:brightness(1.08)}"
-    + ".shk-box{position:fixed;z-index:62;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:min(360px,calc(100vw - 24px));background:#0B1F14;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.4);color:#fff;font-family:inherit}"
-    + ".shk-box[hidden]{display:none}"
-    + ".shk-v{position:relative;aspect-ratio:3/4;background:#0B1F14 center/cover no-repeat}"
-    + ".shk-v video{width:100%;height:100%;object-fit:cover;display:block}"
-    + ".shk-st{position:absolute;inset:auto 0 0 0;padding:10px 12px;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:13px;line-height:1.5}"
-    + ".shk-bar{display:flex;gap:8px;padding:10px;justify-content:center;background:#0B1F14}"
-    + ".shk-bar button{border:0;border-radius:24px;padding:9px 16px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}"
-    + ".shk-go{background:#22C55E;color:#06210F}.shk-end{background:#DC2626;color:#fff}.shk-mic{background:#1F3A2B;color:#fff}"
-    + ".shk-x{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:18px;cursor:pointer;z-index:2}"
-    + ".shk-note{font-size:11.5px;color:#B7C9BE;padding:0 12px 10px;text-align:center}";
+    + ".shk{position:fixed;z-index:61;left:0;bottom:0;pointer-events:none;font-family:inherit}"
+    + ".shk *{box-sizing:border-box}"
+    + ".shk-fig{display:block;pointer-events:auto;cursor:pointer;height:clamp(230px,36vh,400px);width:auto;border:0;padding:0;background:none;margin:0 0 0 6px;transform-origin:50% 100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}"
+    + ".shk-fig img{height:100%;width:auto;display:block}"
+    + ".shk-breathe{animation:shkB 4.6s ease-in-out infinite}"
+    + "@keyframes shkB{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.008)}}"
+    + ".shk-dot{position:absolute;left:calc(6px + 18%);bottom:14px;display:flex;align-items:center;gap:6px;background:#fff;color:#0F172A;border-radius:20px;padding:4px 10px 4px 8px;font:700 12px/1 inherit;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:auto;cursor:pointer;border:0}"
+    + ".shk-dot i{width:9px;height:9px;border-radius:50%;background:#22C55E;display:block}"
+    + ".shk-bub{position:absolute;bottom:clamp(120px,20vh,230px);left:calc(clamp(230px,36vh,400px) * .62);width:min(380px,calc(100vw - 24px));background:#fff;color:#0F172A;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.22);padding:16px 16px 14px;pointer-events:auto}"
+    + ".shk-bub[hidden]{display:none}"
+    + ".shk-bub:before{content:'';position:absolute;left:-9px;bottom:34px;border:10px solid transparent;border-right-color:#fff;border-left:0}"
+    + ".shk-bub p{margin:0 28px 12px 4px;font-size:15.5px;line-height:1.75}"
+    + ".shk-bx{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;border:0;background:#F1F5F9;color:#475569;font-size:15px;cursor:pointer;line-height:28px;padding:0}"
+    + ".shk[dir=rtl] .shk-bx{right:auto;left:8px}"
+    + ".shk-big{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:#005A2B;color:#fff;font:800 17px/1.2 inherit;font-family:inherit;cursor:pointer;margin-bottom:8px}"
+    + ".shk-big.pulse{animation:shkP 1.2s ease-in-out 3}"
+    + "@keyframes shkP{0%,100%{box-shadow:0 0 0 0 rgba(0,90,43,.45)}50%{box-shadow:0 0 0 9px rgba(0,90,43,0)}}"
+    + ".shk-row{display:flex;gap:8px}"
+    + ".shk-row button{flex:1;min-height:40px;border:0;border-radius:12px;font:700 14px/1.2 inherit;font-family:inherit;cursor:pointer}"
+    + ".shk-chat{background:#F1F5F9;color:#0F172A}.shk-reg{background:#FDECEC;color:#B91C1C}"
+    + ".shk-live{position:absolute;left:4px;bottom:0;width:clamp(230px,25vw,340px);pointer-events:auto}"
+    + ".shk-live[hidden]{display:none}"
+    + ".shk-vw{position:relative;width:100%;aspect-ratio:3/4;-webkit-mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,transparent 100%);mask-image:radial-gradient(ellipse 72% 78% at 50% 46%,#000 58%,transparent 100%);background:center/cover no-repeat}"
+    + ".shk-vw video{width:100%;height:100%;object-fit:cover;display:block}"
+    + ".shk-ctl{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}"
+    + ".shk-ctl button{border:0;border-radius:22px;padding:9px 15px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}"
+    + ".shk-end{background:#DC2626;color:#fff}.shk-mic{background:#fff;color:#0F172A}"
+    + ".shk-msg{position:absolute;left:8%;right:8%;bottom:58px;text-align:center;background:rgba(255,255,255,.95);color:#0F172A;border-radius:12px;padding:8px 10px;font-size:13.5px;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.18)}"
+    + ".shk-msg:empty{display:none}"
+    + ".shk-ai{position:absolute;top:10%;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.72);color:#fff;border-radius:12px;padding:3px 9px;font-size:11px;white-space:nowrap}"
+    + "@media (max-width:640px){.shk-fig{height:205px}.shk-bub{position:fixed;left:12px;right:12px;width:auto;bottom:214px}.shk-bub:before{display:none}.shk-dot{bottom:8px}.shk-live{width:70vw}}"
+    + "@media (prefers-reduced-motion:reduce){.shk-breathe,.shk-big.pulse{animation:none}}";
   var sEl = document.createElement("style"); sEl.textContent = css; document.head.appendChild(sEl);
 
-  var btn = document.createElement("button");
-  btn.type = "button"; btn.className = "shk-btn"; btn.setAttribute("translate", "no");
-  var box = document.createElement("div");
-  box.className = "shk-box"; box.hidden = true; box.setAttribute("translate", "no"); box.setAttribute("role", "dialog");
-  function paint() {
-    btn.innerHTML = '<img src="' + IMG + '" alt="" width="44" height="44"><span>' + T("كلّم شيخة بالفيديو", "Video call Sheikha") + "</span>";
-    btn.setAttribute("aria-label", T("مكالمة فيديو مع شيخة", "Video call with Sheikha"));
-  }
-  box.innerHTML = '<div class="shk-v" style="background-image:url(' + IMG + ')"><button type="button" class="shk-x" aria-label="✕">✕</button>'
-    + '<video id="shk-video" autoplay playsinline></video><div class="shk-st"></div></div>'
-    + '<div class="shk-bar"></div><div class="shk-note"></div>';
-  var vid = box.querySelector("video"), stEl = box.querySelector(".shk-st"), bar = box.querySelector(".shk-bar"), note = box.querySelector(".shk-note");
+  var root = document.createElement("div");
+  root.className = "shk"; root.setAttribute("translate", "no");
+  root.innerHTML = '<button type="button" class="shk-fig' + (RM ? "" : " shk-breathe") + '"><img src="' + FIG + '" alt="" width="560" height="750" decoding="async"></button>'
+    + '<button type="button" class="shk-dot"><i></i><span></span></button>'
+    + '<div class="shk-bub" hidden role="dialog"><button type="button" class="shk-bx" aria-label="✕">✕</button><p></p>'
+    + '<button type="button" class="shk-big"></button><div class="shk-row"><button type="button" class="shk-chat"></button><button type="button" class="shk-reg"></button></div></div>'
+    + '<div class="shk-live" hidden><div class="shk-vw" style="background-image:url(' + FIG + ')"><video id="shk-video" autoplay playsinline></video>'
+    + '<span class="shk-ai"></span><div class="shk-msg"></div><div class="shk-ctl"></div></div></div>';
+  var q = function (s) { return root.querySelector(s); };
+  var fig = q(".shk-fig"), dot = q(".shk-dot"), bub = q(".shk-bub"), big = q(".shk-big"), live = q(".shk-live"), vw = q(".shk-vw"), vid = q("video"), msg = q(".shk-msg"), ctl = q(".shk-ctl");
 
-  function say(t) { stEl.textContent = t || ""; }
-  function ui(mode) {
-    var h = "";
-    if (mode === "idle") h = '<button type="button" class="shk-go">' + T("ابدأ المكالمة", "Start the call") + "</button>";
-    else if (mode === "live") h = '<button type="button" class="shk-mic">' + T("كتم المايك", "Mute") + '</button><button type="button" class="shk-end">' + T("إنهاء", "End") + "</button>";
-    else h = '<button type="button" class="shk-end">' + T("إلغاء", "Cancel") + "</button>";
-    bar.innerHTML = h;
-    note.textContent = T("شيخة مساعدة رقمية بالذكاء الاصطناعي. المكالمة تحتاج المايكروفون.", "Sheikha is an AI digital assistant. The call needs your microphone.");
-    var g = bar.querySelector(".shk-go"), e = bar.querySelector(".shk-end"), m = bar.querySelector(".shk-mic");
-    if (g) g.onclick = start;
+  function paint() {
+    root.setAttribute("dir", EN() ? "ltr" : "rtl"); root.setAttribute("lang", EN() ? "en" : "ar");
+    fig.setAttribute("aria-label", T("شيخة، مساعدة المنصة", "Sheikha, the platform's assistant"));
+    q(".shk-dot span").textContent = T("شيخة", "Sheikha");
+    q(".shk-bub p").textContent = T("حياكم الله في منصة صنع في الإمارات! 👋 أنا شيخة. تبي أدوّر لك على مصنع، ولا منتج، ولا مناقصة؟",
+      "Welcome to Made in UAE Gate! 👋 I'm Sheikha. Shall I find you a factory, a product or a tender?");
+    big.textContent = "🎥 " + T("اضغط هنا ونتكلم", "Tap here and let's talk");
+    q(".shk-chat").textContent = "💬 " + T("اكتبلي", "Write to me");
+    q(".shk-reg").textContent = "📝 " + T("سجّل مصنعك", "Register your factory");
+    q(".shk-ai").textContent = T("مساعدة رقمية بالذكاء الاصطناعي", "AI digital assistant");
+  }
+  function openBub(pulse) { if (st.busy || st.live) return; bub.hidden = false; if (pulse && !RM) { big.classList.remove("pulse"); void big.offsetWidth; big.classList.add("pulse"); } }
+  function shutBub() { bub.hidden = true; ss("shk-shut", "1"); }
+  fig.onclick = function () { if (st.busy || st.live) return; if (bub.hidden) openBub(true); else shutBub(); };
+  dot.onclick = function () { if (!st.busy && !st.live) openBub(true); };
+  q(".shk-bx").onclick = shutBub;
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !bub.hidden) shutBub(); });
+  big.onclick = start;
+  q(".shk-chat").onclick = function () { bub.hidden = true; var b = document.querySelector(".sanad-btn"); if (b) b.click(); else location.href = "contact.html"; };
+  q(".shk-reg").onclick = function () { location.href = "register.html"; };
+
+  function controls(mode) {
+    ctl.innerHTML = mode === "live"
+      ? '<button type="button" class="shk-mic">' + T("كتم المايك", "Mute") + '</button><button type="button" class="shk-end">' + T("إنهاء", "End") + "</button>"
+      : '<button type="button" class="shk-end">' + T("إلغاء", "Cancel") + "</button>";
+    var e = q(".shk-end"), m = q(".shk-mic");
     if (e) e.onclick = stop;
     if (m) m.onclick = function () {
       if (!st.client) return;
@@ -59,10 +95,7 @@
       } catch (x) {}
     };
   }
-  function open() { paint(); box.hidden = false; btn.hidden = true; if (!st.busy && !st.live) { ui("idle"); say(T("هلا والله! اضغط «ابدأ المكالمة» وكلّم شيخة عن المصانع والمناقصات والفرص.", "Hello! Press «Start the call» and talk to Sheikha about factories, tenders and opportunities.")); } }
-  function close() { stop(); box.hidden = true; btn.hidden = false; }
-  box.querySelector(".shk-x").onclick = close;
-  btn.onclick = open;
+  function showLive(on) { live.hidden = !on; fig.style.visibility = on ? "hidden" : ""; dot.style.display = on ? "none" : ""; if (on) bub.hidden = true; }
 
   var sdkP = null;
   function loadSdk() {
@@ -86,7 +119,7 @@
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.sessionToken) { var e = new Error(j.code || "token"); e.code = j.code; throw e; } return j.sessionToken; }); });
   }
   function fail(code) {
-    st.busy = false; st.live = false; st.client = null; ui("idle");
+    st.busy = false; st.live = false; st.client = null; showLive(false);
     var m = {
       sheikha_off: T("مكالمات شيخة بتشتغل قريب جداً.", "Calls with Sheikha are coming very soon."),
       rate_limited: T("جرّبت كذا مرة. حاول بعد شوي.", "Too many tries. Please try again a little later."),
@@ -94,11 +127,12 @@
       mic: T("محتاجين إذن المايكروفون عشان تكلّم شيخة.", "Sheikha needs microphone permission."),
       sdk: T("ما قدرنا نحمّل المكالمة. تأكد من الإنترنت وجرّب مرة ثانية.", "The call could not load. Check your connection and try again.")
     };
-    say(m[code] || T("ما قدرنا نبدأ المكالمة. جرّب مرة ثانية.", "The call could not start. Please try again."));
+    q(".shk-bub p").textContent = m[code] || T("ما قدرنا نبدأ المكالمة. جرّب مرة ثانية.", "The call could not start. Please try again.");
+    bub.hidden = false;
   }
   function start() {
     if (st.busy || st.live) return;
-    st.busy = true; ui("connecting"); say(T("لحظات، نوصلك بشيخة…", "One moment, connecting you to Sheikha…"));
+    st.busy = true; showLive(true); controls("connecting"); msg.textContent = T("لحظات، نوصلك بشيخة…", "One moment, connecting you to Sheikha…");
     Promise.all([token(), loadSdk()]).then(function (a) {
       if (!st.busy) return;
       var A = a[1], c;
@@ -107,9 +141,9 @@
       var E = A.AnamEvent || {};
       var on = function (k, fn) { if (E[k]) c.addListener(E[k], function (x, y) { if (st.client !== c) return; try { fn(x, y); } catch (z) {} }); };
       on("MIC_PERMISSION_DENIED", function () { stop(); fail("mic"); });
-      on("SESSION_READY", function () { st.busy = false; st.live = true; ui("live"); say(""); });
-      on("VIDEO_PLAY_STARTED", function () { box.querySelector(".shk-v").style.backgroundImage = "none"; });
-      on("CONNECTION_CLOSED", function () { if (st.client === c) { st.client = null; st.live = false; st.busy = false; ui("idle"); say(T("انتهت المكالمة. تقدر تبدأ مكالمة جديدة.", "The call ended. You can start a new one.")); } });
+      on("SESSION_READY", function () { st.busy = false; st.live = true; controls("live"); msg.textContent = ""; });
+      on("VIDEO_PLAY_STARTED", function () { vw.style.backgroundImage = "none"; });
+      on("CONNECTION_CLOSED", function () { if (st.client === c) { st.client = null; st.live = false; st.busy = false; vw.style.backgroundImage = "url(" + FIG + ")"; showLive(false); paint(); openBub(false); } });
       var pr; try { pr = c.streamToVideoElement(vid.id); } catch (e) { pr = Promise.reject(e); }
       Promise.resolve(pr).then(null, function () { if (st.client === c) { stop(); fail("start"); } });
     }, function (e) { fail(e && e.code ? e.code : (e && e.message === "sdk" ? "sdk" : "start")); });
@@ -118,14 +152,18 @@
     var c = st.client; st.client = null; st.busy = false; st.live = false;
     if (c) { try { c.stopStreaming(); } catch (e) {} }
     try { vid.srcObject = null; } catch (e) {}
-    box.querySelector(".shk-v").style.backgroundImage = "url(" + IMG + ")";
-    ui("idle");
+    vw.style.backgroundImage = "url(" + FIG + ")"; msg.textContent = "";
+    showLive(false);
   }
   window.addEventListener("pagehide", function () { if (st.client) stop(); });
-  /* the language switch repaints the labels */
-  document.addEventListener("click", function (ev) { var t = ev.target; if (t && t.closest && t.closest("#lng")) setTimeout(function () { paint(); if (!st.busy && !st.live) ui("idle"); }, 50); });
+  /* the language switch repaints the words */
+  document.addEventListener("click", function (ev) { var t = ev.target; if (t && t.closest && t.closest("#lng")) setTimeout(paint, 50); });
 
-  function mount() { paint(); document.body.appendChild(btn); document.body.appendChild(box); }
+  function mount() {
+    paint(); document.body.appendChild(root);
+    /* the invitation opens by itself once per tab session, a moment after the page settles; ✕ → never by itself again in this tab */
+    if (!ss("shk-shut") && !ss("shk-invited")) setTimeout(function () { if (!ss("shk-shut")) { ss("shk-invited", "1"); openBub(true); } }, 2500);
+  }
   if (document.body) mount(); else document.addEventListener("DOMContentLoaded", mount);
-  window.SHEIKHA_LIVE = { open: open, close: close, state: function () { return { busy: st.busy, live: st.live }; } };
+  window.SHEIKHA_LIVE = { open: start, close: stop, invite: function () { openBub(true); }, state: function () { return { busy: st.busy, live: st.live }; } };
 })();
