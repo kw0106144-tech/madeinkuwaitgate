@@ -127,7 +127,7 @@ if [ -n "${SHEIKHA_CONNECT_CODE:-}" ]; then
   OUT="$(curl -s -m 40 -X POST "https://$PAGES_PROJECT.pages.dev/api/sheikha/web/connect" -H "X-Connect-Code: $SHEIKHA_CONNECT_CODE" || true)"
   TOOLS="$(printf '%s' "$OUT" | python3 -c 'import sys,json
 try:
-  j=json.load(sys.stdin); print(", ".join("%s=%s" % (t.get("name"), t.get("id")) for t in j.get("tools",[])) if j.get("ok") else "not connected: %s" % (j.get("code") or j.get("error") or "?"))
+  j=json.load(sys.stdin); print(", ".join("%s=%s" % (t.get("name"), t.get("id")) for t in j.get("tools",[])) if j.get("ok") else "not connected: %s %s %s" % (j.get("code") or j.get("error") or "?", j.get("step") or "", j.get("anam_status") or ""))
 except Exception: print("not connected: no JSON answer")' 2>/dev/null)"
   echo "Sheikha web tools: $TOOLS"; echo "- Sheikha web tools: $TOOLS" >> "$SUM"
 fi
