@@ -1,10 +1,11 @@
 // E-mails after a request reaches the platform (POST /api/inquiries → 201):
-//   - to the sender: signup → the invoice with its payment link; rfq / contact → the reference and what happens next;
+//   - to the sender: signup → the invoice, the bank details (bank transfer only) and the link to upload the receipt; rfq / contact → the reference and what happens next;
 //   - to the platform's team (TEAM_EMAIL, default info@madeinuaegate.ae): the request itself, so it is followed up.
 // Sent in the background (waitUntil) after the answer; a send that fails never changes the request. Without RESEND_API_KEY nothing is
 // sent (mail.js answers mail_off). Only what the request already holds is used: never card data, never other members' data.
 import { sendMail, bilingual, mailOn } from "./mail.js";
 import { validate, fromMinor, PLANS } from "./inquiries.js";
+import { bankLines } from "./bank.js";
 const pname = (inv, l) => (PLANS[inv.plan] || {})[l] || "";
 
 const FOOT_AR = "منصة صنع في الإمارات · info@madeinuaegate.ae", FOOT_EN = "Made in UAE Gate · info@madeinuaegate.ae";
@@ -16,9 +17,9 @@ export function messagesFor(origin, v, answer) {
   if (v.email) {
     if (v.kind === "signup" && inv) {
       const link = origin + inv.pay_url;
-      const ar = `مرحباً ${v.name || ""}،\n\nاستلمنا طلب تسجيل ${v.company || "شركتكم"} في منصة صنع في الإمارات (رقم الطلب ${ref}).\n\nالفاتورة ${inv.no} — ${pname(inv, "ar")}\nالرسوم: ${money(inv.net * 100)}\nضريبة القيمة المضافة 5٪: ${money(inv.vat * 100)}\nالإجمالي: ${money(inv.total * 100)}\n\nادفع من صفحة الدفع الآمنة:\n${link}\n\nالدفع إلكتروني فقط، والمنصة لا تطلب ولا تحفظ بيانات أي بطاقة. يتفعّل حسابكم بعد الدفع، والدخول بكود يصل على هذا البريد.`;
-      const en = `Hello ${v.name || ""},\n\nWe received the registration request of ${v.company || "your company"} on Made in UAE Gate (reference ${ref}).\n\nInvoice ${inv.no} — ${pname(inv, "en")}\nFee: ${money(inv.net * 100)}\nVAT 5%: ${money(inv.vat * 100)}\nTotal: ${money(inv.total * 100)}\n\nPay on the secure payment page:\n${link}\n\nPayment is online only; the platform never asks for or stores card data. Your account is activated after payment; you sign in with a code sent to this e-mail.`;
-      out.push({ to: v.email, id: "inq-" + ref + "-payer", subject: lang === "en" ? `Your invoice ${inv.no} — Made in UAE Gate` : `فاتورتكم ${inv.no} — منصة صنع في الإمارات`, ...bilingual({ lang, ar, en, footAr: FOOT_AR, footEn: FOOT_EN, button: { url: link, ar: "ادفع الآن", en: "Pay now" } }) });
+      const ar = `مرحباً ${v.name || ""}،\n\nاستلمنا طلب تسجيل ${v.company || "شركتكم"} في منصة صنع في الإمارات (رقم الطلب ${ref}).\n\nالفاتورة ${inv.no} — ${pname(inv, "ar")}\nالرسوم: ${money(inv.net * 100)}\nضريبة القيمة المضافة 5٪: ${money(inv.vat * 100)}\nالإجمالي: ${money(inv.total * 100)}\n\nالدفع بالتحويل البنكي فقط. حوّلوا مبلغ الإجمالي كاملاً بالدرهم الإماراتي إلى الحساب التالي:\n${bankLines("ar")}\n\nاكتبوا رقم الفاتورة ${inv.no} مرجعاً للتحويل، ثم ارفعوا صورة إيصال التحويل أو ملف PDF من صفحة الفاتورة:\n${link}\n\nيتفعّل حسابكم بعد أن يتأكد فريق المنصة من وصول المبلغ، ويصلكم بريد بالتفعيل، والدخول بكود يصل على هذا البريد.`;
+      const en = `Hello ${v.name || ""},\n\nWe received the registration request of ${v.company || "your company"} on Made in UAE Gate (reference ${ref}).\n\nInvoice ${inv.no} — ${pname(inv, "en")}\nFee: ${money(inv.net * 100)}\nVAT 5%: ${money(inv.vat * 100)}\nTotal: ${money(inv.total * 100)}\n\nPayment is by bank transfer only. Transfer the full total in UAE dirhams to this account:\n${bankLines("en")}\n\nWrite the invoice number ${inv.no} as the transfer reference, then upload a photo or PDF of the transfer receipt on the invoice page:\n${link}\n\nYour account is activated once the platform team confirms the money has arrived; you receive an activation e-mail and sign in with a code sent to this e-mail.`;
+      out.push({ to: v.email, id: "inq-" + ref + "-payer", subject: lang === "en" ? `Your invoice ${inv.no} — Made in UAE Gate` : `فاتورتكم ${inv.no} — منصة صنع في الإمارات`, ...bilingual({ lang, ar, en, footAr: FOOT_AR, footEn: FOOT_EN, button: { url: link, ar: "رفع إيصال التحويل", en: "Upload the transfer receipt" } }) });
     } else if (v.kind !== "signup") {
       const k = KIND[v.kind] || KIND.contact;
       const ar = `مرحباً ${v.name || ""}،\n\nوصلنا ${k[0]} منكم، ورقمه ${ref}. فريق المنصة يتابعه ويرد عليكم على هذا البريد.`;

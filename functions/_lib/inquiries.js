@@ -1,7 +1,7 @@
 // Requests sent to the platform: POST /api/inquiries {kind: signup | rfq | contact, …} → 201 {ref: "MUAE-YYYY-NNNNNN"}.
 // signup also issues the subscription invoice: the fee comes from PLANS below (never from the browser), VAT 5 %, amounts in fils,
 // and an unguessable payment link → 201 {ref, invoice: {no, plan, net, vat, total, currency: "AED", pay_url: "/pay.html#inv=<token>"}}.
-// Every field is validated and bounded; card fields are refused (payment happens on N-Genius's hosted page only); files are not
+// Every field is validated and bounded; card fields are refused (payment is by bank transfer only, functions/_lib/pay-bank.js); files are not
 // accepted here; the sender's network is rate-limited by a keyed hash (no raw IP is stored). A repeated send with the same client
 // key (`idem`, a random value the page makes once per form) returns the first answer instead of a second request.
 import { ApiError, needDb, line, lines, rid, token32, ipHash, keyHash, rateOk, nextSeq, pad6, uaeYear, noTable } from "./db.js";
@@ -95,7 +95,7 @@ function clean(kind, v) {
 export function validate(body) {
   const kind = String(body.kind || "");
   if (!KINDS.includes(kind)) throw new ApiError(400, "bad_kind", "نوع الطلب غير صحيح. / Unknown request kind.");
-  if (hasCardFields(body)) throw new ApiError(400, "card_data", "لا ترسل بيانات البطاقة هنا؛ الدفع يتم في صفحة الدفع الآمنة فقط. / Do not send card details here; payment happens on the secure payment page only.");
+  if (hasCardFields(body)) throw new ApiError(400, "card_data", "لا ترسل بيانات البطاقة هنا؛ الدفع بالتحويل البنكي فقط. / Do not send card details here; payment is by bank transfer only.");
   const src = body.fields && typeof body.fields === "object" && !Array.isArray(body.fields) ? body.fields : body;
   const f = {};
   for (const [name, req, max, k] of RULES[kind]) {

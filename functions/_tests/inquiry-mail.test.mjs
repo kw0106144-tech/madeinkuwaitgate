@@ -13,6 +13,10 @@ test("signup: the payer gets the invoice with the full payment link and the amou
   assert.match(m.text, /الباقة الأساسية/);
   assert.match(m.text, /Basic package/);
   assert.match(m.subject, /INV-2026-000001/);
+  // bank transfer only (owner decision 2026-11-26): the bank details, the reference to write, the upload button; no online payment
+  for (const x of ["AE860030012861407920001", "12861407920001", "ETENDER GATE PORTAL", "ADCBAEAAXXX", "الدفع بالتحويل البنكي فقط", "bank transfer only"]) assert.ok(m.text.includes(x), x);
+  assert.match(m.html, /رفع إيصال التحويل/); assert.match(m.html, /Upload the transfer receipt/);
+  assert.doesNotMatch(m.text + m.html, /ادفع الآن|Pay now|online only|إلكتروني فقط/);
 });
 
 test("rfq: the sender gets the reference, no invoice", () => {

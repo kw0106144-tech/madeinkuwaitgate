@@ -44,7 +44,7 @@ import os, re, sys
 p = os.path.join(sys.argv[1], 'sitemap.xml')
 if os.path.exists(p):
     s = open(p, encoding='utf-8').read()
-    open(p, 'w', encoding='utf-8').write(re.sub(r'<url><loc>[^<]*/pay\.html</loc>.*?</url>\n?', '', s))
+    open(p, 'w', encoding='utf-8').write(re.sub(r'<url><loc>[^<]*/pay(-admin)?\.html</loc>.*?</url>\n?', '', s))
 PY
 
 # Sheikha's search index (public data only; tender / RFQ status from the deadline on the build day)

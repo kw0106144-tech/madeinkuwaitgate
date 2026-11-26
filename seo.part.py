@@ -80,7 +80,7 @@ def seo_head(key, title):
     if fac and 'صنع في الإمارات' not in fac:
         desc = 'ملف مصنع %s: المنتجات، والقطاع، والموقع، وأسواق التصدير، والصور، وطلب عرض سعر عبر منصة صنع في الإمارات.' % fac
         kw = fac + ', ' + kw
-    if key in ('admin', 'dashboard', 'advisor'):  # advisor: Sultan, the partner members' advisor (signed-in members only)
+    if key in ('admin', 'dashboard', 'advisor', 'pay', 'pay-admin'):  # advisor: Sultan, the partner members' advisor (signed-in members only)
         return '<meta name="robots" content="noindex, nofollow">\n'
     url = SITE + ('' if key == 'home' else key + '.html')
     page_obj = {"@type": typ, "@id": url + "#page", "url": url, "name": title, "description": desc, "inLanguage": "ar-AE", "isPartOf": {"@id": SITE + "#web"}}

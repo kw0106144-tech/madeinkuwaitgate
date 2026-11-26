@@ -328,7 +328,7 @@ body.lg-on{overflow:hidden}
         '<div class="kpis" translate="no"><div class="kpi"><span>' + L("باقتك الحالية", "Your plan") + '</span><b style="font-size:1.2rem">' + esc(MIGPLAN.name(p)) + '</b><small>' + (p === "visitor" ? L("لا توجد باقة مفعّلة", "No active plan") : L("سنوية", "Yearly")) + '</small></div>' +
         (FEE[p] ? '<div class="kpi"><span>' + L("الرسوم", "Fee") + '</span><b class="num">' + FEE[p].toLocaleString("en-US") + '</b><small>' + L("درهم + 5% ضريبة القيمة المضافة", "AED + 5% VAT") + '</small></div>' : '') +
         '<div class="kpi"><span>' + L("ينتهي في", "Ends on") + '</span><b class="num" style="font-size:1.1rem">' + (until || "—") + '</b><small>' + esc(m ? m.email : "") + '</small></div></div>' +
-        '<div class="card" translate="no"><p class="muted" style="margin:0">' + L("سجل فواتيرك يظهر هنا قريباً.", "Your invoice history will appear here soon.") + '</p></div><span class="note">الدفع إلكتروني فقط عبر بوابة الدفع. الفاتورة الضريبية تصدر باسم المشغّل «مجمع للتعامل الإلكتروني ايتندر جيت» – رقم التسجيل الضريبي (TRN) <span class="num">104120863600003</span>.</span>';
+        '<div class="card" translate="no"><p class="muted" style="margin:0">' + L("سجل فواتيرك يظهر هنا قريباً.", "Your invoice history will appear here soon.") + '</p></div><span class="note">الدفع بالتحويل البنكي إلى حساب المنصة مع رفع إيصال التحويل. الفاتورة الضريبية تصدر باسم المشغّل «مجمع للتعامل الإلكتروني ايتندر جيت» – رقم التسجيل الضريبي (TRN) <span class="num">104120863600003</span>.</span>';
     },
     team: function () {
       var m = ME() || {};

@@ -1,11 +1,14 @@
 # -*- coding: utf-8 -*-
-# Invoice payment page: pay.html#inv=<pay_token>[&done=1]. The token lives only in the address hash (never in a page URL's query, never
-# in a Referer); the page reads the invoice with GET /api/pay/invoice?t=<token> (functions/api/pay/[[path]].js):
-#   open                → the invoice + «ادفع الآن» → POST /api/pay/checkout {t} → N-Genius's hosted page (no card field here, ever);
-#                         503 pay_off (keys not set yet) → «صفحة الدفع الآمنة تفتح قريباً جداً، ورابط فاتورتك يبقى صالحاً»
-#   back from N-Genius  → #…&done=1 → «جارٍ تأكيد الدفع…», polling every 3 s for up to 60 s → paid / failed / still waiting
-#   paid · void · refunded → final messages;  unknown token → «رابط الدفع غير صحيح»
+# Invoice payment page: pay.html#inv=<pay_token>. Owner decision (final, 2026-11-26): payment is by BANK TRANSFER only.
+# The token lives only in the address hash (never in a page URL's query, never in a Referer); the page reads the invoice with
+# GET /api/pay/invoice?t=<token> (functions/api/pay/[[path]].js) and shows:
+#   open             → the invoice + the bank details (data/bank.js, copy buttons for the IBAN, the account number and the invoice number
+#                      = the transfer reference) + the receipt upload (image ≤ ~900 KB after in-browser compression, or PDF ≤ 1.5 MB)
+#                      → POST /api/pay/proof {t, file, type, name, note}
+#   proof_submitted  → «استلمنا إيصال التحويل، وسيتم تفعيل حسابك بعد تأكيد وصول المبلغ» (another receipt can still be added)
+#   rejected receipt → the owner's reason + the upload again;  paid · void · refunded → final messages;  unknown token → invalid link
 # Every visible string is bilingual in the code (T(ar, en), window.MIGLANG); the containers carry translate="no". noindex: deploy/build.sh.
+# pay-admin.html (the owner's review of a receipt, standalone, noindex) is written at the end of this file.
 PAGES['pay'] = ('دفع الفاتورة – صنع في الإمارات', '', COMMON_CSS + '''
 .payh { background: linear-gradient(120deg, #003d1d 0%, var(--green-deep) 55%, var(--green) 100%); color: #fff; }
 .payh .wrap { padding-block: 26px 24px; display: flex; flex-direction: column; gap: 6px; }
@@ -34,14 +37,28 @@ PAGES['pay'] = ('دفع الفاتورة – صنع في الإمارات', '', 
 .pays ul { margin: 0; padding-inline-start: 18px; font-size: .86rem; color: var(--muted); display: flex; flex-direction: column; gap: 4px; line-height: 1.7; }
 .paysk { height: 18px; border-radius: 8px; background: linear-gradient(90deg, var(--line), transparent, var(--line)); background-size: 200% 100%; animation: paysk 1.2s linear infinite; }
 @keyframes paysk { to { background-position: -200% 0; } }
+.bankc { border: 2px solid var(--green); border-radius: 16px; padding: 14px 16px; background: var(--green-soft); display: flex; flex-direction: column; gap: 10px; }
+.bankc h3 { margin: 0; font-size: 1.05rem; font-weight: 800; color: var(--green-deep); }
+.bankr { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; font-size: .92rem; }
+.bankr dt { color: var(--muted); } .bankr dd { margin: 0; font-weight: 800; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; direction: ltr; text-align: start; }
+.bankr dd.ar { direction: rtl; } .bankr .cp { font: inherit; font-size: .78rem; font-weight: 700; border: 1px solid var(--green); color: var(--green); background: #fff; border-radius: 99px; padding: 3px 10px; cursor: pointer; white-space: nowrap; min-height: 30px; }
+.bankr .cp.ok { background: var(--green); color: #fff; } .bankr .nc { grid-column: 2 / -1; } .bankr dd.ref { color: #9B1020; font-size: 1.02rem; }
+.paysteps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: .92rem; line-height: 1.8; }
+.upf { border: 1px dashed var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.upf h3 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.upf label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: .92rem; }
+.upf input[type=file] { font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); max-width: 100%; }
+.upf textarea { font: inherit; min-height: 64px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; resize: vertical; }
+.upf .hint { font-weight: 600; color: var(--muted); font-size: .82rem; }
 @media (max-width: 900px) { .payw { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 520px) { .bankr { grid-template-columns: minmax(0, 1fr) auto; } .bankr dt { grid-column: 1 / -1; margin-top: 4px; } .bankr .nc { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .payinv { grid-template-columns: 1fr auto; } .paybtn { width: 100%; } .paya .btn { flex: 1 1 auto; text-align: center; } }
 ''', '''
-<section class="payh" translate="no"><div class="wrap"><nav class="crumb" id="payCr"><a href="home.html">الرئيسية</a> › دفع الفاتورة</nav><h1 id="payH">دفع الفاتورة</h1><p id="payP">صفحة دفع اشتراك منصة صنع في الإمارات.</p></div></section>
-<main class="wrap payw" id="top" translate="no"><section class="payc" id="payBox" aria-live="polite"><div class="paysk"></div><div class="paysk" style="width:60%"></div></section><aside class="pays" id="paySide"></aside></main>
+<section class="payh" translate="no"><div class="wrap"><nav class="crumb" id="payCr"><a href="home.html">الرئيسية</a> › دفع الفاتورة</nav><h1 id="payH">دفع الفاتورة</h1><p id="payP">الدفع بالتحويل البنكي: حوّل مبلغ الفاتورة وارفع إيصال التحويل هنا.</p></div></section>
+<script src="data/bank.js"></script><main class="wrap payw" id="top" translate="no"><section class="payc" id="payBox" aria-live="polite"><div class="paysk"></div><div class="paysk" style="width:60%"></div></section><aside class="pays" id="paySide"></aside></main>
 ''', r'''
 var W = window, EN = W.MIGLANG === "en", T = function (a, e) { return EN ? e : a; };
-var TOKEN = "", DONE = false, POLL = 0, T0 = 0, POLL_MS = W.MIGPAY_POLL_MS || 3000, POLL_MAX = W.MIGPAY_POLL_MAX || 60000;
+var TOKEN = "", DONE = false;
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"'`]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[c]; }); }
 function money(minor, cur) { var v = (+minor || 0) / 100, s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return EN ? (cur || "AED") + " " + s : s + " " + (!cur || cur === "AED" ? "درهم" : cur); }
 function day(s) { if (!s) return ""; try { return new Intl.DateTimeFormat(EN ? "en-GB" : "ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" }).format(new Date(s)); } catch (e) { return String(s).slice(0, 10); } }
@@ -56,9 +73,13 @@ function msg(kind, icon, title, text) { return '<div class="payst ' + kind + '" 
 function link(href, cls, label) { return '<a class="btn ' + cls + '" href="' + href + '">' + label + "</a>"; }
 function contact() { return link("contact.html", "btn-line", "💬 " + T("تواصل معنا", "Contact us")); }
 function side() {
-  $("#paySide").innerHTML = '<div class="payc"><h3>🔒 ' + T("الدفع الآمن", "Secure payment") + "</h3><ul><li>" + T("يتم الدفع في صفحة الدفع الآمنة لبوابة N-Genius من Network International.", "Payment happens on the secure payment page of N-Genius by Network International.") + "</li><li>"
-    + T("لا تطلب المنصة بيانات بطاقتك ولا تحفظها.", "The platform never asks for or stores your card details.") + "</li><li>" + T("يُؤكَّد الدفع من البوابة مباشرة قبل اعتماده.", "The payment is confirmed with the gateway itself before it counts.") + "</li></ul></div>"
-    + '<div class="payc"><h3>💬 ' + T("تحتاج مساعدة؟", "Need help?") + '</h3><p class="paynote">' + T("فريق المنصة يرد عليك من صفحة التواصل.", "The platform team answers you from the contact page.") + "</p>" + contact() + "</div>";
+  $("#paySide").innerHTML = '<div class="payc"><h3>🏦 ' + T("الدفع بالتحويل البنكي", "Payment by bank transfer") + '</h3><ol style="margin:0;padding-inline-start:1.2em;line-height:1.9"><li>'
+    + T("حوّل مبلغ الفاتورة بالضبط إلى حساب المنصة.", "Transfer the exact invoice amount to the platform's account.") + "</li><li>"
+    + T("اكتب رقم الفاتورة في خانة المرجع أو البيان.", "Write the invoice number as the transfer reference.") + "</li><li>"
+    + T("ارفع صورة إيصال التحويل أو ملف PDF هنا.", "Upload a photo or PDF of the transfer receipt here.") + "</li><li>"
+    + T("يفعّل فريق المنصة حسابك بعد تأكيد وصول المبلغ، ويصلك بريد بذلك.", "The platform team activates your account once the money arrives, and you get an e-mail.") + "</li></ol>"
+    + '<p class="paynote">🔒 ' + T("لا تطلب المنصة بيانات بطاقتك ولا كلمات مرور البنك.", "The platform never asks for your card or bank passwords.") + "</p></div>"
+    + '<div class="payc"><h3>💬 ' + T("تحتاج مساعدة؟", "Need help?") + '</h3><p class="paynote">' + T("فريق المنصة يرد عليك من صفحة التواصل أو على الواتساب 971569855558.", "The platform team answers you from the contact page or on WhatsApp 971569855558.") + "</p>" + contact() + "</div>";
   $("#payCr").innerHTML = '<a href="home.html">' + T("الرئيسية", "Home") + "</a> › " + T("دفع الفاتورة", "Invoice payment");
   document.title = T("دفع الفاتورة – صنع في الإمارات", "Invoice payment – Made in UAE Gate");
 }
@@ -67,112 +88,219 @@ function req(path, o) {
   o = o || {};
   return new Promise(function (res, rej) {
     if (!W.fetch) { rej({ code: "offline" }); return; }
-    var done = false, tm = setTimeout(function () { if (!done) { done = true; rej({ code: "offline" }); } }, 20000);
+    var done = false, tm = setTimeout(function () { if (!done) { done = true; rej({ code: "offline" }); } }, o.timeout || 20000);
     fetch("/api" + path, { method: o.method || "GET", headers: o.body ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" }, body: o.body ? JSON.stringify(o.body) : undefined, credentials: "same-origin", cache: "no-store" }).then(function (r) {
       var ct = (r.headers.get("content-type") || "").toLowerCase();
       if (ct.indexOf("json") < 0) throw { code: "offline", status: r.status };
       return r.json().then(function (j) { return { st: r.status, ok: r.ok, j: j || {} }; });
     }).then(function (x) {
       if (done) return; done = true; clearTimeout(tm);
-      if (x.ok) res(x.j); else rej({ code: x.j.code || "http_" + x.st, status: x.st, pcode: String(x.j.provider_code || "").replace(/[^A-Za-z0-9_.:-]/g, "").slice(0, 60) });
+      if (x.ok) res(x.j); else rej({ code: x.j.code || "http_" + x.st, status: x.st, error: String(x.j.error || "") });
     }).catch(function (e) { if (done) return; done = true; clearTimeout(tm); rej(e && e.code ? e : { code: "offline" }); });
   });
 }
-function bad() { hero(T("رابط الدفع غير صحيح", "Invalid payment link"), ""); box(msg("err", "⚠️", T("رابط الدفع هذا غير صحيح أو ناقص.", "This payment link is not valid or is incomplete."), T("افتح الرابط كما وصلك بعد التسجيل، أو تواصل معنا.", "Open the link exactly as you received it after registering, or contact us.")) + '<div class="paya">' + contact() + link("register.html", "btn-green", T("التسجيل والباقات", "Registration and plans")) + "</div>"); }
-function offline() { box(msg("warn", "📡", T("تعذّر الوصول إلى خادم المنصة الآن", "We could not reach the platform's server right now"), T("لم يتم أي دفع. حاول مرة أخرى بعد قليل.", "No payment was made. Please try again shortly.")) + '<div class="paya"><button class="btn btn-line" type="button" id="payRe">↻ ' + T("حاول مرة أخرى", "Try again") + "</button></div>"); $("#payRe").onclick = load; }
+function bad() { hero(T("رابط الدفع غير صحيح", "Invalid payment link"), ""); box(msg("err", "⚠️", T("رابط الدفع هذا غير صحيح أو ناقص.", "This payment link is not valid or is incomplete."), T("افتح الرابط كما وصلك في بريد الفاتورة، أو تواصل معنا.", "Open the link as it reached you in the invoice e-mail, or contact us.")) + '<div class="paya">' + contact() + "</div>"); }
+function offline() { box(msg("warn", "📡", T("تعذّر الوصول إلى خادم المنصة الآن", "We could not reach the platform's server right now"), T("حاول مرة أخرى بعد قليل.", "Please try again shortly.")) + '<div class="paya"><button class="btn btn-line" type="button" id="payRe">↻ ' + T("أعد المحاولة", "Try again") + "</button></div>"); $("#payRe").onclick = load; }
 function card(i) {
-  var vat = (+i.vat_bp || 0) / 100, st = String(i.status || ""), stl = st === "paid" ? T("مدفوعة", "Paid") : st === "open" ? T("بانتظار الدفع", "Awaiting payment") : st === "void" ? T("ملغاة", "Cancelled") : st === "refunded" ? T("مستردة", "Refunded") : st;
+  var vat = (+i.vat_bp || 0) / 100, st = String(i.status || "");
+  var stl = st === "paid" ? T("مدفوعة ومفعّلة", "Paid and active") : st === "open" ? T("بانتظار التحويل", "Awaiting transfer") : st === "proof_submitted" ? T("بانتظار تأكيد التحويل", "Awaiting transfer confirmation") : st === "void" ? T("ملغاة", "Cancelled") : st === "refunded" ? T("مستردة", "Refunded") : st;
   var name = EN ? i.plan_name_en || i.plan_name : i.plan_name || i.plan_name_en;
-  return "<h2>🧾 " + T("فاتورة رقم", "Invoice") + ' <span class="num" dir="ltr">' + esc(i.no) + '</span> <span class="paytag ' + (st === "paid" ? "paid" : st === "open" ? "open" : "") + '">' + esc(stl) + "</span>" + (i.sandbox ? ' <span class="paytag">' + T("دفعة تجريبية (Sandbox)", "Test payment (Sandbox)") + "</span>" : "") + "</h2>"
+  return "<h2>🧾 " + T("فاتورة رقم", "Invoice") + ' <span class="num" dir="ltr">' + esc(i.no) + '</span> <span class="paytag ' + (st === "paid" ? "paid" : "open") + '">' + esc(stl) + "</span></h2>"
     + '<dl class="payinv">' + (i.company ? "<dt>" + T("الشركة", "Company") + '</dt><dd dir="auto">' + esc(i.company) + "</dd>" : "")
     + "<dt>" + T("الباقة", "Plan") + '</dt><dd dir="auto">' + esc(name) + "</dd><dt>" + T("المدة", "Period") + "</dt><dd>" + ((+i.period_days || 365) === 365 ? T("سنة واحدة", "One year") : esc(i.period_days) + T(" يوماً", " days")) + "</dd>"
     + "<dt>" + T("رسوم الاشتراك", "Subscription fee") + '</dt><dd class="num">' + esc(money(i.net_minor, i.currency)) + "</dd>"
     + "<dt>" + T("ضريبة القيمة المضافة", "VAT") + " " + esc(vat + "%") + '</dt><dd class="num">' + esc(money(i.vat_minor, i.currency)) + "</dd>"
     + "<dt><b>" + T("الإجمالي", "Total") + '</b></dt><dd class="num tot">' + esc(money(i.total_minor, i.currency)) + "</dd>"
     + (i.issued_at ? "<dt>" + T("تاريخ الإصدار", "Issued on") + "</dt><dd>" + esc(day(i.issued_at)) + "</dd>" : "")
-    + (i.paid_at ? "<dt>" + T("تاريخ الدفع", "Paid on") + "</dt><dd>" + esc(day(i.paid_at)) + "</dd>" : "") + "</dl>";
+    + (i.paid_at ? "<dt>" + T("تاريخ التفعيل", "Activated on") + "</dt><dd>" + esc(day(i.paid_at)) + "</dd>" : "") + "</dl>";
 }
-function copyBtn() { return '<button class="btn btn-line" type="button" id="payCopy">🔗 ' + T("انسخ رابط الدفع", "Copy the payment link") + "</button>"; }
-function wireCopy() {
-  var b = $("#payCopy"); if (!b) return;
-  b.onclick = function () {
-    var u = location.href.split("#")[0] + "#inv=" + TOKEN, ok = function () { b.textContent = "✓ " + T("تم نسخ الرابط", "Link copied"); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { W.prompt(T("انسخ الرابط:", "Copy the link:"), u); });
-    else W.prompt(T("انسخ الرابط:", "Copy the link:"), u);
+/* the platform's bank account (data/bank.js) with copy buttons; the reference = the invoice number */
+function bankCard(i) {
+  var B = W.MIGBANK || {}, row = function (k, label, v, cp, cls) { return "<dt>" + label + '</dt><dd class="' + (cls || "") + '" id="bk-' + k + '">' + esc(v) + "</dd>" + (cp ? '<button type="button" class="cp" data-cp="' + esc(v) + '">' + T("نسخ", "Copy") + "</button>" : '<span class="nc"></span>'); };
+  return '<div class="bankc"><h3>🏦 ' + T("بيانات التحويل البنكي", "Bank transfer details") + '</h3><dl class="bankr">'
+    + row("an", T("اسم الحساب", "Account name"), B.account_name, true)
+    + row("ib", "IBAN", B.iban, true)
+    + row("no", T("رقم الحساب", "Account number"), B.account_no, true)
+    + row("bk", T("البنك", "Bank"), B.bank, false)
+    + row("br", T("الفرع", "Branch"), B.branch, false)
+    + row("sw", "SWIFT", B.swift, true)
+    + row("am", T("المبلغ المطلوب", "Amount to transfer"), money(i.total_minor, i.currency), false)
+    + row("rf", T("المرجع (اكتبه في التحويل)", "Reference (write it on the transfer)"), i.no, true, "ref")
+    + "</dl></div>";
+}
+function wireCopies() {
+  var bs = document.querySelectorAll("#payBox .cp");
+  Array.prototype.forEach.call(bs, function (b) {
+    b.onclick = function () {
+      var v = b.getAttribute("data-cp") || "", ok = function () { b.textContent = "✓"; b.className = "cp ok"; setTimeout(function () { b.textContent = T("نسخ", "Copy"); b.className = "cp"; }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function () { W.prompt(T("انسخ:", "Copy:"), v); });
+      else W.prompt(T("انسخ:", "Copy:"), v);
+    };
+  });
+}
+function uploadForm(again) {
+  return '<form class="payup" id="payUp" novalidate style="display:flex;flex-direction:column;gap:12px;border:1px dashed var(--line);border-radius:16px;padding:14px 16px"><h3 style="margin:0;font-size:1.05rem;font-weight:800">📤 ' + (again ? T("رفع إيصال آخر", "Upload another receipt") : T("رفع إيصال التحويل", "Upload the transfer receipt")) + "</h3>"
+    + '<label style="font-weight:700">' + T("صورة الإيصال أو ملف PDF", "The receipt photo or PDF") + '<br><input type="file" id="upF" accept="image/jpeg,image/png,image/webp,application/pdf" style="margin-top:6px;max-width:100%"></label>'
+    + '<label style="font-weight:700">' + T("ملاحظة (اختياري)", "Note (optional)") + '<br><textarea id="upN" rows="2" maxlength="1000" style="width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit"></textarea></label>'
+    + '<div class="paya"><button class="paybtn" type="submit" id="upGo">📤 ' + T("إرسال الإيصال", "Send the receipt") + "</button></div>"
+    + '<div id="upEr" role="alert"></div></form>';
+}
+/* an image is redrawn smaller (JPEG) until it is under ~900 KB; a PDF goes as it is (≤ 1.5 MB) */
+function readFile(f) {
+  return new Promise(function (res, rej) {
+    var isPdf = f.type === "application/pdf", isImg = /^image\/(jpeg|png|webp)$/.test(f.type);
+    if (!isPdf && !isImg) { rej(T("ارفع صورة (JPG أو PNG أو WEBP) أو ملف PDF.", "Upload an image (JPG, PNG or WEBP) or a PDF.")); return; }
+    if (isPdf && f.size > 1.5 * 1024 * 1024) { rej(T("ملف PDF أكبر من 1.5 ميجابايت؛ ارفع صورة للإيصال بدلاً منه.", "The PDF is larger than 1.5 MB; upload a photo of the receipt instead.")); return; }
+    var fr = new FileReader();
+    fr.onerror = function () { rej(T("تعذّرت قراءة الملف.", "The file could not be read.")); };
+    fr.onload = function () {
+      var url = String(fr.result || "");
+      if (isPdf || f.size <= 900 * 1024) { res({ type: f.type, data: url.slice(url.indexOf(",") + 1) }); return; }
+      var im = new Image();
+      im.onerror = function () { rej(T("تعذّرت قراءة الصورة.", "The image could not be read.")); };
+      im.onload = function () {
+        var w = im.width, h = im.height, k = Math.min(1, 1800 / Math.max(w, h)), q = 0.82, cv = document.createElement("canvas"), out = "";
+        for (var n = 0; n < 6; n++) {
+          cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+          cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+          out = cv.toDataURL("image/jpeg", q);
+          if (out.length * 0.75 <= 900 * 1024) break;
+          k *= 0.8; q = Math.max(0.6, q - 0.06);
+        }
+        res({ type: "image/jpeg", data: out.slice(out.indexOf(",") + 1) });
+      };
+      im.src = url;
+    };
+    fr.readAsDataURL(f);
+  });
+}
+function wireUpload() {
+  var fm = $("#payUp"); if (!fm) return;
+  fm.onsubmit = function (ev) {
+    ev.preventDefault();
+    var f = $("#upF").files && $("#upF").files[0], er = $("#upEr"), b = $("#upGo"), label = b.innerHTML;
+    er.innerHTML = "";
+    if (!f) { er.innerHTML = msg("err", "⚠️", T("اختر صورة الإيصال أو ملف PDF أولاً.", "Choose the receipt photo or PDF first."), ""); return; }
+    b.disabled = true; b.innerHTML = '<span class="paysp" aria-hidden="true"></span> ' + T("جارٍ الإرسال…", "Sending…");
+    readFile(f).then(function (x) {
+      return req("/pay/proof", { method: "POST", timeout: 60000, body: { t: TOKEN, file: x.data, type: x.type, name: f.name, note: $("#upN").value } });
+    }).then(function () { load(); }, function (e) {
+      b.disabled = false; b.innerHTML = label;
+      var t = typeof e === "string" ? e : e && e.code === "offline" ? T("تعذّر الوصول إلى خادم المنصة الآن؛ حاول مرة أخرى.", "We could not reach the platform's server; please try again.") : (e && e.error ? (String(e.error).split(" / ")[EN ? 1 : 0] || e.error) : T("لم يُرسل الإيصال، حاول مرة أخرى.", "The receipt was not sent, please try again."));
+      er.innerHTML = msg("err", "⚠️", t, "");
+    });
   };
 }
 function show(j) {
   var i = j && j.invoice; if (!i || !i.no) { bad(); return; }
-  var st = String(i.status || ""), g = j.gateway || {};
+  var st = String(i.status || ""), rv = j.review || {};
   hero(T("دفع الفاتورة", "Invoice payment") + " " + i.no, i.company || "");
-  if (st === "paid") { hero(T("تم الدفع", "Payment received"), i.company || ""); box(card(i) + paidMsg(i, j)); return; }
+  if (st === "paid") { hero(T("تم تفعيل حسابك", "Your account is active"), i.company || ""); box(card(i) + paidMsg(i, j)); return; }
   if (st === "void") { box(card(i) + msg("warn", "⛔", T("هذه الفاتورة ملغاة", "This invoice was cancelled"), T("تواصل معنا إن كنت تحتاج فاتورة جديدة.", "Contact us if you need a new invoice.")) + '<div class="paya">' + contact() + "</div>"); return; }
   if (st === "refunded") { box(card(i) + msg("warn", "↩", T("تم رد مبلغ هذه الفاتورة", "This invoice was refunded"), "") + '<div class="paya">' + contact() + "</div>"); return; }
+  if (st === "proof_submitted") {
+    box(card(i) + msg("ok", "✓", T("استلمنا إيصال التحويل", "We received your transfer receipt"), T("سيتم تفعيل حسابك بعد تأكيد وصول المبلغ، ويصلك بريد بذلك.", "Your account will be activated once the amount is confirmed, and you will get an e-mail.")) + bankCard(i) + uploadForm(true));
+    wireCopies(); wireUpload(); return;
+  }
   if (st !== "open") { bad(); return; }
-  var la = j.last_attempt, warn = la && /^(redirected|pending)$/.test(la.status) && Date.now() - Date.parse(la.at) < 172800000;
-  var failed = la && la.status === "failed";
   box(card(i)
-    + (failed ? msg("err", "✕", T("لم تكتمل محاولة الدفع السابقة", "The previous payment attempt did not go through"), T("لم يُخصم أي مبلغ. يمكنك المحاولة مرة أخرى.", "No amount was taken. You can try again.")) : "")
-    + (warn ? msg("warn", "⏳", T("هناك محاولة دفع لهذه الفاتورة لم تُؤكَّد بعد", "A payment attempt for this invoice is not confirmed yet"), T("إذا خُصم المبلغ من حسابك فلا تدفع مرة أخرى؛ سيظهر الدفع هنا فور تأكيده من البوابة.", "If the amount was already taken, do not pay again; the payment shows here as soon as the gateway confirms it.")) : "")
-    + (g.ready && g.mode === "sandbox" ? msg("info", "🧪", T("بوابة الدفع في وضع الاختبار (Sandbox)", "The payment gateway is in test mode (Sandbox)"), T("لا يُخصم أي مبلغ فعلي في هذا الوضع.", "No real money is taken in this mode.")) : "")
-    + '<div class="paya"><button class="paybtn" type="button" id="payGo">💳 ' + T("ادفع الآن", "Pay now") + " " + esc(money(i.total_minor, i.currency)) + "</button></div>"
-    + '<p class="paynote">🔒 ' + esc(T("ستنتقل إلى صفحة الدفع الآمنة لبوابة N-Genius (Network International). لا تطلب المنصة بيانات بطاقتك ولا تحفظها.", "You will be taken to the secure payment page of N-Genius (Network International). The platform never asks for or stores your card details.")) + "</p>"
-    + '<div id="payEr" role="alert"></div><div class="paya">' + copyBtn() + "</div>");
-  $("#payGo").onclick = checkout; wireCopy();
+    + (rv.state === "rejected" ? msg("err", "✕", T("لم يتأكد التحويل السابق", "The previous transfer was not confirmed"), (rv.reason ? rv.reason + " — " : "") + T("ارفع إيصالاً صحيحاً أو تواصل معنا.", "Upload a correct receipt or contact us.")) : "")
+    + bankCard(i) + uploadForm(false));
+  wireCopies(); wireUpload();
 }
 function paidMsg(i, j) {
-  var a = j && j.activation, t = i.sandbox ? T("هذه دفعة تجريبية في وضع الاختبار (Sandbox)؛ لم يُخصم أي مبلغ فعلي ولا تُفعَّل بها باقة.", "This is a test payment in Sandbox mode; no real money was taken and it activates no plan.")
-    : a && a.status === "done" ? T("تم تفعيل باقتك حتى ", "Your plan is active until ") + day(a.plan_until) + T(". ادخل إلى حسابك ببريد الشركة الذي سجّلت به.", ". Sign in with the company e-mail you registered with.")
-    : a && a.status === "pending" ? T("يكتمل تفعيل باقتك قريباً؛ حدّث هذه الصفحة بعد قليل.", "Your plan activation completes shortly; refresh this page in a little while.")
-    : T("تم تسجيل الدفع على فاتورتك. احتفظ برقم الفاتورة للرجوع إليه.", "The payment is recorded on your invoice. Keep the invoice number for reference.");
-  return msg("ok", "✓", T("تم استلام الدفع، شكراً لك", "Payment received, thank you"), t)
-    + '<div class="paya">' + link("home.html", "btn-green", "🏠 " + T("الصفحة الرئيسية", "Home page")) + contact() + "</div>";
+  var a = j && j.activation, t = a && a.status === "done" ? T("باقتك مفعّلة حتى ", "Your plan is active until ") + day(a.plan_until) + T(". ادخل إلى حسابك ببريد الشركة الذي سجّلت به.", ". Sign in with the company e-mail you registered with.")
+    : T("تم تأكيد التحويل. يكتمل تفعيل باقتك خلال لحظات؛ حدّث الصفحة بعد قليل.", "The transfer is confirmed. Your plan activation completes in a moment; refresh this page shortly.");
+  return msg("ok", "✓", T("تم تأكيد التحويل، شكراً لك", "Transfer confirmed, thank you"), t)
+    + '<div class="paya">' + link("dashboard.html", "btn-green", "🔑 " + T("الدخول إلى حسابك", "Sign in to your account")) + contact() + "</div>";
 }
-function checkout() {
-  var b = $("#payGo"), er = $("#payEr"), label = b.innerHTML; b.disabled = true; er.innerHTML = "";
-  b.innerHTML = '<span class="paysp" aria-hidden="true"></span> ' + T("جارٍ تجهيز صفحة الدفع…", "Preparing the payment page…");
-  req("/pay/checkout", { method: "POST", body: { t: TOKEN, lang: EN ? "en" : "ar" } }).then(function (j) {
-    var u = String((j && j.redirect_url) || "");
-    if (!/^https:\/\/([a-z0-9-]+\.){1,4}ngenius-payments\.com\//i.test(u)) throw { code: "provider_error" };
-    (W.MIGPAYGO || function (x) { location.assign(x); })(u);
-  }).catch(function (e) {
-    b.disabled = false; b.innerHTML = label;
-    var c = e && e.code;
-    if (c === "state") { load(); return; }
-    er.innerHTML = c === "pay_off" ? msg("warn", "⏳", T("صفحة الدفع الآمنة تفتح قريباً جداً", "The secure payment page opens very soon"), T("رابط فاتورتك يبقى صالحاً؛ احفظه وعُد إليه للدفع. لم يتم أي خصم.", "Your invoice link stays valid; keep it and come back to pay. Nothing was charged."))
-      : msg("err", "⚠️", c === "offline" ? T("تعذّر الوصول إلى خادم المنصة الآن", "We could not reach the platform's server right now") : c === "rate_limited" ? T("محاولات كثيرة متتالية", "Too many attempts in a row") : T("بوابة الدفع لا تستجيب الآن", "The payment gateway is not responding right now"), T("لم يتم أي خصم. حاول مرة أخرى بعد قليل.", "Nothing was charged. Please try again shortly."));
-    if (e && e.pcode) er.innerHTML += '<p class="paycode" dir="ltr" style="font-size:.78rem;color:#6B7280;margin:6px 0 0">' + T("رمز الخطأ للدعم الفني: ", "Error code for support: ") + e.pcode + "</p>";
-  });
-}
-function waiting() { hero(T("جارٍ تأكيد الدفع…", "Confirming the payment…"), ""); box(msg("info", '<span class="paysp" aria-hidden="true"></span>', T("جارٍ تأكيد الدفع مع البوابة…", "Confirming the payment with the gateway…"), T("أبقِ الصفحة مفتوحة، قد يستغرق ذلك حتى دقيقة.", "Please keep this page open; this can take up to a minute."))); }
-function poll() {
-  clearTimeout(POLL);
-  req("/pay/invoice?t=" + encodeURIComponent(TOKEN)).then(function (j) {
-    var i = j && j.invoice; if (!i) { bad(); return; }
-    if (i.status === "paid") { hero(T("تم الدفع", "Payment received"), i.company || ""); box(card(i) + paidMsg(i, j)); return; }
-    if (i.status !== "open") { show(j); return; }
-    var la = j.last_attempt;
-    if (la && /^(failed|cancelled)$/.test(la.status)) {
-      hero(T("لم يكتمل الدفع", "Payment not completed"), i.company || "");
-      box(card(i) + msg("err", "✕", la.status === "cancelled" ? T("أُلغيت عملية الدفع", "The payment was cancelled") : T("لم يكتمل الدفع", "The payment did not go through"), T("لم يُخصم أي مبلغ. يمكنك المحاولة مرة أخرى.", "No amount was taken. You can try again.")) + '<div class="paya"><button class="paybtn" type="button" id="payAgain">💳 ' + T("حاول مرة أخرى", "Try again") + "</button>" + contact() + "</div>");
-      $("#payAgain").onclick = again; return;
-    }
-    if (Date.now() - T0 >= POLL_MAX) { box(card(i) + msg("warn", "⌛", T("لم يصل تأكيد البوابة بعد", "The gateway's confirmation has not arrived yet"), T("إذا خُصم المبلغ فلا تدفع مرة أخرى؛ حدّث الصفحة بعد قليل.", "If the amount was taken, do not pay again; refresh this page in a little while.")) + '<div class="paya"><button class="btn btn-line" type="button" id="payRe2">↻ ' + T("تحديث", "Refresh") + "</button>" + contact() + "</div>"); $("#payRe2").onclick = function () { T0 = Date.now(); waiting(); poll(); }; return; }
-    POLL = setTimeout(poll, POLL_MS);
-  }, function (e) {
-    if (e && e.status === 404) { bad(); return; }
-    if (Date.now() - T0 >= POLL_MAX) { offline(); return; }
-    POLL = setTimeout(poll, POLL_MS);
-  });
-}
-function again() { try { history.replaceState(null, "", location.pathname + location.search + "#inv=" + TOKEN); } catch (e) { /* old browsers */ } DONE = false; load(); }
 function load() {
-  clearTimeout(POLL); readHash();
+  readHash();
   if (!TOKEN) { bad(); return; }
-  if (DONE) { T0 = Date.now(); waiting(); poll(); return; }
   box('<div class="paysk"></div><div class="paysk" style="width:60%"></div>');
   req("/pay/invoice?t=" + encodeURIComponent(TOKEN)).then(show, function (e) { if (e && e.status === 404) bad(); else offline(); });
 }
 W.addEventListener("hashchange", load);
 side(); load();
+''')
+
+# pay-admin.html#i=<invoice id>&k=<review key>: the owner's review of a bank-transfer receipt (the link is only in the team's e-mail;
+# the key is HMAC(AUTH_SECRET, "activate|" + invoice id), checked by the server). A GET never activates anything: the owner presses
+# «تأكيد وصول المبلغ وتفعيل الحساب» (POST /api/pay/activate) or «رفض» with a reason (POST /api/pay/reject). noindex (/pay* in _headers).
+PAGES['pay-admin'] = ('مراجعة التحويل البنكي – صنع في الإمارات', '', COMMON_CSS + '''
+.pa { padding-block: 24px 70px; display: flex; flex-direction: column; gap: 16px; max-width: 900px; }
+.pa .payc { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.pa h1 { font-size: 1.4rem; font-weight: 800; margin: 0; } .pa h2 { font-size: 1.1rem; font-weight: 800; margin: 0; }
+.pa dl { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: .95rem; }
+.pa dt { color: var(--muted); } .pa dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.pa .rcpt { border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.pa .rcpt img { max-width: 100%; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+.pa .acts { display: flex; gap: 10px; flex-wrap: wrap; }
+.pa .go { font: inherit; font-weight: 800; font-size: 1.05rem; border: 0; border-radius: 14px; padding: 14px 22px; background: var(--green); color: #fff; cursor: pointer; }
+.pa .no { font: inherit; font-weight: 800; border: 2px solid #B91C1C; color: #B91C1C; background: #fff; border-radius: 14px; padding: 12px 18px; cursor: pointer; }
+.pa .go[disabled], .pa .no[disabled] { opacity: .55; cursor: not-allowed; }
+.pa .st { border-radius: 14px; padding: 12px 14px; font-weight: 700; } .pa .st.ok { background: #E3F7EA; color: #0B6B35; } .pa .st.err { background: #FDECEE; color: #9B1020; } .pa .st.warn { background: #FFF4D6; color: #6B4E00; }
+.pa textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; }
+@media (max-width: 560px) { .pa dl { grid-template-columns: minmax(0, 1fr); } .pa dt { margin-top: 4px; } }
+''', '''
+<main class="wrap pa" id="top" translate="no"><h1 id="paH">مراجعة التحويل البنكي</h1><section class="payc" id="paBox" aria-live="polite">…</section></main>
+''', r'''
+var W = window, EN = W.MIGLANG === "en", T = function (a, e) { return EN ? e : a; }, I = "", K = "";
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"'`]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[c]; }); }
+function money(m) { return ((+m || 0) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " AED"; }
+function day(s) { return s ? String(s).replace("T", " ").slice(0, 16) : ""; }
+function st(kind, t) { return '<div class="st ' + kind + '">' + esc(t) + "</div>"; }
+function api(path, body) {
+  return fetch("/api/pay/" + path, { method: body ? "POST" : "GET", headers: body ? { "Content-Type": "application/json", Accept: "application/json" } : { Accept: "application/json" }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw j; return j; }, function () { throw { error: "HTTP " + r.status }; }); });
+}
+function pick(e) { var s = String((e && e.error) || T("حدث خطأ.", "Something went wrong.")); return s.split(" / ")[EN ? 1 : 0] || s; }
+function rows(o) { var h = "<dl>"; o.forEach(function (r) { if (r[1]) h += "<dt>" + esc(r[0]) + '</dt><dd dir="auto">' + esc(r[1]) + "</dd>"; }); return h + "</dl>"; }
+function render(j) {
+  var i = j.invoice || {}, c = j.customer || {}, a = j.activation || {}, ps = j.proofs || [], h = "";
+  h += "<h2>🧾 " + T("الفاتورة", "Invoice") + " " + esc(i.no) + "</h2>" + rows([
+    [T("الحالة", "Status"), i.status === "paid" ? T("مدفوعة ومفعّلة", "Paid and active") : i.review === "proof_submitted" ? T("إيصال بانتظار المراجعة", "Receipt awaiting review") : i.review === "rejected" ? T("إيصال مرفوض", "Receipt rejected") : i.status],
+    [T("الباقة", "Plan"), (i.plan_name || "") + " / " + (i.plan_name_en || "")], [T("الإجمالي", "Total"), money(i.total_minor)], [T("تاريخ الإصدار", "Issued"), day(i.issued_at)], [T("تاريخ الدفع", "Paid"), day(i.paid_at)]]);
+  h += "<h2>🏢 " + T("العميل", "Customer") + "</h2>" + rows([
+    [T("الشركة", "Company"), c.company], [T("البريد", "E-mail"), c.email], [T("الاسم", "Name"), c.name], [T("الهاتف", "Phone"), c.phone], [T("الإمارة", "Emirate"), c.emirate],
+    [T("رقم الرخصة", "Licence no."), c.licence_no], ["TRN", c.trn], [T("العنوان", "Address"), c.address], [T("مسؤول التسجيل", "Registration officer"), [c.officer_name, c.officer_mobile, c.officer_email].filter(Boolean).join(" · ")], [T("رقم الطلب", "Request ref"), c.ref]]);
+  h += "<h2>📎 " + T("إيصالات التحويل", "Transfer receipts") + " (" + ps.length + ")</h2>";
+  if (!ps.length) h += st("warn", T("لم يُرفع أي إيصال بعد.", "No receipt uploaded yet."));
+  ps.forEach(function (p) {
+    var src = "/api/pay/proof-file?i=" + encodeURIComponent(I) + "&k=" + encodeURIComponent(K) + "&n=" + p.n;
+    h += '<div class="rcpt"><b>#' + p.n + " · " + esc(day(p.at)) + " · " + esc(p.status === "pending" ? T("بانتظار المراجعة", "Pending") : p.status === "accepted" ? T("مقبول", "Accepted") : p.status === "rejected" ? T("مرفوض", "Rejected") : p.status) + "</b>"
+      + (p.note ? '<span dir="auto">' + T("ملاحظة العميل: ", "Customer note: ") + esc(p.note) + "</span>" : "") + (p.reason ? "<span>" + T("سبب الرفض: ", "Rejection reason: ") + esc(p.reason) + "</span>" : "")
+      + (/^image\//.test(p.mime) ? '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="receipt ' + p.n + '" loading="lazy"></a>' : '<a class="btn btn-line" href="' + src + '" target="_blank" rel="noopener">📄 ' + T("افتح ملف PDF", "Open the PDF") + "</a>") + "</div>";
+  });
+  if (i.status === "paid") h += st("ok", T("الحساب مفعّل", "The account is active") + (a.plan_until ? T(" حتى ", " until ") + day(a.plan_until) : "") + ".");
+  else if (i.status === "open") h += '<div class="st warn">' + T("تأكد من وصول ", "Check that ") + esc(money(i.total_minor)) + T(" إلى حساب ETENDER GATE PORTAL بالمرجع ", " reached the ETENDER GATE PORTAL account with the reference ") + esc(i.no) + T(" قبل التفعيل.", " before activating.") + "</div>"
+    + '<div class="acts"><button class="go" type="button" id="paGo">✅ ' + T("تأكيد وصول المبلغ وتفعيل الحساب", "Confirm the money arrived and activate the account") + "</button></div>"
+    + '<label style="font-weight:700">' + T("أو ارفض مع ذكر السبب (يصل للعميل):", "Or reject with a reason (sent to the customer):") + '<textarea id="paWhy" rows="2" maxlength="500"></textarea></label><div class="acts"><button class="no" type="button" id="paNo">❌ ' + T("رفض الإيصال", "Reject the receipt") + "</button></div>";
+  h += '<div id="paMsg" role="status"></div>';
+  document.getElementById("paBox").innerHTML = h;
+  var go = document.getElementById("paGo"), no = document.getElementById("paNo"), out = document.getElementById("paMsg");
+  if (go) go.onclick = function () {
+    if (!W.confirm(T("هل وصل المبلغ فعلاً إلى الحساب؟ سيتم تفعيل حساب العميل لمدة سنة.", "Did the money really arrive? The customer's account will be activated for a year."))) return;
+    go.disabled = true; if (no) no.disabled = true;
+    api("activate", { i: I, k: K }).then(function (r) { out.innerHTML = st("ok", T("تم تفعيل الحساب", "The account is activated") + (r.activation && r.activation.plan_until ? T(" حتى ", " until ") + day(r.activation.plan_until) : "") + (r.mailed ? T("، ووصل العميل بريد بذلك.", ", and the customer was e-mailed.") : ".")); setTimeout(load, 1500); },
+      function (e) { go.disabled = false; if (no) no.disabled = false; out.innerHTML = st("err", pick(e)); });
+  };
+  if (no) no.onclick = function () {
+    var why = document.getElementById("paWhy").value.trim();
+    if (why.length < 3) { out.innerHTML = st("err", T("اكتب سبب الرفض أولاً.", "Write the reason first.")); return; }
+    no.disabled = true; if (go) go.disabled = true;
+    api("reject", { i: I, k: K, reason: why }).then(function (r) { out.innerHTML = st("ok", T("تم رفض الإيصال", "The receipt was rejected") + (r.mailed ? T("، ووصل العميل بريد بالسبب.", ", and the customer was e-mailed the reason.") : ".")); setTimeout(load, 1500); },
+      function (e) { no.disabled = false; if (go) go.disabled = false; out.innerHTML = st("err", pick(e)); });
+  };
+}
+function load() {
+  var q = {}; (location.hash || "").slice(1).split("&").forEach(function (p) { var x = p.indexOf("="); if (x > 0) q[p.slice(0, x)] = decodeURIComponent(p.slice(x + 1)); });
+  I = q.i || ""; K = q.k || "";
+  document.title = T("مراجعة التحويل البنكي – صنع في الإمارات", "Bank transfer review – Made in UAE Gate");
+  document.getElementById("paH").textContent = T("مراجعة التحويل البنكي", "Bank transfer review");
+  if (!I || !K) { document.getElementById("paBox").innerHTML = st("err", T("رابط المراجعة ناقص. افتحه من البريد كما وصلك.", "The review link is incomplete. Open it from the e-mail as it reached you.")); return; }
+  api("review?i=" + encodeURIComponent(I) + "&k=" + encodeURIComponent(K)).then(render, function (e) { document.getElementById("paBox").innerHTML = st("err", pick(e)); });
+}
+W.addEventListener("hashchange", load);
+load();
 ''')

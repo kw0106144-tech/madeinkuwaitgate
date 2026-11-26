@@ -1,18 +1,19 @@
-// Invoice payment (public, no sign-in; the 32-character pay_token of the link is the only key):
-//   GET  /api/pay/invoice?t=<token>        → {invoice: {no, status, plan, plan_name, plan_name_en, period_days, net_minor, vat_bp, vat_minor,
-//                                            total_minor, currency, company, issued_at, paid_at, sandbox}, gateway: {ready, mode}, last_attempt}
-//                                            (no personal data beyond the company name). An attempt left at the gateway is re-queried here too
-//                                            (rate-limited), so a lost return still ends as paid / failed.
-//   POST /api/pay/checkout {t, lang}        → {redirect_url} (an https page on ngenius-payments.com only) · 503 pay_off without the keys
-//   GET|POST /api/pay/return/ngenius?t=&ref= → server-side re-query → 303 /pay.html#inv=<token>&done=1
-//   POST /api/pay/webhook/ngenius           → re-query of one of OUR orders (the payload itself is never trusted); optional header
-//                                            X-Webhook-Secret = NGENIUS_WEBHOOK_SECRET
-// Safety: the re-queried order is the only proof of payment (its reference, merchant reference = invoice number, amount in fils and
-// currency must all match); every verified result is claimed once in pay_events (UNIQUE provider + event_key) and the invoice flips
-// open → paid exactly once (guarded UPDATE); no card data and no request bodies are stored or logged.
+// Invoice payment (public, no sign-in; the 32-character pay_token of the link is the only key).
+// Owner decision (final, 2026-11-26): payment is by BANK TRANSFER only (functions/_lib/pay-bank.js: receipt upload, the owner's
+// review, activation). Online card payment through N-Genius is switched off: POST /api/pay/checkout answers 410 bank_transfer_only
+// and the router no longer reaches the N-Genius return / webhook. The N-Genius code below (and pay-ngenius.js) stays in the
+// repository, unused, in case the owner turns card payment back on.
+//   GET  /api/pay/invoice?t=<token>   → {invoice: {no, status (open | proof_submitted | paid | void | refunded), plan, plan_name,
+//                                        plan_name_en, period_days, net_minor, vat_bp, vat_minor, total_minor, currency, company,
+//                                        issued_at, paid_at, method}, review: {state, proofs, reason?, at?}, activation, method: "bank_transfer"}
+//                                        (no personal data beyond the company name)
+//   POST /api/pay/checkout            → 410 bank_transfer_only
 import { ApiError, needDb, line, now, iso, rid, ipHash, rateOk, safeEq, TOKEN_RX, noTable } from "./db.js";
 import { ngConfig, ngCreateOrder, ngGetOrder } from "./pay-ngenius.js";
 import { activate, activationState } from "./pay-activate.js";
+import { reviewState, audit } from "./pay-bank.js";
+
+export const BANK_ONLY = "الدفع بالتحويل البنكي فقط: حوّل مبلغ الفاتورة إلى حساب المنصة واكتب رقم الفاتورة مرجعاً، ثم ارفع إيصال التحويل من صفحة الفاتورة. / Payment is by bank transfer only: transfer the invoice amount to the platform's account with the invoice number as the reference, then upload the transfer receipt on the invoice page.";
 
 const PAY_OFF = "صفحة الدفع الآمنة تفتح قريباً جداً، ورابط فاتورتك يبقى صالحاً. / The secure payment page opens very soon; your invoice link stays valid.";
 const NOT_FOUND = "رابط الدفع غير صحيح. / This payment link is not valid.";
@@ -90,27 +91,28 @@ async function requery(env, pay, kind) {
 export async function invoiceView(env, request, url) {
   needDb(env);
   if (!(await rateOk(env, "payview|" + await ipHash(request, env), 120, 600))) throw new ApiError(429, "rate_limited", "طلبات كثيرة، حاول بعد قليل. / Too many requests, please try again shortly.");
-  let inv = await invByToken(env, line(url.searchParams.get("t"), 64));
+  const inv = await invByToken(env, line(url.searchParams.get("t"), 64));
   if (!inv) throw new ApiError(404, "not_found", NOT_FOUND);
-  let last = await lastPayment(env, inv.id);
-  // an attempt still at the gateway (the payer may never have come back): look again, at most a few times a minute
-  if (inv.status === "open" && last && /^(redirected|pending)$/.test(last.status) && last.provider_ref && Date.now() - Date.parse(last.updated_at) > 8000 && (await rateOk(env, "ngview|" + last.provider_ref, 3, 60))) {
-    try { await requery(env, last, "view"); inv = await invById(env, inv.id); last = await lastPayment(env, inv.id); }
-    catch (e) { if (!(e instanceof ApiError)) throw e; /* the gateway did not answer: show what we know */ }
-  }
   let activation = await activationState(env, inv);
   if (activation && activation.status === "pending" && (await rateOk(env, "act|" + inv.id, 3, 300))) { await activate(env, inv); activation = await activationState(env, inv); }
-  const cfg = ngConfig(env);
+  const rv = await reviewState(env, inv);
   return {
-    activation,
-    invoice: { no: inv.no, status: inv.status, plan: inv.plan, plan_name: inv.plan_name_ar, plan_name_en: inv.plan_name_en, period_days: inv.period_days, net_minor: inv.net_minor, vat_bp: inv.vat_bp,
-      vat_minor: inv.vat_minor, total_minor: inv.total_minor, currency: inv.currency, company: inv.company, issued_at: inv.issued_at, paid_at: inv.paid_at, sandbox: inv.status === "paid" && inv.paid_mode !== "live" },
-    gateway: { ready: inv.status === "open" && cfg.ready, mode: cfg.mode },
-    last_attempt: last ? { status: last.status, at: last.updated_at } : null,
+    activation, method: "bank_transfer", review: rv,
+    invoice: { no: inv.no, status: rv.state === "proof_submitted" ? "proof_submitted" : inv.status, plan: inv.plan, plan_name: inv.plan_name_ar, plan_name_en: inv.plan_name_en, period_days: inv.period_days, net_minor: inv.net_minor, vat_bp: inv.vat_bp,
+      vat_minor: inv.vat_minor, total_minor: inv.total_minor, currency: inv.currency, company: inv.company, issued_at: inv.issued_at, paid_at: inv.paid_at, method: inv.provider === "bank_transfer" ? "bank_transfer" : inv.provider || "" },
   };
 }
 
+/* online card payment is off (owner decision 2026-11-26): every checkout is refused with the bank-transfer instructions */
 export async function checkout(env, request, url, body) {
+  needDb(env);
+  const inv = await invByToken(env, line(body && body.t, 64)).catch(() => null);
+  if (inv && (await rateOk(env, "paychk|" + inv.id, 5, 3600))) await audit(env, inv.id, "checkout_refused", "customer", "online payment is off", "");
+  throw new ApiError(410, "bank_transfer_only", BANK_ONLY);
+}
+
+/* the former N-Genius checkout (unused: not reachable from the router while payment is by bank transfer only) */
+export async function ngeniusCheckout(env, request, url, body) {
   needDb(env);
   const t = line(body && body.t, 64);
   if (!(await rateOk(env, "paychk|" + await ipHash(request, env), 20, 600))) throw new ApiError(429, "rate_limited", "محاولات كثيرة، حاول بعد قليل. / Too many attempts, please try again shortly.");
@@ -174,4 +176,4 @@ export async function webhook(env, request, body) {
   return { ok: true, result: r.duplicate ? "duplicate" : r.result };
 }
 
-export function payHealth(env) { const c = ngConfig(env); return { ok: true, db: !!(env && env.DB), gateway: { ready: c.ready, mode: c.mode } }; }
+export function payHealth(env) { return { ok: true, db: !!(env && env.DB), method: "bank_transfer", review: !!String((env && env.AUTH_SECRET) || "").trim() }; }

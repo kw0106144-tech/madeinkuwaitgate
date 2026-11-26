@@ -14,16 +14,17 @@ export const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "
 /* RFC 5322 display name: quoted when it holds a special character */
 export const fmtFrom = f => { const n = String((f && f.name) || "").replace(/["\\\r\n]/g, "").trim(); return n ? `${/[()<>\[\]:;@\\,."]/.test(n) ? `"${n}"` : n} <${f.email}>` : f.email; };
 
-/* m = {to, subject, text, html, id?, replyTo?} → {sent:true, id} | {sent:false, error} (never throws) */
+/* m = {to, subject, text, html, id?, replyTo?, attachments?: [{filename, content: base64}]} → {sent:true, id} | {sent:false, error} (never throws) */
 export async function sendMail(env, m) {
   if (!mailOn(env)) return { sent: false, error: "mail_off" };
   if (!m || !m.to || !m.subject) return { sent: false, error: "bad_message" };
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+  const att = Array.isArray(m.attachments) && m.attachments.length ? m.attachments.map(a => ({ filename: clip(a.filename, 120), content: String(a.content || "") })) : null;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), att ? 30000 : 10000);
   try {
     const r = await fetch(RESEND_URL, {
       method: "POST", signal: ctl.signal,
       headers: { Authorization: "Bearer " + String(env.RESEND_API_KEY).trim(), "Content-Type": "application/json", ...(m.id ? { "Idempotency-Key": clip(m.id, 200) } : {}) },
-      body: JSON.stringify({ from: fmtFrom(SENDER), to: [m.to], reply_to: m.replyTo || String((env && env.MAIL_REPLY_TO) || "info@madeinuaegate.ae"), subject: clip(m.subject, 200), text: m.text, html: m.html }),
+      body: JSON.stringify({ from: fmtFrom(SENDER), to: [m.to], reply_to: m.replyTo || String((env && env.MAIL_REPLY_TO) || "info@madeinuaegate.ae"), subject: clip(m.subject, 200), text: m.text, html: m.html, ...(att ? { attachments: att } : {}) }),
     });
     let j = {}; try { j = (await r.json()) || {}; } catch (e) { /* empty body */ }
     if (!r.ok || !j.id) { console.warn("mail: resend refused", r.status, clip(j.name || "", 60)); return { sent: false, error: "resend " + r.status }; }
