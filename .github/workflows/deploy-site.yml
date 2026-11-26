@@ -56,7 +56,7 @@ jobs:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
           SHEIKHA_CONNECT_CODE: ${{ secrets.SHEIKHA_CONNECT_CODE }}
-          NGENIUS_ENV: ${{ vars.NGENIUS_ENV }}
+          NGENIUS_ENV: ${{ vars.NGENIUS_ENV || 'live' }}  # owner 2026-11-26: the keys are live; a repository variable NGENIUS_ENV=sandbox switches back
         run: bash deploy/ci-deploy.sh
       - name: Smoke test
         if: github.ref == 'refs/heads/main' && inputs.dry_run != true
