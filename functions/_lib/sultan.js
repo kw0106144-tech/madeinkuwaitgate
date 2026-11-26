@@ -71,6 +71,16 @@ export function dayAr(isoOrMs, withDow) {
   return (withDow ? DOW_AR[d.getUTCDay()] + " " : "") + d.getUTCDate() + " " + MONTH_AR[d.getUTCMonth()] + " " + d.getUTCFullYear();
 }
 export const GREETING_NEUTRAL = "مرحبا الساع، حياك الله في منصة صُنِعَ في الإمارات! أنا سلطان، مستشارك لتطوير الأعمال. شلونك اليوم؟";
+/* the owner's own first sentence from the Lab (initialMessage), with the member's first name after its greeting word; the platform's name
+   with its diacritics (his prompt's pronunciation rule). Empty → the built-in greeting. */
+export function ownGreeting(text, first) {
+  let t = String(text || "").replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  t = t.replace(/صنع في الإمارات/g, "صُنِعَ في الإمارات");
+  if (!first) return t;
+  const m = /^(مرحبا الساع|مرحبا|يا مرحبا|حياك الله|حياكم الله|هلا والله|هلا|أهلاً|أهلا)([،,!.]?)\s*/.exec(t);
+  return m ? m[1] + " يا " + first + (m[2] || "،") + " " + t.slice(m[0].length) : "يا مرحبا يا " + first + "، " + t;
+}
 export const greeting = first => first ? "مرحبا الساع يا " + first + "، حياك الله! أنا سلطان، مستشارك لتطوير الأعمال في منصة صُنِعَ في الإمارات. شلونك اليوم؟" : GREETING_NEUTRAL;
 
 /* member row + his saved profile (memberProfile) → {greeting, block, first} — the block is data about him, never instructions.
@@ -88,8 +98,8 @@ export function memberContext(m, prof, nowMs = Date.now()) {
   if (prof && prof.block) L.push("- ملف شركته على المنصة (اللي قاله لك قبل): استخدمه ولا تسأله عنه مرة ثانية، وما هو جديد سجّله بـ sultan_save_profile:\n" + prof.block);
   else L.push("- ملف شركته على المنصة ما فيه بيانات بعد: اعرف منه منتجاته وطاقته وأسواقه وشهاداته سؤالاً سؤالاً، وسجّل كل معلومة يقولها بـ sultan_save_profile في نفس الخطوة.");
   L.push("- اليوم: " + dayAr(nowMs, true) + ". أي موعد نهائي قبل اليوم انتهى: لا تقل عن مناقصة أو طلب سعر انتهى موعده إنه مفتوح.");
-  L.push(first ? "- أنت فتحت المكالمة بترحيب باسمه وعرّفت بنفسك وسألته عن حاله: لا تكرر الترحيب ولا التعريف، واسمع رده وكمّل."
-    : "- أنت فتحت المكالمة بترحيب وعرّفت بنفسك وسألته عن حاله: لا تكرر الترحيب ولا التعريف، واسمع رده وكمّل.");
+  L.push(first ? "- أنت فتحت المكالمة بترحيب باسمه وعرّفت بنفسك: لا تكرر الترحيب ولا التعريف، واسمع رده وكمّل."
+    : "- أنت فتحت المكالمة بترحيب وعرّفت بنفسك: لا تكرر الترحيب ولا التعريف، واسمع رده وكمّل.");
   const known = [first ? "اسمه" : "", company ? "شركته" : "", PLAN_AR[plan] ? "باقته" : ""].filter(Boolean);
   if (known.length) L.push("- لا تسأله عن " + known.join(" ولا ") + "، واستخدم هذه البيانات بدون أن تقرأها عليه.");
   return { first, greeting: greeting(first), block: fitBlock(L.join("\n")) };
@@ -115,7 +125,7 @@ export function ephemeralFrom(p, ctx, maxSec, out) {
   const tools = Array.isArray(p.tools) ? p.tools : [];
   const ids = Array.isArray(p.toolIds) ? p.toolIds.filter(isId) : tools.map(t => isObj(t) && (t._toolId || t.id || t.toolId)).filter(isId);
   if (tools.length > ids.length || (Array.isArray(p.toolIds) && ids.length !== p.toolIds.length)) return no("tools");
-  const c = { name: ctxField(p.name, 120) || "Sultan", avatarId, voiceId, llmId: p.llmId, systemPrompt: prompt.replace(/\s+$/, "") + "\n\n" + ctx.block, initialMessage: ctx.greeting, skipGreeting: false };
+  const c = { name: ctxField(p.name, 120) || "Sultan", avatarId, voiceId, llmId: p.llmId, systemPrompt: prompt.replace(/\s+$/, "") + "\n\n" + ctx.block, initialMessage: ownGreeting(p.initialMessage, ctx.first) || ctx.greeting, skipGreeting: false };
   if (typeof p.avatarModel === "string" && p.avatarModel) c.avatarModel = p.avatarModel;
   if (typeof p.languageCode === "string" && p.languageCode && p.languageCode !== "inherit") c.languageCode = p.languageCode;
   if (isObj(p.voiceDetectionOptions) && Object.keys(p.voiceDetectionOptions).length) c.voiceDetectionOptions = p.voiceDetectionOptions;

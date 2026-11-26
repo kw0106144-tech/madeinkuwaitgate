@@ -208,3 +208,12 @@ test("health: booleans only", async () => {
   const r = await S(ENV(), "/health", { method: "GET" });
   assert.deepEqual(r.data, { ok: true, db: true, anam: true, mail: true });
 });
+
+test("Sultan's first sentence: the owner's own greeting from the Lab, with the member's first name and the platform's name with diacritics", async () => {
+  const { ownGreeting } = await import("../_lib/sultan.js");
+  const lab = "مرحبا الساع، حياكم الله في منصة صنع في الإمارات. أنا سلطان، مستشاركم لتطوير الأعمال. شو تحب نبدأ فيه اليوم؟";
+  assert.equal(ownGreeting(lab, "أحمد"), "مرحبا الساع يا أحمد، حياكم الله في منصة صُنِعَ في الإمارات. أنا سلطان، مستشاركم لتطوير الأعمال. شو تحب نبدأ فيه اليوم؟");
+  assert.equal(ownGreeting(lab, ""), lab.replace("صنع", "صُنِعَ"));
+  assert.equal(ownGreeting("أنا سلطان.", "سالم"), "يا مرحبا يا سالم، أنا سلطان.");
+  assert.equal(ownGreeting("", "سالم"), "", "no Lab greeting → the built-in one is used");
+});

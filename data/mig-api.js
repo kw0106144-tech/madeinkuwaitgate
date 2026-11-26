@@ -290,7 +290,18 @@
   /* «التسجيل» is for companies not registered yet: hidden while signed in (only registered companies can sign in), unless the plan ended */
   function activeMember() { var k = planOf(ME); return !!(token() && ME && k !== "visitor" && !(ME.plan_until && Date.parse(ME.plan_until) < new Date().getTime())); }
   function registered() { return !!(token() && ME && !(planOf(ME) !== "visitor" && ME.plan_until && Date.parse(ME.plan_until) < new Date().getTime())); }
+  /* «🎥 مستشارك سلطان» in the header for a partner / strategic member whose plan is in force (advisor.html; the server checks again) */
+  function paintSultan() {
+    var acts = document.querySelector(".hdr-acts"); if (!acts) return;
+    var b = acts.querySelector("a[data-mig-sultan]"), k = planOf(ME), on = activeMember() && (k === "partner" || k === "strategic") && !/(^|\/)advisor(\.html)?$/.test(location.pathname);
+    if (on && !b) {
+      b = document.createElement("a"); b.className = "btn btn-sm btn-green"; b.href = "advisor.html"; b.setAttribute("data-mig-sultan", "1"); b.setAttribute("translate", "no");
+      b.innerHTML = '<img src="img/sultan.webp" alt="" width="22" height="22" style="width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:6px">' + esc(T("مستشارك سلطان", "Your advisor Sultan"));
+      acts.insertBefore(b, acts.firstChild);
+    } else if (!on && b) b.parentNode.removeChild(b);
+  }
   function paintReg() {
+    paintSultan();
     var on = registered(), r = document.querySelectorAll('.hdr-acts a[href^="register.html"], .shk-reg'), i;
     for (i = 0; i < r.length; i++) r[i].style.display = on ? "none" : "";
   }
