@@ -19,6 +19,7 @@
     + ".shk-fig{display:block;pointer-events:auto;cursor:pointer;height:clamp(230px,36vh,400px);width:auto;border:0;padding:0;background:none;margin:0 0 0 6px;transform-origin:50% 100%;filter:drop-shadow(0 10px 18px rgba(0,0,0,.28))}"
     + ".shk-fig{position:relative;width:calc(clamp(230px,36vh,400px) * .967)}.shk-fig img{height:100%;width:100%;display:block;object-fit:contain}.shk-fig canvas{position:absolute;left:0;top:0;height:100%;width:100%;display:none}.shk-fig.vid canvas{display:block}.shk-fig.vid img{visibility:hidden}"
     + ".shk-breathe{animation:shkB 4.6s ease-in-out infinite}"
+    + ".shk-snd{position:absolute;bottom:58px;left:calc(6px + 12%);pointer-events:auto;cursor:pointer;border:0;border-radius:999px;padding:7px 13px;background:#0b5d2a;color:#fff;font:700 13.5px/1.2 inherit;font-family:inherit;box-shadow:0 6px 16px rgba(0,0,0,.28);animation:shkP 1.6s ease-in-out infinite}.shk-snd[hidden]{display:none}.shk.r .shk-snd{left:auto;right:calc(6px + 12%)}@keyframes shkP{50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){.shk-snd{animation:none}}"
     + "@keyframes shkB{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.008)}}"
     + ".shk-dot{position:absolute;left:calc(6px + 18%);bottom:14px;display:flex;align-items:center;gap:6px;background:#fff;color:#0F172A;border-radius:20px;padding:4px 10px 4px 8px;font:700 12px/1 inherit;font-family:inherit;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:auto;cursor:pointer;border:0}"
     + ".shk-dot i{width:9px;height:9px;border-radius:50%;background:#22C55E;display:block}"
@@ -44,11 +45,11 @@
   var root = document.createElement("div");
   root.className = "shk"; root.setAttribute("translate", "no");
   root.innerHTML = '<button type="button" class="shk-fig"><img src="' + FIG + '" alt="" width="580" height="600" decoding="async"><canvas width="580" height="600" aria-hidden="true"></canvas></button>'
-    + '<button type="button" class="shk-dot"><i></i><span></span></button>'
+    + '<button type="button" class="shk-dot"><i></i><span></span></button><button type="button" class="shk-snd" hidden>🔊 اسمع شيخة</button>'
     + '<div class="shk-bub" hidden role="dialog"><button type="button" class="shk-bx" aria-label="✕">✕</button><p></p>'
     + '<button type="button" class="shk-big"></button><div class="shk-row"><button type="button" class="shk-chat"></button><button type="button" class="shk-reg"></button></div></div>';
   var q = function (s) { return root.querySelector(s); };
-  var fig = q(".shk-fig"), dot = q(".shk-dot"), bub = q(".shk-bub"), big = q(".shk-big");
+  var snd = q(".shk-snd"), fig = q(".shk-fig"), dot = q(".shk-dot"), bub = q(".shk-bub"), big = q(".shk-big");
 
   function paint() {
     root.setAttribute("dir", EN() ? "ltr" : "rtl"); root.setAttribute("lang", EN() ? "en" : "ar"); root.className = EN() ? "shk r" : "shk";
@@ -84,7 +85,7 @@
   /* ---------- her motion and her voice (pre-rendered clips of her Anam avatar, packed alpha: colour on top, alpha as grey below) ----------
      Before any tap she moves silently (her idle loop, muted: browsers allow it); at the visitor's FIRST tap or key anywhere on the page
      (once per tab session, Arabic pages only) she says her welcome with her own voice and lip-sync, then goes back to her idle loop. A
-     browser never lets a page play sound before a tap: that is why she waits for the first one. Reduced motion / Save-Data / no canvas
+     page that opens tries her voice at once (allowed where the browser's own media rules allow it); refused → «🔊 اسمع شيخة» and the first tap. Reduced motion / Save-Data / no canvas
      → her still picture; the tab hidden or no sign of the visitor for 25 s → she rests (nothing decoded). */
   var cnv = fig.querySelector("canvas"), cx = null, bufC = null, bufX = null, outI = null, vIdle = null, vTalk = null, cur = null, tmr = 0, lastAct = Date.now();
   var SAVE = !!(navigator.connection && navigator.connection.saveData);
@@ -119,21 +120,28 @@
     loop();
   }
   function stopAll() { if (vTalk) try { vTalk.pause(); } catch (e) {} if (vIdle) try { vIdle.pause(); } catch (e2) {} cur = null; if (tmr) { clearTimeout(tmr); tmr = 0; } fig.className = fig.className.replace(" vid", ""); }
-  function talk() {
+  /* auto = the page just opened: like Janna on Made in Egypt Gate, she tries to speak at once; a browser that allows sound (a site the
+     visitor already uses, or Edge / Chrome's own media rules) plays it, one that refuses keeps her moving silently with «🔊 اسمع شيخة»
+     and her first tap anywhere starts the voice */
+  function talk(auto) {
     if (!CAN || st.live || EN() || ss("shk-talked")) return;
-    ss("shk-talked", "1");
+    if (!auto) ss("shk-talked", "1");
     if (!vTalk) { vTalk = mkV(MED + "sheikha-cut-home.mp4", false); vTalk.onended = function () { if (cur === vTalk) idle(); }; }
-    vTalk.muted = false; try { vTalk.currentTime = 0; } catch (e) {}
-    var pr = vTalk.play();
+    vTalk.muted = false; vTalk.volume = 1; try { vTalk.currentTime = 0; } catch (e) {}
+    var pr = null; try { pr = vTalk.play(); } catch (e) { pr = null; }
     cur = vTalk; loop();
-    if (pr && pr.catch) pr.catch(function () { if (cur === vTalk) idle(); });
-    if (bub.hidden) openBub(false);
+    var ok = function () { ss("shk-talked", "1"); snd.hidden = true; if (bub.hidden) openBub(false); };
+    if (pr && pr.then) pr.then(ok, function () { if (cur === vTalk) idle(); if (auto && !ss("shk-talked")) snd.hidden = false; });
+    else ok();
+    if (!auto && bub.hidden) openBub(false);
   }
+  snd.onclick = function () { snd.hidden = true; talk(); };
   function wake() { lastAct = Date.now(); if (cur === vIdle && vIdle && vIdle.paused && !st.live && !document.hidden) { var pr = vIdle.play(); if (pr && pr.catch) pr.catch(function () {}); loop(); } }
   function onFirst(e) {
     document.removeEventListener("pointerdown", onFirst, true); document.removeEventListener("keydown", onFirst, true);
     var t = e && e.target;
-    if (t && t.closest && t.closest(".shk-big,.shk-chat,.shk-reg,.shk-bx")) return; /* her own buttons act at once */
+    if (t && t.closest && t.closest(".shk-big,.shk-chat,.shk-reg,.shk-bx,.shk-snd")) return; /* her own buttons act at once */
+    snd.hidden = true;
     talk();
   }
   if (CAN && !ss("shk-talked")) { document.addEventListener("pointerdown", onFirst, true); document.addEventListener("keydown", onFirst, true); }
@@ -146,7 +154,7 @@
 
   function mount() {
     paint(); document.body.appendChild(root);
-    if (CAN) { var go = function () { setTimeout(idle, 1200); }; if (document.readyState === "complete") go(); else window.addEventListener("load", go); }
+    if (CAN) { var go = function () { setTimeout(function () { if (!ss("shk-talked") && !EN() && !st.live) talk(true); else idle(); }, 700); }; if (document.readyState === "complete") go(); else window.addEventListener("load", go); }
     if (window.MIGAPI && MIGAPI.paintReg) MIGAPI.paintReg(); /* «📝 سجّل مصنعك» hidden for an active member */
     /* the invitation opens by itself once per tab session, a moment after the page settles; ✕ → never by itself again in this tab */
     if (!ss("shk-shut") && !ss("shk-invited")) setTimeout(function () { if (!ss("shk-shut") && !document.documentElement.classList.contains("mig-gated")) { ss("shk-invited", "1"); openBub(true); if (PHONE()) setTimeout(function () { if (!st.live && !bub.hidden && !bub.matches(":hover") && !bub.contains(document.activeElement) && !(vTalk && cur === vTalk && !vTalk.paused)) bub.hidden = true; }, 9000); } }, PHONE() ? 6000 : 2500);
