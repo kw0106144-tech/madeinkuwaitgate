@@ -3,6 +3,7 @@
 // Pages sends /api/inquiries* here before the catch-all functions/api/[[path]].js.
 import { json, errOut, readJson, sameOrigin, needDb } from "../../_lib/db.js";
 import { createInquiry } from "../../_lib/inquiries.js";
+import { mailInquiry } from "../../_lib/inquiry-mail.js";
 
 export async function onRequest(context) {
   const { request, env } = context, url = new URL(request.url), p = url.pathname.replace(/\/+$/, "");
@@ -12,7 +13,10 @@ export async function onRequest(context) {
     if (request.method !== "POST") return json(405, { error: "POST only", code: "method" }, { Allow: "POST" });
     sameOrigin(request, url);
     needDb(env);
-    const r = await createInquiry(env, request, await readJson(request, 32768));
+    const body = await readJson(request, 32768);
+    const r = await createInquiry(env, request, body);
+    /* the sender's e-mail (signup: the invoice and its payment link) and the team's copy, after the answer */
+    if (r.status === 201 && context.waitUntil) context.waitUntil(mailInquiry(env, url.origin, body, r.body).catch(() => {}));
     return json(r.status, r.body);
   } catch (e) { return errOut(e, "inquiries"); }
 }

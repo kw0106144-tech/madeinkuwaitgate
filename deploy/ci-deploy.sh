@@ -106,3 +106,16 @@ fi
 URL="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' "$TMP/deploy.log" | tail -1 || true)"
 echo "### Deployed" >> "$SUM"
 echo "${URL:-see log}" >> "$SUM"
+
+# ---- Sheikha's internet-search tools in Anam (only when the GitHub secret SHEIKHA_CONNECT_CODE exists) ----
+# /api/sheikha/web/connect creates or updates the two Anam tools server to server; the tool secret never passes through CI.
+# It answers only tool names and ids (printed for the owner's record); the persona is not changed here.
+if [ -n "${SHEIKHA_CONNECT_CODE:-}" ]; then
+  sleep 15
+  OUT="$(curl -s -m 40 -X POST "https://$PAGES_PROJECT.pages.dev/api/sheikha/web/connect" -H "X-Connect-Code: $SHEIKHA_CONNECT_CODE" || true)"
+  TOOLS="$(printf '%s' "$OUT" | python3 -c 'import sys,json
+try:
+  j=json.load(sys.stdin); print(", ".join("%s=%s" % (t.get("name"), t.get("id")) for t in j.get("tools",[])) if j.get("ok") else "not connected: %s" % (j.get("code") or j.get("error") or "?"))
+except Exception: print("not connected: no JSON answer")' 2>/dev/null)"
+  echo "Sheikha web tools: $TOOLS"; echo "- Sheikha web tools: $TOOLS" >> "$SUM"
+fi

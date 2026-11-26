@@ -55,6 +55,7 @@ jobs:
           WEBSEARCH_KEY: ${{ secrets.WEBSEARCH_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+          SHEIKHA_CONNECT_CODE: ${{ secrets.SHEIKHA_CONNECT_CODE }}
           NGENIUS_ENV: ${{ vars.NGENIUS_ENV }}
         run: bash deploy/ci-deploy.sh
       - name: Smoke test
