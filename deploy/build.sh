@@ -34,4 +34,7 @@ H
 # Sheikha's search index (public data only; tender / RFQ status from the deadline on the build day)
 node "$ROOT/tools/build_index.mjs" "$OUT/data/sheikha-index.json"
 
+# a changed script or stylesheet reaches visitors at once
+python3 "$ROOT/deploy/bust.py" "$OUT"
+
 python3 "$ROOT/deploy/check.py" "$OUT"
