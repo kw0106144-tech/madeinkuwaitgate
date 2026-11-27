@@ -1,5 +1,5 @@
 """«التحديث اليومي»: merge researched news, procurement / award news, project news, events and videos into
-data/real.js, data/projects.js, data/videos.js and the English dictionary data/i18n-en.js.
+data/real.js (news, awards, events, tenders and RFQs), data/projects.js, data/videos.js and the English dictionary data/i18n-en.js.
 Every input item must be real and verified (see tools/daily_media/PLAYBOOK.md); this script only validates, de-duplicates
 and writes. Usage (repo root): python3 -I tools/daily_media/merge.py . <dir with new-*.json>"""
 import json, re, sys, os, datetime, urllib.request
@@ -169,6 +169,50 @@ for v in read('new-videos.json'):
                   'emirate': v.get('emirate') or '', 'thumb': 'img/yt/%s.jpg' % vid})
     tr(v['title_ar'], v['title_en']); added['videos'] += 1
 V = sorted(V + new_v, key=lambda v: v.get('date') or '', reverse=True)
+
+CUR = 'estimated_value_aed'
+# ---- tenders and RFQs open now (REAL.tenders: this country; REAL.tenders_intl: GCC / Arab / Africa / Asia / Europe)
+DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+seen_t = set((clean(t.get('ref')) + '|' + clean(t.get('entity_ar'))) for t in R['tenders']) | set(clean(t.get('detail_url')) for t in R['tenders'] if t.get('detail_url'))
+for t in read('new-tenders.json'):
+    ref, ta, ent, url = clean(t.get('ref')), clean(t.get('title_ar')), clean(t.get('entity_ar')), clean(t.get('source_url'))
+    det, pd, cd = clean(t.get('detail_url')), clean(t.get('publish_date')), clean(t.get('closing_date'))
+    why = None
+    if not (ref and ta and clean(t.get('title_en')) and ent and url.startswith('http') and DAY.match(pd) and DAY.match(cd)): why = 'missing field'
+    elif pd > TODAY: why = 'future publish date'
+    elif cd <= TODAY: why = 'closed'
+    elif (ref + '|' + ent) in seen_t or (det and det in seen_t): why = 'duplicate'
+    elif t.get('kind') not in ('gov', 'semi-gov', 'private'): why = 'kind'
+    elif t.get('region_code') not in REGS + (None, ''): why = 'region'
+    elif not safe(ta, t.get('title_en', '')): why = 'contact in text'
+    if why: drop.append(('tender', ta[:60], why)); continue
+    seen_t.add(ref + '|' + ent); det and seen_t.add(det)
+    v = t.get(CUR); v = v if isinstance(v, (int, float)) and v > 0 else None
+    R['tenders'].insert(0, {'ref': ref, 'kind': t['kind'], 'title_ar': ta, 'title_original': clean(t.get('title_original')) or clean(t.get('title_en')),
+                            'entity_ar': ent, 'entity_en': clean(t.get('entity_en')), 'region_code': t.get('region_code') or None, 'city': clean(t.get('city')) or None,
+                            'sector_ar': clean(t.get('sector_ar')), 'publish_date': pd, 'closing_date': cd, 'procurement_type': clean(t.get('procurement_type')),
+                            CUR: v, 'source_url': url, 'detail_url': det, 'via': clean(t.get('via'))})
+    tr(ta, t.get('title_en')); tr(ent, t.get('entity_en')); tr(t.get('sector_ar'), t.get('sector_en')); tr(t.get('city'), t.get('city_en'))
+    added['tenders'] = added.get('tenders', 0) + 1
+MARKETS = ('gulf', 'arab', 'africa', 'asia', 'europe', 'world')
+seen_ti = set((clean(t.get('ref')) + '|' + clean(t.get('entity_ar'))) for t in R.get('tenders_intl', []))
+for t in read('new-tenders-intl.json'):
+    ref, ta, ent, url, pd, cd = clean(t.get('ref')), clean(t.get('title_ar')), clean(t.get('entity_ar')), clean(t.get('source_url')), clean(t.get('publish_date')), clean(t.get('closing_date'))
+    why = None
+    if not (ref and ta and clean(t.get('title_en')) and ent and url.startswith('http') and DAY.match(pd) and DAY.match(cd) and t.get('country_ar') and t.get('country_en')): why = 'missing field'
+    elif pd > TODAY: why = 'future publish date'
+    elif cd <= TODAY: why = 'closed'
+    elif (ref + '|' + ent) in seen_ti: why = 'duplicate'
+    elif t.get('market') not in MARKETS: why = 'market'
+    if why: drop.append(('tender-intl', ta[:60], why)); continue
+    seen_ti.add(ref + '|' + ent)
+    v = t.get('estimated_value'); v = v if isinstance(v, (int, float)) and v > 0 else None
+    R.setdefault('tenders_intl', []).insert(0, {'ref': ref, 'market': t['market'], 'country_ar': clean(t['country_ar']), 'country_en': clean(t['country_en']),
+        'city': clean(t.get('city')), 'kind': t.get('kind') or 'gov', 'title_ar': ta, 'title_en': clean(t['title_en']), 'entity_ar': ent,
+        'sector_ar': clean(t.get('sector_ar')), 'publish_date': pd, 'closing_date': cd, 'estimated_value': v, 'currency': clean(t.get('currency')) or None,
+        'source_name': clean(t.get('source_name')), 'source_url': url})
+    tr(ta, t['title_en']); tr(ent, t.get('entity_en')); tr(t.get('sector_ar'), t.get('sector_en')); tr(t['country_ar'], t['country_en'])
+    added['tenders_intl'] = added.get('tenders_intl', 0) + 1
 
 dump_js(REPO + '/data/real.js', rhead, 'REAL', R)
 open(PJ, 'w', encoding='utf-8').write('\n'.join(pj_lines))

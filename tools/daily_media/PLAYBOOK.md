@@ -1,7 +1,7 @@
 # «التحديث اليومي» — the daily content update of madeinuaegate.ae
 
 Every day a scheduled Claude session adds the NEW real items of the last days to the site, then pushes to `main`
-(`deploy-site` publishes it). Five kinds of content:
+(`deploy-site` publishes it). Seven kinds of content:
 
 | Kind | File the merge script writes | Shown on |
 |---|---|---|
@@ -10,6 +10,8 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
 | Project news (new projects with their latest news) | `data/projects.js` → `MIG.PROJECTS_REAL` | `/projects/`, `/project-news/` |
 | Exhibitions & events in the UAE | `data/real.js` → `REAL.events` | `/events/`, `/event.html#evN` |
 | Videos | `data/videos.js` → `MIGVIDS` (+ `img/yt/<id>.jpg`) | `/videos/` |
+| Tenders & RFQs open now (this country) | `data/real.js` → `REAL.tenders` | `/tenders/`, `/rfqs/`, home «المرصد الصناعي» (tenders by region, open opportunities by sector), Fatima / Faisal search |
+| International tenders (GCC, Arab, Africa, Asia, Europe) | `data/real.js` → `REAL.tenders_intl` | `/tenders/` (markets), home counters |
 
 ## The rules (owner's decisions — never break them)
 1. **Only real, verified items.** Open every article / page yourself (curl or WebFetch) and take the date and every number from
@@ -36,6 +38,13 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
      health, education, hospitality), last 7 days, each with one news line.
    - **events** (up to 5): UAE industrial exhibitions / conferences whose next edition's dates are now published on the official
      site or venue calendar (dwtc.com, adnec.ae, expo-centre.ae). Start date after today.
+   - **tenders** (up to 25 a day): tenders, RFQs and RFPs of the UAE that are OPEN today (closing date after today), published in the
+     last 10 days, for goods, equipment, materials, supply & installation (what factories and suppliers can bid on; skip pure
+     consultancy, cleaning, catering-only and staffing). Sources: the official portals already used in the data: the federal Digital Procurement Platform (mof.gov.ae / procurement.gov.ae), Abu Dhabi ADGPG (ADERP), Dubai eSupply, DEWA Supplier Portal (open tenders, RFx, local purchase RFQs), Etihad Water & Electricity (SAP Ariba), Ajman DoF Tawreed, Sharjah entities (uhs.ae …), UAEU, Etihad ESCO. Open the notice yourself; ref, entity, publish and closing
+     dates come from it. These keep the home page's «المرصد الصناعي» and «الفرص المفتوحة الآن» counters alive: without new tenders
+     the open count falls every day as deadlines pass.
+   - **international tenders** (up to 10 a day): open tenders for goods in the GCC, Arab countries, Africa, Asia and Europe from
+     official notices (World Bank, AfDB, UNGM, national e-procurement portals), closing date after today.
    - **videos** (up to 8): YouTube videos from official / reputable channels about UAE industry, last 14 days. Verify each with
      `curl -s "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json"` (must be 200), title and
      channel from oEmbed, upload date from the watch page.
@@ -52,13 +61,21 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
      update_ar, update_en, source_url`
    - `new-events.json`: `id (kebab-slug-year), name_ar, name_en, start_date, end_date, city, city_en, region_code, venue, venue_en,
      organizer, sector_ar, sector_en, url, about_ar, about_en, agenda_ar[], agenda_en[], source_url, image_source_url`
+   - `new-tenders.json`: `ref (the notice number), kind (gov|semi-gov|private), title_ar, title_en, title_original (as published),
+     entity_ar, entity_en, region_code (AUH DXB SHJ AJM UAQ RAK FUJ or null), city, city_en, sector_ar, sector_en (short, like the existing
+     sector_ar values), publish_date, closing_date (YYYY-MM-DD), procurement_type (as published, e.g. «Open tender», «RFQ»),
+     estimated_value_aed (number in AED or null — never a guess), source_url (the portal / list page), detail_url (the notice itself), via (where you
+     found it)`
+   - `new-tenders-intl.json`: `ref, market (gulf|arab|africa|asia|europe|world), country_ar, country_en, city, kind, title_ar, title_en,
+     entity_ar, entity_en, sector_ar, sector_en, publish_date, closing_date, estimated_value (number or null), currency, source_name,
+     source_url`
    - `new-videos.json`: `id, title_original, title_ar, title_en, channel, date, duration (MM:SS), category_ar (تقارير اقتصادية|مؤتمرات
      وفعاليات|مصانع وجولات|تقنية وصناعة متقدمة|استثمار وتصدير|لقاءات صناعية), emirate`
 5. `python3 -I tools/daily_media/merge.py . <scratch dir>` — it prints what it added and what it dropped (and why).
 6. Checks (all must pass): `node --check data/real.js data/projects.js data/videos.js data/i18n-en.js`;
    `node --test functions/_tests/*.test.mjs`; `bash deploy/build.sh <new empty dir>` ends with `check: OK`.
 7. Nothing added → stop, commit nothing. Otherwise `git add data img/yt && git commit` with a message like
-   «Daily update: N news, N awards, N projects, N events, N videos» and `git push origin main`.
+   «Daily update: N news, N awards, N projects, N events, N videos, N tenders» and `git push origin main`.
 8. Wait for the `deploy-site` run of that commit to succeed (`gh api "repos/kw0106144-tech/madeinuaegate/actions/runs?head_sha=<sha>"`).
    Then open https://madeinuaegate.ae/news/ and the same with `?lang=en` (Playwright): the newest item is there and the English
    page shows no Arabic line except the «العربية» button. If an English line shows Arabic, add its pair to `data/i18n-en.js`
