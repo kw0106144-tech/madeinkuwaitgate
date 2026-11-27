@@ -19,6 +19,6 @@ MIG.money = function (m) { return (m === null || m === undefined || m === "") ? 
 if (MIG.PROJECTS_REAL && MIG.PROJECTS_REAL.length) {
   if (0) MIG.LEADS.forEach(function (l) { for (var i = 0; i < MIG.PROJECTS_REAL.length; i++) if (MIG.PROJECTS_REAL[i][2] === l[7]) { l[3] = MIG.PROJECTS_REAL[i][0]; return; } l[3] = MIG.PROJECTS_REAL[0][0]; });
   MIG.PROJECTS = MIG.PROJECTS_REAL;
-  MIG.NEWS = MIG.PROJECTS.filter(function (p) { return p[14][0] && p[14][0][0]; }).map(function (p) { return [p[14][0][0], p[0], p[14][0][1]]; }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; }).slice(0, 12);
+  MIG.NEWS = MIG.PROJECTS.filter(function (p) { return p[14][0] && p[14][0][0]; }).map(function (p) { return [p[14][0][0], p[0], p[14][0][1]]; }).sort(function (a, b) { return a[0] < b[0] ? 1 : -1; }).slice(0, 80);
 }
 MIG.dAr = function (s) { if (!s) return ""; var p = String(s).split("-"); if (p.length < 2 || isNaN(+p[1])) return String(s); return new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-latn", p.length > 2 ? { day: "numeric", month: "long", year: "numeric" } : { month: "long", year: "numeric" }).format(new Date(+p[0], +p[1] - 1, +(p[2] || 1))); };
