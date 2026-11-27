@@ -60,7 +60,7 @@ export function firstName(n) {
 export function fullName(n) { const f = ctxField(nameWords(n).join(" "), 60); return (f.match(LETTER) || []).length > 1 ? f : ""; }
 
 const PLAN_AR = { partner: "الشريك الأساسي", strategic: "الشريك الاستراتيجي" };
-const MARKETS_AR = { partner: "الإمارات والخليج وأفريقيا", strategic: "كل الأسواق: الإمارات والخليج وأفريقيا وآسيا وأوروبا" };
+const MARKETS_AR = { partner: "الإمارات والخليج والدول العربية وأفريقيا وآسيا وأوروبا ودول العالم", strategic: "كل الأسواق: الإمارات والخليج والدول العربية وأفريقيا وآسيا وأوروبا ودول العالم" };
 const MONTH_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const DOW_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
 /* a date in the UAE (UTC+4 all year): «٢٦ نوفمبر ٢٠٢٧» (Western digits stay readable to the voice) */
