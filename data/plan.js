@@ -6,12 +6,12 @@
   var PL = {
     visitor:  { lv: 0, n: "زائر", en: "Visitor", products: 0, markets: [] },
     profile:  { lv: 1, n: "تسجيل بيانات الشركة فقط", en: "Company data only", products: 0, markets: [] },
-    basic:    { lv: 2, n: "الباقة الأساسية", en: "Basic", products: 30, markets: ["local"] },
-    premium:  { lv: 3, n: "الباقة المميزة", en: "Premium", products: 80, markets: ["local", "gulf"] },
-    partner:  { lv: 4, n: "باقة الشريك الأساسي", en: "Core Partner", products: 200, markets: ["local", "gulf", "africa"] },
-    strategic:{ lv: 5, n: "باقة الشريك الاستراتيجي", en: "Strategic Partner", products: Infinity, markets: ["local", "gulf", "africa", "asia", "europe"] }
+    basic:    { lv: 2, n: "الباقة الأساسية", en: "Basic", products: 20, markets: ["local", "gulf", "arab"] },
+    premium:  { lv: 3, n: "الباقة المميزة", en: "Premium", products: 80, markets: ["local", "gulf", "arab", "africa", "asia", "europe"] },
+    partner:  { lv: 4, n: "باقة الشريك الأساسي", en: "Core Partner", products: 200, markets: ["local", "gulf", "arab", "africa", "asia", "europe", "world"] },
+    strategic:{ lv: 5, n: "باقة الشريك الاستراتيجي", en: "Strategic Partner", products: Infinity, markets: ["local", "gulf", "arab", "africa", "asia", "europe", "world"] }
   };
-  var FEAT = { tenders: 2, rfq: 2, products: 2, intl: 3, awards: 4, winners: 4, projects: 4, procurement: 4, export: 4, leads: 4, radar: 4 };
+  var FEAT = { tenders: 2, rfq: 2, products: 2, awards: 2, winners: 2, projects: 2, procurement: 2, leads: 2, radar: 4, intl: 3, export: 4 };
   /* the member the server returned last (only while a session token exists); a plan whose period ended is a visitor's */
   function fromCache() {
     try {

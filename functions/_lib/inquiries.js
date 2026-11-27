@@ -9,7 +9,7 @@ import { ApiError, needDb, line, lines, rid, token32, ipHash, keyHash, rateOk, n
 /* owner decision (final): yearly prices in AED, VAT 5 % on top (register.part.py PLANS / PROFILE_ONLY show the same numbers) */
 export const PLANS = Object.freeze({
   profile:   { fee: 4000,   products: 0,        ar: "تسجيل بيانات الشركة فقط", en: "Company profile only" },
-  basic:     { fee: 10000,  products: 30,       ar: "الباقة الأساسية", en: "Basic package" },
+  basic:     { fee: 10000,  products: 20,       ar: "الباقة الأساسية", en: "Basic package" },
   premium:   { fee: 25000,  products: 80,       ar: "الباقة المميزة", en: "Premium package" },
   partner:   { fee: 50000,  products: 200,      ar: "باقة الشريك الأساسي", en: "Core Partner package" },
   strategic: { fee: 100000, products: Infinity, ar: "باقة الشريك الاستراتيجي", en: "Strategic Partner package" },
@@ -22,7 +22,7 @@ export const EMIRATES = ["AUH", "DXB", "SHJ", "AJM", "UAQ", "RAK", "FUJ"];
 export const CATEGORIES = ["steel", "wood", "plastic", "food", "paper", "chem", "oil", "other"];
 /* free-text fields scanned for pasted card numbers (TRN, licence and phone numbers are digits by design and are not scanned) */
 const FREE_TEXT = ["products", "activity", "message", "address", "subject", "product", "quantity", "city", "sector", "deadline"];
-const DOCS = ["cr", "lic", "vat", "icv", "logo", "prof", "stamp"];
+const DOCS = ["cr", "lic", "vat", "icv", "quality", "logo", "prof", "stamp"];
 export const LIM = { perNet10min: 6, perNetDay: 40, perEmailDay: 10 };
 
 /* fee, VAT and total of a plan, in fils (integers only) */

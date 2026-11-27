@@ -40,24 +40,14 @@ PLANS_CSS = '''
 @media (max-width: 600px) { .plans { grid-template-columns: 1fr; } }
 '''
 
+import json as _pj, os as _po
+_PCFG = _pj.load(open(_po.path.join(B, 'config', 'plans.json'), encoding='utf-8'))
+_PLANS_JSON = _pj.dumps([[p['key'], p['ar'], '{:,}'.format(p['fee']), p['for_ar'], p['scope_ar'], p['products_ar'], p['inherits_ar'], p['features_ar'], p['not_ar'], ''] for p in _PCFG['plans'] if p['key'] != 'profile'], ensure_ascii=False)
 PLANS_JS = r'''
-var PLANS = [
- ["basic", "الباقة الأساسية", "10,000", "للمصانع الصغيرة والمتوسطة التي تبحث عن ظهور أساسي", ["🇦🇪 السوق الإماراتي"], "30 منتجاً", "",
-  ["ملف تعريفي للشركة في دليل المصانع", "حتى 30 منتجاً في السوق الإلكتروني بمواصفات أساسية", "المناقصات وطلبات عروض الأسعار في السوق الإماراتي", "مناقصات محلية شهرية حسب القطاع", "شعار الشركة في تذييل المنصة", "عرض بيانات التواصل وموقع الشركة", "ظهور في نتائج البحث وقوائم الموردين"],
-  ["الشركات الفائزة والترسيات", "أخبار المشاريع والمشتريات", "التصدير والأسواق الخارجية"], "وجود رسمي للمنشأة على المنصة مع الوصول لفرص التوريد المحلية."],
- ["premium", "الباقة المميزة", "25,000", "للمصانع التي تسعى لحضور قوي محلي وخليجي", ["🇦🇪 الإمارات", "🌍 دول الخليج"], "80 منتجاً", "كل مزايا الباقة الأساسية، بالإضافة إلى:",
-  ["حتى 80 منتجاً مع تكامل كامل في كتالوج المنتجات", "المناقصات وطلبات الأسعار في الإمارات ودول الخليج", "بانر إعلاني (728×90) يظهر بالتناوب", "أولوية في ترتيب نتائج البحث", "شعار الشركة أسفل صفحات المنتجات", "ترويج تسويقي أساسي لملف الشركة"],
-  ["الشركات الفائزة والترسيات", "أخبار المشاريع والمشتريات", "التصدير لأفريقيا والعالم"], "حضور رقمي أقوى واتصال بالمشترين في القطاعين الحكومي والخاص خليجياً."],
- ["partner", "باقة الشريك الأساسي", "50,000", "للشركات الكبرى المستعدة للتوسع إقليمياً", ["🇦🇪 الإمارات", "🌍 الخليج", "🌍 أفريقيا"], "200 منتج", "كل مزايا الباقة المميزة، بالإضافة إلى:",
-  ["حتى 200 منتج", "فتح السوق الأفريقي للتصدير", "الشركات الفائزة والترسيات وأخبار المشاريع والمشتريات", "حضور فعاليات اتحاد الصناعات لدول مجلس التعاون الخليجي", "شهادة «شريك أساسي» وشعار الشركة على المنصة وخارجها", "بانر في الصفحة الرئيسية كشريك", "ملف متقدم بموقع على الخريطة", "تنبيهات شهرية بمناقصات حكومية وخاصة خليجية", "ترويج في النشرة البريدية الشهرية", "إدراج في دليل «صنع في الخليج»", "خاصية «استفسر عن المنتج» لطلبات مباشرة"],
-  ["التصدير لآسيا وأوروبا ودول العالم"], "صفة المورد المفضل خليجياً مع الوصول لبيانات السوق الكاملة."],
- ["strategic", "باقة الشريك الاستراتيجي", "100,000", "للشركات القابضة والمصدّرين الكبار", ["🇦🇪 الإمارات", "🌍 الخليج", "🌍 أفريقيا", "🌐 كل دول العالم"], "منتجات غير محدودة", "كل مزايا الشريك الأساسي، بالإضافة إلى:",
-  ["منتجات غير محدودة", "التصدير لكل دول العالم", "بانر «شريك استراتيجي» في كل صفحات المنصة", "تكريم من اتحاد الصناعات لدول مجلس التعاون الخليجي", "حضور كل الفعاليات بمكان مخصص كشريك للاتحاد", "ملفات مستقلة لكل مجموعة منتجات", "رعاية أقسام المنصة حسب القطاع", "عرض شهادات الجودة (ISO، حلال…)", "دعوات للمعارض والمؤتمرات الخليجية", "فيديو تعريفي للشركة لمدة شهرين", "الصفوف الأولى في البحث والكتالوجات"],
-  [], "أعلى مستويات الظهور والثقة المؤسسية، واتصال مباشر بأصحاب القرار."]
-];
+var PLANS = ''' + _PLANS_JSON + r''';
 var PROFILE_ONLY = ["profile", "تسجيل بيانات الشركة فقط", "4,000"];
 function plansHTML(pick) {
-  return PLANS.map(function (p, i) { var top = p[0] === "strategic", pop = p[0] === "partner"; return '<div class="plan cin' + (pop ? " pop" : "") + (top ? " top" : "") + '" style="animation-delay:' + i * 90 + 'ms">' + (pop ? '<span class="badge2">الأكثر طلباً للشركات الكبرى</span>' : top ? '<span class="badge2">شريك الاتحاد</span>' : '') + '<span class="no">0' + (i + 1) + '</span><h3>' + p[1] + '</h3><span class="for">' + p[3] + '</span><div class="pr"><b class="num">' + p[2] + '</b><span>درهم سنوياً · غير شامل ضريبة القيمة المضافة</span></div><div class="scope">' + p[4].map(function (s) { return "<span>" + s + "</span>"; }).join("") + '<span>📦 ' + p[5] + '</span></div><ul>' + (p[6] ? '<li class="inh">' + p[6] + '</li>' : '') + p[7].map(function (f) { return "<li>" + f + "</li>"; }).join("") + p[8].map(function (f) { return '<li class="x">' + f + "</li>"; }).join("") + '</ul><span class="val">💡 ' + p[9] + '</span>' + (pick ? '<button type="button" class="btn ' + (pop || top ? "btn-gold" : "btn-green") + '" data-plan="' + p[0] + '">✍️ سجّل الآن</button>' : '<a class="btn ' + (pop || top ? "btn-gold" : "btn-green") + '" href="register.html#' + p[0] + '">✍️ سجّل الآن</a>') + '</div>'; }).join("");
+  return PLANS.map(function (p, i) { var top = p[0] === "strategic", pop = p[0] === "partner"; return '<div class="plan cin' + (pop ? " pop" : "") + (top ? " top" : "") + '" style="animation-delay:' + i * 90 + 'ms">' + (pop ? '<span class="badge2">الأكثر طلباً للشركات الكبرى</span>' : top ? '<span class="badge2">شريك الاتحاد</span>' : '') + '<span class="no">0' + (i + 1) + '</span><h3>' + p[1] + '</h3><span class="for">' + p[3] + '</span><div class="pr"><b class="num">' + p[2] + '</b><span>درهم سنوياً · غير شامل ضريبة القيمة المضافة</span></div><div class="scope">' + p[4].map(function (s) { return "<span>" + s + "</span>"; }).join("") + '<span>📦 ' + p[5] + '</span></div><ul>' + (p[6] ? '<li class="inh">' + p[6] + '</li>' : '') + p[7].map(function (f) { return "<li>" + f + "</li>"; }).join("") + p[8].map(function (f) { return '<li class="x">' + f + "</li>"; }).join("") + '</ul>' + (p[9] ? '<span class="val">💡 ' + p[9] + '</span>' : '') + (pick ? '<button type="button" class="btn ' + (pop || top ? "btn-gold" : "btn-green") + '" data-plan="' + p[0] + '">✍️ سجّل الآن</button>' : '<a class="btn ' + (pop || top ? "btn-gold" : "btn-green") + '" href="register.html#' + p[0] + '">✍️ سجّل الآن</a>') + '</div>'; }).join("");
 }
 '''
 
@@ -113,9 +103,9 @@ PAGES['register'] = ('التسجيل والباقات – صنع في الإما
 %HERO%
 <main class="wrap pbody2" id="top">
   <section id="plans" style="scroll-margin-top:90px">
-    <div class="sh" style="margin-bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="color:var(--gold-deep);font-weight:700;font-size:.85rem">باقات التسجيل السنوي · Annual Registration Packages</span><h2 style="font-size:clamp(1.5rem,3vw,2rem);font-weight:800">اختر الباقة المناسبة لحجم منشأتك وأسواقك</h2><p class="muted">مدة التسجيل عام واحد من تاريخ التفعيل. المناقصات وطلبات عروض الأسعار مفتوحة في كل الباقات، والشركات الفائزة والترسيات وأخبار المشاريع والمشتريات والتصدير تُفتح في باقتي الشريك الأساسي والشريك الاستراتيجي.</p></div>
+    <div class="sh" style="margin-bottom:20px;display:flex;flex-direction:column;gap:6px"><span style="color:var(--gold-deep);font-weight:700;font-size:.85rem">باقات التسجيل السنوي · Annual Registration Packages</span><h2 style="font-size:clamp(1.5rem,3vw,2rem);font-weight:800">اختر الباقة المناسبة لحجم منشأتك وأسواقك</h2><p class="muted">مدة التسجيل عام واحد من تاريخ التفعيل. المناقصات وطلبات الأسعار والشركات الفائزة والمشاريع من الباقة الأساسية، وفرص أفريقيا وآسيا وأوروبا من الباقة المميزة، ومستشار الأعمال «سلطان» في باقتي الشريك الأساسي والشريك الاستراتيجي.</p></div>
     <div class="plans" id="plansGrid"></div>
-    <div class="profileonly"><div><span class="no" style="color:var(--gold-deep);font-weight:800;font-size:.8rem">05</span><h3 style="font-size:1.1rem;font-weight:800">تسجيل بيانات الشركة فقط · Company Profile Only</h3><p class="muted" style="font-size:.88rem">خيار مبدئي للظهور دون دخول السوق أو المناقصات: اسم الشركة، وبيانات التواصل، والشعار، ونبذة تعريفية (بدون إدراج منتجات أو مناقصات).</p></div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><b class="p num">4,000 <small style="font-size:.85rem" class="muted">درهم سنوياً</small></b><button class="btn btn-line" type="button" data-plan="profile">✍️ سجّل الآن</button></div></div>
+    <div class="profileonly"><div><span class="no" style="color:var(--gold-deep);font-weight:800;font-size:.8rem">05</span><h3 style="font-size:1.1rem;font-weight:800">تسجيل بيانات الشركة فقط · Company Profile Only</h3><p class="muted" style="font-size:.88rem">بروفايل للشركة فقط: ظهور الشركة في الدليل وفي نتائج البحث (الاسم والشعار ونبذة تعريفية وبيانات التواصل الرسمية)، بدون منتجات أو مناقصات.</p></div><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><b class="p num">4,000 <small style="font-size:.85rem" class="muted">درهم سنوياً</small></b><button class="btn btn-line" type="button" data-plan="profile">✍️ سجّل الآن</button></div></div>
   </section>
 
   <section class="wiz" id="form" style="scroll-margin-top:90px">
@@ -151,6 +141,7 @@ PAGES['register'] = ('التسجيل والباقات – صنع في الإما
         <label class="f2">الرخصة الصناعية (إن وجدت) · Industrial Licence<input id="d-lic" type="file" accept=".pdf,image/*"></label>
         <label class="f2">شهادة التسجيل الضريبي (TRN) *<input id="d-vat" type="file" accept=".pdf,image/*"></label>
         <label class="f2">شهادة القيمة الوطنية المضافة (ICV) إن وجدت<input id="d-icv" type="file" accept=".pdf,image/*"></label>
+        <label class="f2">شهادات الجودة (إن وجدت) · Quality Certificates<input id="d-q" type="file" accept=".pdf,image/*"></label>
         <label class="f2">شعار الشركة *<input id="d-logo" type="file" accept="image/*"></label>
         <label class="f2">الملف التعريفي (اختياري)<input id="d-prof" type="file" accept=".pdf"></label>
       </div><span class="note2">PDF أو صورة، حتى 8 ميجا لكل ملف.</span></div>
@@ -180,7 +171,7 @@ PAGES['register'] = ('التسجيل والباقات – صنع في الإما
 $("#plansGrid").innerHTML = plansHTML(true);
 try { var gt = sessionStorage.getItem("mig-gate"); if (gt) { sessionStorage.removeItem("mig-gate"); $("#plans").insertAdjacentHTML("afterbegin", '<div class="warn2" style="background:var(--gold-soft);border:1px dashed var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700">🔒 ' + (window.MIGLANG === "en" ? "" : "لعرض ") + '<span>' + gt.replace(/[<>&"]/g, "").replace(": ", "</span>: <span>") + '</span> ' + (window.MIGLANG === "en" ? "is for subscribers only: register your company and choose the plan that fits it." : "سجّل منشأتك واختر الباقة المناسبة؛ هذا القسم متاح للمشتركين فقط.") + '</div>'); } } catch (x) {}
 var ALL = PLANS.map(function (p) { return [p[0], p[1], p[2], p[5]]; }).concat([["profile", "تسجيل بيانات فقط", "4,000", "بدون منتجات"]]);
-var LIM = { profile: 0, basic: 30, premium: 80, partner: 200, strategic: Infinity };
+var LIM = { profile: 0, basic: 20, premium: 80, partner: 200, strategic: Infinity };
 var plan = "partner";
 function drawPick() { var p = P(); $("#chosen").innerHTML = '<span>📦 الباقة المختارة: <b>' + p[1] + '</b> · <b class="num">' + p[2] + '</b> درهم سنوياً · ' + p[3] + '</span><a href="#plans">تغيير الباقة ↑</a>'; }
 drawPick();
@@ -235,7 +226,7 @@ var FIELD_STEP = { company: 1, manager: 1, tel: 1, pob: 1, emirate: 1, address: 
 function fv(id) { return String($("#" + id).value || "").trim(); }
 function payload() {
   var docs = [];
-  [["d-cr", "cr"], ["d-lic", "lic"], ["d-vat", "vat"], ["d-icv", "icv"], ["d-logo", "logo"], ["d-prof", "prof"], ["o-stamp", "stamp"]].forEach(function (d) { var el = $("#" + d[0]); if (el && el.files && el.files.length) docs.push(d[1]); });
+  [["d-cr", "cr"], ["d-lic", "lic"], ["d-vat", "vat"], ["d-icv", "icv"], ["d-q", "quality"], ["d-logo", "logo"], ["d-prof", "prof"], ["o-stamp", "stamp"]].forEach(function (d) { var el = $("#" + d[0]); if (el && el.files && el.files.length) docs.push(d[1]); });
   return { kind: "signup", plan: plan, lang: EN ? "en" : "ar", source: "form", page: "register.html", idem: IDEM, fields: {
     company: fv("r-name"), manager: fv("r-mgr"), tel: fv("r-tel"), pob: fv("r-pob"), emirate: fv("r-emi"), address: fv("r-addr"), licence_no: fv("r-cr"), industrial_licence: fv("r-lic"),
     trn: fv("r-vat"), website: fv("r-web"), email: fv("r-mail"), activity: fv("r-act"), products: String($("#r-prod").value || ""),
