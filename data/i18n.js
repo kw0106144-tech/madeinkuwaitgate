@@ -7,7 +7,7 @@
   window.MIGLANG = L;
   window.MIGSETLANG = function (l) { try { localStorage.setItem("mig-lang", l); } catch (e) {} var u = location.href.replace(/([?&])lang=(en|ar)&?/, "$1").replace(/[?&]$/, ""); location.href = u; };
   if (L !== "en") return;
-  if (!window.I18N_EN && document.readyState === "loading") document.write('<script src="data/i18n-en.js"><\/script>');
+  if (!window.I18N_EN && document.readyState === "loading") document.write('<script src="data/i18n-en.js' + (window.I18N_V || "") + '"><\/script>');
   document.documentElement.lang = "en"; document.documentElement.dir = "ltr";
   /* dates & numbers in English */
   var DTF = Intl.DateTimeFormat;
