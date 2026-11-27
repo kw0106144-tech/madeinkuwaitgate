@@ -817,7 +817,7 @@
   function mainPanel(sc) {
     var m = sc.main, t = m.type, h = "", hd = "";
     if (t === "results") { hd = m.hd || T("من الصفحة", "From the page"); h = "<h5><span>" + esc(T("النتائج", "Results")) + '</span><em hidden></em></h5><div class="mgh-list" role="list"><span class="mgh-sk"></span><span class="mgh-sk"></span><span class="mgh-sk"></span><span class="mgh-sk"></span></div>'; }
-    else if (t === "page") { hd = T("يفتح", "Opening"); h = '<div class="mgh-url">madeinegyptgate.com/' + esc(m.path || "") + "</div><h5><span>" + esc(m.name) + '</span></h5><span class="mgh-sk"></span><span class="mgh-sk"></span><span class="mgh-sk"></span>'; }
+    else if (t === "page") { hd = T("يفتح", "Opening"); h = '<div class="mgh-url">' + esc(location.host + "/" + (m.path || "")) + "</div><h5><span>" + esc(m.name) + '</span></h5><span class="mgh-sk"></span><span class="mgh-sk"></span><span class="mgh-sk"></span>'; }
     else if (t === "mail") {
       hd = T("مسودة بالذكاء الاصطناعي", "AI draft");
       h = "<h5><span>" + esc(T("مسودة إيميل", "E-mail draft")) + '</span><em>' + esc(m.lang || "") + "</em></h5>"

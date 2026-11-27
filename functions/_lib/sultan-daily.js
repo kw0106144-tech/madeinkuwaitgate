@@ -70,7 +70,7 @@ export async function stopSig(env, id) { return (await keyHash(env, "sultan-dail
 
 export function composeDaily(m, picked, stopUrl, day) {
   const fn = firstName(m.name), A = [], E = [];
-  A.push(`صباح الخير${fn ? " يا " + fn : ""}، معك سلطان، مستشارك لتطوير الأعمال في منصة صُنِعَ في الإمارات.`);
+  A.push(`صباح الخير${fn ? " يا " + fn : ""}، معك سلطان، مستشارك لتطوير الأعمال في منصة صنع في الإمارات.`);
   E.push(`Good morning${fn ? " " + fn : ""}, this is Sultan, your business advisor at Made in UAE Gate.`);
   A.push("هذي الفرص الجديدة اللي لقيتها لك اليوم على المنصة حسب منتجات شركتك:"); E.push("Here are today's new opportunities on the platform that match your company's products:");
   let n = 0;
@@ -88,7 +88,7 @@ export function composeDaily(m, picked, stopUrl, day) {
   A.push("\nتبي أحلل لك أي وحدة منها أو أكتب لك إيميل للجهة؟ افتح «مستشارك سلطان» من حسابك وكلمني.");
   E.push("\nWant me to analyse one of them or draft an e-mail to the buyer? Open «Sultan» from your account and talk to me.");
   A.push(`لإيقاف هذا التقرير اليومي: ${stopUrl}`); E.push(`To stop this daily report: ${stopUrl}`);
-  const mail = bilingual({ lang: "ar", ar: A.join("\n"), en: E.join("\n"), footAr: "منصة صُنِعَ في الإمارات — تقرير سلطان اليومي لأعضاء باقتي الشريك", footEn: "Made in UAE Gate — Sultan's daily report for partner members", button: { url: SITE + "/advisor.html", ar: "كلّم سلطان", en: "Talk to Sultan" } });
+  const mail = bilingual({ lang: "ar", ar: A.join("\n"), en: E.join("\n"), footAr: "منصة صنع في الإمارات — تقرير سلطان اليومي لأعضاء باقتي الشريك", footEn: "Made in UAE Gate — Sultan's daily report for partner members", button: { url: SITE + "/advisor.html", ar: "كلّم سلطان", en: "Talk to Sultan" } });
   return { n, subject: `سلطان: ${n} فرصة جديدة لك اليوم · ${day}`, ...mail };
 }
 

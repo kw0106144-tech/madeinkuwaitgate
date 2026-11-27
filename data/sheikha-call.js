@@ -389,6 +389,7 @@
   }
 
   function sdkStart(textOnly) {
+    try { if (window.MIGCAPTIONS) MIGCAPTIONS.speaker = T(P().name[0], P().name[1]); } catch (e) {} /* the captions name the persona who speaks (Sultan / Faisal on the advisor page) */
     if (!sdkBox() || (LV && !LV.closed)) return;
     var me = { gen: ++LVN, st: "connecting", client: null, sid: "", ready: false, dc: false, playing: false, closed: false, stopped: false, stopReason: "", textOnly: !!textOnly, muted: false, micDenied: false, seen: {}, msgN: 0, max: CAP_MIN * 60, timers: [], connT: 0, own: {}, stand: false };
     LV = me; tmStart(me); sdkUi("connecting", connMsg(me));
