@@ -24,7 +24,7 @@ def read(name):
     return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else []
 
 def clean(t):
-    return re.sub(r'\s+', ' ', (t or '')).strip()
+    return re.sub(r'\s+', ' ', re.sub('[\u200e\u200f\u202a-\u202e\u2066-\u2069]', '', t or '')).strip()  # bidi marks dropped
 
 def safe(*texts):
     for t in texts:
