@@ -256,7 +256,7 @@ PAGE_GATES = {
  'consultant-leads': ('leads', 'طلبات الاستشاريين', 'Consultant requests'),
  'radar': ('radar', 'تقرير رادار الفرص القطاعي', 'The sector opportunity radar'),
 }
-# Sheikha on every page (Janna's live call ported from Made in Egypt Gate): the captions, the holographic workspace, the call itself and
+# Sheikha on every page (the live call ported from Made in Egypt Gate): the captions, the holographic workspace, the call itself and
 # her standing figure — in this order (data/sheikha-call.js must run before data/sheikha-live.js: inside the call's shared screen it marks
 # the page as embedded). data/call-holo.js is loaded by the call when it opens: its version is given here (bust.py versions src= only).
 import hashlib as _hl

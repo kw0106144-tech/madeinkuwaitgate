@@ -1,4 +1,4 @@
-/* Live subtitles for Sheikha (Janna's captions from Made in Egypt Gate) — everything she says is also written under her video.
+/* Live subtitles for Sheikha (the captions from Made in Egypt Gate) — everything she says is also written under her video.
    Sources (all automatic, no changes needed in the speaking engines):
    1) Browser speech synthesis: speechSynthesis.speak is wrapped; the caption follows the spoken sentence using the utterance's
       boundary events (falls back to timing by length).

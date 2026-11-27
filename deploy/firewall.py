@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cloudflare firewall for madeinuaegate.ae, the same layers as Made in Egypt Gate (docs there: docs/janna/SECURITY.md; owner approval
+"""Cloudflare firewall for madeinuaegate.ae, the same layers as Made in Egypt Gate (docs there: the Egypt security notes; owner approval
    2026-11-26 «موافق»). MODE=check (default) reads and prints only; MODE=apply sets; MODE=remove takes OUR rules away again.
    - zone settings: Always Use HTTPS on, minimum TLS 1.2, TLS 1.3 on (the site already sends HSTS itself);
    - WAF managed rules: the Cloudflare Free Managed Ruleset (updated by Cloudflare);

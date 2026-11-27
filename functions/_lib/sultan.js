@@ -1,5 +1,5 @@
 /* «سلطان» — the business-development advisor of the paying partner members, the way «باسم» works for the partner members of Made in Egypt
-   Gate (worker/src/janna-session.js + bassem-context.js there). Phase 1:
+   Gate (the Egypt session code + bassem-context.js there). Phase 1:
      POST /api/sultan/session {lang} (Bearer) → {sessionToken, persona:"sultan", ctx, max_session_sec}
        401 unauthorized {login:true}                    no / bad / expired sign-in
        403 plan {plans:"register.html#partner"}         signed in, but the plan in force is not partner / strategic

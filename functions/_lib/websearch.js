@@ -1,4 +1,4 @@
-/* Sheikha's WEB SEARCH (port of madeinegyptgate worker/src/websearch.js, the search of Janna and Bassem): for what the platform's own data
+/* Sheikha's WEB SEARCH (port of madeinegyptgate worker/src/websearch.js, the Egypt search): for what the platform's own data
    (sheikha_lookup) cannot answer — recent facts, markets, regulations, foreign buyers and suppliers, tenders abroad. NO SOURCE (the owner's
    rule for the personas): what Sheikha hears is the information itself — never a site, a portal, a paper, a domain, a link, never «from the
    internet», «not the platform's data» or «to be checked», never «verified by the platform». The opportunity HUNT is webhunt.js.

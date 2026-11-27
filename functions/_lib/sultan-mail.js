@@ -1,5 +1,5 @@
 /* Sultan's e-mails for the member — drafted on the call screen, sent ONLY after the member's own approval of that exact text.
-   Bassem's rules (Made in Egypt Gate, worker/src/advisor.js + data/janna-live.js): the e-mail is written on the screen
+   Bassem's rules (Made in Egypt Gate, worker/src/advisor.js + the Egypt call script): the e-mail is written on the screen
    (bassem_draft_email), summarised in a sentence or two, and goes out only after an explicit «ابعته» / the member's own click. Here the
    SERVER enforces it:
      POST /api/sultan/mail/draft   {to, subject, body}                    → {draft_id, hash, to, self}

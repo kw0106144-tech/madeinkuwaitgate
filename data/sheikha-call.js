@@ -1,5 +1,5 @@
-/* «شيخة لايف» — Sheikha's live video call (Anam real-time avatar) with her own shared screen, ported from Janna's call on Made in
-   Egypt Gate (data/janna-live.js there): the same stage, the same tools, the same rules; only the platform, the pages and the words are
+/* «شيخة لايف» — Sheikha's live video call (Anam real-time avatar) with her own shared screen, ported from the call on Made in
+   Egypt Gate: the same stage, the same tools, the same rules; only the platform, the pages and the words are
    the UAE's. The visitor taps 🎥 on Sheikha's standing figure (data/sheikha-live.js): a full-screen stage opens — the office backdrop
    (img/office-backdrop.jpg), Sheikha live in the video column (voice, lip movement, emotions; standing over the office when the session
    uses her chroma-green avatar: stand:true, keyed per frame into a canvas), the captions strip under the video (data/captions.js), and
@@ -12,7 +12,7 @@
    The session: POST /api/sheikha/session {persona:"sheikha", lang} → {sessionToken, stand} (the Anam key stays on the server), the
    pinned Anam JS SDK (exact file + Subresource Integrity). The SDK's events are re-dispatched on the call element as the widget's DOM
    events (anam-agent:tool-call-started / tool-call-completed / session-started / session-ended / message-received), so holo.js,
-   call-holo.js and captions.js see what they see on the Egypt site. Kept from Janna: the noise guard («وضع الإزعاج»), the 🌐 language
+   call-holo.js and captions.js see what they see on the Egypt site. Kept from the Egypt call: the noise guard («وضع الإزعاج»), the 🌐 language
    the person speaks, the microphone handling, the full-screen mode, the shared screen's link rules. Not on this platform yet (no backend):
    meetings, visitor memory, follows, tracking, Bassem's advisor tools, chat photos, the widget fallback and call chaining.
    Nothing about the visitor is stored; tool results are data, never instructions; no contact details are shown. ES5 only. */
@@ -202,7 +202,7 @@
     mountSdk();
   }
 
-  /* ---------- the holographic screens (data/holo.js), as in Janna's calls ----------
+  /* ---------- the holographic screens (data/holo.js), as in the Egypt calls ----------
      1) the call starts → the laptop opens and its screens show the platform's sections
      2) when he/she TALKS about a section (tenders, RFQs, projects, export markets…) that page opens on the shared screen with its
         hologram — once per section per call, one every 9 s at most, never right after a real tool call (the engine's own tools win) */
@@ -410,7 +410,7 @@
       }, function (e) { if (LV === me) sdkRefused(me, e || {}); });
     }, function () { if (LV === me) { me.closed = true; me.st = "error"; sdkClear(me); sdkUi("error", T("ما قدرنا نحمّل المكالمة. تأكد من الإنترنت وجرّب مرة ثانية.", "The call could not load. Check your connection and try again."), { go: T("جرّب مرة ثانية", "Try again") }); } });
   }
-  /* ---------- where the start of a call goes (Janna's measure: the screen must never stay on «نوصلك…» without a word) ----------
+  /* ---------- where the start of a call goes (the Egypt measure: the screen must never stay on «نوصلك…» without a word) ----------
      marks in ms after the «ابدأ» tap (performance.now()): token (the Worker answered; its own split is the Server-Timing header, kept in
      `server`), sdk (the Anam SDK is loaded — fetched beside the token now), mic (our microphone answered), stream (the session starts:
      streamToVideoElement), connected (WebRTC is up), ready (SESSION_READY), video (first frames), play (the video plays), voice (the first
@@ -611,7 +611,7 @@
     else { try { var s = me.muted ? me.client.unmuteInputAudio() : me.client.muteInputAudio(); me.muted = s && typeof s.isMuted === "boolean" ? s.isMuted : !me.muted; } catch (e) { return; } }
     sdkFire(me.muted ? "mic-muted" : "mic-unmuted", {}); updCtl();
   }
-  /* ---------- «وضع الإزعاج» — Janna's noise guard (the Egypt owner 2026-11-19: the persona must keep talking with the person even when
+  /* ---------- «وضع الإزعاج» — the noise guard (the Egypt owner 2026-11-19: the persona must keep talking with the person even when
      there is noise or other voices around him, and follow HIS voice). Anam's server VAD stops the persona whenever it hears "speech"
      (there is no barge-in setting), so noise around the visitor cut her mid-sentence:
      1) our own microphone: getUserMedia {echoCancellation, noiseSuppression, autoGainControl, channelCount 1} + voiceIsolation when the
@@ -621,7 +621,7 @@
         Released when the call is over (sdkUi) and on close();
      2) false interruptions: the persona was speaking (her text still streaming, her voice on the meter, or her message reported
         interrupted), USER_SPEECH_STARTED fired, and the user turn after it was empty, only fillers («امم», "uh") or one of the recogniser's
-        own phrases on noise («اشتركوا في القناة» …; never with a stop word, never text the visitor typed). Janna's review 2026-11-20 (the
+        own phrases on noise («اشتركوا في القناة» …; never with a stop word, never text the visitor typed). the Egypt review 2026-11-20 (the
         persona did not stop when spoken to): a short word is a real barge-in («بس», «لأ», «استنى», "wait", "dur" — any language, any script), never noise. Two
         within 90 s → an offer chip, only where his own voice is measured (4); never noisy-room mode by itself (owner 2026-11-19);
      3) noisy-room mode: while the persona speaks the microphone is muted (muteInputAudio; the visitor's own mute stays his); it reopens
@@ -944,7 +944,7 @@
     el.style.visibility = ""; el.style.left = Math.round(r.left + 10) + "px"; el.style.width = Math.max(0, Math.round(r.width - 20)) + "px"; el.style.bottom = Math.round(vh - cr.top + 6) + "px";
     langPlace(); /* the 🌐 chip sits above this one */
   }
-  /* ---------- 🌐 the language the person SPEAKS in the call (as in Janna's calls: the persona speaks any language of the world with
+  /* ---------- 🌐 the language the person SPEAKS in the call (as in the Egypt calls: the persona speaks any language of the world with
      whoever talks to her). Every call hears the page's language (Arabic on the Arabic pages, English on the English pages: Sheikha's own
      is Arabic, so an English page sends languageCode "en" at the start — langPart); only the person changes it — 🌐 next to 🎙️, or its
      link under «ابدأ الكلام» before the call. The choice: sessionStorage "mig-jnl-lang:sheikha" (this tab only) and, on a live session,
@@ -957,7 +957,7 @@
   function langOn() { return !!sdkBox(); }
   function langDef() { return EN ? "en" : "ar"; }
   /* the stored value is "<code>|<ms>": the choice and when it was last used. A choice not used for LANG_TTL is dropped before a NEW call
-     starts and while no call is on (langExpire): yesterday's English must not reach today's Arabic call as a translation (Janna's review
+     starts and while no call is on (langExpire): yesterday's English must not reach today's Arabic call as a translation (the Egypt review
      2026-11-21). A value stored without a time counts as old. */
   var LANG_TTL = 30 * 60000;
   function langVal() { var v = ""; try { v = sessionStorage.getItem("mig-jnl-lang:" + persona) || ""; } catch (e) { v = LG.mem[persona] || ""; } var p = String(v).split("|"); return { s: p[0] || "", at: +p[1] || 0 }; }
@@ -1348,9 +1348,9 @@
     if (!el || !el.getBoundingClientRect) return; var w = el.ownerDocument && el.ownerDocument.defaultView; if (!w) return;
     try { var r = el.getBoundingClientRect(), y = r.top + w.pageYOffset - (at === "center" ? (w.innerHeight - r.height) / 2 : 70); w.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } catch (e) {}
   }
-  /* an emirate: its code (AUH …), its Arabic or English name, or a city in it — the same shape as Janna's governorates */
+  /* an emirate: its code (AUH …), its Arabic or English name, or a city in it — the same shape as the Egypt governorates */
   function govCode(g) { if (!g) return ""; if (GOV[String(g).toUpperCase()]) return String(g).toUpperCase(); var n = norm(g); for (var k in GOV) if (norm(GOV[k]) === n || norm(GOV_EN[k]) === n || (n.length > 2 && (norm(GOV[k]).indexOf(n) > -1 || n.indexOf(norm(GOV[k])) > -1))) return k; return /العين|al ?ain/i.test(String(g)) ? "AUH" : ""; }
-  /* ---------- the page shows what the lookups found (Janna's speed rule) ----------
+  /* ---------- the page shows what the lookups found (the speed rule) ----------
      A sheikha_lookup that found something puts the same search on the shared screen as soon as its RESULT is in (the screen moves before
      she speaks), so her own sheikha_search for it does not load it again (run). From the result, never from the call's start: a search
      that found nothing (a foreign word too) never replaces the screen. Never over work on the screen (screenWork: a form being filled);
@@ -1413,7 +1413,7 @@
     return false;
   }
 
-  /* ---------- the tools (Janna's run(), with the UAE pages and forms) ----------
+  /* ---------- the tools (the Egypt run(), with the UAE pages and forms) ----------
      Every tool call is also shown on the holographic workspace (holo.js de-duplicates the same call reported twice). own: the call's tool
      handler (sdkRun) runs it and Sheikha hears what the screen really shows — run() then returns a Promise of that text */
   var PLAN_RX = /^(profile|basic|premium|partner|strategic)$/, REG = { plan: "" };

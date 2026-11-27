@@ -1,4 +1,4 @@
-/* «الشاشة الضوئية» — holographic workspace for Sheikha (Janna's data/holo.js from Made in Egypt Gate, with the UAE pages and tools).
+/* «الشاشة الضوئية» — holographic workspace for Sheikha (the data/holo.js from Made in Egypt Gate, with the UAE pages and tools).
    While the on-site AI character works (live video tool calls, or any engine that reports an action) the visitor SEES him/her
    open a laptop: the lid opens in 3D, the screen powers on with live mini-charts, a cone of light rises from the screen and
    translucent cyan glass panels fly out one by one and float around (task title, live steps checklist, task-progress ring,

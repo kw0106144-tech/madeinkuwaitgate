@@ -1,6 +1,6 @@
-/* «شيخة» standing at the bottom-left of every page, like Janna on Made in Egypt Gate: a cut-out of the real Sheikha (her Anam avatar),
+/* «شيخة» standing at the bottom-left of every page, like on Made in Egypt Gate: a cut-out of the real Sheikha (her Anam avatar),
    no box and no background, with an invitation bubble beside her («🎥 اضغط هنا ونتكلم», «💬 اكتبلي», «📝 سجّل مصنعك»).
-   🎥 opens her live video call — Janna's call ported from Made in Egypt Gate (data/sheikha-call.js): the office stage, her live video,
+   🎥 opens her live video call — the call ported from Made in Egypt Gate (data/sheikha-call.js): the office stage, her live video,
    the captions and «🖥️ شاشة شيخة», the shared screen she drives with her tools. The call starts in the same tap (the browser lets the
    microphone start only from a tap). Never inside the call's own shared screen (SHEIKHA_EMBED). Nothing about the visitor is stored. ES5. */
 (function () {
@@ -120,7 +120,7 @@
     loop();
   }
   function stopAll() { if (vTalk) try { vTalk.pause(); } catch (e) {} if (vIdle) try { vIdle.pause(); } catch (e2) {} cur = null; if (tmr) { clearTimeout(tmr); tmr = 0; } fig.className = fig.className.replace(" vid", ""); }
-  /* auto = the page just opened: like Janna on Made in Egypt Gate, she tries to speak at once; a browser that allows sound (a site the
+  /* auto = the page just opened: like on Made in Egypt Gate, she tries to speak at once; a browser that allows sound (a site the
      visitor already uses, or Edge / Chrome's own media rules) plays it, one that refuses keeps her moving silently with «🔊 اسمع شيخة»
      and her first tap anywhere starts the voice */
   function talk(auto) {

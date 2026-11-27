@@ -1,4 +1,4 @@
-/* «كروت الهولوجرام على فيديو المكالمة» — Janna's data/call-holo.js from Made in Egypt Gate, for Sheikha's call (data/sheikha-call.js).
+/* «كروت الهولوجرام على فيديو المكالمة» — the data/call-holo.js from Made in Egypt Gate, for Sheikha's call (data/sheikha-call.js).
    While Sheikha SEARCHES, what she searches for and what the search found float as small glass cards ON THE VIDEO, around her face, so
    the visitor sees her and the results together without scrolling (on phones the shared screen is under the video). Loaded lazily by
    data/sheikha-call.js when a call opens (window.MIGVER_CH, else its ?v=). ES5, no libraries, nothing from other origins.
