@@ -1,0 +1,29 @@
+name: sultan-daily
+
+# «تقرير سلطان اليومي» (functions/_lib/sultan-daily.js): every morning at 06:15 UAE (02:15 UTC) the platform e-mails each Core Partner /
+# Strategic Partner member in force the NEW open tenders, RFQs and projects that match his products. The endpoint is public and
+# idempotent (never before 06:00 UAE, never twice a day, only new items, never to a member who pressed «إيقاف»): no secret is needed here.
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sultan-daily
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Morning report
+        run: |
+          set -e
+          out=$(curl -fsS --max-time 240 -X POST -H "Content-Type: application/json" -d '{}' https://madeinuaegate.ae/api/sultan/daily-run)
+          echo "$out"
+          echo "### تقرير سلطان اليومي" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; echo "$out" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"
