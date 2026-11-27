@@ -56,3 +56,12 @@ test("Sheikha's prompt and knowledge base state the same fees and product limits
   assert.match(prompt, /«سلطان» is ONLY in Core Partner and Strategic Partner/);
   assert.doesNotMatch(prompt + kb, /up to 30 products|حتى 30 منت/);
 });
+
+test("Sultan's knowledge base states the official fees and product limits", () => {
+  const kb = read("docs/sultan/knowledge-base.md");
+  for (const p of CFG.plans) {
+    assert.ok(kb.includes(p.fee.toLocaleString("en-US") + " درهم"), p.key + " fee");
+    if (p.products) assert.ok(kb.includes("حتى " + p.products + " منت"), p.key + " products");
+  }
+  assert.doesNotMatch(kb, /السعودية|ريال|حتى 30 منت|جنة/);
+});
