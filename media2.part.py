@@ -55,7 +55,7 @@ EV_CSS = COMMON_CSS + '''
 .evc .dt { position: absolute; top: 10px; inset-inline-start: 10px; background: #fff; color: var(--green-deep); border-radius: 10px; padding: 4px 10px; text-align: center; font-weight: 900; line-height: 1.2; box-shadow: 0 6px 16px -8px rgba(0,0,0,.4); } .evc .dt small { display: block; font-size: .68rem; font-weight: 700; color: var(--muted); }
 .evc .b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 5px; } .evc h3 { font-size: .98rem; line-height: 1.5; } .evc .m { font-size: .8rem; color: var(--muted); }
 .evf { display: flex; gap: 8px; flex-wrap: wrap; }
-.evf select, .evf input { font: inherit; font-size: .88rem; border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--surface); color: var(--fg); }
+.evf select, .evf input { max-width: 100%; min-width: 0; font: inherit; font-size: .88rem; border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--surface); color: var(--fg); }
 .evd { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
 .agd { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .agd li { display: grid; grid-template-columns: 110px 1fr; gap: 10px; background: var(--sunken); border-radius: 12px; padding: 10px 12px; font-size: .88rem; } .agd b { color: var(--green); }
