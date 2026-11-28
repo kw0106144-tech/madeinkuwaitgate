@@ -19,7 +19,7 @@ Your job in each file: remove EVERY remaining Saudi-specific fact, place, entity
   - Phones: 00971569855558 (also WhatsApp) and +971 4 398 4283. Email info@madeinuaegate.ae.
   - Payment is ONLINE ONLY (card / Apple Pay / Google Pay via the payment gateway). Do NOT show any bank account, IBAN or bank-transfer option anywhere (registration, invoices, admin, Sultan, legal pages). Remove the Saudi «تحويل بنكي / رفع الإيصال» option and the bank-receipt approval flow wording; In admin «تسجيل عضو يدوي» (HQ walk-in registration) there must be NO payment section at all: remove the payment method, receipt/reference fields and «بانتظار الدفع» status from that form and its list; the member is simply registered (status «نشط» or «بانتظار المراجعة»). Other admin sections (payments/invoices overview) may still show online payments.
   - Do NOT publish the owner's personal name, nationality or ID numbers anywhere.
-- Platform is an information/marketplace platform: not a government procurement portal, does not award contracts, does not provide or mediate financing, does not guarantee tender awards.
+- Platform is an information/marketplace platform: does not award contracts, does not provide or mediate financing, does not guarantee tender awards.
 - Social: Facebook https://www.facebook.com/GCCINDUSTRIALGATE/ · X https://twitter.com/GateGcc · YouTube https://www.youtube.com/channel/UCyimDERlKcySe-zRjvw6xAQ · WhatsApp https://wa.me/971569855558 (others: generic platform root links, as now).
 - Partner shown on the old site: COMTECH Steel Industries (شركة كومتك للصناعات المعدنية) — logo img/lg-comtech.png. All Saudi partner names/logos/banners (SICAST, Tahweel, Rawabi, Alessa/CRAFFT, Amiantit, SNAM, CIR, Sulb, Obeikan…) must be removed from UAE pages.
 
@@ -40,7 +40,7 @@ Registration documents: الرخصة التجارية/الصناعية، شها�
 - Industrial land: كيزاد (مجموعة موانئ أبوظبي)، مدينة دبي الصناعية، جافزا، راكز، …
 - Exports & insurance: الاتحاد لائتمان الصادرات (Etihad Credit Insurance), مكتب أبوظبي للصادرات (ADEX), دبي للصناعات والصادرات. Finance (information only): مصرف الإمارات للتنمية.
 - Tax/customs: الهيئة الاتحادية للضرائب (FTA)، الهيئة الاتحادية للهوية والجنسية والجمارك وأمن المنافذ، جمارك دبي، جمارك أبوظبي.
-- Procurement: «منصة اعتماد» → federal «منصة المشتريات الرقمية – وزارة المالية» + بوابات المشتريات في أبوظبي ودبي (Dubai eSupply) والشركات شبه الحكومية (ADNOC, DEWA, ENEC…). Platform is not a procurement authority.
+- Procurement: «منصة اعتماد» → federal «منصة المشتريات الرقمية – وزارة المالية» + بوابات المشتريات في أبوظبي ودبي (Dubai eSupply) والشركات شبه الحكومية (ADNOC, DEWA, ENEC…).
 - Stock market: «تداول/تاسي» → «سوق أبوظبي للأوراق المالية (ADX)» و«سوق دبي المالي (DFM)».
 - Labour: وزارة الموارد البشرية والتوطين (MOHRE)، نافس.
 - Laws for the legal centre: see data/research legal.json (UAE PDPL Federal Decree-Law 45/2021, cybercrime 34/2021, copyright 38/2021, VAT 8/2017, e-commerce, consumer protection, competition).
