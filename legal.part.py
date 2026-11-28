@@ -28,6 +28,10 @@ LEGAL_CSS = COMMON_CSS + '''
 .lg-laws a:hover { border-color: var(--green); } .lg-laws small { color: var(--muted); }
 .lg-help { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: linear-gradient(90deg, #1F5A30, #2F7A44); color: #fff; border-radius: 16px; padding: 18px 20px; }
 .lg-help b { font-size: 1.05rem; } .lg-help .btn { background: #fff; color: #1F5A30; }
+.lg-ph { list-style: none; padding: 0 !important; display: grid; gap: 8px; }
+.lg-ph li { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; line-height: 1.7; font-size: .9rem; }
+.lg-ph img { width: 96px; height: 54px; object-fit: cover; border-radius: 8px; flex: none; }
+.lg-ph div { min-width: 0; overflow-wrap: anywhere; } .lg-ph small { color: var(--muted); } .lg-ph bdi[dir] { white-space: nowrap; }
 mark.lgm { background: #FFE58F; padding: 0 2px; border-radius: 3px; }
 @media (max-width: 900px) { .lg-wrap { grid-template-columns: 1fr; } .lg-side { position: static; flex-direction: row; overflow-x: auto; padding: 8px; } .lg-side input { display: none; } .lg-side a { white-space: nowrap; flex: none; } .lg-doc { padding: 18px 16px; } }
 @media print { .site-hdr, .util, .site-ftr, .lg-side, .lg-cards, .lg-help, .phero, .lg-meta button, .wa-float, .sanad, .sanad-btn, .sanad-tip { display: none !important; } .lg-doc { border: 0; padding: 0; } .lg-doc article { display: block !important; page-break-after: always; } }
@@ -45,6 +49,7 @@ LG = [
  ('cookies', '🍪', 'سياسة ملفات الارتباط', 'أنواع ملفات الارتباط وأغراضها وطريقة التحكم بها.'),
  ('complaints', '⚖️', 'الشكاوى وتسوية النزاعات', 'آلية الشكوى، والمدد، والقانون الواجب التطبيق والاختصاص القضائي.'),
  ('laws', '📚', 'القوانين والتشريعات المرجعية', 'التشريعات الكويتية التي تستند إليها سياسات المنصة.'),
+ ('photos', '🖼️', 'مصادر الصور', 'مصوّرو الصور الحقيقية في المنصة وتراخيصها وروابطها الأصلية.'),
 ]
 
 LG_BODY = {
@@ -114,6 +119,28 @@ LG_BODY = {
 <a href="https://www.capt.gov.kw/" rel="noopener" target="_blank"><b>قانون المناقصات العامة</b><small>القانون رقم (49) لسنة 2016 – المرجع لمشتريات الجهات الحكومية</small></a>
 </div>''',
 }
+
+# «مصادر الصور / Photo credits»: the real photographs of the site (docs/PHOTO-CREDITS.md) with the author, the licence and the
+# original's link that their licences require; (file, where it is used, subject, author, licence, licence URL, Commons page)
+PHOTOS = [
+ ('img/og-cover.jpg', 'صورة المشاركة على الشبكات الاجتماعية', 'أبراج مدينة الكويت', 'Zairon', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Kuwait_City_Skyline_2.jpg'),
+ ('img/hero-poster.jpg', 'الصورة الرئيسية للصفحة الأولى', 'مدينة الكويت وبرج الحمراء', 'Zairon', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Kuwait_City_Skyline_2.jpg'),
+ ('img/hero.jpg', 'صورة الخلفية العامة للصفحات', 'مصفاة ميناء الأحمدي', 'Kuwait National Petroleum Compan', 'CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.en', 'https://commons.wikimedia.org/wiki/File:MAA_%D9%85%D8%B5%D9%81%D8%A7%D8%A9_%D9%85%D9%8A%D9%86%D8%A7%D8%A1_%D8%A7%D9%84%D8%A3%D8%AD%D9%85%D8%AF%D9%8A.jpg'),
+ ('img/about-poster.jpg', 'صورة صفحة عن المنصة', 'خطوط الأنابيب في حقل برقان النفطي', 'Javier Blas', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'https://commons.wikimedia.org/wiki/File:Burgan_oil_field_pipeline.jpg'),
+ ('img/office-backdrop.jpg', 'خلفية المكالمة المرئية مع المساعدين', 'مساحة عمل مشتركة حديثة', 'Nguyendinhtruong2020', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Winplace-coworking-space.jpg'),
+ ('img/rg-CAP.jpg', 'صورة محافظة العاصمة', 'قصر السيف في مدينة الكويت', 'Evan Hemingway', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Seif_Palace%2C_Kuwait_City.jpg'),
+ ('img/rg-HAW.jpg', 'صورة محافظة حولي', 'السالمية على شاطئ الخليج', 'Paldorje Tamang', 'CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0', 'https://commons.wikimedia.org/wiki/File:Salmiya_block_6.jpg'),
+ ('img/rg-FAR.jpg', 'صورة محافظة الفروانية', 'مطار الكويت الدولي', 'Dhaval Surana', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Kuwait_International_Airport.jpg'),
+ ('img/rg-AHM.jpg', 'صورة محافظة الأحمدي', 'مصفاة ميناء الأحمدي ليلاً', 'Grubb (talk)', 'Public domain', '', 'https://commons.wikimedia.org/wiki/File:Mina-Al-Ahmadi_oil_refinery_night.jpg'),
+ ('img/rg-JAH.jpg', 'صورة محافظة الجهراء', 'القصر الأحمر في الجهراء', 'Zairon', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Al_Jahra_al-Qasr_al-Ahmar_Exterior_4.jpg'),
+ ('img/rg-MUB.jpg', 'صورة محافظة مبارك الكبير', 'متحف شهداء القرين', 'Arwcheek (talk)arwcheek', 'Public domain', '', 'https://commons.wikimedia.org/wiki/File:Alqurainmartyrsmuseum.jpg'),
+]
+
+def _ph_li(p):
+    lic = ('<a href="' + p[5] + '" target="_blank" rel="noopener license">' + p[4] + '</a>') if p[5] else p[4]
+    return ('<li><img src="' + p[0] + '" alt="" loading="lazy" width="96" height="54"><div><b>' + p[2] + '</b> <small>(' + p[1] + ')</small><br><span>تصوير:</span> '
+            '<bdi>' + p[3] + '</bdi> · <bdi dir="ltr">' + lic + '</bdi> · <a href="' + p[6] + '" target="_blank" rel="noopener">ويكيميديا كومنز ↗</a></div></li>')
+LG_BODY['photos'] = '<p>' + 'الصور الحقيقية في المنصة من ويكيميديا كومنز، وكل صورة منها منشورة بترخيص يسمح بإعادة استخدامها تجارياً. ونذكر هنا لكل صورة مصوّرها وترخيصها ورابط الصورة الأصلية كما تشترط تراخيصها.' + '</p><ul class="lg-ph">' + ''.join(_ph_li(p) for p in PHOTOS) + '</ul><p>' + 'عُدّلت الصور بالقص وتغيير المقاس فقط، والصور المنشورة بترخيص CC BY-SA متاحة بعد التعديل بالترخيص نفسه. أما الشعار وصور المساعدين فمن صاحب المنصة.' + '</p>'
 
 def _lg_page():
     cards = ''.join('<a href="#%s" data-lg="%s"><span class="i">%s</span><b>%s</b><small>%s</small></a>' % (k, k, i, t, d) for k, i, t, d in LG)

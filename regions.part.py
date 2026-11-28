@@ -6,7 +6,7 @@ def _grab(pat):
     return m.group(0) if m else ''
 _FAC = _grab(r'var FAC = \[.*?\n\];')
 _FP = _grab(r'var FP = \{.*?\};')
-_CITY = _grab(r'var CITY = \[.*?\n\];')
+_CITY = _grab(r'var CITY = \[.*?\n\];') or _grab(r'var ZICON = \{.*?\};\nvar CITY = .*?\n\}\);')   # Kuwait computes CITY from data/zones.js
 # The governorate's products: the members' real products (data/oldprod.js MIGOLDP) whose company (data/oldfac.js, linked by MIGP2F)
 # names its governorate — loaded by site.py. No sample catalogue.
 _MKP = 'var MKP = [];'

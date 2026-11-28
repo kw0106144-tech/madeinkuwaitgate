@@ -24,7 +24,7 @@
     return of(city) || of(name) || "";
   }
   function opts(sel, all) { return '<option value="">' + (all || "كل المحافظات") + '</option>' + L.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === sel ? " selected" : "") + '>' + r[1] + '</option>'; }).join(""); }
-  var IMG = {"CAP": ["img/rg-CAP.jpg", ""], "HAW": ["img/rg-HAW.jpg", ""], "FAR": ["img/rg-FAR.jpg", ""], "AHM": ["img/rg-AHM.jpg", ""], "JAH": ["img/rg-JAH.jpg", ""], "MUB": ["img/rg-MUB.jpg", ""]};
+  var IMG = {"CAP": ["img/rg-CAP.jpg", "https://commons.wikimedia.org/wiki/File:Seif_Palace%2C_Kuwait_City.jpg"], "HAW": ["img/rg-HAW.jpg", "https://commons.wikimedia.org/wiki/File:Salmiya_block_6.jpg"], "FAR": ["img/rg-FAR.jpg", "https://commons.wikimedia.org/wiki/File:Kuwait_International_Airport.jpg"], "AHM": ["img/rg-AHM.jpg", "https://commons.wikimedia.org/wiki/File:Mina-Al-Ahmadi_oil_refinery_night.jpg"], "JAH": ["img/rg-JAH.jpg", "https://commons.wikimedia.org/wiki/File:Al_Jahra_al-Qasr_al-Ahmar_Exterior_4.jpg"], "MUB": ["img/rg-MUB.jpg", "https://commons.wikimedia.org/wiki/File:Alqurainmartyrsmuseum.jpg"]};
   window.MIGREG = {
     list: L, by: BY, of: of, seller: seller, opts: opts,
     img: function (c) { return (IMG[c] || ["img/hero.jpg", ""])[0]; }, credit: function (c) { return (IMG[c] || ["", ""])[1]; },
