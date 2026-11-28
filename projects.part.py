@@ -91,6 +91,7 @@ PAGES['projects'] = ('مشاريع الإمارات – صنع في الإمار
   <div class="pstats" id="pstats"></div>
   <div class="tools2"><input type="search" id="q" placeholder="ابحث باسم المشروع أو المدينة أو المادة المطلوبة…" aria-label="بحث"><select id="r" aria-label="الإمارة"><option value="">كل الإمارات</option></select><select id="s" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="st" aria-label="المرحلة"><option value="">كل المراحل</option></select><select id="o" aria-label="الترتيب"><option value="v">الأعلى قيمة</option><option value="p">الأقرب للاكتمال</option><option value="n">الأحدث بدءاً</option></select></div>
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span id="cnt" class="muted"></span><span class="note2">مشاريع معلنة من مصادرها الرسمية (رابط المصدر في صفحة كل مشروع)؛ المرحلة كما أُعلنت، وحزم المواد تقديرية.</span></div>
+  <div id="migWeb" data-kind="projects" hidden translate="no"></div><script src="data/webopps.js" defer></script>
   <div class="pgrid" id="grid"></div>
 </main>
 ''', LEAD_MODAL_JS + stage_bar_js() + '''

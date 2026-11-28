@@ -146,7 +146,7 @@ const AWARD_WEAK = wordRx(["ترسيه", "ترسيات", "awarded", "contract aw
 const OPEN_NOTICE = wordRx(["سيتم ترسيه", "ستتم ترسيه", "يتم ترسيه", "تتم ترسيه", "اخر موعد لتقديم", "اخر موعد للتقديم", "اخر موعد لاستلام", "موعد فتح المظاريف", "كراسه الشروط",
   "تامين ابتدائي", "will be awarded", "shall be awarded", "to be awarded", "closing date", "closing time", "submission deadline", "deadline for submission", "bid due date", "bids due",
   "bid security", "bid bond", "bidding document*", "invitation to bid", "invitation for bid*", "sealed bids"]);
-const isAward = text => AWARD.test(text) || (AWARD_WEAK.test(text) && !OPEN_NOTICE.test(text));
+export const isAward = text => AWARD.test(text) || (AWARD_WEAK.test(text) && !OPEN_NOTICE.test(text));
 const RFQ_BUY = wordRx(["استدراج عروض", "استدراج العروض", "دعوه لتقديم عروض", "دعوه لتقديم العروض", "مطلوب توريد", "مطلوب موردين", "مطلوب مورد", "نبحث عن موردين", "نبحث عن مورد",
   "نرغب في شراء", "مطلوب شراء", "buying request*", "buying lead*", "buy offer*", "buy lead*", "buy request*", "wanted to buy", "want to buy", "looking for supplier*",
   "looking for a supplier", "seeking supplier*", "sourcing request*", "purchase request*", "purchase requisition*", "we are looking for", "request for price quotation*"]);

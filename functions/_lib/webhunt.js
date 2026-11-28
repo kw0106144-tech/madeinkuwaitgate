@@ -22,6 +22,8 @@
 import { WS_MARKETS, WS_NOTE, voiceText, isEn, soft, refusal, out, gate, queryHygiene, marketOf, runProvider, cleanResults, cacheKey, cacheGet, cachePut,
   reserveUnits, giveBack, sayable, sayResult, instructionLike, letters, uaeDay, toolSoftError } from "./websearch.js";
 import { productNeed, industryNeed, classify, relevant, namedIn, canonUrl, bareHost, wnorm, SERVICE_RX } from "./webclassify.js";
+import { publishable, publish } from "./webopps.js";
+import { knownTitles } from "./lookup.js";
 
 export const HUNT_MS = 4500, HUNT_MAX = 6, HUNT_RESULTS = 6, HUNT_PER_SITE = 2;
 export const INTENTS = Object.freeze(["tenders", "rfq", "buyers", "projects"]);
@@ -159,12 +161,12 @@ export function huntText(picked, h, need, voice, asked) {
   const want = asked && asked.length ? asked : INTENTS;
   if (isEn(voice)) {
     const name = need.en && !ARABIC.test(need.en) ? `“${sayable(need.en, 40)}”` : "your product", where = h.emirate ? " in " + h.emirate.en : h.market ? " in " + h.market.en : "";
-    if (!picked.length) return `I found no new ${joinEn(want.map(i => NONE_EN[i]), "or")} for ${name}${where} right now.`;
+    if (!picked.length) return `I searched for ${joinEn(want.map(i => NONE_EN[i]))} for ${name}${where} and there is little new right now. Shall I widen it to another market or another name for the product?`;
     return `I found ${joinEn(types.map(t => NOUN_EN[t](counts[t])))} for ${name}${where}.`
       + (!off ? "" : picked.length === 1 ? ` It is an official ${tenders ? "tender" : "opportunity"}.` : off === 1 ? ` One of them is an official ${tenders ? "tender" : "opportunity"}.` : ` ${off} of them are official ${tenders ? "tenders" : "opportunities"}.`);
   }
   const name = sayable(h.product, 40) || "منتجك", where = h.emirate ? " في " + h.emirate.ar : h.market ? " في " + h.market.ar : "";
-  if (!picked.length) return `ما لقيت حالياً ${want.map(i => NONE_AR[i]).join(" أو ")} لـ «${name}»${where}.`;
+  if (!picked.length) return `دوّرت لك على ${want.map(i => NONE_AR[i]).join(" و")} لـ «${name}»${where}، والجديد فيه قليل الحين. أوسّع لك البحث لسوق ثاني ولا أدوّر باسم ثاني للمنتج؟`;
   return `لقيت ${joinAr(types.map(t => NOUN_AR[t](counts[t])))} لـ «${name}»${where}.`
     + (!off ? "" : picked.length === 1 ? ` وهذي ${tenders ? "مناقصة رسمية" : "فرصة رسمية"}.` : off === 1 ? ` واحدة منها ${tenders ? "مناقصة رسمية" : "فرصة رسمية"}.` : ` ${off === 2 ? "اثنتين" : off} منها ${tenders ? "مناقصات رسمية" : "فرص رسمية"}.`);
 }
@@ -172,7 +174,7 @@ export function huntText(picked, h, need, voice, asked) {
 /* ---------- running it ---------- */
 async function pool(items, n, fn) { const q = [...items], run = async () => { while (q.length) await fn(q.shift()); }; await Promise.all(Array.from({ length: Math.max(1, Math.min(n, q.length)) }, run)); }
 /* → {body} | {error, reason} */
-export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), ctx = null } = {}) {
+export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), ctx = null, origin = "", by = "sheikha" } = {}) {
   const t0 = Date.now(), deadline = t0 + HUNT_MS, wait = p => { if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p); else p.catch(() => null); };
   const need = productNeed(h.product, h.product_en, { service: h.service }), inds = industryNeed(h.industries);
   if (need.empty) return { error: "product_required" };
@@ -217,13 +219,31 @@ export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), c
     });
   });
   const picked = pickResults(cands);
+  /* auto-publish (owner 2026-11-28, webopps.js): the official opportunities with a future closing date go on the platform, members only */
+  const recs = [], byUrl = new Set();
+  for (const x of cands) { const p = publishable(x.r, x.c, { nowMs, market: h.market, emirate: h.emirate, product: h.product, by }); if (p && !byUrl.has(p.url)) { byUrl.add(p.url); recs.push(p); } }
+  let pub = { published: 0, on: new Set() };
+  if (recs.length && env && env.DB) {
+    let known = null; try { known = origin ? await knownTitles(env, origin) : null; } catch (e) { known = null; }
+    const pp = publish(env, recs, { known, nowMs }); wait(pp);
+    let tm; pub = await Promise.race([pp, new Promise(r => { tm = setTimeout(() => r({ published: 0, on: new Set(), late: true }), 1500); })]); clearTimeout(tm);
+  }
   const partial = misses.length > res.granted || skipped > 0 || failed.length > 0;
   if (partial) hints.push("some searches did not run or answer in time: say only what came back");
   console.log("web-hunt sheikha planned", plan.length, "sent", send.length - skipped, "cached", plan.length - misses.length, "kept", picked.length, "ms", Date.now() - t0);
   const counts = {}; for (const x of picked) counts[x.c.type] = (counts[x.c.type] || 0) + 1;
   const en = isEn(voice), where = h.emirate ? (en ? h.emirate.en : h.emirate.ar) : h.market ? (en ? h.market.en : h.market.ar) : "";
-  return { body: { count: picked.length, counts,
-    results: picked.map(x => sayResult(x.r, x.c, { market: where, product: en && need.en ? need.en : h.product, en })),
+  const onPlat = x => pub.on && pub.on.has(canonUrl(x.r.url));
+  const shown = picked.map(x => {
+    const s = sayResult(x.r, x.c, { market: where, product: en && need.en ? need.en : h.product, en });
+    if (!onPlat(x)) return s;
+    const rec = recs.find(p => p.url === canonUrl(x.r.url)); delete s.entity; // members only: the issuing body is a member's detail now
+    return { ...s, on_platform: true, members_only: true, ...(rec && rec.deadline ? { deadline: rec.deadline } : {}) };
+  });
+  const nOn = shown.filter(x => x.on_platform).length;
+  if (nOn) hints.push(nOn + " of these (on_platform) are now published on the platform for members: say the platform has their full details (the issuing body, the documents) for members and invite a visitor to register; never read a link, a site or a source");
+  return { body: { count: picked.length, counts, published: pub.published || 0,
+    results: shown,
     text: huntText(picked, h, need, voice, intents), query: [h.product, h.market ? h.market.ar : "العالم"].join(" · "), market: h.market ? h.market.code : "world",
     queries: plan.length, sent: send.length - skipped, cached: plan.length - misses.length, partial, note: WS_NOTE, ...(hints.length ? { hint: hints.join("; ") } : {}) } };
 }
@@ -235,7 +255,7 @@ async function serveHunt(request, env, ctx, nowMs) {
   const { voice, a, cfg } = g;
   const h = parseHunt(a);
   if (h.error) return soft(HUNT_PATH, voice, h.error, 400);
-  const r = await runHunt(env, cfg, h, { voice, nowMs, ctx });
+  const r = await runHunt(env, cfg, h, { voice, nowMs, ctx, origin: new URL(request.url).origin });
   if (r.error === "product_required" || r.error === "industries_required") return soft(HUNT_PATH, voice, r.error, 400);
   const refused = r.error ? refusal(HUNT_PATH, voice, r) : null; if (refused) return refused;
   if (r.error) return soft(HUNT_PATH, voice, "websearch_failed", 502);

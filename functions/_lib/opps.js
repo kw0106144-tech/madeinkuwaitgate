@@ -17,11 +17,12 @@
    needs a plan that includes its market. No member data is in the answer; nothing here logs an address or a token. */
 import { authMember, effPlan, bearer, json, err } from "./auth.js";
 import { rateOk, ipHash, keyHash } from "./db.js";
+import { webOpps, details, marketGroup } from "./webopps.js";
 
 export const PLAN_LV = Object.freeze({ visitor: 0, profile: 1, basic: 2, premium: 3, partner: 4, strategic: 5 });
 const ALL = ["local", "gulf", "arab", "africa", "asia", "europe", "world"];
 export const PLAN_MARKETS = Object.freeze({ visitor: [], profile: [], basic: ["local", "gulf", "arab"], premium: ALL.slice(0, 6), partner: ALL, strategic: ALL });
-export const KINDS = Object.freeze(["tend", "rfq", "rt", "ri", "aw", "pr", "nw"]);
+export const KINDS = Object.freeze(["tend", "rfq", "rt", "ri", "aw", "pr", "nw", "web"]);
 export const NEED = "basic", REGISTER = "register.html#basic";
 export const MEMBERS_ONLY_HINT = Object.freeze({
   ar: "تفاصيل هذي الفرص (الجهة الطارحة، رابط المصدر، المستندات، القيمة، بيانات التواصل) لأعضاء المنصة المشتركين فقط، من الباقة الأساسية فأعلى. قولي العنوان والإمارة والموعد فقط، وادعي العميل يسجّل عشان يشوف التفاصيل (sheikha_navigate page=register plan=basic).",
@@ -83,11 +84,19 @@ export async function handleOpps(request, env) {
     if (m.plan && m.plan !== "visitor" && plan === "visitor") return err(403, "plan_expired", "انتهى اشتراكك — جدّد لتفتح التفاصيل / Your plan has ended — renew to open the details", { register: "register.html#plans", plan_until: m.plan_until || "" });
     return err(403, "plan", "التفاصيل لمشتركي الباقة الأساسية فأعلى / Details are for the Basic plan or above", reg);
   }
-  const data = await oppsData();
-  if (!data) return err(503, "opps_off", "التفاصيل غير متاحة مؤقتاً / details temporarily unavailable");
   const url = new URL(request.url);
   const kinds = String(url.searchParams.get("k") || "").split(",").map(x => x.trim()).filter(x => KINDS.includes(x));
-  const body = { ok: true, v: data.v, built: data.built, plan, d: forPlan(data, plan, kinds) };
+  const onlyWeb = kinds.length === 1 && kinds[0] === "web";
+  const data = await oppsData();
+  if (!data && !onlyWeb) return err(503, "opps_off", "التفاصيل غير متاحة مؤقتاً / details temporarily unavailable");
+  const d = data ? forPlan(data, plan, kinds) : {};
+  /* the opportunities found outside and published (webopps.js): the details of the markets his plan includes */
+  if (!kinds.length || kinds.includes("web")) {
+    const mk = PLAN_MARKETS[plan] || [], w = {};
+    for (const r of await webOpps(env)) if (mk.includes(marketGroup(r.market))) w[r.id] = { ...details(r), _t: String(r.title || "").slice(0, 24) };
+    d.web = w;
+  }
+  const body = { ok: true, v: data ? data.v : "", built: data ? data.built : "", plan, d };
   return new Response(M === "HEAD" ? null : JSON.stringify(body), { status: 200, headers: {
     "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, max-age=900", Vary: "Authorization",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow" } });

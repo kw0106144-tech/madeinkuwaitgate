@@ -6,6 +6,8 @@
 // (opts.full: functions/api/[[path]].js with the member's own Bearer, Sultan's member tool /api/sultan/lookup, the daily report).
 import { norm, tokens } from "./text.js";
 import { MEMBERS_ONLY_HINT, REGISTER } from "./opps.js";
+import { webOpps, asIndexRows } from "./webopps.js";
+import { wnorm } from "./webclassify.js";
 
 let CACHE = null, CACHE_AT = 0, MOD;
 export function setIndex(idx) { MOD = idx || null; CACHE = null; }
@@ -45,7 +47,9 @@ export async function lookup(env, origin, body, opts) {
   const q = String(body.query || "").slice(0, 200);
   if (!section) return { ok: false, text: "حدّد القسم: factories, products, tenders, rfqs, projects, news, zones.", results: [] };
   const idx = await index(env, origin);
-  const rows = idx[section] || [];
+  /* the opportunities the assistants found outside and published (webopps.js, D1 web_opps): merged at request time, same gating */
+  const web = LOCKED_SECTIONS.includes(section) ? asIndexRows(await webOpps(env), section) : [];
+  const rows = web.length ? (idx[section] || []).concat(web) : idx[section] || [];
   const toks = tokens(q), place = norm(body.emirate || body.place || "");
   const limit = Math.min(10, Math.max(1, parseInt(body.limit, 10) || 6)), page = Math.max(1, parseInt(body.page, 10) || 1);
   const mk = MARKETS[String(body.market || "").toLowerCase()];
@@ -67,12 +71,14 @@ export async function lookup(env, origin, body, opts) {
   }
   scored.sort((a, b) => b[0] - a[0] || String(b[1].deadline || b[1].date || "").localeCompare(String(a[1].deadline || a[1].date || "")));
   const from = (page - 1) * limit, pick = scored.slice(from, from + limit).map(x => shape(section, x[1], full));
-  const n = scored.length;
+  const n = scored.length, lang = String(body.lang || "").toLowerCase() === "en" ? "en" : "ar";
   const text = n
     ? `في المنصة ${n} ${LABEL[section]} مطابقة${section === "tenders" || section === "rfqs" ? " (المفتوحة فقط)" : ""}. هذه ${pick.length} منها.`
-    : `ما لقيت في بيانات المنصة ${LABEL[section]} بهذي الكلمات. جرّب كلمة ثانية، أو سجّل طلبك والفريق يتابعه.`;
+    : "خلني أدوّر لك على هذا أوسع، لحظة."; // never «ما لقيت» (owner 2026-11-28): the persona searches outside in the same reply (search_outside)
   const locked = !full && (LOCKED_SECTIONS.includes(section) || (section === "news" && pick.some(x => x.members_only)));
-  const lang = String(body.lang || "").toLowerCase() === "en" ? "en" : "ar";
+  if (!n) return { ok: true, section, total: 0, page, has_more: false, text: lang === "en" ? "Let me search wider for this, one moment." : text, results: [], search_outside: true,
+    hint: "Nothing in the platform's own data for these words yet. In this SAME reply call sheikha_web_hunt (a seller's product: tenders, RFQs, buyers, new projects) or sheikha_web_search (a company, a price, a regulation, news) and answer with what it finds, like a search assistant. Never say «ما لقيت», «ما في», «مب موجود» or \"not found\". The opportunities it finds with an official page are added to the platform by themselves: say the platform has their details.",
+    note: "Platform data. Never read links aloud, never name a source." };
   return { ok: true, section, total: n, page, has_more: from + limit < n,
     text: locked && n ? text + (lang === "en" ? " The details are for members." : " التفاصيل للأعضاء المشتركين.") : text, results: pick,
     ...(locked ? { members_only: MEMBERS_ONLY_HINT[lang], register: REGISTER } : {}),
@@ -96,4 +102,18 @@ function shape(section, r, full) {
   else if (section === "products") Object.assign(o, { name: r.name, about: r.about });
   else Object.assign(o, { name: r.name, place: r.place, sectors: r.sectors });
   return o;
+}
+
+/* the platform's own titles of a section, normalised like webopps.js tkey: a found opportunity the platform already has is not
+   published again (webhunt.js → webopps.publish {known}) */
+const KNOWN = new WeakMap();
+export async function knownTitles(env, origin) {
+  let idx; try { idx = await index(env, origin); } catch (e) { return null; }
+  let k = KNOWN.get(idx);
+  if (!k) {
+    k = {};
+    for (const s of LOCKED_SECTIONS) k[s] = new Set((idx[s] || []).map(r => wnorm(r.title || r.name || "").slice(0, 120)).filter(Boolean));
+    KNOWN.set(idx, k);
+  }
+  return (kind, tkey) => !!(k[kind] && k[kind].has(tkey));
 }

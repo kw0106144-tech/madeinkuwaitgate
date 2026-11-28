@@ -90,7 +90,7 @@ test("English voice; nothing found; hints for the model; a cap that grants part 
   try {
     const j = await (await call(env({ WEBSEARCH_CAP: "3" }), { product: "مكيفات", lang: "en", market: "sa" })).json();
     assert.equal(j.count, 0);
-    assert.equal(j.text, "I found no new tenders, RFQs, buyers or projects for your product in Saudi Arabia right now.");
+    assert.equal(j.text, "I searched for tenders, RFQs, buyers and projects for your product in Saudi Arabia and there is little new right now. Shall I widen it to another market or another name for the product?");
     assert.match(j.hint, /product_en/); assert.match(j.hint, /buyer_industries/); assert.match(j.hint, /did not run/);
     assert.equal(j.sent, 3); assert.equal(j.partial, true);
     const k = await (await call(env({ WEBSEARCH_CAP: "0" }), { product: "steel" })).json();

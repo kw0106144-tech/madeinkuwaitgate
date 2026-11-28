@@ -165,3 +165,20 @@ test("split + merge: the public teaser keeps its shape, the patch puts back exac
   const stale = run(true, { tend: { "OFF:1": { ...det["OFF:1"], _t: "عنوان قديم" } } });
   assert.equal(stale.MIGTEND[0][4], "");
 });
+
+test("/api/opps?k=web: a member's plan gets the link, the issuing site and the summary of the opportunities found outside (functions/_lib/webopps.js); a visitor never", async () => {
+  const { forgetWebOpps } = await import("../_lib/webopps.js");
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy" }), n = net();
+  try {
+    forgetWebOpps();
+    await env.DB.prepare("INSERT INTO web_opps (id, kind, tkey, title, place, market, deadline, url, host, about, created_at, created_day) VALUES ('wabc', 'tenders', 'x', 'توريد ألمنيوم لمدرسة', 'الإمارات', 'ae', '2099-12-01', 'https://esupply.dubai.gov.ae/t/1', 'esupply.dubai.gov.ae', 'ملخص', '2026-11-28T08:00:00Z', '2026-11-28')").run();
+    await env.DB.prepare("INSERT INTO web_opps (id, kind, tkey, title, place, market, deadline, url, host, about, created_at, created_day) VALUES ('wken', 'tenders', 'y', 'Kenya tender', 'كينيا', 'ke', '2099-12-01', 'https://ppra.go.ke/t/2', 'ppra.go.ke', '', '2026-11-28T08:00:00Z', '2026-11-28')").run();
+    assert.equal((await handleOpps(rq("/api/opps?k=web"), env)).status, 401);
+    const t = await signIn(env, n, "basic-web@example.ae", "basic");
+    const r = await handleOpps(rq("/api/opps?k=web", { token: t }), env);
+    assert.equal(r.status, 200);
+    const j = await r.json();
+    assert.equal(j.d.web.wabc.url, "https://esupply.dubai.gov.ae/t/1"); assert.equal(j.d.web.wabc.entity, "esupply.dubai.gov.ae");
+    assert.equal(j.d.web.wken, undefined, "Africa is not in the Basic plan");
+  } finally { n.restore(); }
+});
