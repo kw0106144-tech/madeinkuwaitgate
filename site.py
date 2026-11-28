@@ -242,17 +242,15 @@ SBN_JS = """<script>(function(){var red=window.matchMedia&&matchMedia("(prefers-
 # subscriber-only pages (owner decision 2026-11-26): data/plan.js MIGPLAN.gate — a visitor goes to the plans, a registered company not
 # activated yet sees «حسابك قيد التفعيل», a lower plan sees the upgrade; open inside Sheikha's shared screen (her guided tour).
 # Levels: data/plan.js FEAT (tenders / rfq = Basic; awards, projects, leads, radar = Core Partner). track.html stays open (a buyer tracks a request).
+# Members only (owner decision 2026-11-28): the LISTS of tenders, RFQs, awards, projects and project news are public with each item's
+# teaser (tools/opps_split.mjs; data/opps.js) and a click on an item opens the registration page with its plan (MIGOPP.go); the pages
+# below stay whole-page gated (the detail pages, the entity / contractor directories, the radar report). A visitor lands on
+# register.html#<plan of the section>.
 PAGE_GATES = {
- 'rfqs': ('rfq', 'سوق طلبات الأسعار', 'The RFQ market'),
- 'tenders': ('tenders', 'المناقصات الحكومية', 'Government tenders'),
- 'agencies': ('tenders', 'الجهات الحكومية', 'Government entities'),
- 'opportunity': ('tenders', 'الفرص المفتوحة', 'Open opportunities'),
+  'agencies': ('tenders', 'الجهات الحكومية', 'Government entities'),
  'deal': ('tenders', 'دليل التمويل والشحن والتأمين', 'The finance, shipping and insurance guide'),
- 'winners': ('awards', 'الشركات الفائزة', 'Winning companies'),
  'entity': ('awards', 'تفاصيل الترسيات والشركات الفائزة', 'Award details'),
- 'projects': ('projects', 'مشاريع الإمارات', 'UAE projects'),
  'project': ('projects', 'تفاصيل المشروع', 'Project details'),
- 'project-news': ('projects', 'أخبار المشاريع', 'Project news'),
  'contractors': ('projects', 'دليل المقاولين والموردين', 'Contractors and suppliers directory'),
  'leads': ('leads', 'طلبات المقاولين والاستشاريين', 'Contractor and consultant requests'),
  'lead': ('leads', 'تفاصيل الطلب', 'Request details'),
@@ -288,7 +286,7 @@ EARLY_JS = ('<script>window.MIGTODAY=function(){return new Date(Date.now()+144e5
             'window.MIGOPPID=function(i){var R=window.REAL&&REAL.tenders||[];if(!MIGOPPID.m||MIGOPPID.n!==R.length){var seen={};MIGOPPID.n=R.length;MIGOPPID.m=R.map(function(t,k){var b=t.ref?MIGOPPKEY("et"+t.ref):"";if(!b||b==="et")b="md"+(k+1);var id=b,n=2;while(seen[id])id=b+"-"+n++;seen[id]=1;return id})}return MIGOPPID.m[i]||"md"+(i+1)};</script>')
 def page(title, active, css, body, js, main=False, key=''):
     head = '<title>%s</title>\n%s%s\n<style>%s%s%s</style>\n' % (title, seo_head(key, title) if main else '', FONTS, BASE_CSS, SHARED_CSS, css)
-    html = I18N_TAG + EARLY_JS + head + '<script src="data/plan.js"></script><script src="data/guard.js" defer></script><script src="data/mig-api.js"></script><script src="data/mig-inquiry.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + SHEIKHA_JS + '<script src="data/seo.js"></script>'
+    html = I18N_TAG + EARLY_JS + head + '<script src="data/plan.js"></script><script src="data/guard.js" defer></script><script src="data/mig-api.js"></script><script src="data/opps.js"></script><script src="data/mig-inquiry.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + SHEIKHA_JS + '<script src="data/seo.js"></script>'
     html = html.replace('{{LOGO_OGC}}', FAC_ICON)
     html = html.replace('@media (prefers-color-scheme: dark)', '@media not all').replace('matchMedia("(prefers-color-scheme: dark)").matches', '(document.documentElement.getAttribute("data-theme") === "dark")')
     if main:
@@ -346,7 +344,7 @@ css, body, js = split_part(B + 'market.part.html')
 pages['market'] = ('سوق صنع في الإمارات', 'market', css + '\n.spr { display: block; width: 100%; aspect-ratio: 1; background-size: 1000% 1000%; background-repeat: no-repeat; }\n.th { width: 100%; min-width: 0; } .th > .spr { width: 100%; height: 100%; min-width: 64px; min-height: 64px; }', body, '<script src="data/oldprod.js"></script><script src="data/oldfac.js"></script>' + js)
 # dashboard
 css, body, js = split_part(B + 'dash.part.html')
-pages['dashboard'] = ('لوحة المصنع – صنع في الإمارات', 'rfq', css, body, '<script src="data/oldrfq.js"></script>' + js)
+pages['dashboard'] = ('لوحة المصنع – صنع في الإمارات', 'rfq', css, body, '<script src="data/oldrfq.js"></script><script src="data/projects.js"></script>' + js)
 # factory profile
 pm = prof[prof.index('<main class="wrap" id="top">'):prof.index('<footer class="site-ftr">')]
 pj = '<script>' + re.findall(r'<script>(.*?)</script>', prof, re.S)[-1] + '</script>'

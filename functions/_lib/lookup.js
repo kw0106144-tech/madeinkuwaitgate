@@ -1,9 +1,20 @@
-// Sheikha's search over the platform's public data (/data/sheikha-index.json, built by tools/build_index.mjs).
+// Sheikha's (and Sultan's) search over the platform's data (functions/_gen/sheikha-index.js, built by tools/build_index.mjs; never a
+// public file). Members only (owner decision 2026-11-28): tenders, RFQs, projects (with their news) and the procurement news are given
+// to a caller that is NOT a signed-in member with the plan as their TEASER only (title, sector, emirate / country, dates, status) —
+// searched on those fields only — with `members_only` = the hint the persona reads to invite registration. The full records
+// (buyer, official link, RFQ details and quantity, project owner and materials) go to a member whose plan includes them
+// (opts.full: functions/api/[[path]].js with the member's own Bearer, Sultan's member tool /api/sultan/lookup, the daily report).
 import { norm, tokens } from "./text.js";
+import { MEMBERS_ONLY_HINT, REGISTER } from "./opps.js";
 
-let CACHE = null, CACHE_AT = 0;
+let CACHE = null, CACHE_AT = 0, MOD;
+export function setIndex(idx) { MOD = idx || null; CACHE = null; }
 async function index(env, origin) {
+  if (MOD === undefined) { try { MOD = (await import("../_gen/sheikha-index.js")).default || null; } catch (e) { MOD = null; } }
+  if (MOD) return MOD;
+  /* no build module (tests, a local run without a build): the test's env.ASSETS answers */
   if (CACHE && Date.now() - CACHE_AT < 10 * 60e3) return CACHE;
+  if (!env || !env.ASSETS) throw new Error("index missing");
   const r = await env.ASSETS.fetch(new Request(origin + "/data/sheikha-index.json"));
   if (!r.ok) throw new Error("index " + r.status);
   CACHE = await r.json(); CACHE_AT = Date.now();
@@ -18,12 +29,17 @@ const FIELDS = {
   news: ["title", "about", "cat"],
   zones: ["name", "place", "sectors", "type"],
 };
+/* what a visitor's search may match: the teaser fields only (a locked field never decides whether an item is found) */
+const TEASER_FIELDS = { tenders: ["title", "sector", "place", "country"], rfqs: ["title", "sector", "emirate"], projects: ["name", "place", "type"] };
+export const LOCKED_SECTIONS = Object.freeze(["tenders", "rfqs", "projects"]);
+const PROCUREMENT = "مشتريات";
 const ALIAS = { companies: "factories", suppliers: "factories", tender: "tenders", rfq: "rfqs", project: "projects", zone: "zones", cities: "zones", product: "products" };
 const MARKETS = { ae: ["ae", ""], uae: ["ae", ""], gcc: ["gcc", "gulf"], gulf: ["gcc", "gulf"], africa: ["africa"], asia: ["asia"], europe: ["europe", "eu"], intl: null, all: null };
 const LABEL = { factories: "شركة", products: "منتج", tenders: "مناقصة", rfqs: "طلب عرض سعر", projects: "مشروع", news: "خبر", zones: "منطقة صناعية" };
 const STATUS_AR = { open: "مفتوحة", closing_soon: "قربت تقفل", closed: "مقفولة", unknown: "الموعد غير منشور" };
 
-export async function lookup(env, origin, body) {
+export async function lookup(env, origin, body, opts) {
+  const full = !!(opts && opts.full);
   const sectionIn = String(body.section || "").toLowerCase().trim();
   const section = FIELDS[sectionIn] ? sectionIn : ALIAS[sectionIn] || "";
   const q = String(body.query || "").slice(0, 200);
@@ -40,32 +56,43 @@ export async function lookup(env, origin, body) {
     if (section === "tenders" && mk && !mk.includes(r.market || "")) continue;
     let sc = 0;
     if (toks.length) {
-      const hay = FIELDS[section].map(f => norm(r[f])).join(" ");
+      const hay = (!full && TEASER_FIELDS[section] ? TEASER_FIELDS[section] : FIELDS[section]).map(f => norm(!full && section === "news" && f === "about" && r.cat === PROCUREMENT ? "" : r[f])).join(" ");
       const title = norm(r.name || r.title);
       for (const t of toks) { if (title.includes(t)) sc += 3; else if (hay.includes(t)) sc += 1; }
       if (!sc) continue;
     } else sc = 1;
-    if (place) { if (norm(r.place).includes(place) || norm(r.country).includes(place)) sc += 2; else if (toks.length) sc -= 1; else continue; }
+    if (place) { if (norm(!full && section === "rfqs" ? r.emirate : r.place).includes(place) || norm(r.country).includes(place)) sc += 2; else if (toks.length) sc -= 1; else continue; }
     if (r.status === "open" || r.status === "closing_soon") sc += 0.5;
     scored.push([sc, r]);
   }
   scored.sort((a, b) => b[0] - a[0] || String(b[1].deadline || b[1].date || "").localeCompare(String(a[1].deadline || a[1].date || "")));
-  const from = (page - 1) * limit, pick = scored.slice(from, from + limit).map(x => shape(section, x[1]));
+  const from = (page - 1) * limit, pick = scored.slice(from, from + limit).map(x => shape(section, x[1], full));
   const n = scored.length;
   const text = n
     ? `في المنصة ${n} ${LABEL[section]} مطابقة${section === "tenders" || section === "rfqs" ? " (المفتوحة فقط)" : ""}. هذه ${pick.length} منها.`
     : `ما لقيت في بيانات المنصة ${LABEL[section]} بهذي الكلمات. جرّب كلمة ثانية، أو سجّل طلبك والفريق يتابعه.`;
-  return { ok: true, section, total: n, page, has_more: from + limit < n, text, results: pick,
-    note: "Platform data. Say only what is here. Never read links aloud, never name a source; kind=public_source means NOT registered on the platform. Status comes from the deadline: never call a closed one open." };
+  const locked = !full && (LOCKED_SECTIONS.includes(section) || (section === "news" && pick.some(x => x.members_only)));
+  const lang = String(body.lang || "").toLowerCase() === "en" ? "en" : "ar";
+  return { ok: true, section, total: n, page, has_more: from + limit < n,
+    text: locked && n ? text + (lang === "en" ? " The details are for members." : " التفاصيل للأعضاء المشتركين.") : text, results: pick,
+    ...(locked ? { members_only: MEMBERS_ONLY_HINT[lang], register: REGISTER } : {}),
+    note: "Platform data. Say only what is here. Never read links aloud, never name a source; kind=public_source means NOT registered on the platform. Status comes from the deadline: never call a closed one open." +
+      (locked ? " Members only: these results carry no buyer, value, link, quantity or contact; never guess them, never say who issued it. Read `members_only` (for you, never aloud) and invite registration." : "") };
 }
 
-function shape(section, r) {
+function shape(section, r, full) {
   const o = { id: r.id || "", open_url: r.url };
   if (section === "factories") Object.assign(o, { name: r.name, sector: r.sector, products: r.products, place: r.place, kind: r.kind });
-  else if (section === "tenders") Object.assign(o, { title: r.title, buyer: r.buyer, place: r.place || r.country, sector: r.sector, deadline: r.deadline || "", status: STATUS_AR[r.status] || "" });
-  else if (section === "rfqs") Object.assign(o, { title: r.title, about: r.about, place: r.place, quantity: r.qty, deadline: r.deadline || "", status: STATUS_AR[r.status] || "" });
-  else if (section === "projects") Object.assign(o, { name: r.name, place: r.place, type: r.type, owner: r.owner, materials: r.materials });
-  else if (section === "news") Object.assign(o, { title: r.title, summary: r.about, date: r.date });
+  else if (section === "tenders") Object.assign(o, full
+    ? { title: r.title, buyer: r.buyer, place: r.place || r.country, sector: r.sector, deadline: r.deadline || "", status: STATUS_AR[r.status] || "" }
+    : { title: r.title, place: r.place || r.country, sector: r.sector, deadline: r.deadline || "", status: STATUS_AR[r.status] || "", members_only: true });
+  else if (section === "rfqs") Object.assign(o, full
+    ? { title: r.title, about: r.about, place: r.place, quantity: r.qty, deadline: r.deadline || "", status: STATUS_AR[r.status] || "" }
+    : { title: r.title, place: r.emirate || "", sector: r.sector || "", deadline: r.deadline || "", status: STATUS_AR[r.status] || "", members_only: true });
+  else if (section === "projects") Object.assign(o, full
+    ? { name: r.name, place: r.place, type: r.type, owner: r.owner, materials: r.materials }
+    : { name: r.name, place: r.place, type: r.type, members_only: true });
+  else if (section === "news") Object.assign(o, !full && r.cat === PROCUREMENT ? { title: r.title, date: r.date, members_only: true } : { title: r.title, summary: r.about, date: r.date });
   else if (section === "products") Object.assign(o, { name: r.name, about: r.about });
   else Object.assign(o, { name: r.name, place: r.place, sectors: r.sectors });
   return o;

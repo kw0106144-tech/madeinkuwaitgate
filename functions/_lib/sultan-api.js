@@ -4,6 +4,7 @@
 //   POST /api/sultan/session  {lang}             → {sessionToken, persona, ctx, max_session_sec}   (sultan.js)
 //   GET  /api/sultan/profile · POST /api/sultan/profile {…}                                        (sultan-profile.js)
 //   POST /api/sultan/mail/draft · /mail/approve · /mail/send                                       (sultan-mail.js)
+//   POST /api/sultan/lookup {section, query, …}  → the platform's data with the full records (sultan-lookup.js: tool secret or member)
 //   POST /api/sultan/daily-run (public, idempotent) · GET /api/sultan/daily-stop?m&k              (sultan-daily.js)
 // All but health need a signed-in partner / strategic member (Bearer); POSTs must come from this site (Origin) when a browser sends them.
 import { json, errOut, readJson, sameOrigin, ApiError, rateOk, keyHash } from "./db.js";
@@ -12,6 +13,7 @@ import { saveProfile, readProfileRow, profileOut, StoreOff } from "./sultan-prof
 import { mailDraft, mailApprove, mailSend, noTable } from "./sultan-mail.js";
 import { mailOn } from "./mail.js";
 import { dailyRun, dailyStop } from "./sultan-daily.js";
+import { sultanLookup } from "./sultan-lookup.js";
 
 const PROFILE_OFF = { error: "حفظ ملف الشركة غير مفعّل بعد / saving the company profile is not switched on yet", code: "profile_store_off" };
 const MAIL_OFF_DB = { error: "مسودات الإيميل غير مفعّلة بعد / e-mail drafts are not switched on yet", code: "mail_store_off" };
@@ -24,6 +26,8 @@ export async function handleSultan(request, env) {
     /* the morning report (sultan-daily.js): the run is public and idempotent; the stop link carries the member's own signature */
     if (p === "/api/sultan/daily-run") { if (M !== "POST") return json(405, { error: "POST only", code: "method" }, { Allow: "POST" }); const r = await dailyRun(env, url.origin); return json(r.status, r.body); }
     if (p === "/api/sultan/daily-stop") { if (M !== "GET") return json(405, { error: "GET only", code: "method" }, { Allow: "GET" }); return await dailyStop(env, url); }
+    /* Sultan's search with the full records: his Anam tool (its own secret) or a member with the plan (sultan-lookup.js) */
+    if (p === "/api/sultan/lookup") return await sultanLookup(request, env);
     const known = ["/api/sultan/session", "/api/sultan/profile", "/api/sultan/mail/draft", "/api/sultan/mail/approve", "/api/sultan/mail/send"];
     if (!known.includes(p)) return json(404, { error: "غير موجود / not found", code: "not_found" });
     if (M !== "POST" && !(M === "GET" && p === "/api/sultan/profile")) return json(405, { error: "POST only", code: "method" }, { Allow: p === "/api/sultan/profile" ? "GET, POST" : "POST" });

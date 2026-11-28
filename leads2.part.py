@@ -47,7 +47,10 @@ PAGES['project-news'] = ('أخبار المشاريع – صنع في الإما
 ''', r'''
 $("#r").innerHTML = MIGREG.opts("");
 function render() { var q = $("#q").value.trim(), r = $("#r").value; var l = MIG.NEWS.filter(function (n) { var p = MIG.proj(n[1]); return (!q || (n[2] + (p ? p[1] : "")).indexOf(q) > -1) && (!r || (p && MIGREG.of(p[2]) === r)); });
-  $("#pn").innerHTML = l.length ? l.map(function (n) { var p = MIG.proj(n[1]); return '<a href="project.html#' + n[1] + '"><small class="num">📅 ' + MIG.dAr(n[0]) + '</small><span><b>' + n[2] + '</b><br><small>' + (p ? '🏗️ ' + p[1] + ' · 📍 ' + p[3] : '') + '</small></span><span class="go">المشروع ←</span></a>'; }).join("") : '<div class="card2">لا توجد أخبار بهذا البحث.</div>'; }
+  $("#pn").innerHTML = l.length ? l.map(function (n) { var p = MIG.proj(n[1]); /* members only (owner 2026-11-28): a visitor sees the date and the project (the news text is a member's, data/opps.js) */
+    if (!n[2]) return '<a href="project.html#' + n[1] + '" data-lk="1"><small class="num">📅 ' + MIG.dAr(n[0]) + '</small><span><b>' + (p ? p[1] : '') + '</b><br><small>' + (p ? '🏷️ ' + p[4] + ' · 📍 ' + p[3] : '') + '</small></span><span class="mig-lk">🔒 الخبر للأعضاء</span></a>';
+    return '<a href="project.html#' + n[1] + '"><small class="num">📅 ' + MIG.dAr(n[0]) + '</small><span><b>' + n[2] + '</b><br><small>' + (p ? '🏗️ ' + p[1] + ' · 📍 ' + p[3] : '') + '</small></span><span class="go">المشروع ←</span></a>'; }).join("") : '<div class="card2">لا توجد أخبار بهذا البحث.</div>'; }
+$("#pn").addEventListener("click", function (e) { var a = e.target.closest("a"); if (!a || !window.MIGOPP || MIGOPP.full("projects")) return; if (!MIGOPP.go("projects", "أخبار المشاريع")) e.preventDefault(); });
 $("#q").addEventListener("input", render); $("#r").addEventListener("change", render); render();
 ''')
 HEROS['project-news'] = ('m1.jpg', '<a href="projects.html">المشاريع</a> › أخبار المشاريع', 'أخبار المشاريع', 'آخر التطورات في مشاريع الإمارات: ترسيات، وبدء تنفيذ، ومراحل جديدة، مع رابط لكل مشروع وموادّه المطلوبة.', '<a class="btn btn-gold" href="projects.html">كل المشاريع</a>')

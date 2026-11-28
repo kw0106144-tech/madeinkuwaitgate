@@ -60,8 +60,14 @@ if os.path.exists(p):
     open(p, 'w', encoding='utf-8').write(re.sub(r'<url><loc>[^<]*/pay(-admin)?\.html</loc>.*?</url>\n?', '', s))
 PY
 
-# Sheikha's search index (public data only; tender / RFQ status from the deadline on the build day)
-node "$ROOT/tools/build_index.mjs" "$OUT/data/sheikha-index.json"
+# Members only (owner decision 2026-11-28): the public data files keep each tender's, RFQ's, award's, project's and procurement news
+# item's teaser only; the details go to functions/_gen/opps.js (bundled into the Functions, never a file on the site), served by
+# /api/opps to a member whose plan includes them (functions/_lib/opps.js). Sheikha's search index holds the details too, so it is
+# written there as well, never under data/ (functions/_lib/lookup.js gives a visitor the teaser only). Both read the repository's
+# full data/*.js (tools/daily_media/merge.py writes them as before).
+node "$ROOT/tools/opps_split.mjs" "$OUT" "$ROOT/functions/_gen"
+node "$ROOT/tools/build_index.mjs" "$ROOT/functions/_gen/sheikha-index.js"
+rm -f "$OUT/data/sheikha-index.json"
 
 # a changed script or stylesheet reaches visitors at once
 python3 "$ROOT/deploy/bust.py" "$OUT"

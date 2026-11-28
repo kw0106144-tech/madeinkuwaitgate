@@ -57,7 +57,7 @@ export async function memberMatches(env, origin, m, words, nowMs) {
   const q = words.join(" "), seen = new Set(), picked = {};
   try { const rs = await env.DB.prepare("SELECT item_key FROM sultan_daily_items WHERE member_id = ?").bind(m.id).all(); for (const r of rs.results || []) seen.add(r.item_key); } catch (e) { /* first run */ }
   for (const [s, n] of Object.entries(DAILY.perSection)) {
-    const r = await lookup(env, origin, { section: s, query: q, limit: 10 });
+    const r = await lookup(env, origin, { section: s, query: q, limit: 10 }, { full: true });
     const rows = (r.results || []).map(it => ({ s, it, g: grade(it, words), k: keyOf(s, it), d: daysLeft(it.deadline, nowMs) }))
       .filter(x => x.g && !seen.has(x.k) && (s === "projects" || x.d === null || x.d >= 0))
       .sort((a, b) => b.g.rank - a.g.rank);

@@ -44,7 +44,11 @@ def _ol_body(kind):
 
 OL_JS = r'''
 var KIND = "%KIND%", D = KIND === "t" ? (window.MIGTEND || []) : (window.MIGRFQ || []), R = window.MIGREG, PAGE = 1, PER = 20, RG = "";
-var RI = KIND === "t" ? 10 : 7, can = window.MIGPLAN && MIGPLAN.can ? MIGPLAN.can(KIND === "t" ? "tenders" : "rfq") : false;
+var RI = KIND === "t" ? 10 : 7, FEAT = KIND === "t" ? "tenders" : "rfq", can = window.MIGPLAN && MIGPLAN.can ? MIGPLAN.can(FEAT) : false;
+/* members only (owner 2026-11-28): a visitor's data file holds the teaser of each item (title, sector, emirate, dates, status); FULL =
+   this member's details are in the page (data/opps.js). A click on an item opens the registration page for a visitor (MIGOPP.go). */
+var FULL = !!(window.MIGOPP && MIGOPP.full(FEAT)), LKB = FULL ? "" : '<span class="mig-lk">🔒 التفاصيل للأعضاء</span>';
+function open1(x) { if (window.MIGOPP && !MIGOPP.go(FEAT, (KIND === "t" ? "تفاصيل المناقصة: " : "تفاصيل الطلب: ") + (KIND === "t" ? x[3] : x[2]))) return; detail(x); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function fmt(n) { return Number(n).toLocaleString("en-US"); }
 function rname(c) { return c && R ? R.name(c) : "غير محددة"; }
@@ -68,7 +72,8 @@ if (KIND === "t") { var secs = {}; D.forEach(function (t) { if (t[6]) secs[t[6]]
   var codes = R ? R.list.map(function (r) { return r[0]; }) : [];
   $("#olRg").innerHTML = '<button type="button" class="on" data-rg="">كل الإمارات<small>' + fmt(D.length) + '</small></button>' + codes.map(function (c) { return '<button type="button" data-rg="' + c + '">' + rname(c) + '<small>' + fmt(cnt[c] || 0) + '</small></button>'; }).join("") + '<button type="button" data-rg="-">على مستوى الدولة / غير محددة<small>' + fmt(cnt["-"] || 0) + '</small></button>';
   if (KIND === "t") { var open = ST.filter(function (s) { return s === "سارية" || s === "تنتهي قريباً"; }).length, soon = ST.filter(function (s) { return s === "تنتهي قريباً"; }).length, au = {}; D.forEach(function (t) { au[t[4]] = 1; });
-    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(open) + '</b><small>مناقصة مفتوحة</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div><div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>';
+    delete au[""];
+    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(open) + '</b><small>مناقصة مفتوحة</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div>' + (Object.keys(au).length ? '<div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>' : '<div class="k"><b>' + fmt(Object.keys(secs).length) + '</b><small>نشاطاً صناعياً</small></div>');
   } else { var m30 = D.filter(function (r) { return r[1] && -ddays(r[1]) <= 30; }).length, yr = D.filter(function (r) { return r[1] && r[1].slice(0, 4) === today.slice(0, 4); }).length, opn = ST.filter(function (s) { return s === "مفتوح"; }).length;
     $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>طلب عرض سعر منشور</small></div><div class="k"><b>' + fmt(opn) + '</b><small>طلب مفتوح الآن</small></div><div class="k"><b>' + fmt(m30) + '</b><small>نُشر خلال آخر 30 يوماً</small></div><div class="k"><b>' + fmt(yr) + '</b><small>طلب هذا العام</small></div>';
     if (!opn && D.length) $("#olClosed").hidden = false;
@@ -90,8 +95,8 @@ function render() {
   $("#olC").textContent = fmt(l.length) + (KIND === "t" ? " مناقصة مطابقة" : " طلباً مطابقاً") + (RG ? " · " + (RG === "-" ? "على مستوى الدولة / إمارة غير محددة" : rname(RG)) : "");
   var part = l.slice((PAGE - 1) * PER, PAGE * PER);
   $("#olL").innerHTML = part.length ? part.map(function (x) { var i = D.indexOf(x);
-    if (KIND === "t") return '<button type="button" class="ol-it" data-i="' + i + '"><h3>' + esc(x[3]) + '</h3><span class="m"><span>🏛️ ' + esc(x[4]) + '</span><span>📍 ' + rname(x[10]) + '</span><span># ' + esc(x[0]) + '</span>' + (x[6] ? '<span>🏷️ ' + esc(x[6]) + '</span>' : '') + '</span><span class="s"><span class="st2 ' + stc(st(x)) + '">' + esc(st(x)) + '</span>' + (x[9] ? '<small class="muted">⏳ ' + x[9] + '</small>' : '') + '</span></button>';
-    return '<button type="button" class="ol-it" data-i="' + i + '"><h3>' + esc(x[2]) + '</h3><span class="m"><span># ' + esc(x[0]) + '</span>' + (x[1] ? '<span>📅 ' + x[1] + '</span>' : '') + '<span>📍 ' + rname(x[7]) + '</span>' + (x[5] ? '<span>📦 ' + esc(x[5]) + '</span>' : '') + '</span><span class="s">' + (x[6] ? '<small class="muted">⏳ ' + esc(x[6]) + '</small>' : '') + '<span class="st2 ' + stc(st(x)) + '">' + esc(st(x)) + '</span></span></button>';
+    if (KIND === "t") return '<button type="button" class="ol-it" data-i="' + i + '"><h3>' + esc(x[3]) + '</h3><span class="m">' + (x[4] ? '<span>🏛️ ' + esc(x[4]) + '</span>' : '') + '<span>📍 ' + rname(x[10]) + '</span><span># ' + esc(x[0]) + '</span>' + (x[6] ? '<span>🏷️ ' + esc(x[6]) + '</span>' : '') + '</span><span class="s"><span class="st2 ' + stc(st(x)) + '">' + esc(st(x)) + '</span>' + (x[9] ? '<small class="muted">⏳ ' + x[9] + '</small>' : '') + LKB + '</span></button>';
+    return '<button type="button" class="ol-it" data-i="' + i + '"><h3>' + esc(x[2]) + '</h3><span class="m"><span># ' + esc(x[0]) + '</span>' + (x[1] ? '<span>📅 ' + x[1] + '</span>' : '') + '<span>📍 ' + rname(x[7]) + '</span>' + (x[5] ? '<span>📦 ' + esc(x[5]) + '</span>' : '') + '</span><span class="s">' + (x[6] ? '<small class="muted">⏳ ' + esc(x[6]) + '</small>' : '') + '<span class="st2 ' + stc(st(x)) + '">' + esc(st(x)) + '</span>' + LKB + '</span></button>';
   }).join("") : '<div class="card2" style="text-align:center">لا توجد نتائج بهذه الفلاتر.</div>';
   var pg = [], a = Math.max(1, PAGE - 3), b = Math.min(pages, a + 6); for (var p = a; p <= b; p++) pg.push(p);
   $("#olP").innerHTML = (PAGE > 1 ? '<button type="button" data-p="' + (PAGE - 1) + '">‹</button>' : '') + pg.map(function (p) { return '<button type="button" data-p="' + p + '"' + (p === PAGE ? ' class="on"' : '') + '>' + fmt(p) + '</button>'; }).join("") + (PAGE < pages ? '<button type="button" data-p="' + (PAGE + 1) + '">›</button>' : '');
@@ -101,10 +106,11 @@ function detail(x) {
   var body = KIND === "t"
     ? '<h2 style="margin:0;font-size:1.15rem;line-height:1.7">' + esc(x[3]) + '</h2><span class="st2 ' + stc(st(x)) + '" style="align-self:flex-start">' + esc(st(x)) + '</span><dl><dt>رقم المنافسة</dt><dd class="num">' + esc(x[0]) + '</dd><dt>النوع</dt><dd>' + esc(x[1]) + '</dd><dt>الجهة</dt><dd>' + esc(x[4]) + '</dd><dt>العنوان</dt><dd>' + esc(x[5] || "—") + '</dd><dt>الإمارة</dt><dd>' + rname(x[10]) + '</dd><dt>النشاط</dt><dd>' + esc(x[6] || "—") + '</dd><dt>رسوم وثائق المناقصة</dt><dd>' + (x[7] ? fmt(+x[7]) + " درهم" : "—") + '</dd><dt>ضمان العطاء الابتدائي</dt><dd>' + (x[8] ? esc(x[8]) + (/^[0-9.]+$/.test(x[8]) ? "%" : "") : "—") + '</dd><dt>آخر موعد للعطاءات</dt><dd>' + (x[9] || "—") + '</dd></dl>' + (can ? '<a class="btn btn-green" href="dashboard.html#tenders" style="align-self:flex-start">متابعة من لوحة المصنع</a>' : lock) + (/^https?:/.test(x[11] || "") && !(window.MIGOWN && MIGOWN(x[11])) ? '<a class="btn btn-line btn-sm" href="' + esc(x[11]) + '" target="_blank" rel="noopener" style="align-self:flex-start">بوابة الشراء الرسمية للجهة ↗</a>' : '') + '<small class="muted">المرجع لشروط المنافسة ومواعيدها هو الجهة المالكة وبوابة الشراء الرسمية التابعة لها؛ المنصة جهة إعلامية وليست جهة شراء أو ترسية.</small>'
     : '<h2 style="margin:0;font-size:1.15rem;line-height:1.7">' + esc(x[2]) + '</h2><span class="st2 ' + stc(st(x)) + '" style="align-self:flex-start">' + esc(st(x)) + '</span><dl><dt>رقم الطلب</dt><dd class="num">' + esc(x[0]) + '</dd><dt>تاريخ النشر</dt><dd>' + (x[1] || "—") + '</dd><dt>مكان التسليم</dt><dd>' + esc(x[4] || rname(x[7])) + '</dd><dt>الكمية</dt><dd>' + esc(x[5] || "—") + '</dd><dt>الموعد النهائي</dt><dd>' + esc(x[6] || "—") + '</dd></dl><p style="margin:0;font-size:.9rem;line-height:1.9;max-height:220px;overflow:auto;background:var(--sunken, #F8FAFC);padding:10px;border-radius:10px">' + esc(x[3]) + (x[3].length >= 600 ? "…" : "") + '</p>' + (st(x) === "مغلق" ? '<div class="lock" style="background:#F1F5F9;border-color:#E2E8F0">⏹ انتهى الموعد النهائي لهذا الطلب، ولم يعد يستقبل عروضاً.</div>' : can ? '<a class="btn btn-green" href="dashboard.html#rfq" style="align-self:flex-start">📝 قدّم عرض سعر</a>' : lock);
+  if (!FULL && window.MIGOPP) body += MIGOPP.box(FEAT);
   o.innerHTML = '<div class="box oldv" role="dialog" aria-modal="true" style="position:relative;max-width:640px;max-height:90vh;overflow:auto"><button class="x" type="button" aria-label="إغلاق">✕</button><div class="bd" style="padding:22px;display:flex;flex-direction:column;gap:12px">' + body + '</div></div>';
   document.body.appendChild(o); o.addEventListener("click", function (ev) { if (ev.target === o || ev.target.closest(".x")) o.remove(); });
 }
-$("#olL").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) detail(D[+b.dataset.i]); });
+$("#olL").addEventListener("click", function (e) { var b = e.target.closest("[data-i]"); if (b) open1(D[+b.dataset.i]); });
 $("#olP").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (!b) return; PAGE = +b.dataset.p; render(); window.scrollTo({ top: $("#olRg").getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); });
 $("#olRg").addEventListener("click", function (e) { var b = e.target.closest("[data-rg]"); if (!b) return; RG = b.dataset.rg; PAGE = 1; $$("#olRg button").forEach(function (x) { x.classList.toggle("on", x === b); }); history.replaceState(null, "", RG && RG !== "-" ? "#" + RG : location.pathname); render(); });
 ["#olQ"].forEach(function (i) { $(i).addEventListener("input", function () { PAGE = 1; render(); }); });
@@ -113,7 +119,7 @@ var h = location.hash.slice(1); if (h) { var hb = document.querySelector('#olRg 
   /* #no-<number>: one tender / request opens (dashboard links; the old site's /tenders/<slug>/ URLs land here) */
   else if (/^no-/i.test(h) && window.MIGOPPKEY) { var hk = MIGOPPKEY(h.slice(3)), hx = D.filter(function (x) { return MIGOPPKEY(x[0]) === hk; })[0];
     /* a removed duplicate tender (data/oldtend.js MIGTEND_ALIAS): its #no-<ref> opens the copy that was kept */
-    if (!hx && KIND === "t" && window.MIGTEND_ALIAS && MIGTEND_ALIAS[hk]) { hk = MIGOPPKEY(MIGTEND_ALIAS[hk]); hx = D.filter(function (x) { return MIGOPPKEY(x[0]) === hk; })[0]; } if (hx) setTimeout(function () { detail(hx); }, 300); } }
+    if (!hx && KIND === "t" && window.MIGTEND_ALIAS && MIGTEND_ALIAS[hk]) { hk = MIGOPPKEY(MIGTEND_ALIAS[hk]); hx = D.filter(function (x) { return MIGOPPKEY(x[0]) === hk; })[0]; } if (hx) setTimeout(function () { open1(hx); }, 300); } }
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var o = document.querySelector(".pdov"); if (o) o.remove(); } });
 render();
 '''

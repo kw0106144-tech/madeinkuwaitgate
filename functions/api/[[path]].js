@@ -2,6 +2,7 @@
 import { lookup } from "../_lib/lookup.js";
 import { session } from "../_lib/session.js";
 import { record } from "../_lib/guard.js";
+import { oppsMember } from "../_lib/opps.js";
 
 const H = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: H });
@@ -31,7 +32,9 @@ export async function onRequest(context) {
       if (o && o !== url.origin) return json(403, { error: "forbidden", code: "origin" });
       const r = await record(env, request, body, context.waitUntil ? x => context.waitUntil(x) : null); return json(r.status, r.json);
     }
-    if (p === "/api/sheikha/lookup") return json(200, await lookup(env, url.origin, body)); // a tool answers 200 even when nothing matched
+    /* a tool answers 200 even when nothing matched. Members only (owner 2026-11-28): the full records only with a member's own Bearer
+       whose plan includes them; Anam's server call (Sheikha talks to visitors) gets the teaser + the members_only hint */
+    if (p === "/api/sheikha/lookup") return json(200, await lookup(env, url.origin, body, { full: !!(await oppsMember(request, env)) }));
     return json(404, { error: "not found", code: "not_found" });
   } catch (e) {
     console.error("api error", p, e && e.message);

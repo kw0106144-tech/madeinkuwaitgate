@@ -142,10 +142,10 @@
   function words(v, n) { return clean(v, n || 60); }
   function specOf(name, a) {
     a = argsOf(a); var s, q;
-    if (name === "sheikha_lookup" || name === "sheikha_search") {
+    if ((name === "sheikha_lookup" || name === "sultan_lookup") || name === "sheikha_search") {
       s = LIST_SEC[String(a.section || "").toLowerCase()] || (name === "sheikha_search" ? "factories" : ""); q = words(a.query);
       if (!s || !q) return null;
-      return { kind: "list", tool: name, sec: s, q: q, gov: words(a.emirate || a.governorate, 40), mk: s === "tenders" ? mkCode(a.market) : "", data: name === "sheikha_lookup", key: s + "|" + norm(q) };
+      return { kind: "list", tool: name, sec: s, q: q, gov: words(a.emirate || a.governorate, 40), mk: s === "tenders" ? mkCode(a.market) : "", data: (name === "sheikha_lookup" || name === "sultan_lookup"), key: s + "|" + norm(q) };
     }
     return null;
   }
@@ -437,7 +437,7 @@
     var d = (e && e.detail) || {}, name = String(d.toolName || d.name || ""), c = callOf(name, String(d.toolCallId || "")); if (!c) return;
     var r = c.row, x = resOf(d.result), list, i;
     if (x && !x.error && !(x.ok === false && !isArr(x.results)) && (c.data || r.lost)) { r.failed = false; r.lost = false; } /* an answer after «مفيش رد» (20 s) still counts */
-    if (name === "sheikha_lookup") {
+    if ((name === "sheikha_lookup" || name === "sultan_lookup")) {
       if (!x || x.error || (x.ok === false && !isArr(x.results))) r.failed = true;
       else { r.count = +(x.total != null ? x.total : x.count) || 0; list = isArr(x.results) ? x.results : []; r.items = []; for (i = 0; i < list.length && r.items.length < 6; i++) { var cd = cardOf(r.sec, list[i]); if (cd.title) r.items.push(cd); } r.more = !!x.has_more || r.count > r.items.length; }
     } else if (name === "sheikha_search") {

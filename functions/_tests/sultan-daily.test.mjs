@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { envOf, ORIGIN } from "./pay-helpers.mjs";
 import { handleSultan } from "../_lib/sultan-api.js";
 import { dailyRun, grade, daysLeft, stopSig } from "../_lib/sultan-daily.js";
+import { setIndex } from "../_lib/lookup.js";
 
 const INDEX = {
   tenders: [
@@ -18,6 +19,7 @@ const INDEX = {
 };
 const NOW = Date.UTC(2026, 10, 27, 3, 0); // 07:00 UAE
 const assets = { fetch: async () => new Response(JSON.stringify(INDEX), { status: 200, headers: { "Content-Type": "application/json" } }) };
+setIndex(INDEX); // the test index, also after a local build wrote functions/_gen/sheikha-index.js
 
 function mockResend() {
   const log = [], real = globalThis.fetch;

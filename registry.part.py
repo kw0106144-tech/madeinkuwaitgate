@@ -34,7 +34,8 @@ function dAr(s) { var p = String(s || "").split("-"); if (p.length < 2) return S
 function opts(sel, arr) { var u = []; arr.forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); $(sel).innerHTML += u.map(function (x) { return "<option>" + x + "</option>"; }).join(""); }
 function esc(s) { return String(s).replace(/[<>&"]/g, ""); }
 function aed(v) { return v ? REG.money(v) + " درهم" : REG.money(v); }
-REG.agencies.forEach(function (a) { if (!a[1]) a[1] = "جهة غير معلنة"; }); REG.companies.forEach(function (c) { if (!c[1]) c[1] = "شركة غير معلنة"; });
+/* a name kept for members (data/opps.js) is never called «غير معلنة»: only a member's own copy fills in the blanks */
+if (!window.MIGOPP || MIGOPP.full("awards")) { REG.agencies.forEach(function (a) { if (!a[1]) a[1] = "جهة غير معلنة"; }); REG.companies.forEach(function (c) { if (!c[1]) c[1] = "شركة غير معلنة"; }); }
 '''
 
 PAGES['winners'] = ('الشركات الفائزة – صنع في الإمارات', 'rfq', RCSS, '''
@@ -46,16 +47,25 @@ PAGES['winners'] = ('الشركات الفائزة – صنع في الإمار�
   <div class="tw2"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة (درهم)</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 ''', HELP + '''
-var T = cTotals(), top = Object.keys(T).sort(function (a, b) { return T[b].v - T[a].v; }).slice(0, 6);
-$("#rk").innerHTML = top.map(function (id, i) { var c = REG.c(id); return '<a href="entity.html#' + id + '"><span class="pos num">' + (i + 1) + '</span><b>' + c[1] + '</b><small class="muted">' + c[2] + ' · 📍 ' + c[3] + '</small><b class="v">' + aed(T[id].v) + '</b><small class="muted"><b class="num">' + T[id].n + '</b> ترسية</small></a>'; }).join("");
+/* members only (owner 2026-11-28): a visitor's data holds each award's teaser (title, emirate, date); the winning company, the awarding
+   entity, the value and the source are a member's (data/opps.js). A click on a row opens the registration page. */
+var FULL = !(window.MIGOPP && !MIGOPP.full("awards"));
+if (!FULL) {
+  $("#rk").innerHTML = '<div style="grid-column:1/-1">' + MIGOPP.box("awards") + '</div>'; $("#ag").hidden = true;
+  $("thead tr").innerHTML = '<th>الترسية</th><th>الإمارة</th><th>التاريخ</th><th></th>';
+}
+var T = cTotals(), top = FULL ? Object.keys(T).sort(function (a, b) { return T[b].v - T[a].v; }).slice(0, 6) : [];
+if (FULL) $("#rk").innerHTML = top.map(function (id, i) { var c = REG.c(id); return '<a href="entity.html#' + id + '"><span class="pos num">' + (i + 1) + '</span><b>' + c[1] + '</b><small class="muted">' + c[2] + ' · 📍 ' + c[3] + '</small><b class="v">' + aed(T[id].v) + '</b><small class="muted"><b class="num">' + T[id].n + '</b> ترسية</small></a>'; }).join("");
 opts("#ag", REG.awards.map(function (w) { return REG.a(w[2])[1]; })); opts("#sc", REG.awards.map(function (w) { return w[6]; })); $("#rg").innerHTML = MIGREG.opts(MIGREG.take());
 try { var q0 = sessionStorage.getItem("mig-q"); if (q0) { $("#q").value = q0; sessionStorage.removeItem("mig-q"); } } catch (x) {}
 function render() {
   var q = $("#q").value.trim(), ag = $("#ag").value, sc = $("#sc").value, rg = $("#rg").value;
   var l = REG.awards.filter(function (w) { var c = REG.c(w[3]), a = REG.a(w[2]); return (!ag || a[1] === ag) && (!sc || w[6] === sc) && (!rg || MIGREG.of(c[3]) === rg) && (!q || (w[1] + c[1] + a[1] + w[0]).indexOf(q) > -1); });
-  $("#cnt").textContent = l.length + " ترسية · إجمالي " + aed(l.reduce(function (s, w) { return s + w[4]; }, 0));
+  $("#cnt").textContent = l.length + " ترسية" + (FULL ? " · إجمالي " + aed(l.reduce(function (s, w) { return s + w[4]; }, 0)) : "");
+  if (!FULL) { $("#tb").innerHTML = l.map(function (w, i) { var c = REG.c(w[3]) || []; return '<tr data-lk="' + i + '" style="cursor:pointer"><td><b>' + w[1] + '</b></td><td>' + (c[3] || "—") + '</td><td>' + dAr(w[5]) + '</td><td><span class="mig-lk">🔒 التفاصيل للأعضاء</span></td></tr>'; }).join("") || '<tr><td colspan="4" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>'; return; }
   $("#tb").innerHTML = l.map(function (w) { var c = REG.c(w[3]), a = REG.a(w[2]); return '<tr><td><b>' + w[1] + '</b><br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td><a href="entity.html#' + c[0] + '">' + c[1] + '</a></td><td><a href="entity.html#' + a[0] + '">' + a[1] + '</a></td><td>' + w[6] + '</td><td class="num"><b>' + (w[4] ? w[4].toLocaleString("en-US") : "غير معلنة") + '</b></td><td class="num">' + w[7] + '</td><td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
 }
+$("#tb").addEventListener("click", function (e) { var r = e.target.closest("[data-lk]"); if (r) MIGOPP.go("awards", "تفاصيل الترسية: " + ((r.querySelector("b") || {}).textContent || "")); });
 $("#q").addEventListener("input", render); ["#ag", "#sc", "#rg"].forEach(function (id) { $(id).addEventListener("change", render); });
 render();
 ''')

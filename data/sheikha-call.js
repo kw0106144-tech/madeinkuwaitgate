@@ -1363,14 +1363,14 @@
   var SCR_TOOLS = /^sheikha_(search|navigate|fill_rfq|fill_contact|fill_registration|submit_form)$/;
   function scrMark(d) {
     var n = String((d && (d.toolName || d.name)) || ""), id = String((d && d.toolCallId) || ""), now = Date.now();
-    if (n === "sheikha_lookup") { if (id) { if (++LK0_N > 60) { LK0 = {}; LK0_N = 1; } LK0[id] = now; } return; }
+    if (n === "sheikha_lookup" || n === "sultan_lookup") { if (id) { if (++LK0_N > 60) { LK0 = {}; LK0_N = 1; } LK0[id] = now; } return; }
     if (SCR_TOOLS.test(n)) SCR.t = now;
   }
   /* the persona started a screen tool with this lookup / item (the same step) or after it: the screen is the persona's */
   function scrMoved(d, now) { var t0 = LK0[String((d && d.toolCallId) || "")] || now - 4000; return SCR.t > 0 && SCR.t >= t0 - 50; }
   function mirror(name, a) { MIR = 1; try { run(name, a, { mirror: 1 }); } finally { MIR = 0; } }
   function lookupDone(d) {
-    if (String(d.toolName || "") !== "sheikha_lookup" || !frame) return;
+    if (!/^(sheikha|sultan)_lookup$/.test(String(d.toolName || "")) || !frame) return; /* sultan_lookup = Sultan's members-only data tool (the same answer) */
     var r = resJson(d.result), now = Date.now(), a = SRV[String(d.toolCallId || "")] || {}, sec, q, s, ok, n;
     if (a.bodyParams && typeof a.bodyParams === "object") a = a.bodyParams;
     n = r ? +(r.total != null ? r.total : r.count) : 0;

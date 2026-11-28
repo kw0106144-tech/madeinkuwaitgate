@@ -1,4 +1,5 @@
-/* POST /api/sheikha/web/connect — creates or updates Sheikha's two Anam web tools (sheikha_web_search, sheikha_web_hunt) with the tool
+/* POST /api/sheikha/web/connect — creates or updates Sheikha's two Anam web tools (sheikha_web_search, sheikha_web_hunt) and Sultan's
+   members-only data tool (sultan_lookup, its own secret: functions/_lib/sultan-lookup.js) with the tool
    secret in their header, SERVER TO ANAM, so the value never passes through a chat, a person, the repository, a log or a response.
      header  X-Connect-Code: <the SHEIKHA_CONNECT_CODE Pages secret>  (compared in constant time; no secret set → 503 connect_off)
      body    none
@@ -12,6 +13,7 @@
    The tool URL: this request's origin when it is one of TOOL_ORIGINS, else https://madeinuaegate.pages.dev (a preview address is never
    written into a tool). After the owner points www.madeinuaegate.ae here, call this once from that address to move the tools. */
 import { toolSecret, safeEq, sha256, WS_HEADER, out } from "../../../_lib/websearch.js";
+import { sultanToolSecret, SULTAN_HEADER } from "../../../_lib/sultan-lookup.js";
 
 export const ANAM_API = "https://api.anam.ai/v1/";
 export const TOOL_ORIGINS = Object.freeze(["https://madeinuaegate.pages.dev", "https://www.madeinuaegate.ae", "https://madeinuaegate.ae"]);
@@ -82,10 +84,31 @@ function sheikhaToolsLong(origin) {
     },
   ];
 }
+/* Sultan's data tool (members only, owner decision 2026-11-28): the same search as Sheikha's sheikha_lookup with the FULL records, at
+   /api/sultan/lookup, with ITS OWN secret in X-Sultan-Tool (functions/_lib/sultan-lookup.js). Only Sultan's persona uses it. */
+export function sultanLookupTool(origin = DEFAULT_ORIGIN) {
+  const enumOf = a => ({ type: "string", enum: a });
+  return {
+    name: "sultan_lookup", type: "SERVER_WEBHOOK", disableInterruptions: false,
+    description: "Search Made in UAE Gate's REAL data for the member, with full details: companies and factories, products, tenders (UAE, and with market also GCC / Africa / Asia / Europe) with their issuing body and deadline, RFQs with details and quantity, projects with owner and materials, news and industrial / free zones. Use it whenever the member asks what exists or which opportunities fit his products. Say ONLY what `text` and `results` contain, the top 1 or 2, as plain facts; never invent names, numbers, dates or contacts; never read links aloud; never name a source. kind=public_source is NOT registered on the platform. Status comes from the deadline: never call a closed one open. has_more = offer page 2.",
+    config: {
+      url: origin + "/api/sultan/lookup", method: "POST", awaitResponse: true, headers: { [SULTAN_HEADER]: "" },
+      parameters: { type: "object", required: ["section", "query"], properties: {
+        section: { ...enumOf(["factories", "products", "tenders", "rfqs", "projects", "news", "zones"]), description: "What to search: factories (companies and suppliers), products, tenders, rfqs (requests for quotation), projects, news or zones (industrial and free zones)" },
+        query: { type: "string", description: "The activity, product or name in the member's words, Arabic or English, e.g. «ألمنيوم» or \"plastic packaging\"" },
+        emirate: { type: "string", description: "Optional emirate or city in Arabic, e.g. دبي، أبوظبي، الشارقة" },
+        market: { ...enumOf(["ae", "gcc", "africa", "asia", "europe", "all"]), description: "Tenders only: ae = UAE (default), or a region, or all" },
+        page: { type: "integer", description: "1 = first results; 2, 3 ... when has_more and the member wants more" },
+        limit: { type: "integer", description: "Results per page, 1-10 (default 6)" },
+      } },
+    },
+  };
+}
+export const connectTools = (origin = DEFAULT_ORIGIN) => [...sheikhaTools(origin), sultanLookupTool(origin)];
 /* the request body: the tool with its header value = the secret, literally (a fresh copy each time) */
-export function toolBody(tool, secret) {
+export function toolBody(tool, secret, header = WS_HEADER) {
   const b = JSON.parse(JSON.stringify(tool));
-  b.config.headers = { [WS_HEADER]: String(secret) };
+  b.config.headers = { [header]: String(secret) };
   return b;
 }
 const isUuid = s => typeof s === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -131,8 +154,9 @@ async function findTools(key, name) {
   }
   return hits.sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")) || String(a.id).localeCompare(String(b.id)));
 }
+const hdrOf = tool => Object.keys((tool.config && tool.config.headers) || {})[0] || WS_HEADER;
 async function createTool(key, tool, secret) {
-  const r = await anam(key, "POST", "tools", toolBody(tool, secret), "tool_create");
+  const r = await anam(key, "POST", "tools", toolBody(tool, secret, hdrOf(tool)), "tool_create");
   if (!r.ok) throw refused(r, "tool_create");
   if (!r.j || !isUuid(r.j.id)) throw new Fail(502, "anam_shape", { step: "tool_create" });
   return r.j.id;
@@ -141,7 +165,7 @@ async function createTool(key, tool, secret) {
 async function updateTool(key, found, tool, secret) {
   let cur = found;
   for (let i = 0; i < 2; i++) {
-    const b = toolBody(tool, secret);
+    const b = toolBody(tool, secret, hdrOf(tool));
     if (Object.prototype.hasOwnProperty.call(cur, "updatedAt") && (cur.updatedAt === null || typeof cur.updatedAt === "string")) b.expectedUpdatedAt = cur.updatedAt;
     const r = await anam(key, "PUT", "tools/" + encodeURIComponent(found.id), b, "tool_update");
     if (r.ok) return found.id;
@@ -172,14 +196,15 @@ export async function connect(request, env, nowMs = Date.now()) {
   if (!got || !safeEq(await sha256("connect|" + got), await sha256("connect|" + code))) { noteFail(ip, nowMs); return failRes(401, "unauthorized"); }
   const key = String((env && env.ANAM_API_KEY) || "").trim();
   if (!key) return failRes(409, "anam_key_missing");
-  const secret = await toolSecret(env);
+  const secret = await toolSecret(env), sultanSecret = await sultanToolSecret(env);
   const o = new URL(request.url).origin, origin = TOOL_ORIGINS.includes(o) ? o : DEFAULT_ORIGIN;
   try {
     const tools = [];
-    for (const t of sheikhaTools(origin)) {
+    for (const t of connectTools(origin)) {
+      const sec = hdrOf(t) === SULTAN_HEADER ? sultanSecret : secret;
       const found = await findTools(key, t.name);
-      let id = found.length ? await updateTool(key, found[0], t, secret) : null, done = "updated";
-      if (!id) { id = await createTool(key, t, secret); done = "created"; }
+      let id = found.length ? await updateTool(key, found[0], t, sec) : null, done = "updated";
+      if (!id) { id = await createTool(key, t, sec); done = "created"; }
       tools.push({ name: t.name, id, done, ...(found.length > 1 ? { duplicates: found.length - 1 } : {}) });
     }
     console.log("sheikha connect:", tools.map(t => t.name + " " + t.done).join(", "));

@@ -13,3 +13,4 @@ __pycache__/
 deploy-secrets/
 node_modules/
 .wrangler/
+functions/_gen/
