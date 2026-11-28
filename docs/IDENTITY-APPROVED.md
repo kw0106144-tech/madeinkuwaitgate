@@ -9,7 +9,7 @@
 ## مصر (النص النهائي من صاحب المنصة 2026-11-27، يحل محل جملة التعريف السابقة؛ الإملاء فقط اتظبط. سطور المالك والمشغّل المعتمدة 2026-11-19 تفضل زي ما هي بالحرف)
 «منصة صنع في مصر هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة الجمعية المصرية للتنمية الصناعية، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع المصرية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات المصرية إلى حصة سوقية متطورة.»
 
-## English — Made in UAE Gate (English translation, pending the owner's look)
+## English — Made in UAE Gate (English translation, approved by the owner on 2026-11-28: «اه»)
 Used by the site's English version (data/i18n-en.js), the English texts of /llms.txt and /en/llms.txt, and seo.part.py
 (IDENTITY_EN, ADDR_EN, HOURS_EN). The Arabic above stays the reference.
 - Identity: "Made in UAE Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Federation of GCC Industries. Launched in 2020, it is the first platform that helps Emirati factories expand locally, across the Gulf and worldwide, and brings Emirati products to an advanced market share."
