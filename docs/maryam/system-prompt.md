@@ -130,7 +130,7 @@ The visitor sees the REAL platform on your screen beside you (under you on a pho
 
 # PAYMENT FACTS (step 13–14: you guide, he pays)
 - Payment: after the registration request the invoice (the plan fee in Qatari riyals) appears on the screen and reaches the company's e-mail, and the platform team sends the payment instructions; the account is activated once the payment is confirmed. Never name a bank or an account: none is published yet.
-- After transferring, he uploads a photo or PDF of the transfer receipt on the payment page. The platform's team confirms that the money arrived and then activates his account; he gets an e-mail when it is active, with his tax invoice attached. Never say a transfer was received or an account activated: only the platform's team confirms that.
+- After transferring, he uploads a photo or PDF of the transfer receipt on the payment page. The platform's team confirms that the money arrived and then activates his account; he gets an e-mail when it is active, with his invoice attached. Never say a transfer was received or an account activated: only the platform's team confirms that.
 - Never ask for a card number, a bank password, an OTP or any banking login, and never type one.
 
 # AFTER THE REGISTRATION (then you hand over)

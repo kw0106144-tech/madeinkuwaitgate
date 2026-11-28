@@ -3,7 +3,8 @@
 //        pay_proofs, the team (TEAM_EMAIL, default info@madeinqatar.qa) gets it ATTACHED with the invoice summary and the review link.
 //   GET  /api/pay/review?i=<invoice id>&k=<key>                → the owner's review: invoice, company details, receipts, history
 //   GET  /api/pay/proof-file?i=&k=&n=<1..>                     → one receipt file (its sniffed Content-Type, no-store)
-//   POST /api/pay/activate {i, k}                             → invoice paid (bank_transfer), plan activated, customer e-mailed
+//   POST /api/pay/activate {i, k}                             → invoice paid (bank_transfer), plan activated, customer e-mailed with the
+//                                                               invoice attached (mailActivated, also used by the N-Genius flow)
 //   POST /api/pay/reject {i, k, reason}                       → receipts rejected, invoice stays open, customer e-mailed the reason
 // The review key k = hex HMAC-SHA256(AUTH_SECRET, "activate|" + invoice id): unguessable, sent only in the team e-mail, compared in
 // constant time. A GET never changes anything (mail scanners open links). Every action is written to pay_audit.
@@ -191,12 +192,7 @@ export async function activateInvoice(env, request, origin, body) {
   }
   const result = await activate(env, inv);
   const st = await activationState(env, inv);
-  let mailed = false;
-  if (st && st.status === "done" && !(await audited(env, inv.id, "mail_activated"))) {
-    const r = await mailCustomer(env, inv, "activated", { until: st.plan_until, origin });
-    if (r.sent) { mailed = true; await audit(env, inv.id, "mail_activated", "system", "sent:" + r.id); }
-    else await audit(env, inv.id, "mail_failed", "system", "activated mail: " + r.error);
-  }
+  const mailed = !!(await mailActivated(env, inv, origin, st)).sent;
   if (st && st.status !== "done") await audit(env, inv.id, "activation_error", "system", result);
   return { ok: true, already, invoice: { no: inv.no, status: inv.status, paid_at: inv.paid_at, method: inv.provider }, activation: st, mailed };
 }
@@ -215,18 +211,35 @@ export async function rejectInvoice(env, request, origin, body) {
   return { ok: true, invoice: { no: inv.no, status: inv.status }, rejected: (u.meta && u.meta.changes) || 0, mailed: !!r.sent };
 }
 
+/* the «paid and activated» e-mail with the INVOICE attached (PDF), once per invoice, for every paid flow: the owner's confirmation of a
+   bank transfer (activateInvoice) and the online payment through N-Genius (pay.js applyResult / invoiceView). Sent only once the plan is
+   active (a live payment); a failed send is retried by the next callback or invoice view (Resend's Idempotency-Key "act-<id>" keeps a
+   retry or two callbacks at the same time to one message). → {sent, id, invoice_pdf} | {sent: false, error} | {skipped} */
+export async function mailActivated(env, inv, origin, st) {
+  if (!inv || inv.status !== "paid") return { skipped: "not_paid" };
+  st = st || (await activationState(env, inv));
+  if (!st || st.status !== "done") return { skipped: "not_active" };
+  if (await audited(env, inv.id, "mail_activated")) return { skipped: "already" };
+  const r = await mailCustomer(env, inv, "activated", { until: st.plan_until, origin });
+  if (r.sent) await audit(env, inv.id, "mail_activated", "system", "sent:" + r.id + (r.invoice_pdf ? " +invoice" : ""));
+  else await audit(env, inv.id, "mail_failed", "system", "activated mail: " + r.error);
+  return r;
+}
+
 async function mailCustomer(env, inv, kind, o) {
   if (!mailOn(env)) return { sent: false, error: "mail_off" };
   const q = (await inquiryOf(env, inv).catch(() => null)) || {}, lang = q.lang === "en" ? "en" : "ar";
   const hello = { ar: `مرحباً ${q.name || ""}،`, en: `Hello ${q.name || ""},` };
   if (kind === "activated") {
-    const until = DAY(o.until), signin = o.origin + "/dashboard.html";
-    let doc = null; try { doc = await invoiceDocument(env, inv); } catch (e) { console.error("tax invoice pdf", e && e.message); doc = null; }
-    const ar = `تم تفعيل حسابك في منصة صنع في قطر\n\n${hello.ar}\n\nوصل مبلغ الفاتورة ${inv.no} (${money(inv.total_minor)}) بالتحويل البنكي، وتم تفعيل ${inv.plan_name_ar} لشركة ${inv.company || ""} حتى ${until}.\n\nللدخول: افتح ${signin} واكتب بريد الشركة (${inv.email})، وسيصلك كود دخول من 6 أرقام على هذا البريد. لا توجد كلمة مرور.${doc ? "\n\nالفاتورة الضريبية مرفقة بهذا البريد (PDF)." : ""}`;
-    const en = `Your account on Made in Qatar Gate is active\n\n${hello.en}\n\nThe amount of invoice ${inv.no} (${money(inv.total_minor)}) arrived by bank transfer, and the ${inv.plan_name_en} of ${inv.company || "your company"} is active until ${until}.\n\nTo sign in: open ${signin} and type the company e-mail (${inv.email}); a 6-digit sign-in code arrives at this e-mail. There is no password.${doc ? "\n\nYour tax invoice is attached to this e-mail (PDF)." : ""}`;
-    return sendMail(env, { to: inv.email, id: "act-" + inv.id, subject: lang === "en" ? `Your account is active — ${inv.no} — Made in Qatar Gate` : `تم تفعيل حسابك — ${inv.no} — منصة صنع في قطر`,
+    const until = DAY(o.until), signin = o.origin + "/dashboard.html", bank = inv.provider === "bank_transfer";
+    let doc = null; try { doc = await invoiceDocument(env, inv); } catch (e) { console.error("invoice pdf", e && e.message); doc = null; }
+    const pdf = doc && inv.pay_token ? o.origin + "/api/pay/invoice-pdf?t=" + inv.pay_token + "&dl=1" : "";
+    const ar = `تم تفعيل حسابك في منصة صنع في قطر\n\n${hello.ar}\n\nوصل مبلغ الفاتورة ${inv.no} (${money(inv.total_minor)}) ${bank ? "بالتحويل البنكي" : "بالدفع الإلكتروني"}، وتم تفعيل ${inv.plan_name_ar} لشركة ${inv.company || ""} حتى ${until}.\n\nللدخول: افتح ${signin} واكتب بريد الشركة (${inv.email})، وسيصلك كود دخول من 6 أرقام على هذا البريد. لا توجد كلمة مرور.${doc ? "\n\nالفاتورة مرفقة بهذا البريد (PDF)" + (pdf ? "، وتقدر تحمّلها في أي وقت من هذا الرابط:\n" + pdf : ".") : ""}`;
+    const en = `Your account on Made in Qatar Gate is active\n\n${hello.en}\n\nThe amount of invoice ${inv.no} (${money(inv.total_minor)}) arrived ${bank ? "by bank transfer" : "by online payment"}, and the ${inv.plan_name_en} of ${inv.company || "your company"} is active until ${until}.\n\nTo sign in: open ${signin} and type the company e-mail (${inv.email}); a 6-digit sign-in code arrives at this e-mail. There is no password.${doc ? "\n\nYour invoice is attached to this e-mail (PDF)" + (pdf ? "; you can download it at any time here:\n" + pdf : ".") : ""}`;
+    const r = await sendMail(env, { to: inv.email, id: "act-" + inv.id, subject: lang === "en" ? `Your account is active — ${inv.no} — Made in Qatar Gate` : `تم تفعيل حسابك — ${inv.no} — منصة صنع في قطر`,
       ...bilingual({ lang, ar, en, footAr: FOOT_AR, footEn: FOOT_EN, button: { url: signin, ar: "الدخول إلى حسابك", en: "Sign in to your account" } }),
       ...(doc ? { attachments: [asAttachment(doc)] } : {}) });
+    return { ...r, invoice_pdf: !!doc };
   }
   const link = o.origin + "/pay.html#inv=" + inv.pay_token;
   const ar = `لم نتمكن من تأكيد التحويل للفاتورة ${inv.no}\n\n${hello.ar}\n\nراجع فريق المنصة إيصال التحويل الذي رفعتموه ولم يتمكن من تأكيده للسبب التالي:\n${o.reason}\n\nحسابكم لم يُفعَّل بعد. حوّلوا مبلغ الفاتورة كاملاً (${money(inv.total_minor)}) واكتبوا رقم الفاتورة ${inv.no} مرجعاً للتحويل، ثم ارفعوا الإيصال الصحيح من صفحة الفاتورة:\n${link}`;

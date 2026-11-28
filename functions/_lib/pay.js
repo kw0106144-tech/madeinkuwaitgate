@@ -1,19 +1,22 @@
-// Invoice payment (public, no sign-in; the 32-character pay_token of the link is the only key).
-// Owner decision (final, 2026-11-26): payment is by BANK TRANSFER only (functions/_lib/pay-bank.js: receipt upload, the owner's
-// review, activation). Online card payment through N-Genius is switched off: POST /api/pay/checkout answers 410 bank_transfer_only
-// and the router no longer reaches the N-Genius return / webhook. The N-Genius code below (and pay-ngenius.js) stays in the
-// repository, unused, in case the owner turns card payment back on.
+// Invoice payment (public, no sign-in; the 32-character pay_token of the link is the only key). Two ways, both ending in the same
+// «paid and activated» e-mail with the INVOICE attached (pay-bank.js mailActivated):
+//   - ONLINE through N-Genius (Network International; owner 2026-11-28: «Genius»): POST /api/pay/checkout creates an order and sends the
+//     payer to N-Genius's own payment page; the invoice becomes «paid» only from the order as re-queried server-side (the return URL and
+//     the webhook only say "look again"). Until the Pages secrets NGENIUS_API_KEY and NGENIUS_OUTLET_REF are set, checkout answers
+//     410 bank_transfer_only and the page shows the bank transfer only. A sandbox payment moves no money and activates nothing.
+//   - by BANK TRANSFER (functions/_lib/pay-bank.js: the receipt upload, the owner's review, activation).
 //   GET  /api/pay/invoice?t=<token>   → {invoice: {no, status (open | proof_submitted | paid | void | refunded), plan, plan_name,
 //                                        plan_name_en, period_days, net_minor, vat_bp, vat_minor, total_minor, currency, company,
-//                                        issued_at, paid_at, method}, review: {state, proofs, reason?, at?}, activation, method: "bank_transfer"}
-//                                        (no personal data beyond the company name)
-//   POST /api/pay/checkout            → 410 bank_transfer_only
+//                                        issued_at, paid_at, method}, review: {state, proofs, reason?, at?}, activation,
+//                                        method: "ngenius" | "bank_transfer", online, last_attempt} (no personal data beyond the company name)
+//   POST /api/pay/checkout {t, lang}  → {redirect_url} (N-Genius) | 410 bank_transfer_only (no gateway keys)
+//   GET|POST /api/pay/return/ngenius  → 303 to the invoice page, after re-querying the order;  POST /api/pay/webhook/ngenius → re-query
 import { ApiError, needDb, line, now, iso, rid, ipHash, rateOk, safeEq, TOKEN_RX, noTable } from "./db.js";
 import { ngConfig, ngCreateOrder, ngGetOrder } from "./pay-ngenius.js";
 import { activate, activationState } from "./pay-activate.js";
-import { reviewState, audit } from "./pay-bank.js";
+import { reviewState, audit, mailActivated } from "./pay-bank.js";
 
-export const BANK_ONLY = "الدفع بالتحويل البنكي فقط: حوّل مبلغ الفاتورة إلى حساب المنصة واكتب رقم الفاتورة مرجعاً، ثم ارفع إيصال التحويل من صفحة الفاتورة. / Payment is by bank transfer only: transfer the invoice amount to the platform's account with the invoice number as the reference, then upload the transfer receipt on the invoice page.";
+export const BANK_ONLY = "الدفع الآن بالتحويل البنكي فقط: حوّل مبلغ الفاتورة إلى حساب المنصة واكتب رقم الفاتورة مرجعاً، ثم ارفع إيصال التحويل من صفحة الفاتورة. / Payment is by bank transfer only for now: transfer the invoice amount to the platform's account with the invoice number as the reference, then upload the transfer receipt on the invoice page.";
 
 const PAY_OFF = "صفحة الدفع الآمنة تفتح قريباً جداً، ورابط فاتورتك يبقى صالحاً. / The secure payment page opens very soon; your invoice link stays valid.";
 const NOT_FOUND = "رابط الدفع غير صحيح. / This payment link is not valid.";
@@ -43,7 +46,7 @@ async function claimEvent(env, ev, inv, pay) {
 const setResult = (env, ev, result) => env.DB.prepare("UPDATE pay_events SET result = ? WHERE provider = 'ngenius' AND event_key = ?").bind(line(result, 120), line(ev.event_key, 200)).run().catch(() => {});
 
 /* ev = the re-queried order (ngGetOrder) + kind; pay = our payments row → {result} | {duplicate: true} */
-export async function applyResult(env, ev, pay) {
+export async function applyResult(env, ev, pay, origin) {
   const inv = await invById(env, pay.invoice_id);
   if (!inv) return { result: "ignored:no_invoice" };
   if (!(await claimEvent(env, ev, inv, pay))) return { duplicate: true };
@@ -51,7 +54,11 @@ export async function applyResult(env, ev, pay) {
   try { result = await decide(env, ev, inv, pay); }
   catch (e) { await setResult(env, ev, "error:" + line((e && (e.code || e.message)) || "exception", 60)); throw e; }
   await setResult(env, ev, result);
-  if (result === "paid" || result === "duplicate") await activate(env, await invById(env, inv.id)); // live only; retried later when it fails
+  if (result === "paid" || result === "duplicate") { // live only; retried later when it fails
+    const cur = await invById(env, inv.id);
+    await activate(env, cur);
+    if (origin) await mailActivated(env, cur, origin).catch(e => console.warn("pay paid mail", (e && e.message) || e)); // the invoice, attached
+  }
   return { result };
 }
 async function decide(env, ev, inv, pay) {
@@ -80,38 +87,51 @@ async function decide(env, ev, inv, pay) {
   return "failed";
 }
 /* re-query one payment attempt and apply what the gateway says */
-async function requery(env, pay, kind) {
+async function requery(env, pay, kind, origin) {
   const cfg = ngConfig(env, pay.mode);
   if (!cfg.ready || !pay.provider_ref) return { result: "unconfigured" };
   const q = await ngGetOrder(cfg, pay.provider_ref);
-  return { q, ...(await applyResult(env, { ...q, kind }, pay)) };
+  return { q, ...(await applyResult(env, { ...q, kind }, pay, origin)) };
 }
 
 /* ---------------------------------------------------------------- public endpoints ---------------------------------------------------------------- */
 export async function invoiceView(env, request, url) {
   needDb(env);
   if (!(await rateOk(env, "payview|" + await ipHash(request, env), 120, 600))) throw new ApiError(429, "rate_limited", "طلبات كثيرة، حاول بعد قليل. / Too many requests, please try again shortly.");
-  const inv = await invByToken(env, line(url.searchParams.get("t"), 64));
+  const site = siteOrigin(env, url), online = ngConfig(env).ready;
+  let inv = await invByToken(env, line(url.searchParams.get("t"), 64));
   if (!inv) throw new ApiError(404, "not_found", NOT_FOUND);
+  // a lost return: an online attempt left «redirected» / «pending» for a minute is re-queried from here (rate-limited)
+  let last = await lastPayment(env, inv.id).catch(() => null);
+  if (inv.status === "open" && last && last.provider === "ngenius" && /^(redirected|pending)$/.test(last.status) && last.provider_ref
+    && Date.parse(last.updated_at) < Date.now() - 60000 && (await rateOk(env, "ngq|" + last.provider_ref, 6, 600))) {
+    try { await requery(env, last, "view", site); } catch (e) { console.warn("pay view requery", (e && (e.code || e.message)) || e); }
+    inv = await invById(env, inv.id); last = await lastPayment(env, inv.id).catch(() => null);
+  }
   let activation = await activationState(env, inv);
   if (activation && activation.status === "pending" && (await rateOk(env, "act|" + inv.id, 3, 300))) { await activate(env, inv); activation = await activationState(env, inv); }
+  // a paid e-mail (with the invoice) that a callback could not send yet is sent from here
+  if (activation && activation.status === "done" && (await rateOk(env, "actmail|" + inv.id, 3, 3600))) await mailActivated(env, inv, site, activation).catch(e => console.warn("pay paid mail", (e && e.message) || e));
   const rv = await reviewState(env, inv);
   return {
-    activation, method: "bank_transfer", review: rv,
+    activation, method: online ? "ngenius" : "bank_transfer", online, review: rv,
+    last_attempt: last && last.provider === "ngenius" ? { status: last.status, at: last.updated_at } : null,
     invoice: { no: inv.no, status: rv.state === "proof_submitted" ? "proof_submitted" : inv.status, plan: inv.plan, plan_name: inv.plan_name_ar, plan_name_en: inv.plan_name_en, period_days: inv.period_days, net_minor: inv.net_minor, vat_bp: inv.vat_bp,
-      vat_minor: inv.vat_minor, total_minor: inv.total_minor, currency: inv.currency, company: inv.company, issued_at: inv.issued_at, paid_at: inv.paid_at, method: inv.provider === "bank_transfer" ? "bank_transfer" : inv.provider || "" },
+      vat_minor: inv.vat_minor, total_minor: inv.total_minor, currency: inv.currency, company: inv.company, issued_at: inv.issued_at, paid_at: inv.paid_at, method: inv.provider === "bank_transfer" ? "bank_transfer" : inv.provider || "",
+      sandbox: inv.status === "paid" && inv.paid_mode === "sandbox" },
   };
 }
 
-/* online card payment is off (owner decision 2026-11-26): every checkout is refused with the bank-transfer instructions */
+/* online payment through N-Genius when its keys are set; without them every checkout is refused with the bank-transfer instructions */
 export async function checkout(env, request, url, body) {
   needDb(env);
+  if (ngConfig(env).ready) return ngeniusCheckout(env, request, url, body);
   const inv = await invByToken(env, line(body && body.t, 64)).catch(() => null);
   if (inv && (await rateOk(env, "paychk|" + inv.id, 5, 3600))) await audit(env, inv.id, "checkout_refused", "customer", "online payment is off", "");
   throw new ApiError(410, "bank_transfer_only", BANK_ONLY);
 }
 
-/* the former N-Genius checkout (unused: not reachable from the router while payment is by bank transfer only) */
+/* the N-Genius checkout: one order per attempt, the payer goes to N-Genius's own payment page */
 export async function ngeniusCheckout(env, request, url, body) {
   needDb(env);
   const t = line(body && body.t, 64);
@@ -154,7 +174,7 @@ export async function providerReturn(env, request, url) {
         const ref = line(sp.get("ref"), 80), { results } = await env.DB.prepare("SELECT * FROM payments WHERE invoice_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 10").bind(inv.id).all();
         const pay = (results || []).find(p => ref && p.provider_ref === ref) || (results || []).find(p => /^(redirected|pending)$/.test(p.status));
         if (pay && pay.provider_ref && (await rateOk(env, "ngq|" + pay.provider_ref, 6, 600))) {
-          const r = await requery(env, pay, "return");
+          const r = await requery(env, pay, "return", siteOrigin(env, url));
           if (sp.get("c") === "1" && !(r.q && r.q.status === "paid")) await env.DB.prepare("UPDATE payments SET status = 'cancelled', updated_at = ? WHERE id = ? AND status IN ('created', 'redirected', 'pending')").bind(now(), pay.id).run();
         }
       }
@@ -163,7 +183,7 @@ export async function providerReturn(env, request, url) {
   return new Response(null, { status: 303, headers: { Location: loc, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" } });
 }
 
-export async function webhook(env, request, body) {
+export async function webhook(env, request, body, origin) {
   needDb(env);
   const want = String(env.NGENIUS_WEBHOOK_SECRET || "").trim();
   if (want && !safeEq(request.headers.get("X-Webhook-Secret") || "", want)) throw new ApiError(401, "invalid_signature", "invalid signature");
@@ -172,8 +192,11 @@ export async function webhook(env, request, body) {
   const pay = await env.DB.prepare("SELECT * FROM payments WHERE provider = 'ngenius' AND provider_ref = ? ORDER BY created_at DESC LIMIT 1").bind(ref).first();
   if (!pay) return { ok: true, result: "ignored" }; // an order we never created: no outbound call
   if (!(await rateOk(env, "ngq|" + ref, 6, 600))) return { ok: true, result: "limited" };
-  const r = await requery(env, pay, "webhook");
+  const r = await requery(env, pay, "webhook", origin);
   return { ok: true, result: r.duplicate ? "duplicate" : r.result };
 }
 
-export function payHealth(env) { return { ok: true, db: !!(env && env.DB), method: "bank_transfer", review: !!String((env && env.AUTH_SECRET) || "").trim() }; }
+export function payHealth(env) {
+  const ng = ngConfig(env);
+  return { ok: true, db: !!(env && env.DB), method: ng.ready ? "ngenius" : "bank_transfer", online: ng.ready, mode: ng.mode, bank_transfer: true, review: !!String((env && env.AUTH_SECRET) || "").trim() };
+}

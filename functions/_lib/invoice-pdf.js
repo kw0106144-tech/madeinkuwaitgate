@@ -1,22 +1,15 @@
-/* The customer's TAX INVOICE as a PDF (one A4 page), written here with no library: the blank invoice page of
-   tools/invoice/make_pdf.py as the background picture, and the invoice's values on top as real text (searchable, copyable) in the
-   template's own font (Montserrat), or DejaVu Sans when a value is in Arabic (shaped and ordered right to left here).
+/* The customer's INVOICE («فاتورة») as a PDF (one A4 page, Arabic, right to left), written here with no library: the blank invoice page
+   of tools/invoice/template.py as the background picture, and on top as real text (searchable, copyable), in the template's own font
+   (Cairo): the invoice's values and the platform's bank account (SELLER, tools/invoice/seller.json). Qatar (owner 2026-11-28): no VAT,
+   so no VAT line, no VAT number and no tax QR. Arabic is shaped and ordered right to left here.
    invoicePdf(values) -> Uint8Array. The values are the invoice's own data (functions/_lib/invoice-doc.js): nothing is invented here. */
-import { BG, LAYOUT, FONTS, AR_FORMS } from "./invoice-assets.js";
+import { BG, LAYOUT, SELLER, FONTS, AR_FORMS } from "./invoice-assets.js";
 
 const [PW, PH] = LAYOUT.page;
-const COLOR = { text: "0.114 0.114 0.106", blue: "0.024 0.475 0.690" };
-const BOX = Object.fromEntries(LAYOUT.fields.map(f => [f.name, f]));
-/* value name -> [layout box, font, align, size] */
-const SLOTS = {
-  no: ["Invoice Number", "semi", "l", 12], date: ["Invoice Date", "reg", "l", 10],
-  company: ["Customer / Company Name", "semi", "l", 10], address: ["Address", "reg", "l", 9.5], tel: ["Contact Number", "reg", "l", 9.5],
-  email: ["Email", "reg", "l", 9.5], trn: ["Customer VAT / TRN", "reg", "l", 9.5],
-  package: ["Package 1", "semi", "l", 9.5], description: ["Service Description 1", "reg", "l", 7.5], period: ["Subscription Period 1", "reg", "l", 7.5],
-  qty: ["Qty 1", "reg", "c", 9.5], unit: ["Unit Price 1", "reg", "r", 9], vat: ["VAT Amount 1", "reg", "r", 9], amount: ["Amount 1", "semi", "r", 9],
-  subtotal: ["Subtotal", "semi", "r", 10], vatTotal: ["VAT Total", "semi", "r", 10], total: ["Grand Total", "semi", "r", 11.5],
-  taxable: ["Taxable Amount", "reg", "c", 9.5], tax: ["Tax Amount", "reg", "c", 9.5], taxableTotal: ["Taxable Total", "semi", "c", 9.5], taxTotal: ["Tax Total", "semi", "c", 9.5],
-};
+const COLOR = { text: "0.114 0.114 0.106", brand: "0.541 0.082 0.22", muted: "0.353 0.353 0.345", white: "1 1 1" };   // brand = the site's maroon #8A1538
+/* the seller's own lines: always the issuer's, never a value from the request */
+export const SELLER_VALUES = Object.freeze({ b_name: SELLER.bank.account_name, b_account: SELLER.bank.account_no, b_iban: SELLER.bank.iban,
+  b_bank: SELLER.bank.bank_ar + " – " + SELLER.bank.bank, b_country: SELLER.bank.country_ar + " – " + SELLER.bank.country });
 
 /* ---------- Arabic: contextual forms, lam-alef, right-to-left order ---------- */
 const AR = /[؀-ۿﭐ-﷿ﹰ-﻿]/;
@@ -63,7 +56,6 @@ function layoutValue(text, font, size, maxW) {
   let s = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
   if (!s) return null;
   const rtl = AR.test(s);
-  if (rtl) font = "ar";
   const cps = rtl ? visualRtl(shapeArabic(s)) : Array.from(s).map(c => c.codePointAt(0));
   let g = glyphs(font, cps), sz = size;
   const pairs = g.map((id, i) => [id, cps[i]]).concat([[glyphs(font, [0x2026])[0], 0x2026]]);
@@ -82,18 +74,42 @@ const b64 = s => { const bin = atob(s), b = new Uint8Array(bin.length); for (let
 const hex4 = n => n.toString(16).padStart(4, "0");
 const num = n => (Math.round(n * 1000) / 1000).toString();
 
+/* the customer block: label + value rows from the member's own registration (functions/_lib/invoice-doc.js). A field the member did not
+   give is left out together with its label, and the rows close up; the company and the address take a full row, the others two a row. */
+export const CUSTOMER_ROWS = Object.freeze([["company", "اسم الشركة", "semi", true], ["address", "العنوان", "reg", true], ["cr", "رقم السجل التجاري", "reg", false],
+  ["email", "البريد الإلكتروني", "reg", false], ["tel", "الهاتف", "reg", false]]);
+const filled = v => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+export function customerBoxes(values) {
+  const C = LAYOUT.customer, out = [];
+  let row = 0, col = 0;
+  for (const [name, label, font, full] of CUSTOMER_ROWS) {
+    if (!filled(values && values[name])) continue;
+    if (full && col) { row++; col = 0; }
+    const right = full || !col ? C.right : C.mid, left = full || col ? C.left : C.split;
+    out.push({ name, label: label + " :", font, right, left, top: C.top + row * C.step, size: C.size });
+    if (full || col) { row++; col = 0; } else col = 1;
+  }
+  if ((col ? row + 1 : row) > C.rows) throw new Error("the customer block overflows");
+  return out;
+}
+
 export function invoicePdf(values) {
+  const all = { ...values, ...SELLER_VALUES };
   const used = {};      // font -> Map(gid -> code point) for the widths and the ToUnicode map
   const draws = [];
-  for (const [key, [box, font0, align, size]] of Object.entries(SLOTS)) {
-    const b = BOX[box]; if (!b) continue;
-    const v = layoutValue(values[key], font0, size, b.w - 4);
-    if (!v) continue;
+  const put = (text, font, size, x0, w, align, top, color) => {
+    const v = layoutValue(text, font, size, w - 4);
+    if (!v) return null;
     const m = used[v.font] || (used[v.font] = new Map());
     for (const [id, cp] of v.pairs) if (v.g.includes(id) && !m.has(id)) m.set(id, cp);
-    const al = align;      // an Arabic value is shaped and ordered right to left, its block placed like any other value
-    const x = al === "r" ? b.x + b.w - 2 - v.w : al === "c" ? b.x + (b.w - v.w) / 2 : b.x + 2;
-    draws.push({ ...v, x, y: PH - b.top, color: b.color === "blue" ? COLOR.blue : COLOR.text });
+    const x = align === "r" ? x0 + w - 2 - v.w : align === "c" ? x0 + (w - v.w) / 2 : x0 + 2;
+    draws.push({ ...v, x, y: PH - top, color: COLOR[color] || COLOR.text });
+    return { ...v, x };
+  };
+  for (const b of LAYOUT.fields) put(all[b.name], b.font, b.size, b.x, b.w, b.align, b.top, b.color);
+  for (const c of customerBoxes(values)) {
+    const lab = put(c.label, "reg", c.size, c.right - 400, 402, "r", c.top, "text");
+    put(all[c.name], c.font, c.size, c.left, lab.x - 4 - c.left, "r", c.top, "text");
   }
   const fontKeys = Object.keys(used);
   let content = `q ${num(PW)} 0 0 ${num(PH)} 0 0 cm /Bg Do Q\n`;
@@ -127,7 +143,7 @@ export function invoicePdf(values) {
   const page = add([`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${num(PW)} ${num(PH)}] /Resources << /XObject << /Bg ${bgId} 0 R >> /Font << ${fontRes} >> >> /Contents ${contentId} 0 R >>`]);
   objs[pages - 1] = [`<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`];
   objs[catalog - 1] = [`<< /Type /Catalog /Pages ${pages} 0 R >>`];
-  const info = add([`<< /Title (${String(values.no || "Tax invoice").replace(/[()\\]/g, "")} - TAX INVOICE - MADE IN QATAR GATE) /Author (Al Markaz Al Ittihadi for Services and Regulation) /Producer (madeinqatar.qa) >>`]);
+  const info = add([`<< /Title (${String(values.no || "Invoice").replace(/[^A-Za-z0-9 -]/g, "")} - Invoice - Made in Qatar Gate) /Author (${SELLER.name_en.replace(/[^A-Za-z0-9 .&-]/g, "")}) /Producer (madeinqatar.qa) >>`]);
 
   const chunks = [enc("%PDF-1.7\n%\xE2\xE3\xCF\xD3\n")]; let off = chunks[0].length; const xref = [];
   objs.forEach((parts, i) => {
@@ -140,6 +156,7 @@ export function invoicePdf(values) {
   const out = new Uint8Array(chunks.reduce((a, c) => a + c.length, 0)); let p = 0; for (const c of chunks) { out.set(c, p); p += c.length; }
   return out;
 }
+
 
 export function toBase64(bytes) {
   let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));

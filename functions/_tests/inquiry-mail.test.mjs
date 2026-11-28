@@ -13,9 +13,9 @@ test("signup: the payer gets the invoice with the full payment link and the amou
   assert.match(m.text, /الباقة الأساسية/);
   assert.match(m.text, /Basic package/);
   assert.match(m.subject, /INV-2026-000001/);
-  // Qatar: no payment account is published yet — the platform team sends the payment instructions; no bank of another platform
-  for (const x of ["يرسل لكم فريق المنصة تعليمات الدفع", "The platform team will send you the payment instructions", "INV-2026-000001"]) assert.ok(m.text.includes(x), x);
-  assert.doesNotMatch(m.text + m.html, /IBAN|ADCB|AE\d{6}|ادفع الآن|Pay now/);
+  // Qatar: the bank details are only on the invoice page and the invoice (owner 2026-11-28): the e-mail links there, it never lists them
+  for (const x of ["بيانات الحساب البنكي للتحويل في صفحة الفاتورة", "the bank account for a transfer, are on the invoice page", "INV-2026-000001"]) assert.ok(m.text.includes(x), x);
+  assert.doesNotMatch(m.text + m.html, /IBAN|QA36|0251|027493|Qatar National Bank|بنك قطر الوطني|Alethadi|ADCB|AE\d{6}|ادفع الآن|Pay now/);
 });
 
 test("rfq: the sender gets the reference, no invoice", () => {

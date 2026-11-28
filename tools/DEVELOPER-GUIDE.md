@@ -4,7 +4,10 @@
 خالص واعمل الجديد»). محتوى الموقع القديم madeinqatar.qa لم يُنقل؛ روابطه فقط تتحول 301 إلى أقرب قسم في الموقع الجديد.
 
 - نصوص التعريف والتواصل المعتمدة: `docs/IDENTITY-APPROVED.md`. لا يُكتب في الموقع شيء غيرها عن هوية المنصة.
-- الناقص عن قصد (سجل تجاري، فاتورة، دفع، واتساب، حسابات تواصل، شعار رسمي، Anam …): `docs/OWNER-TODO.md`.
+- الناقص عن قصد (سجل تجاري، مفاتيح بوابة الدفع، واتساب، حسابات تواصل، Anam …): `docs/OWNER-TODO.md`.
+- الفاتورة («فاتورة»، بدون ضريبة: صاحب المنصة 2026-11-28): `tools/invoice/` (`seller.json` المصدر الوحيد للمُصدر والحساب البنكي، `template.py`،
+  `build_assets.py` يولّد `functions/_lib/invoice-assets.js` و`data/bank.js`؛ لا يُعدّلان باليد) ← `functions/_lib/invoice-pdf.js` و`invoice-doc.js`.
+  تصدر لكل اشتراك مدفوع (N-Genius أو تحويل بنكي) وتُرفق بإيميل «تم تفعيل حسابك». بيانات البنك على الفاتورة وصفحة الدفع فقط (`deploy/check.py`).
 - كود المتصفح ES5 فقط (`var`، `function`، بدون `let`/`const`/arrow/template literals). كود الخادم (`functions/`) ES modules حديث.
 - لا أرقام مخترعة ولا صفوف «تجريبية»: كل رقم في الصفحات محسوب من البيانات وقت البناء (`deploy/check.py` يرفض غير ذلك).
 
@@ -19,7 +22,7 @@
 | `functions/` | Cloudflare Pages Functions: `_middleware.js` (البوابة، تحويلات الروابط القديمة، رؤوس الأمان)، `api/*` (التسجيل والفواتير، الدخول، مريم وجاسم، البريد اليومي، الفرص للأعضاء)، `_lib/` المنطق، `_tests/` الاختبارات |
 | `schema/*.sql` | جداول D1 (`mqa-db`، الربط `DB`)، إضافية وقابلة لإعادة التشغيل فقط (`deploy/check_schema.py`) |
 | `deploy/` | `build.sh` (البناء + الفحص)، `check.py`، `bust.py`، `names.py`، `old_urls.py` + `legacy/madeinqatar-old-urls.txt`، `ci-deploy.sh`، `dns-switch.py`، `firewall.py` |
-| `tools/` | `make_qa_images.py` (الشعار النصي والصور البديلة)، `i18n_add.py`، `opps_split.mjs`، `build_index.mjs`، `dir_contacts.py`، و`rebrand_qa*.py` (سكربتات التحويل من الإمارات، شُغّلت مرة واحدة: لا تُشغّل ثانية) |
+| `tools/` | `make_qa_images.py` (الشعار النصي والصور البديلة)، `i18n_add.py`، `opps_split.mjs`، `build_index.mjs`، `dir_contacts.py`، `invoice/` (قالب الفاتورة، أعلاه)، و`rebrand_qa*.py` (سكربتات التحويل من الإمارات، شُغّلت مرة واحدة: لا تُشغّل ثانية) |
 | `docs/maryam/`، `docs/jassim/`، `docs/assist/` | نصوص الشخصيتين وأدواتهما لـ Anam (لم تُطبّق في Anam؛ صاحب المنصة يطبّقها بعد الإطلاق) |
 | `.github/workflows/` | `deploy-site` (عند الدفع إلى `main`)، `member-daily`، `jassim-daily`، `owner-report` (رسائل يومية بتوقيت قطر)، `dns-switch` و`firewall` (يدوي) |
 

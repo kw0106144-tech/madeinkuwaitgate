@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-# Invoice payment page: pay.html#inv=<pay_token>. Owner decision (final, 2026-11-26): payment is by BANK TRANSFER only.
+# Invoice payment page: pay.html#inv=<pay_token>. Two ways (owner 2026-11-28): ONLINE through N-Genius («💳 ادفع الآن», shown only while the
+# gateway's keys are set: the API answers online: true) and by BANK TRANSFER (the platform's account + the receipt upload).
 # The token lives only in the address hash (never in a page URL's query, never in a Referer); the page reads the invoice with
 # GET /api/pay/invoice?t=<token> (functions/api/pay/[[path]].js) and shows:
-#   open             → the invoice + the bank details (data/bank.js, copy buttons for the IBAN, the account number and the invoice number
+#   open             → the invoice + «ادفع الآن» (online) + the bank details (data/bank.js, generated from tools/invoice/seller.json; copy
+#                      buttons for the account name, the account number, the IBAN and the invoice number
 #                      = the transfer reference) + the receipt upload (image ≤ ~900 KB after in-browser compression, or PDF ≤ 1.5 MB)
 #                      → POST /api/pay/proof {t, file, type, name, note}
 #   proof_submitted  → «استلمنا إيصال التحويل، وسيتم تفعيل حسابك بعد تأكيد وصول المبلغ» (another receipt can still be added)
@@ -54,7 +56,7 @@ PAGES['pay'] = ('دفع الفاتورة – صنع في قطر', '', COMMON_CSS
 @media (max-width: 520px) { .bankr { grid-template-columns: minmax(0, 1fr) auto; } .bankr dt { grid-column: 1 / -1; margin-top: 4px; } .bankr .nc { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .payinv { grid-template-columns: 1fr auto; } .paybtn { width: 100%; } .paya .btn { flex: 1 1 auto; text-align: center; } }
 ''', '''
-<section class="payh" translate="no"><div class="wrap"><nav class="crumb" id="payCr"><a href="home.html">الرئيسية</a> › دفع الفاتورة</nav><h1 id="payH">دفع الفاتورة</h1><p id="payP">الدفع بالتحويل البنكي: حوّل مبلغ الفاتورة وارفع إيصال التحويل هنا.</p></div></section>
+<section class="payh" translate="no"><div class="wrap"><nav class="crumb" id="payCr"><a href="home.html">الرئيسية</a> › دفع الفاتورة</nav><h1 id="payH">دفع الفاتورة</h1><p id="payP">ادفع الفاتورة إلكترونياً أو بالتحويل البنكي.</p></div></section>
 <script src="data/bank.js"></script><main class="wrap payw" id="top" translate="no"><section class="payc" id="payBox" aria-live="polite"><div class="paysk"></div><div class="paysk" style="width:60%"></div></section><aside class="pays" id="paySide"></aside></main>
 ''', r'''
 var W = window, EN = W.MIGLANG === "en", T = function (a, e) { return EN ? e : a; };
@@ -72,12 +74,15 @@ function box(html) { $("#payBox").innerHTML = html; }
 function msg(kind, icon, title, text) { return '<div class="payst ' + kind + '" role="status">' + (icon ? icon + " " : "") + "<b>" + esc(title) + "</b>" + (text ? '<br><span style="font-weight:600">' + esc(text) + "</span>" : "") + "</div>"; }
 function link(href, cls, label) { return '<a class="btn ' + cls + '" href="' + href + '">' + label + "</a>"; }
 function contact() { return link("contact.html", "btn-line", "💬 " + T("تواصل معنا", "Contact us")); }
-function side() {
-  $("#paySide").innerHTML = '<div class="payc"><h3>🏦 ' + T("الدفع بالتحويل البنكي", "Payment by bank transfer") + '</h3><ol style="margin:0;padding-inline-start:1.2em;line-height:1.9"><li>'
+function side(online) {
+  $("#paySide").innerHTML = (online ? '<div class="payc"><h3>💳 ' + T("الدفع الإلكتروني الآمن", "Secure online payment") + '</h3><ol style="margin:0;padding-inline-start:1.2em;line-height:1.9"><li>'
+    + T("اضغط «ادفع الآن»: تنتقل إلى صفحة الدفع الآمنة لبوابة N-Genius.", "Press «Pay now»: you go to the secure payment page of the N-Genius gateway.") + "</li><li>"
+    + T("بعد نجاح الدفع يتفعّل حسابك تلقائياً، وتصلك الفاتورة على بريدك.", "Once the payment succeeds your account is activated automatically and the invoice reaches your e-mail.") + "</li></ol></div>" : "")
+    + '<div class="payc"><h3>🏦 ' + T("الدفع بالتحويل البنكي", "Payment by bank transfer") + '</h3><ol style="margin:0;padding-inline-start:1.2em;line-height:1.9"><li>'
     + T("حوّل مبلغ الفاتورة بالضبط إلى حساب المنصة.", "Transfer the exact invoice amount to the platform's account.") + "</li><li>"
     + T("اكتب رقم الفاتورة في خانة المرجع أو البيان.", "Write the invoice number as the transfer reference.") + "</li><li>"
     + T("ارفع صورة إيصال التحويل أو ملف PDF هنا.", "Upload a photo or PDF of the transfer receipt here.") + "</li><li>"
-    + T("يفعّل فريق المنصة حسابك بعد تأكيد وصول المبلغ، ويصلك بريد بذلك.", "The platform team activates your account once the money arrives, and you get an e-mail.") + "</li></ol>"
+    + T("يفعّل فريق المنصة حسابك بعد تأكيد وصول المبلغ، وتصلك الفاتورة على بريدك.", "The platform team activates your account once the money arrives, and the invoice reaches your e-mail.") + "</li></ol>"
     + '<p class="paynote">🔒 ' + T("لا تطلب المنصة بيانات بطاقتك ولا كلمات مرور البنك.", "The platform never asks for your card or bank passwords.") + "</p></div>"
     + '<div class="payc"><h3>💬 ' + T("تحتاج مساعدة؟", "Need help?") + '</h3><p class="paynote">' + T("فريق المنصة يرد عليك من صفحة التواصل أو على الهاتف +974 4402 3000.", "The platform team answers you from the contact page or on +974 4402 3000.") + "</p>" + contact() + "</div>";
   $("#payCr").innerHTML = '<a href="home.html">' + T("الرئيسية", "Home") + "</a> › " + T("دفع الفاتورة", "Invoice payment");
@@ -103,7 +108,7 @@ function bad() { hero(T("رابط الدفع غير صحيح", "Invalid payment 
 function offline() { box(msg("warn", "📡", T("تعذّر الوصول إلى خادم المنصة الآن", "We could not reach the platform's server right now"), T("حاول مرة أخرى بعد قليل.", "Please try again shortly.")) + '<div class="paya"><button class="btn btn-line" type="button" id="payRe">↻ ' + T("أعد المحاولة", "Try again") + "</button></div>"); $("#payRe").onclick = load; }
 function card(i) {
   var vat = (+i.vat_bp || 0) / 100, st = String(i.status || "");
-  var stl = st === "paid" ? T("مدفوعة ومفعّلة", "Paid and active") : st === "open" ? T("بانتظار التحويل", "Awaiting transfer") : st === "proof_submitted" ? T("بانتظار تأكيد التحويل", "Awaiting transfer confirmation") : st === "void" ? T("ملغاة", "Cancelled") : st === "refunded" ? T("مستردة", "Refunded") : st;
+  var stl = st === "paid" ? T("مدفوعة ومفعّلة", "Paid and active") : st === "open" ? T("بانتظار الدفع", "Awaiting payment") : st === "proof_submitted" ? T("بانتظار تأكيد التحويل", "Awaiting transfer confirmation") : st === "void" ? T("ملغاة", "Cancelled") : st === "refunded" ? T("مستردة", "Refunded") : st;
   var name = EN ? i.plan_name_en || i.plan_name : i.plan_name || i.plan_name_en;
   return "<h2>🧾 " + T("فاتورة رقم", "Invoice") + ' <span class="num" dir="ltr">' + esc(i.no) + '</span> <span class="paytag ' + (st === "paid" ? "paid" : "open") + '">' + esc(stl) + "</span></h2>"
     + '<dl class="payinv">' + (i.company ? "<dt>" + T("الشركة", "Company") + '</dt><dd dir="auto">' + esc(i.company) + "</dd>" : "")
@@ -114,21 +119,44 @@ function card(i) {
     + (i.issued_at ? "<dt>" + T("تاريخ الإصدار", "Issued on") + "</dt><dd>" + esc(day(i.issued_at)) + "</dd>" : "")
     + (i.paid_at ? "<dt>" + T("تاريخ التفعيل", "Activated on") + "</dt><dd>" + esc(day(i.paid_at)) + "</dd>" : "") + "</dl>";
 }
-/* the platform's bank account (data/bank.js) with copy buttons; the reference = the invoice number */
+/* the platform's bank account (data/bank.js) with copy buttons; the reference = the invoice number. Only on this page (and the invoice). */
 function bankCard(i) {
   var B = W.MIGBANK || {};
   if (!B.account_name || !B.iban) return '<div class="bankc"><h3>🧾 ' + T("تعليمات الدفع", "Payment instructions") + '</h3><p class="paynote">' + T("يرسل لكم فريق المنصة تعليمات الدفع لهذه الفاتورة على بريدكم. المرجع: رقم الفاتورة ", "The platform team e-mails you the payment instructions for this invoice. Reference: invoice number ") + '<b class="num" dir="ltr">' + esc(i.no) + "</b></p></div>";
-  var row = function (k, label, v, cp, cls) { return "<dt>" + label + '</dt><dd class="' + (cls || "") + '" id="bk-' + k + '">' + esc(v) + "</dd>" + (cp ? '<button type="button" class="cp" data-cp="' + esc(v) + '">' + T("نسخ", "Copy") + "</button>" : '<span class="nc"></span>'); };
-  return '<div class="bankc"><h3>🏦 ' + T("بيانات التحويل البنكي", "Bank transfer details") + '</h3><dl class="bankr">'
+  var row = function (k, label, v, cp, cls) { return v ? "<dt>" + label + '</dt><dd class="' + (cls || "") + '" id="bk-' + k + '">' + esc(v) + "</dd>" + (cp ? '<button type="button" class="cp" data-cp="' + esc(v) + '">' + T("نسخ", "Copy") + "</button>" : '<span class="nc"></span>') : ""; };
+  return '<div class="bankc"><h3>🏦 ' + T("بيانات الحساب البنكي للتحويل", "Bank account for the transfer") + '</h3><dl class="bankr">'
     + row("an", T("اسم الحساب", "Account name"), B.account_name, true)
-    + row("ib", "IBAN", B.iban, true)
     + row("no", T("رقم الحساب", "Account number"), B.account_no, true)
-    + row("bk", T("البنك", "Bank"), B.bank, false)
-    + row("br", T("الفرع", "Branch"), B.branch, false)
-    + row("sw", "SWIFT", B.swift, true)
+    + row("bk", T("اسم البنك", "Bank name"), EN || !B.bank_ar ? B.bank : B.bank_ar + " – " + B.bank, false, EN ? "" : "ar")
+    + row("ib", T("الآيبان", "IBAN"), B.iban, true)
+    + row("co", T("الدولة", "Country"), EN || !B.country_ar ? B.country : B.country_ar + " – " + B.country, false, EN ? "" : "ar")
     + row("am", T("المبلغ المطلوب", "Amount to transfer"), money(i.total_minor, i.currency), false)
     + row("rf", T("المرجع (اكتبه في التحويل)", "Reference (write it on the transfer)"), i.no, true, "ref")
     + "</dl></div>";
+}
+/* online payment (N-Genius): «ادفع الآن» → POST /api/pay/checkout → N-Genius's own payment page; shown only while the gateway is on */
+function payOnline(i, j) {
+  if (!j || !j.online) return "";
+  var la = j.last_attempt || {};
+  return '<div class="payc" style="padding:14px 16px;border:2px solid var(--green)"><h3 style="margin:0;font-size:1.05rem;font-weight:800">💳 ' + T("الدفع الإلكتروني", "Online payment") + "</h3>"
+    + (DONE && la.status !== "failed" ? msg("warn", "⏳", T("لم يصلنا تأكيد الدفع بعد", "We have not received the payment confirmation yet"), T("إن كنت أتممت الدفع فحدّث الصفحة بعد لحظات، وإلا فاضغط «ادفع الآن».", "If you completed the payment, refresh this page in a moment; otherwise press «Pay now».")) : "")
+    + (la.status === "failed" ? msg("err", "✕", T("لم تكتمل محاولة الدفع السابقة", "The previous payment attempt did not go through"), T("حاول مرة أخرى أو ادفع بالتحويل البنكي.", "Try again or pay by bank transfer.")) : "")
+    + '<div class="paya"><button class="paybtn" id="payNow" type="button" data-mig-buy>💳 ' + T("ادفع الآن", "Pay now") + '</button></div><div id="payErr"></div>'
+    + '<p class="paynote">🔒 ' + T("الدفع يتم على صفحة بوابة N-Genius الآمنة؛ المنصة لا ترى بيانات بطاقتك.", "Payment happens on N-Genius's secure page; the platform never sees your card details.") + "</p></div>";
+}
+function wireOnline() {
+  var b = $("#payNow"); if (!b) return;
+  var label = b.innerHTML;
+  b.onclick = function () {
+    b.disabled = true; b.innerHTML = '<span class="paysp" aria-hidden="true"></span> ' + T("جارٍ فتح صفحة الدفع…", "Opening the payment page…");
+    req("/pay/checkout", { method: "POST", body: { t: TOKEN, lang: EN ? "en" : "ar" } }).then(function (r) {
+      if (r && /^https:\/\/([a-z0-9-]+\.){1,4}ngenius-payments\.com\//.test(String(r.redirect_url || ""))) location.href = r.redirect_url; else throw { code: "provider_error" };
+    }).then(null, function (e) {
+      b.disabled = false; b.innerHTML = label;
+      var t = e && e.code === "offline" ? T("تعذّر الوصول إلى خادم المنصة الآن؛ حاول مرة أخرى.", "We could not reach the platform's server; please try again.") : (e && e.error ? (String(e.error).split(" / ")[EN ? 1 : 0] || e.error) : T("لم تكتمل العملية، حاول مرة أخرى أو ادفع بالتحويل البنكي.", "That did not work; please try again or pay by bank transfer."));
+      $("#payErr").innerHTML = msg("err", "⚠️", t, "");
+    });
+  };
 }
 function wireCopies() {
   var bs = document.querySelectorAll("#payBox .cp");
@@ -196,6 +224,7 @@ function wireUpload() {
 function show(j) {
   var i = j && j.invoice; if (!i || !i.no) { bad(); return; }
   var st = String(i.status || ""), rv = j.review || {};
+  side(!!j.online && (st === "open" || st === "proof_submitted"));
   hero(T("دفع الفاتورة", "Invoice payment") + " " + i.no, i.company || "");
   if (st === "paid") { hero(T("تم تفعيل حسابك", "Your account is active"), i.company || ""); box(card(i) + paidMsg(i, j)); return; }
   if (st === "void") { box(card(i) + msg("warn", "⛔", T("هذه الفاتورة ملغاة", "This invoice was cancelled"), T("تواصل معنا إن كنت تحتاج فاتورة جديدة.", "Contact us if you need a new invoice.")) + '<div class="paya">' + contact() + "</div>"); return; }
@@ -207,15 +236,18 @@ function show(j) {
   if (st !== "open") { bad(); return; }
   box(card(i)
     + (rv.state === "rejected" ? msg("err", "✕", T("لم يتأكد التحويل السابق", "The previous transfer was not confirmed"), (rv.reason ? rv.reason + " — " : "") + T("ارفع إيصالاً صحيحاً أو تواصل معنا.", "Upload a correct receipt or contact us.")) : "")
-    + bankCard(i) + uploadForm(false));
-  wireCopies(); wireUpload();
+    + payOnline(i, j) + bankCard(i) + uploadForm(false));
+  wireCopies(); wireUpload(); wireOnline();
 }
 function paidMsg(i, j) {
-  var a = j && j.activation, t = a && a.status === "done" ? T("باقتك مفعّلة حتى ", "Your plan is active until ") + day(a.plan_until) + T(". ادخل إلى حسابك ببريد الشركة الذي سجّلت به.", ". Sign in with the company e-mail you registered with.")
-    : T("تم تأكيد التحويل. يكتمل تفعيل باقتك خلال لحظات؛ حدّث الصفحة بعد قليل.", "The transfer is confirmed. Your plan activation completes in a moment; refresh this page shortly.");
-  return msg("ok", "✓", T("تم تأكيد التحويل، شكراً لك", "Transfer confirmed, thank you"), t)
+  var a = j && j.activation, bank = i.method === "bank_transfer";
+  if (i.sandbox) return msg("warn", "🧪", T("دفع تجريبي", "Test payment"), T("هذه عملية دفع تجريبية لا تنقل أي مبلغ، ولا تفعّل الحساب ولا تصدر فاتورة.", "This is a test payment: it moves no money, activates nothing and issues no invoice.")) + '<div class="paya">' + contact() + "</div>";
+  var t = a && a.status === "done" ? T("باقتك مفعّلة حتى ", "Your plan is active until ") + day(a.plan_until) + T(". ادخل إلى حسابك ببريد الشركة الذي سجّلت به.", ". Sign in with the company e-mail you registered with.")
+    : (bank ? T("تم تأكيد التحويل. يكتمل تفعيل باقتك خلال لحظات؛ حدّث الصفحة بعد قليل.", "The transfer is confirmed. Your plan activation completes in a moment; refresh this page shortly.")
+      : T("تم تأكيد الدفع. يكتمل تفعيل باقتك خلال لحظات؛ حدّث الصفحة بعد قليل.", "The payment is confirmed. Your plan activation completes in a moment; refresh this page shortly."));
+  return msg("ok", "✓", bank ? T("تم تأكيد التحويل، شكراً لك", "Transfer confirmed, thank you") : T("تم تأكيد الدفع، شكراً لك", "Payment confirmed, thank you"), t)
     + '<div class="paya">' + link("dashboard.html", "btn-green", "🔑 " + T("الدخول إلى حسابك", "Sign in to your account"))
-    + link("/api/pay/invoice-pdf?t=" + encodeURIComponent(TOKEN) + "&dl=1", "btn-line", "🧾 " + T("تحميل الفاتورة الضريبية (PDF)", "Download the tax invoice (PDF)")) + contact() + "</div>";
+    + link("/api/pay/invoice-pdf?t=" + encodeURIComponent(TOKEN) + "&dl=1", "btn-line", "🧾 " + T("تحميل الفاتورة (PDF)", "Download the invoice (PDF)")) + contact() + "</div>";
 }
 function load() {
   readHash();
@@ -224,7 +256,7 @@ function load() {
   req("/pay/invoice?t=" + encodeURIComponent(TOKEN)).then(show, function (e) { if (e && e.status === 404) bad(); else offline(); });
 }
 W.addEventListener("hashchange", load);
-side(); load();
+side(false); load();
 ''')
 
 # pay-admin.html#i=<invoice id>&k=<review key>: the owner's review of a bank-transfer receipt (the link is only in the team's e-mail;
@@ -276,8 +308,8 @@ function render(j) {
       + (/^image\//.test(p.mime) ? '<a href="' + src + '" target="_blank" rel="noopener"><img src="' + src + '" alt="receipt ' + p.n + '" loading="lazy"></a>' : '<a class="btn btn-line" href="' + src + '" target="_blank" rel="noopener">📄 ' + T("افتح ملف PDF", "Open the PDF") + "</a>") + "</div>";
   });
   if (i.status === "paid") h += st("ok", T("الحساب مفعّل", "The account is active") + (a.plan_until ? T(" حتى ", " until ") + day(a.plan_until) : "") + ".")
-    + '<div class="acts"><a class="btn btn-line" href="/api/pay/invoice-pdf?i=' + encodeURIComponent(I) + "&k=" + encodeURIComponent(K) + '" target="_blank" rel="noopener">🧾 ' + T("الفاتورة الضريبية (PDF)", "The tax invoice (PDF)") + "</a></div>";
-  else if (i.status === "open") h += '<div class="st warn">' + T("تأكد من وصول ", "Check that ") + esc(money(i.total_minor)) + T(" إلى حساب Al Markaz Al Ittihadi for Services and Regulation بالمرجع ", " reached the Al Markaz Al Ittihadi for Services and Regulation account with the reference ") + esc(i.no) + T(" قبل التفعيل.", " before activating.") + "</div>"
+    + '<div class="acts"><a class="btn btn-line" href="/api/pay/invoice-pdf?i=' + encodeURIComponent(I) + "&k=" + encodeURIComponent(K) + '" target="_blank" rel="noopener">🧾 ' + T("الفاتورة (PDF)", "The invoice (PDF)") + "</a></div>";
+  else if (i.status === "open") h += '<div class="st warn">' + T("تأكد من وصول ", "Check that ") + esc(money(i.total_minor)) + T(" إلى حساب Alethadi Organization and Service Center (بنك قطر الوطني) بالمرجع ", " reached the Alethadi Organization and Service Center account (Qatar National Bank) with the reference ") + esc(i.no) + T(" قبل التفعيل.", " before activating.") + "</div>"
     + '<div class="acts"><button class="go" type="button" id="paGo">✅ ' + T("تأكيد وصول المبلغ وتفعيل الحساب", "Confirm the money arrived and activate the account") + "</button></div>"
     + '<label style="font-weight:700">' + T("أو ارفض مع ذكر السبب (يصل للعميل):", "Or reject with a reason (sent to the customer):") + '<textarea id="paWhy" rows="2" maxlength="500"></textarea></label><div class="acts"><button class="no" type="button" id="paNo">❌ ' + T("رفض الإيصال", "Reject the receipt") + "</button></div>";
   h += '<div id="paMsg" role="status"></div>';

@@ -1,53 +1,81 @@
-/* The customer's INVOICE (PDF; a tax invoice once a VAT applies) once the invoice is paid: the values come only from the invoice row and the company's own
-   registration form (inquiries.payload_json); functions/_lib/invoice-pdf.js draws them on the invoice page.
-   - invoiceDocument(env, inv) -> {filename, bytes} | null (null while the invoice is not paid);
+/* The customer's INVOICE («فاتورة», PDF) once the invoice is paid. Qatar (owner 2026-11-28): «مفيش ضريبه», so a plain invoice: no VAT
+   line, no VAT number, no tax QR. The values come only from the invoice row and the company's own registration form
+   (inquiries.payload_json: company, address, municipality, P.O. box, CR, phone; the invoice's e-mail); a field the member did not give
+   stays empty and its row is left out. The seller and its bank account are SELLER (tools/invoice/seller.json); functions/_lib/invoice-pdf.js
+   draws them on the invoice page.
+   - invoiceDocument(env, inv) -> {filename, bytes} | null (null while the invoice is not paid, carries a VAT the page cannot show, or
+     while issuerReady() is false);
    - GET /api/pay/invoice-pdf?t=<payment token> (the customer's invoice page) or ?i=&k= (the owner's review page). */
 import { ApiError, needDb, line, rateOk, ipHash, TOKEN_RX } from "./db.js";
 import { invoicePdf, toBase64 } from "./invoice-pdf.js";
+import { SELLER } from "./invoice-assets.js";
 import { activationState } from "./pay-activate.js";
 
-const EMIRATE = { DOH: ["Doha", "الدوحة"], RAY: ["Al Rayyan", "الريان"], WAK: ["Al Wakrah", "الوكرة"], KHO: ["Al Khor and Al Thakhira", "الخور والذخيرة"], SHA: ["Al Shamal", "الشمال"], USL: ["Umm Salal", "أم صلال"], DAA: ["Al Daayen", "الضعاين"], SHH: ["Al Shahaniya", "الشحانية"] };  // the 8 municipalities of Qatar
+const MUNICIPALITY = { DOH: ["Doha", "الدوحة"], RAY: ["Al Rayyan", "الريان"], WAK: ["Al Wakrah", "الوكرة"], KHO: ["Al Khor and Al Thakhira", "الخور والذخيرة"], SHA: ["Al Shamal", "الشمال"], USL: ["Umm Salal", "أم صلال"], DAA: ["Al Daayen", "الضعاين"], SHH: ["Al Shahaniya", "الشحانية"] };  // the 8 municipalities of Qatar
 const AR = /[؀-ۿ]/;
 const amt = m => (Math.round(Number(m) || 0) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const day = (d, long) => { try { return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Qatar" }).format(d).replace(/^(\d+) (\w+) (\d+)$/, long ? "$1 $2 $3" : "$1 $2, $3"); } catch (e) { return ""; } };
+/* 2026/12/01, the day in Doha */
+const day = d => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Qatar" }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}/${p.month}/${p.day}`; } catch (e) { return ""; } };
+
+/* ISO 13616: a Qatar IBAN is "QA" + 2 check digits + 4 letters (the bank) + 21 characters, and its mod-97 checksum is 1 */
+export const QA_IBAN_RX = /^QA\d{2}[A-Z]{4}[A-Z0-9]{21}$/;
+export function ibanOk(iban) {
+  const s = String(iban || "");
+  if (!QA_IBAN_RX.test(s)) return false;
+  const n = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));
+  return [...n].reduce((r, d) => (r * 10 + +d) % 97, 0) === 1;
+}
+/* the invoice is issued only with the issuer's complete data: the operator's names, an account name and number, and a valid Qatar IBAN
+   that carries the account number; anything broken keeps every invoice at 503 invoice_pending instead of issuing a wrong one */
+export const issuerReady = (s = SELLER) => {
+  const b = (s && s.bank) || {};
+  return !!(s && s.name_ar && s.name_en && b.account_name && b.bank) && ibanOk(b.iban) && String(b.iban).endsWith(String(b.account_no || "x").replace(/-/g, "")) && Number(s.vat_bp) === 0;
+};
+
+/* the invoice line, from the invoice record (its plan name and period are the plans' own, functions/_lib/inquiries.js PLANS):
+   «الاشتراك في الباقة المميزة» / «منصة صنع في قطر – سنة واحدة»; together the line «الاشتراك في <الباقة> – منصة صنع في قطر – سنة واحدة» */
+export function lineOf(inv) {
+  const name = String(inv.plan_name_ar || inv.plan_name_en || inv.plan || "").trim(), days = Number(inv.period_days) || 365;
+  const pkg = /^(ال)?باقة /.test(name) ? "الاشتراك في " + name : "الاشتراك في باقة " + name;
+  const term = days === 365 ? "سنة واحدة" : days + " يوماً";
+  return { package: pkg, description: SELLER.brand_ar + " – " + term, line: pkg + " – " + SELLER.brand_ar + " – " + term };
+}
 
 export async function invoiceValues(env, inv) {
   if (!inv || inv.status !== "paid") return null;
   let q = null; try { q = inv.inquiry_ref ? await env.DB.prepare("SELECT company, email, phone, municipality, payload_json FROM inquiries WHERE ref = ?").bind(inv.inquiry_ref).first() : null; } catch (e) { q = null; }
   let p = {}; try { p = JSON.parse((q && q.payload_json) || "{}") || {}; } catch (e) { p = {}; }
-  const ar = AR.test(String(p.address || "")), em = EMIRATE[String(p.municipality || (q && q.municipality) || "").toUpperCase()];
-  const address = [p.address, em ? em[ar ? 1 : 0] : "", p.pob ? (ar ? "ص.ب " : "P.O. Box ") + p.pob : ""].filter(Boolean).join(ar ? "، " : ", ");
+  const ar = AR.test(String(p.address || "")) || !p.address, mu = MUNICIPALITY[String(p.municipality || (q && q.municipality) || "").toUpperCase()];
+  const address = [p.address, mu ? mu[ar ? 1 : 0] : "", p.pob ? (ar ? "ص.ب " : "P.O. Box ") + p.pob : ""].filter(Boolean).join(ar ? "، " : ", ");
   const paid = new Date(inv.paid_at || inv.updated_at || Date.now());
   const st = await activationState(env, inv).catch(() => null);
-  let period = "";
+  let period;
   if (st && st.status === "done" && st.plan_until) {
     const end = new Date(st.plan_until), start = new Date(end.getTime() - (Number(inv.period_days) || 365) * 86400000);
-    period = `Subscription period: ${day(start, true)} - ${day(new Date(end.getTime() - 86400000), true)}`;
+    period = `مدة الاشتراك: ${day(start)} - ${day(new Date(end.getTime() - 86400000))}`;
   } else {
-    period = `Subscription period: ${Number(inv.period_days) || 365} days from activation`;
+    period = `مدة الاشتراك: ${Number(inv.period_days) || 365} يوماً من تاريخ التفعيل`;
   }
-  const rate = (Number(inv.vat_bp) || 0) / 100;
+  const cur = SELLER.currency_ar || "ريال قطري";
   return {
-    no: inv.no, date: day(paid),
-    company: p.company || inv.company || (q && q.company) || "", address, tel: p.tel || (q && q.phone) || "", email: inv.email || p.email || "", trn: p.trn || "",
-    package: inv.plan_name_en || inv.plan, description: "Annual registration in MADE IN QATAR GATE (madeinqatar.qa)", period,
-    qty: "1", unit: amt(inv.net_minor), vat: amt(inv.vat_minor), amount: amt(inv.total_minor),
-    subtotal: amt(inv.net_minor) + " QAR", vatTotal: amt(inv.vat_minor) + " QAR", total: amt(inv.total_minor) + " QAR",
-    taxable: amt(inv.net_minor), tax: amt(inv.vat_minor), taxableTotal: amt(inv.net_minor) + " QAR", taxTotal: amt(inv.vat_minor) + " QAR",
-    rate,
+    no: inv.no, date: day(paid), status: "مدفوعة",
+    company: p.company || inv.company || (q && q.company) || "", address, cr: p.licence_no || "", tel: p.tel || (q && q.phone) || "", email: inv.email || p.email || "",
+    ...lineOf(inv), period,
+    qty: "1", unit: amt(inv.net_minor), amount: amt(inv.net_minor),
+    subtotal: amt(inv.net_minor) + " " + cur, total: amt(inv.total_minor) + " " + cur,
+    vat_bp: Number(inv.vat_bp) || 0,
   };
 }
 
-/* Qatar (owner 2026-11-28): the invoice template waits for the issuer's data (legal name, CR, address, bank or gateway, stamp:
-   docs/OWNER-TODO.md), as the Saudi one did. Until then no PDF is issued: the customer's page and the e-mails say the invoice is sent
-   by the platform team (503 invoice_pending); nothing of another platform's template is ever printed. */
-export const TEMPLATE_READY = false;
-// o.ready: the tests only (to check the PDF drawing while the template is pending); every caller in the code passes nothing
+/* issued once the issuer's data is complete (issuerReady), and only for an invoice without VAT (the page has no VAT line: a
+   subtotal that differs from the total would be printed as a lie) */
+export const TEMPLATE_READY = issuerReady();
+// o.ready: the tests only (to check the issued PDF while the issuer is not ready); every caller in the code passes nothing
 export async function invoiceDocument(env, inv, o = {}) {
   if (!(o.ready != null ? o.ready : TEMPLATE_READY)) return null;
   const v = await invoiceValues(env, inv);
-  if (!v) return null;
-  return { filename: `Tax-Invoice-${String(inv.no).replace(/[^A-Za-z0-9-]/g, "")}.pdf`, bytes: invoicePdf(v) };
+  if (!v || v.vat_bp !== 0 || Number(inv.vat_minor) || Number(inv.total_minor) !== Number(inv.net_minor)) return null;
+  return { filename: `Invoice-${String(inv.no).replace(/[^A-Za-z0-9-]/g, "")}.pdf`, bytes: invoicePdf(v) };
 }
 export const asAttachment = doc => ({ filename: doc.filename, content: toBase64(doc.bytes) });
 
@@ -60,7 +88,7 @@ export async function invoicePdfResponse(env, request, url, byKey) {
   if (t) inv = TOKEN_RX.test(t) ? await env.DB.prepare("SELECT * FROM invoices WHERE pay_token = ?").bind(t).first() : null;
   else inv = await byKey(url.searchParams.get("i"), url.searchParams.get("k"));
   if (!inv) throw new ApiError(404, "not_found", "الفاتورة غير موجودة. / Invoice not found.");
-  if (inv.status !== "paid") throw new ApiError(409, "not_paid", "الفاتورة الضريبية تصدر بعد تأكيد وصول المبلغ. / The tax invoice is issued once the payment is confirmed.");
+  if (inv.status !== "paid") throw new ApiError(409, "not_paid", "الفاتورة تصدر بعد تأكيد وصول المبلغ. / The invoice is issued once the payment is confirmed.");
   const doc = await invoiceDocument(env, inv);
   if (!doc) throw new ApiError(503, "invoice_pending", "الفاتورة تصلكم من فريق المنصة. / The invoice is sent to you by the platform team.");
   return new Response(doc.bytes, { status: 200, headers: { "Content-Type": "application/pdf", "Content-Disposition": `${url.searchParams.get("dl") === "1" ? "attachment" : "inline"}; filename="${doc.filename}"`,

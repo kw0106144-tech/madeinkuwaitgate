@@ -1,5 +1,5 @@
 // E-mails after a request reaches the platform (POST /api/inquiries → 201):
-//   - to the sender: signup → the invoice, the bank details (bank transfer only) and the link to upload the receipt; rfq / contact → the reference and what happens next;
+//   - to the sender: signup → the invoice, the amounts and the invoice page's link (how to pay, the bank account, the receipt upload: bank.js bankLines); rfq / contact → the reference and what happens next;
 //   - to the platform's team (TEAM_EMAIL, default info@madeinqatar.qa): the request itself, so it is followed up.
 // Sent in the background (waitUntil) after the answer; a send that fails never changes the request. Without RESEND_API_KEY nothing is
 // sent (mail.js answers mail_off). Only what the request already holds is used: never card data, never other members' data.
@@ -18,7 +18,7 @@ export function messagesFor(origin, v, answer) {
     if (v.kind === "signup" && inv) {
       const link = origin + inv.pay_url;
       const vatAr = inv.vat ? `\nضريبة القيمة المضافة: ${money(inv.vat * 100)}` : "", vatEn = inv.vat ? `\nVAT: ${money(inv.vat * 100)}` : "";
-      /* Qatar (owner 2026-11-28): no VAT today; the payment account is not set yet, so the platform team sends the payment instructions (bank.js bankLines) */
+      /* Qatar (owner 2026-11-28): no VAT; the bank details are shown only on the invoice page and the invoice itself, so the e-mail links there (bank.js bankLines) */
       const ar = `مرحباً ${v.name || ""}،\n\nاستلمنا طلب تسجيل ${v.company || "شركتكم"} في منصة صنع في قطر (رقم الطلب ${ref}).\n\nالفاتورة ${inv.no} — ${pname(inv, "ar")}\nالرسوم: ${money(inv.net * 100)}${vatAr}\nالإجمالي: ${money(inv.total * 100)}\n\n${bankLines("ar")}\nاكتبوا رقم الفاتورة ${inv.no} مرجعاً للدفع. يتفعّل حسابكم بعد تأكيد الدفع.\n\nصفحة الفاتورة:\n${link}`;
       const en = `Hello ${v.name || ""},\n\nWe received the registration request of ${v.company || "your company"} on Made in Qatar Gate (reference ${ref}).\n\nInvoice ${inv.no} — ${pname(inv, "en")}\nFee: ${money(inv.net * 100)}${vatEn}\nTotal: ${money(inv.total * 100)}\n\n${bankLines("en")}\nPlease quote the invoice number ${inv.no} as the payment reference. Your account is activated once the payment is confirmed.\n\nInvoice page:\n${link}`;
       out.push({ to: v.email, id: "inq-" + ref + "-payer", subject: lang === "en" ? `Your invoice ${inv.no} — Made in Qatar Gate` : `فاتورتكم ${inv.no} — منصة صنع في قطر`, ...bilingual({ lang, ar, en, footAr: FOOT_AR, footEn: FOOT_EN, button: { url: link, ar: "صفحة الفاتورة", en: "The invoice page" } }) });

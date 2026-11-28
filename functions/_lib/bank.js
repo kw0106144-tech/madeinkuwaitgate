@@ -1,28 +1,26 @@
-// The platform's account for subscription payments. Qatar (owner 2026-11-28): the payment account / gateway is NOT given yet
-// (docs/OWNER-TODO.md), so every field is empty and no account is ever shown; the invoice page and the e-mails say the platform team
-// sends the payment instructions. The ONE server-side copy of these details (the browser's copy is data/bank.js); both must be filled
-// together, with the owner's own account, when it exists. The transfer reference the customer writes is the invoice number.
+// The platform's account for subscription payments (owner 2026-11-28: the bank document; the account name is the one English name
+// the owner chose, «Alethadi Organization and Service Center»). The values live in ONE place, tools/invoice/seller.json: the invoice
+// (SELLER, functions/_lib/invoice-assets.js) and the payment page's copy (data/bank.js) are both generated from it by
+// tools/invoice/build_assets.py. They are shown only on the invoice and the payment page; the e-mails link to the payment page instead
+// of listing them. The transfer reference the customer writes is the invoice number.
+import { SELLER } from "./invoice-assets.js";
+
 export const BANK = Object.freeze({
-  account_name: "",
-  account_no: "",
-  iban: "",
-  bank: "",
-  branch: "",
-  swift: "",
-  currency: "QAR",
+  account_name: SELLER.bank.account_name,
+  account_no: SELLER.bank.account_no,
+  iban: SELLER.bank.iban,
+  bank: SELLER.bank.bank,
+  bank_ar: SELLER.bank.bank_ar,
+  country: SELLER.bank.country,
+  country_ar: SELLER.bank.country_ar,
+  currency: SELLER.currency || "QAR",
 });
 export const bankReady = () => !!(BANK.account_name && BANK.iban);
 
-/* the details as text lines (e-mails); the labels in one language. Without an account: the payment-instructions sentence. */
+/* the e-mails' payment sentence, in one language: the bank details themselves are on the invoice page (the link that follows it) */
 export function bankLines(lang) {
   const en = lang === "en";
   if (!bankReady()) return en ? "The platform team will send you the payment instructions for this invoice." : "يرسل لكم فريق المنصة تعليمات الدفع لهذه الفاتورة.";
-  return [
-    `${en ? "Account name" : "اسم الحساب"}: ${BANK.account_name}`,
-    `${en ? "Account number" : "رقم الحساب"}: ${BANK.account_no}`,
-    `IBAN: ${BANK.iban}`,
-    `${en ? "Bank" : "البنك"}: ${BANK.bank}`,
-    `${en ? "Branch" : "الفرع"}: ${BANK.branch}`,
-    `SWIFT: ${BANK.swift}`,
-  ].join("\n");
+  return en ? "How to pay, and the bank account for a transfer, are on the invoice page (the link below); a transfer receipt is uploaded on the same page."
+    : "طريقة الدفع وبيانات الحساب البنكي للتحويل في صفحة الفاتورة (الرابط أدناه)، ومن نفس الصفحة ترفعون إيصال التحويل.";
 }

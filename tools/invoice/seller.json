@@ -1,0 +1,23 @@
+{
+  "_source": "The issuer of Made in Qatar Gate's invoices (owner 2026-11-28: «مفيش ضريبه», a plain invoice: no VAT line, no VAT number, no tax QR; «بيانات الفاتوره وده بيانات الحساب البنكي واخر في اخرها بيانات التواصل»). The platform's name and its operator «المركز الاتحادي للخدمات والتنظيم» (docs/IDENTITY-APPROVED.md 3); the operator's English name and the account name are the one English name the owner chose (2026-11-28: «اسم واحد: Alethadi organization and service center»). No commercial registration is given, so none is printed. The bank account is the owner's own document (2026-11-28): account number, bank, IBAN and country as it writes them. The contacts at the foot of the page are the approved ones (docs/IDENTITY-APPROVED.md 4). build_assets.py bakes this file into functions/_lib/invoice-assets.js (SELLER) and the invoice background. The customer is never here: each invoice takes it from the member's own registration.",
+  "brand_ar": "منصة صنع في قطر",
+  "brand_en": "Made in Qatar Gate",
+  "name_ar": "المركز الاتحادي للخدمات والتنظيم",
+  "name_en": "Alethadi Organization and Service Center",
+  "bank": {
+    "account_name": "Alethadi Organization and Service Center",
+    "account_no": "0251-027493-001",
+    "bank": "Qatar National Bank",
+    "bank_ar": "بنك قطر الوطني",
+    "iban": "QA36QNBA000000000251027493001",
+    "country": "Doha, Qatar",
+    "country_ar": "الدوحة، قطر"
+  },
+  "address_ar": "جلوبل بيزنس سنتر، قرية الهتمي، مبنى 36، الدور الرابع، شارع 230، منطقة 27، طريق الكورنيش، الدوحة، قطر",
+  "phone": "+974 4402 3000",
+  "email": "info@madeinqatar.qa",
+  "website": "www.madeinqatar.qa",
+  "vat_bp": 0,
+  "currency_ar": "ريال قطري",
+  "currency": "QAR"
+}
