@@ -5,7 +5,16 @@ account, subscribe) but could not, the platform's own inbox (info@madeinuaegate.
 he gave and the time (functions/_lib/mail-center.js `registerHelpTool`). The same alert is also raised by the site's own forms when a
 contact / RFQ message says so (functions/api/inquiries/[[path]].js), so it works even before this tool is attached.
 
-Nothing here has been applied to Anam: the persona and tool changes below are for the session that manages Anam (with the owner's OK).
+**Applied in Anam on 2026-11-28** (the owner approved the Anam changes of this task in advance):
+- `report_register_problem` = tool `76da46a8-43eb-42ba-b413-c954dee0f35f`, attached to Sheikha (`cb39378a-…`);
+- `sultan_register_problem` = tool `1a30d4e0-3128-404f-a209-d52767b0331f` (the same endpoint, `persona` fixed to `sultan`, header
+  `X-Sultan-Tool`), attached to Sultan (`4d015334-…`);
+- both were created WITHOUT their secret header (nobody types a secret): until the owner runs `POST /api/sheikha/web/connect` (it now
+  writes these two tools too, server to Anam, with `X-Sheikha-Tool` / `X-Sultan-Tool`), their alerts arrive marked «unverified call»
+  and are capped as described below;
+- the prompt lines below are in `docs/sheikha/system-prompt.md` and `docs/sultan/system-prompt.md` (the applied prompts; backups of
+  the previous ones in `anam-backup-2026-11-28.md` next to them). The definitions match `registerTools()` in
+  functions/api/sheikha/web/connect.js.
 
 ## Endpoint
 
