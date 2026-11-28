@@ -50,7 +50,16 @@ def draw_kuwait(im, box, fill, outline, glow=True, dots=()):
 def logo():
     return  # the official logo is the owner's (tools/kw_owner_images.py → img/logo-original.png, img/logo-site.png), never drawn here
 
+def real(path):
+    """True for a real photograph listed in docs/PHOTO-CREDITS.md (owner 2026-11-28): it is never redrawn or overwritten here"""
+    try:
+        return ('`img/%s`' % os.path.basename(path)) in open(B + 'docs/PHOTO-CREDITS.md', encoding='utf-8').read()
+    except OSError:
+        return False
+
 def poster(path, size, title_ar, title_en, sub=None, jpg_q=84):
+    if real(path):
+        return  # a real photograph (docs/PHOTO-CREDITS.md)
     im = grad(size, (14, 58, 30), (6, 22, 12)); d = ImageDraw.Draw(im)
     for x in range(0, size[0], 48): d.line([(x, 0), (x, size[1])], fill=(22, 70, 38), width=1)
     for y in range(0, size[1], 48): d.line([(0, y), (size[0], y)], fill=(22, 70, 38), width=1)
@@ -69,6 +78,8 @@ MUN = [("CAP", "العاصمة", "Capital", 47.978, 29.369), ("HAW", "حولي",
 
 def governorate_cards():
     for code, a, e, lon, lat in MUN:
+        if real(B + 'img/rg-%s.jpg' % code):
+            continue  # a real photograph (docs/PHOTO-CREDITS.md)
         size = (1200, 675); im = grad(size, (12, 54, 28), (5, 20, 11)); d = ImageDraw.Draw(im)
         band(d, 60, size[1], 0, 22, (250, 250, 248))
         draw_kuwait(im, (150, 40, 640, 640), (56, 140, 80, 230), (240, 240, 235, 255), dots=[(lon, lat, 16, GOLD)])
