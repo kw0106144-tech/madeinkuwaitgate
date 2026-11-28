@@ -975,7 +975,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   $("#kClose").textContent = T.filter(function (t) { return t[7] <= 7; }).length;
   $$('[data-k="open"]').forEach(function (el) { var n = T.filter(function (t) { return t[7] >= 0; }).length; el.dataset.count = n; el.textContent = fmt.format(n); });
   $$('[data-k="all"]').forEach(function (el) { var n = ((window.REAL && REAL.tenders) || []).length + ((window.REAL && REAL.tenders_intl) || []).length; el.dataset.count = n; el.textContent = fmt.format(n); });
-  $$('[data-k="prods"]').forEach(function (el) { if (window.MIGOLDP && MIGOLDP.length) { el.dataset.count = MIGOLDP.length; el.textContent = fmt.format(MIGOLDP.length); } });
+  $$('[data-k="prods"]').forEach(function (el) { var np = window.MIGOLDP ? MIGOLDP.filter(function () { return true; }).length : 0; /* holes = removed duplicates, not counted */ if (np) { el.dataset.count = np; el.textContent = fmt.format(np); } });
 
 
   /* one factory per emirate in turn, taken from the factories directory (data/factories.js) */

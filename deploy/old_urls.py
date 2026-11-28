@@ -58,8 +58,13 @@ for u, keep in (load('oldfac.js', 'MIGOLDFAC_URLMAP') or {}).items():  # removed
         add(u, '/company#%d' % _FI[keep])
 for u in load('oldprod.js', 'MIGP2F'):
     add(u, '/factories')  # a seller page the directory does not list
+_PI = {}
 for i, p in enumerate(load('oldprod.js', 'MIGOLDP')):
-    add(p[5] if len(p) > 5 else '', '/market#p%d' % (1000 + i))
+    if p:  # an emptied slot = a removed duplicate product (its URL is in MIGOLDP_URLMAP)
+        add(p[5] if len(p) > 5 else '', '/market#p%d' % (1000 + i)); _PI[p[5] if len(p) > 5 else ''] = i
+for u, keep in (load('oldprod.js', 'MIGOLDP_URLMAP') or {}).items():
+    if keep in _PI:
+        add(u, '/market#p%d' % (1000 + _PI[keep]))
 for r in load('oldrfq.js', 'MIGRFQ'):
     add(r[8] if len(r) > 8 else '', '/rfqs#no-' + key(r[0]))
 for t in load('oldtend.js', 'MIGTEND'):

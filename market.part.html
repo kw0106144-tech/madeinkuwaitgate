@@ -514,7 +514,9 @@
     render(); renderRecent(); renderDrawer();
     if (h && h !== "top") setTimeout(goResults, 300); else if (F.reg || q) setTimeout(goResults, 300);
     if (op && IMG[+op]) setTimeout(function () { openModal(+op); }, 500);
-    else if (/^p\d+$/.test(h) && IMG[+h.slice(1)]) setTimeout(function () { openModal(+h.slice(1)); }, 500);  /* market#p1234: one product (the old /products/<slug>/ URLs land here) */
+    /* a removed duplicate product (data/oldprod.js MIGOLDP_TO): its market#p<id> opens the copy that was kept */
+    if (/^p\d+$/.test(h) && !IMG[+h.slice(1)] && window.MIGOLDP_TO && MIGOLDP_TO[+h.slice(1) - 1000] != null) h = "p" + (1000 + MIGOLDP_TO[+h.slice(1) - 1000]);
+    if (/^p\d+$/.test(h) && IMG[+h.slice(1)]) setTimeout(function () { openModal(+h.slice(1)); }, 500);  /* market#p1234: one product (the old /products/<slug>/ URLs land here) */
     if (h === "cart" || h === "rfq") openDrawer();
   })();
 })();

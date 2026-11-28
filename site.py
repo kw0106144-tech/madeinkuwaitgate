@@ -335,7 +335,7 @@ def _count(fn, var):
     try:
         for ln in open(B + 'data/' + fn, encoding='utf-8'):
             if ln.startswith(var + '='):
-                return str(len(_json.loads(ln[len(var) + 1:].strip().rstrip(';'))))
+                return str(len([x for x in _json.loads(ln[len(var) + 1:].strip().rstrip(';')) if x is not None]))  # an emptied slot (removed duplicate) is not counted
         return '0'
     except Exception:
         return '0'
