@@ -149,7 +149,7 @@
     }
     return null;
   }
-  /* the section words of a row: «مناقصات في الخليج», «مصانع في الشارقة» */
+  /* the section words of a row: «مناقصات في الخليج», «مصانع في صبحان» */
   function rowLabel(r) {
     var l = T(S(r.sec).pl[0], S(r.sec).pl[1]), m = "";
     if (r.sec === "tenders" && r.mk && r.mk !== "local" && r.mk !== "kw") m = mkWhere(r.mk);

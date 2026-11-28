@@ -1,7 +1,7 @@
 // Mints a short-lived Anam session token for Dana. The Anam key stays on the server (Pages secret ANAM_API_KEY).
 import { NAMES as N } from "./names.js";
-/* The Anam personas come from config/assistants.mjs (anam_persona_id): EMPTY until the owner creates Dana and Mubarak in Anam once
-   the site is live (their avatars need the public picture URLs, img/dana.jpg and img/mubarak.jpg). Empty → 503 dana_off / mubarak_off. */
+/* The Anam personas come from config/assistants.mjs (anam_persona_id; created 2026-11-28 from the public pictures img/dana.jpg and
+   img/mubarak.jpg, docs/OWNER-TODO.md item 10). Empty → 503 dana_off / mubarak_off. */
 export const PERSONAS = Object.freeze({ dana: N.assistant.anam_persona_id, mubarak: N.advisor.anam_persona_id });
 /* the persona of a call: a Pages variable ANAM_PERSONA_DANA / ANAM_PERSONA_MUBARAK (not a secret) wins over the config, so the owner
    can switch a persona on without a code change */

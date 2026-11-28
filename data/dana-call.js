@@ -48,7 +48,7 @@
     dana: { name: ["@@ASSISTANT_AR@@", "@@ASSISTANT_EN@@"], api: "/dana/session", fig: "img/dana-desk.webp", head: "img/dana.webp", f: 1, desk: 1,
       role: ["مسؤولة التسجيل في المنصة", "the platform's registration officer"], langs: ["تتكلم عربي وإنجليزي", "Speaks Arabic & English"],
       screen: ["شاشة @@ASSISTANT_AR@@", "@@ASSISTANT_EN@@'s screen"], ai: ["@@ASSISTANT_AR@@ · مساعدة بالذكاء الاصطناعي", "@@ASSISTANT_EN@@ · AI assistant"],
-      tip: ["قول لها مثلاً: «ودّيني المناقصات» · «دوّري لي على مصانع ألمنيوم في صبحان» · «أبي أرسل طلب عرض سعر» · «سجّلي مصنعي»", "Try: “take me to tenders” · “find aluminium factories in Sharjah” · “I want to send a quote request” · “register my factory”"],
+      tip: ["قول لها مثلاً: «ودّيني المناقصات» · «دوّري لي على مصانع ألمنيوم في صبحان» · «أبي أرسل طلب عرض سعر» · «سجّلي مصنعي»", "Try: “take me to tenders” · “find aluminium factories in Subhan” · “I want to send a quote request” · “register my factory”"],
       own: ["dana_fill_registration", "dana_submit_form"] },
     mubarak: { name: ["@@ADVISOR_AR@@", "@@ADVISOR_EN@@"], api: "/mubarak/session", fig: "img/mubarak-desk.webp", head: "img/mubarak.webp", desk: 1, auth: 1,
       role: ["مستشارك لتطوير الأعمال", "your business-development advisor"], langs: ["يتكلم عربي وإنجليزي", "Speaks Arabic & English"],
@@ -1334,7 +1334,7 @@
   function setVal(d, sel, v) {
     var el = d.querySelector(sel); if (!el || v == null || v === "") return false;
     if (el.tagName === "SELECT") {
-      /* a governorate matches its option by code or by either name, so an English page (its options translated) takes «الشارقة» too */
+      /* a governorate matches its option by code or by either name, so an English page (its options translated) takes «العاصمة» too */
       var n = norm(v), gc = govCode(v), opt = [].filter.call(el.options, function (o) { var tx = norm(o.textContent); return o.value && (tx.indexOf(n) > -1 || n.indexOf(norm(o.textContent.split(" · ")[0])) > -1 || norm(o.value) === n || (!!gc && (o.value === gc || tx.indexOf(norm(GOV[gc])) > -1 || tx.indexOf(norm(GOV_EN[gc])) > -1))); })[0];
       if (!opt) return false; el.value = opt.value;
     } else el.value = String(v);
@@ -1349,7 +1349,7 @@
     if (!el || !el.getBoundingClientRect) return; var w = el.ownerDocument && el.ownerDocument.defaultView; if (!w) return;
     try { var r = el.getBoundingClientRect(), y = r.top + w.pageYOffset - (at === "center" ? (w.innerHeight - r.height) / 2 : 70); w.scrollTo({ top: Math.max(0, y), behavior: "smooth" }); } catch (e) {}
   }
-  /* a governorate: its code (DOH …), its Arabic or English name, or a city in it — the same shape as the Egypt governorates */
+  /* a governorate: its code (CAP …), its Arabic or English name, or a city in it — the same shape as the Egypt governorates */
   function govCode(g) { if (!g) return ""; if (GOV[String(g).toUpperCase()]) return String(g).toUpperCase(); var n = norm(g); for (var k in GOV) if (norm(GOV[k]) === n || norm(GOV_EN[k]) === n || (n.length > 2 && (norm(GOV[k]).indexOf(n) > -1 || n.indexOf(norm(GOV[k])) > -1))) return k; return ""; }
   /* ---------- the page shows what the lookups found (the speed rule) ----------
      A dana_lookup that found something puts the same search on the shared screen as soon as its RESULT is in (the screen moves before

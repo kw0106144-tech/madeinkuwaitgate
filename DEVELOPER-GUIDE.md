@@ -21,14 +21,14 @@
 | `site.py` + `*.part.py` + `*.part.html` | مولّد الموقع: كل ملف يسجّل صفحة أو أكثر في `PAGES`. `factory-profile.html` يُقرأ لأجل الـ CSS الأساسي فقط |
 | `seo.part.py` | الوصف والكلمات وJSON-LD لكل صفحة، وثوابت الهوية (`IDENTITY_*`، `ADDR_*`، `PHONE_*`، `HOURS_*`، `OPERATOR_*`) |
 | `data/` | ملفات المتصفح: البيانات (`window.*`) والسكربتات. `data/i18n-en.js` قاموس العربي ← الإنجليزي (`tools/rebrand_kw_i18n.py` يبنيه من قاموس قطر + `tools/kw_data/*-en.json` و`pairs-kw.json`؛ إضافة لاحقة: `tools/i18n_add.py`) |
-| `config/assistants.mjs` | اسما المساعدين «دانة» Dana و«مبارك» Mubarak (معتمدان من صاحب المنصة) ورقما شخصيتيهما في Anam (فارغان الآن). المكان الوحيد للأسماء |
+| `config/assistants.mjs` | اسما المساعدين «دانة» Dana و«مبارك» Mubarak (معتمدان من صاحب المنصة) ورقما شخصيتيهما في Anam (أُنشئتا 2026-11-28: `docs/OWNER-TODO.md` البند 10). المكان الوحيد للأسماء |
 | `config/plans.json` | الباقات الخمس (المصدر الوحيد للصفحات؛ الخادم في `functions/_lib/inquiries.js`) |
 | `functions/` | Cloudflare Pages Functions: `_middleware.js` (البوابة، www، رؤوس الأمان)، `api/*` (التسجيل والفواتير، الدخول، دانة ومبارك، البريد اليومي، الفرص للأعضاء)، `_lib/` المنطق، `_tests/` الاختبارات |
 | `schema/*.sql` | جداول D1 (`mkw-db`، الربط `DB`)، إضافية وقابلة لإعادة التشغيل فقط (`deploy/check_schema.py`) |
 | `deploy/` | `build.sh` (البناء + الفحص)، `check.py`، `bust.py`، `names.py`، `ci-deploy.sh`، `dns-switch.py`، `firewall.py` |
 | `tools/kw_data/` | بيانات الكويت من مصادرها الرسمية وسكربتاتها: `pai-2016-firms.json` → `build_factories.py` (data/factories.js) → `build_zones.py`، `build_registry.py`؛ `kpc-tenders-*.json` و`pai-news-2026.json` و`intl-tenders-*.json` → `build_real.py` (data/real.js) |
 | `tools/` | `kw_owner_images.py` (الشعار وصورتا المساعدين من ملفات صاحب المنصة)، `make_kw_images.py` (الصور البديلة وبطاقات المحافظات)، `i18n_add.py`، `opps_split.mjs`، `build_index.mjs`، `dir_contacts.py`، `invoice/`، و`rebrand_kw*.py` (التحويل من قطر، شُغّل مرة واحدة: لا يُشغّل ثانية؛ `rebrand_kw_i18n.py` وحده يُعاد تشغيله بأمان) |
-| `docs/dana/`، `docs/mubarak/`، `docs/assist/` | نصوص الشخصيتين وأدواتهما لـ Anam (لم تُطبّق في Anam؛ صاحب المنصة يطبّقها بعد الإطلاق) |
+| `docs/dana/`، `docs/mubarak/`، `docs/assist/` | نصوص الشخصيتين وأدواتهما في Anam (مطبّقة منذ 2026-11-28؛ أي تعديل هنا يتطبّق في Anam كمان: `docs/OWNER-TODO.md` البند 10) |
 | `.github/workflows/` | `deploy-site` (عند الدفع إلى `main` فقط)، `member-daily`، `mubarak-daily`، `owner-report` (رسائل يومية بتوقيت الكويت)، `dns-switch` و`firewall` (يدوي) |
 
 ## 2) المحافظات والرموز
@@ -60,6 +60,6 @@ cd /dev/shm/k/site && python3 -m http.server 8080   # عرض محلي؛ الإن
 ## 5) النشر
 - لا نشر من جلسة تطوير. الـ workflow `deploy-site` ينشر عند الدفع إلى `main` فقط (`refs/heads/main`) بشرط وجود `CLOUDFLARE_API_TOKEN` في GitHub
   secrets: يبني ويفحص، يجد قاعدة D1 `mkw-db` أو ينشئها ويطبّق `schema/*.sql`، يضع أسرار Pages، ثم يرفع إلى مشروع `madeinkuwaitgate`.
-- لا يلمس النشر Anam إلا إذا كان متغير المستودع `ANAM_CONNECT=1` (بعد إنشاء الشخصيات).
+- كل نشر يوصّل أدوات Anam الخمسة اللي بسرّ (بحث الإنترنت لدانة، بيانات مبارك، التبليغ عن مشكلة التسجيل) على عنوان الموقع www؛ متغير المستودع `ANAM_CONNECT=0` يوقفه. التوصيل يلمس بس الأدوات اللي عنوانها على موقع الكويت.
 - العنوان المؤقت `madeinkuwaitgate.pages.dev` عليه `noindex`. الدومين يُحوّل بـ `dns-switch` يدوياً بكلمة صاحب المنصة.
 - الأسرار: الأسماء فقط في المستودع (`docs/OWNER-TODO.md`)، القيم عند صاحب المنصة.

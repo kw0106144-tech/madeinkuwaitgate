@@ -46,15 +46,16 @@ def assistants():
     cover(d, (1117, 1144), .18).save(B + 'img/dana.jpg', quality=86, optimize=True, progressive=True)
     cover(d, (192, 192), .16).save(B + 'img/dana.webp', quality=86)
     cover(d, (160, 160), .14).save(B + 'img/dana/head.webp', quality=86)
-    cover(d, (1152, 768), .20).save(B + 'img/dana-desk.webp', quality=84)
-    rounded(cover(d, (580, 600), .18), 40).save(B + 'img/dana-cut.webp', quality=86)
+    # dana-desk.webp and dana-cut.webp are her Anam avatar's first frame since 2026-11-28 (the clips' still picture): never redrawn here
+    if not os.path.exists(B + 'img/dana-desk.webp'): cover(d, (1152, 768), .20).save(B + 'img/dana-desk.webp', quality=84)
+    if not os.path.exists(B + 'img/dana-cut.webp'): rounded(cover(d, (580, 600), .18), 40).save(B + 'img/dana-cut.webp', quality=86)
     rounded(cover(d, (560, 750), .10), 40).save(B + 'img/dana-stand.webp', quality=86)
     # مبارك
     cover(m, (525, 350), .18).save(B + 'img/mubarak.jpg', quality=86, optimize=True, progressive=True)
     cover(m, (360, 360), .10).save(B + 'img/mubarak.png', optimize=True)
     cover(m, (192, 192), .08).save(B + 'img/mubarak.webp', quality=86)
     cover(m, (160, 160), .06).save(B + 'img/mubarak/head.webp', quality=86)
-    cover(m, (1152, 768), .18).save(B + 'img/mubarak-desk.webp', quality=84)
+    if not os.path.exists(B + 'img/mubarak-desk.webp'): cover(m, (1152, 768), .18).save(B + 'img/mubarak-desk.webp', quality=84)  # his avatar's first frame since 2026-11-28
 
 if __name__ == '__main__':
     logo(); assistants(); print('ok')

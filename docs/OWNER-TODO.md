@@ -40,15 +40,29 @@
 9. **رموز أسهم بورصة الكويت** في `bourse.part.py` (KCEM، PCEM، ACICO، CABLE، SHIP، KFOUC، BPCC، ALQURAIN، MEZZAN): موقع البورصة ما فتحش من هنا؛
    تتراجع من boursakuwait.com.kw قبل أول تحديث أسعار يومي (`tools/daily_media/PLAYBOOK.md`). لحد كده الأسماء بتظهر من غير أسعار.
 
-## ج) المساعدين دانة ومبارك (Anam) — بعد إطلاق الموقع
-10. **إنشاء الشخصيتين في Anam** (ما اتعملش أي حاجة في Anam من المستودع ده، ولا ربط):
-    - الصور العامة بعد الإطلاق: `https://www.madeinkuwaitgate.com/img/dana.jpg` و`https://www.madeinkuwaitgate.com/img/mubarak.jpg`.
-    - النصوص: `docs/dana/system-prompt.md` + `knowledge-base.md` + `TESTS.md`، و`docs/mubarak/system-prompt.md` + `knowledge-base.md`،
-      وأداة مساعدة التسجيل `docs/assist/REGISTER-HELP-TOOL.md`.
-    - بعد الإنشاء: رقم الشخصية (UUID) يتحط في `config/assistants.mjs` (`anam_persona_id`)، أو كمتغيرات Pages `ANAM_PERSONA_DANA` /
-      `ANAM_PERSONA_MUBARAK`. لحد كده المكالمة الحية بترد 503 `dana_off` / `mubarak_off` والصفحة بتقول إنها مش متاحة لسه.
-    - أدوات البحث على الإنترنت لدانة: بعد إنشاء الشخصية، يتحط متغير المستودع `ANAM_CONNECT=1` (GitHub → Settings → Variables)، وساعتها كل
-      نشر بيوصّل الأداتين (`deploy/ci-deploy.sh`). قبل كده النشر ما بيلمسش Anam.
+## ج) المساعدين دانة ومبارك (Anam)
+10. **الشخصيتين في Anam — اتعملوا 2026-11-28 بموافقة صاحب المنصة على التكلفة** (عناصر كويتية جديدة بس؛ ولا حاجة من مصر أو الإمارات أو السعودية أو قطر أو عُمان اتلمست):
+    - الأفاتار من الصور العامة `img/dana.jpg` و`img/mubarak.jpg`: دانة `844e18f1-c41f-4309-b8c4-d0ed2462c948`، مبارك `f5360f6b-5a5d-4b2e-a0b2-2b39c46a044e`.
+    - الشخصيات: «Dana — Made in Kuwait Gate» `85f9398b-3ad9-4fb8-b432-64617bed9b5b`، «Mubarak — Made in Kuwait Gate»
+      `32c174bd-dba7-4bef-8465-477842e3ad82` (في `config/assistants.mjs`). النصوص من `docs/dana/system-prompt.md` و`docs/mubarak/system-prompt.md`؛
+      نفس إعدادات مريم وجاسم في قطر (نفس النموذج، cara-4.1-express، warm 0.5، كشف الكلام). الصوت: صوتين عربي جاهزين من Anam
+      (دانة «Dina – Trusted Advisor»، مبارك «Tariq – Wise Advisor»؛ ما في صوت كويتي جاهز في Anam)؛ لو صاحب المنصة عايز صوت كويتي تاني يتغيّر من
+      Anam Lab ← الشخصية ← Voice.
+    - المعرفة: مجلدين جداد «Dana Knowledge (Made in Kuwait Gate)» `9abdaac3-d43f-4d93-8e8b-c0266a57a99a` و«Mubarak Knowledge (Made in Kuwait Gate)»
+      `d4d5850b-e304-4051-bd57-bdfb55231275` فيهم `knowledge-base.md` لكل واحد، وأداتين `Knowledge_dana` و`Knowledge_mubarak`. لتحديث المعرفة:
+      ارفع الملف الجديد في نفس المجلد واحذف القديم.
+    - أدوات الشاشة (عميل): `dana_navigate`، `dana_search`، `dana_fill_rfq`، `dana_fill_contact`، `dana_fill_registration`، `dana_submit_form`،
+      `mubarak_save_profile`، `mubarak_draft_email`، `mubarak_send_email`؛ وأداة البيانات `dana_lookup` (`https://www.madeinkuwaitgate.com/api/dana/lookup`).
+    - أدوات البحث على الإنترنت والتبليغ عن مشكلة التسجيل وبيانات مبارك للأعضاء (`dana_web_search`، `dana_web_hunt`، `report_register_problem`،
+      `mubarak_register_problem`، `mubarak_lookup`) بتتعمل بسرّها مع كل نشر (متغير المستودع `ANAM_CONNECT`، مفعّل افتراضياً؛ `0` يوقفه —
+      `deploy/ci-deploy.sh`) على عنوان www، وبعدها اتضافت لقايمة أدوات الشخصيتين في Anam (مرة واحدة). التوصيل بيعدّل بس الأدوات اللي عنوانها على
+      موقع الكويت، وما يلمسش أداة بنفس الاسم لمنصة تانية.
+    - المقاطع: `media/dana/dana-cut-idle.mp4` (حركة الأفاتار وهي ساكتة) و`dana-cut-home.mp4` (ترحيبها، فيديو Anam
+      `avv_3660e961-cd08-45e9-b7c8-18dd0ea95994`) — مقصوصة من غير خلفية زي مريم؛ و`media/dana/dana-idle.mp4` و`media/mubarak/mubarak-idle.mp4`
+      (حركة كل واحد في صورته في صفحته وصفحة المستشار). نص ترحيب دانة: «حياكم الله في منصة صنع في الكويت! أنا دانة، مسؤولة التسجيل في المنصة.
+      منصتنا منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة اتحاد الصناعات لدول مجلس التعاون الخليجي. تبي أدوّر
+      لك على مصنع، ولا منتج، ولا مناقصة؟ اضغط على الزر اللي جنبي ونتكلم، وأنا وياك خطوة خطوة، وبأي لغة تحبها.»
+    - اختبارات القبول: `docs/dana/TESTS.md` في مكالمة حقيقية.
 
 ## د) النشر والبنية (Cloudflare / GitHub)
 11. **مستودع GitHub** `kw0106144-tech/madeinkuwaitgate` (موجود وفاضي): الكود يترفع عليه من النسخة المحلية (الدفع إلى `main` بينشر).

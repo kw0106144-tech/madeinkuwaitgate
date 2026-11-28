@@ -54,4 +54,4 @@ national products."
 - الاسمان في مكان واحد: `config/assistants.mjs` (الموقع يكتبهما وقت البناء عبر `deploy/names.py`، والخادم يقرأهما من `functions/_lib/names.js`).
   الصور: `img/dana*.{jpg,webp}`، `img/mubarak*.{jpg,png,webp}` ونسخها المصغّرة (`tools/kw_owner_images.py` من صور صاحب المنصة).
 - اللهجة: كويتية في المكالمة والردود (`docs/dana/system-prompt.md`، `docs/mubarak/system-prompt.md`).
-- لم يُنشأ أي شيء في Anam من هذا المستودع، ولا ربط (`ANAM_CONNECT`) ولا أرقام شخصيات.
+- الشخصيتان أُنشئتا في Anam في 2026-11-28 بموافقة صاحب المنصة على التكلفة (`docs/OWNER-TODO.md` البند 10).

@@ -122,8 +122,8 @@ echo "${URL:-see log}" >> "$SUM"
 # ---- Dana's internet-search tools in Anam (with this deploy's one-time connect code) ----
 # /api/dana/web/connect creates or updates the two Anam tools server to server; the tool secret never passes through CI.
 # It answers only tool names and ids (printed for the owner's record); the persona is not changed here.
-# Off until the owner has created Dana's persona in Anam (after go-live) and sets the repository variable ANAM_CONNECT=1: before that,
-# nothing in Anam is created or changed by a deploy.
+# On by default since Dana's and Mubarak's personas exist (2026-11-28, deploy-site.yml: ANAM_CONNECT defaults to 1); a repository
+# variable ANAM_CONNECT=0 turns it off, and then nothing in Anam is created or changed by a deploy.
 if [ "${ANAM_CONNECT:-0}" != "1" ]; then
   echo "- Dana web tools: not connected (repository variable ANAM_CONNECT is not 1; nothing is created in Anam)" >> "$SUM"
 elif [ -n "${DANA_CONNECT_CODE:-}" ]; then
