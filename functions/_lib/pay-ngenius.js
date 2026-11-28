@@ -2,7 +2,7 @@
 // server-side (the return URL and a webhook only say "look again"). Config from Pages secrets / vars:
 //   NGENIUS_API_KEY (secret, the portal's API key — sent as "Authorization: Basic <key>"), NGENIUS_OUTLET_REF (secret, outlet UUID),
 //   NGENIUS_ENV = "sandbox" (default) | "live".
-// Amounts are integers in minor units (AED: fils). No card data ever passes through here.
+// Amounts are integers in minor units (QAR: fils). No card data ever passes through here.
 import { ApiError, sha256, line } from "./db.js";
 
 export const NG_HOST = Object.freeze({ sandbox: "api-gateway.sandbox.ngenius-payments.com", live: "api-gateway.ngenius-payments.com" });

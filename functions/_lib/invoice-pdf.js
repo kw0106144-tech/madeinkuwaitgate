@@ -127,7 +127,7 @@ export function invoicePdf(values) {
   const page = add([`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${num(PW)} ${num(PH)}] /Resources << /XObject << /Bg ${bgId} 0 R >> /Font << ${fontRes} >> >> /Contents ${contentId} 0 R >>`]);
   objs[pages - 1] = [`<< /Type /Pages /Kids [${page} 0 R] /Count 1 >>`];
   objs[catalog - 1] = [`<< /Type /Catalog /Pages ${pages} 0 R >>`];
-  const info = add([`<< /Title (${String(values.no || "Tax invoice").replace(/[()\\]/g, "")} - TAX INVOICE - MADE IN UAE GATE) /Author (ETENDER GATE PORTAL) /Producer (madeinuaegate.ae) >>`]);
+  const info = add([`<< /Title (${String(values.no || "Tax invoice").replace(/[()\\]/g, "")} - TAX INVOICE - MADE IN QATAR GATE) /Author (Al Markaz Al Ittihadi for Services and Regulation) /Producer (madeinqatar.qa) >>`]);
 
   const chunks = [enc("%PDF-1.7\n%\xE2\xE3\xCF\xD3\n")]; let off = chunks[0].length; const xref = [];
   objs.forEach((parts, i) => {

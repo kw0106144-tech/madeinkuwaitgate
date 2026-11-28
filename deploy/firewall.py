@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Cloudflare firewall for madeinuaegate.ae, the same layers as Made in Egypt Gate (docs there: the Egypt security notes; owner approval
+"""Cloudflare firewall for madeinqatar.qa, the same layers as Made in Egypt Gate (docs there: the Egypt security notes; owner approval
    2026-11-26 «موافق»). MODE=check (default) reads and prints only; MODE=apply sets; MODE=remove takes OUR rules away again.
    - zone settings: Always Use HTTPS on, minimum TLS 1.2, TLS 1.3 on (the site already sends HSTS itself);
    - WAF managed rules: the Cloudflare Free Managed Ruleset (updated by Cloudflare);
-   - WAF custom rules (ours start with "MUAE-"; the owner's own rules are kept as they are):
-       MUAE-1 block the IPs of the list muae_blocklist (Spamhaus DROP, abuse.ch Feodo, Emerging Threats compromised — public IPv4 only);
-       MUAE-2 block exploit scanners and secret-file probes (wp-login, xmlrpc, .env, .git, phpmyadmin, cgi-bin, server-status, backups …);
-       MUAE-3 block unusual HTTP methods;
-       MUAE-4 block requests without a User-Agent to the sign-in, forms and payment APIs (never Sheikha's / Sultan's tool calls);
-       MUAE-5 managed challenge on the owner's review page (pay-admin) for cloud-hosting networks;
+   - WAF custom rules (ours start with "MQA-"; the owner's own rules are kept as they are):
+       MQA-1 block the IPs of the list mqa_blocklist (Spamhaus DROP, abuse.ch Feodo, Emerging Threats compromised — public IPv4 only);
+       MQA-2 block exploit scanners and secret-file probes (wp-login, xmlrpc, .env, .git, phpmyadmin, cgi-bin, server-status, backups …);
+       MQA-3 block unusual HTTP methods;
+       MQA-4 block requests without a User-Agent to the sign-in, forms and payment APIs (never Maryam's / Jassim's tool calls);
+       MQA-5 managed challenge on the owner's review page (pay-admin) for cloud-hosting networks;
    - rate limiting: at most 15 POST requests per 10 s per IP on /api/auth/, /api/inquiries and /api/pay/ (blocked 10 s);
-   - the IP list muae_blocklist is (re)filled from the public feeds at every apply (the weekly schedule of firewall.yml keeps it current);
+   - the IP list mqa_blocklist is (re)filled from the public feeds at every apply (the weekly schedule of firewall.yml keeps it current);
      never emptied when the feeds fail or return fewer than 50 entries.
    Token: CLOUDFLARE_API_TOKEN (never printed): Zone WAF / Zone Settings: Edit on the zone, Account Filter Lists: Edit."""
 import ipaddress, json, os, re, sys, urllib.request, urllib.error
 
-ZONE_NAME = "madeinuaegate.ae"
+ZONE_NAME = "madeinqatar.qa"
 ACCOUNT = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "88c77c2b7595dd0ce510270175f69143")
 TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
 MODE = os.environ.get("MODE", "check").strip().lower()
 SUM = os.environ.get("GITHUB_STEP_SUMMARY") or ""
-LIST = "muae_blocklist"
+LIST = "mqa_blocklist"
 SHARED = "migate_blocklist"   # the account already has this list (Made in Egypt Gate): one list on the Free plan, so it is reused
 FREE_MANAGED = "efb7b8c949ac4650a09736fc376e9aee"   # Cloudflare Free Managed Ruleset
 FEEDS = ["https://www.spamhaus.org/drop/drop.txt", "https://feodotracker.abuse.ch/downloads/ipblocklist.txt",
@@ -62,16 +62,16 @@ PROBE = ('(http.request.uri.path contains "/wp-login.php") or (http.request.uri.
          '(ends_with(http.request.uri.path, ".zip") and not starts_with(http.request.uri.path, "/media/"))')
 CLOUD_ASN = "{16509 14618 8075 15169 396982 14061 16276 24940 63949 20473 51167 45102 132203 9009 212238 36352 200019}"
 RULES = [
-    {"description": "MUAE-1 block the IPs of the list muae_blocklist", "action": "block", "expression": "(ip.src in $" + LIST + ")"},
-    {"description": "MUAE-2 block exploit scanners and secret-file probes", "action": "block", "expression": PROBE},
-    {"description": "MUAE-3 block unusual HTTP methods", "action": "block",
+    {"description": "MQA-1 block the IPs of the list mqa_blocklist", "action": "block", "expression": "(ip.src in $" + LIST + ")"},
+    {"description": "MQA-2 block exploit scanners and secret-file probes", "action": "block", "expression": PROBE},
+    {"description": "MQA-3 block unusual HTTP methods", "action": "block",
      "expression": 'not (http.request.method in {"GET" "HEAD" "POST" "OPTIONS" "PUT" "PATCH" "DELETE"})'},
-    {"description": "MUAE-4 block sign-in / forms / payment API requests without a User-Agent", "action": "block",
+    {"description": "MQA-4 block sign-in / forms / payment API requests without a User-Agent", "action": "block",
      "expression": '(len(http.user_agent) eq 0) and (starts_with(http.request.uri.path, "/api/auth") or starts_with(http.request.uri.path, "/api/inquiries") or starts_with(http.request.uri.path, "/api/pay"))'},
-    {"description": "MUAE-5 managed challenge on pay-admin for cloud-hosting networks", "action": "managed_challenge",
+    {"description": "MQA-5 managed challenge on pay-admin for cloud-hosting networks", "action": "managed_challenge",
      "expression": '(starts_with(http.request.uri.path, "/pay-admin")) and (ip.src.asnum in ' + CLOUD_ASN + ')'},
 ]
-RATE = {"description": "MUAE-RL at most 15 POST per 10 s per IP on sign-in, forms and payments", "action": "block",
+RATE = {"description": "MQA-RL at most 15 POST per 10 s per IP on sign-in, forms and payments", "action": "block",
         "expression": '(http.request.method eq "POST") and (starts_with(http.request.uri.path, "/api/auth/") or starts_with(http.request.uri.path, "/api/inquiries") or starts_with(http.request.uri.path, "/api/pay/"))',
         "ratelimit": {"characteristics": ["ip.src", "cf.colo.id"], "period": 10, "requests_per_period": 15, "mitigation_timeout": 10}}
 
@@ -97,7 +97,7 @@ def feed_ips():
     ips = set()
     for u in FEEDS:
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "muae-firewall/1"}), timeout=40) as r:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "mqa-firewall/1"}), timeout=40) as r:
                 txt = r.read().decode("utf-8", "replace")
         except Exception as e:
             say("- feed %s: unreachable" % u.split("/")[2])
@@ -147,7 +147,7 @@ def main():
         say("")
         say("(check only: nothing was changed)")
         return 0
-    ours = lambda r: str(r.get("description") or "").startswith("MUAE-")
+    ours = lambda r: str(r.get("description") or "").startswith("MQA-")
     if MODE == "remove":
         for ph in ("http_request_firewall_custom", "http_ratelimit"):
             say("- %s without our rules: %s" % (ph, put_phase(zid, ph, strip_ids([r for r in phases[ph] if not ours(r)]))))
@@ -159,7 +159,7 @@ def main():
         j = cf("PATCH", "/zones/%s/settings/%s" % (zid, s), {"value": v})
         say("- %s = %s: %s" % (s, v, "ok" if j.get("success") else "FAILED " + errs(j)))
     if not lst and lists.get("success"):
-        j = cf("POST", "/accounts/%s/rules/lists" % ACCOUNT, {"name": LIST, "kind": "ip", "description": "Made in UAE Gate: public block lists (deploy/firewall.py)"})
+        j = cf("POST", "/accounts/%s/rules/lists" % ACCOUNT, {"name": LIST, "kind": "ip", "description": "Made in Qatar Gate: public block lists (deploy/firewall.py)"})
         lst = j.get("result") if j.get("success") else None
         say("- create list %s: %s" % (LIST, "ok" if lst else "FAILED " + errs(j)))
     if lst and not shared:
@@ -171,7 +171,7 @@ def main():
             say("- list %s: feeds gave %d entries, list kept as it is" % (LIST, len(ips)))
     rules = [dict(r, expression=r["expression"].replace("$" + LIST, "$" + lst["name"]), description=r["description"].replace(LIST, lst["name"])) for r in RULES] if lst else RULES[1:]
     custom = strip_ids([r for r in phases["http_request_firewall_custom"] if not ours(r)]) + rules
-    say("- custom rules (%d, ours first-in-name MUAE-): %s" % (len(custom), put_phase(zid, "http_request_firewall_custom", custom)))
+    say("- custom rules (%d, ours first-in-name MQA-): %s" % (len(custom), put_phase(zid, "http_request_firewall_custom", custom)))
     rate = strip_ids([r for r in phases["http_ratelimit"] if not ours(r)])
     say("- rate limiting: %s" % (put_phase(zid, "http_ratelimit", rate + [RATE]) if not rate else "kept (the zone already has its own rate-limit rule)"))
     rs = cf("GET", "/zones/%s/rulesets" % zid)
@@ -179,7 +179,7 @@ def main():
     say("- managed rulesets this zone may run: " + (", ".join("%s (%s)" % (r.get("name"), r.get("id")) for r in avail) or "none listed"))
     free = next((r["id"] for r in avail if "free" in str(r.get("name", "")).lower()), None) or (avail[0]["id"] if len(avail) == 1 else FREE_MANAGED)
     if not any((r.get("action_parameters") or {}).get("id") == free for r in phases["http_request_firewall_managed"]):
-        managed = strip_ids(phases["http_request_firewall_managed"]) + [{"action": "execute", "expression": "true", "description": "MUAE-M Cloudflare Free Managed Ruleset", "action_parameters": {"id": free}}]
+        managed = strip_ids(phases["http_request_firewall_managed"]) + [{"action": "execute", "expression": "true", "description": "MQA-M Cloudflare Free Managed Ruleset", "action_parameters": {"id": free}}]
         say("- managed rules: %s" % put_phase(zid, "http_request_firewall_managed", managed))
     else:
         say("- managed rules: already deployed")

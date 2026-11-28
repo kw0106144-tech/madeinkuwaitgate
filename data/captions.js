@@ -1,13 +1,13 @@
-/* Live subtitles for Sheikha (the captions from Made in Egypt Gate) — everything she says is also written under her video.
+/* Live subtitles for @@ASSISTANT_EN@@ (the captions from Made in Egypt Gate) — everything she says is also written under her video.
    Sources (all automatic, no changes needed in the speaking engines):
    1) Browser speech synthesis: speechSynthesis.speak is wrapped; the caption follows the spoken sentence using the utterance's
       boundary events (falls back to timing by length).
-   2) Live video calls (data/sheikha-call.js re-dispatches the SDK's messages): 'anam-agent:message-received' events with role "agent"
+   2) Live video calls (data/maryam-call.js re-dispatches the SDK's messages): 'anam-agent:message-received' events with role "agent"
       (cue tags like [happy] removed).
    3) Any engine or video can call window.MIGCAPTIONS.show(text, {speaker, ms}) / .hide().
-   Speaker name: window.MIGCAPTIONS.speaker if set, else «شيخة».
+   Speaker name: window.MIGCAPTIONS.speaker if set, else «@@ASSISTANT_AR@@».
    Viewers can switch captions off with the CC button (remembered in localStorage 'mig-cc').
-   During a live call (data/sheikha-call.js) the box and the CC button sit in the call's own caption strip under the video (.jnl-cap),
+   During a live call (data/maryam-call.js) the box and the CC button sit in the call's own caption strip under the video (.jnl-cap),
    so they never cover the widget's controls and stay visible in its full-screen mode; MIGCAPTIONS.place() re-checks at once. */
 (function () {
   if (window.MIGCAPTIONS) return;
@@ -54,7 +54,7 @@
   function speakerName() {
     var api = window.MIGCAPTIONS;
     if (api && api.speaker) return api.speaker;
-    return EN ? "Sheikha" : "شيخة";
+    return EN ? "@@ASSISTANT_EN@@" : "@@ASSISTANT_AR@@";
   }
   /* split long text into readable chunks (~2 lines) at sentence/phrase breaks */
   function chunks(text) {
@@ -74,7 +74,7 @@
   /* a caption's direction (🌐 the persona may speak any language): rtl when it has a letter of a right-to-left script (Arabic, Hebrew,
      Syriac, Thaana …: an Arabic caption that starts with «Rand Water» stays rtl, as before), ltr when it has another letter, else the page's.
      The box isolates its content (unicode-bidi:isolate, so this dir decides — never the name's letters), the name and the words each in
-     their own run: «شيخة:» comes first in a French caption on the Arabic page, on the right of an Arabic one exactly as before */
+     their own run: «@@ASSISTANT_AR@@:» comes first in a French caption on the Arabic page, on the right of an Arabic one exactly as before */
   function dirOf(s) { return /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(s) ? "rtl" : /[A-Za-z\u00c0-\u024f\u0370-\u058f\u0900-\u1fff\u2c00-\ud7ff\uf900-\ufb1c]/.test(s) ? "ltr" : EN ? "ltr" : "rtl"; }
   function render(who, chunk, done) {
     if (!on) return;
@@ -128,7 +128,7 @@
   /* 2) live video calls: agent transcript messages */
   document.addEventListener("anam-agent:message-received", function (e) {
     var d = e.detail || {}; if (d.role !== "agent" && d.role !== "assistant") return;
-    show(d.content || d.text || "", { speaker: EN ? "Sheikha" : "شيخة" });
+    show(d.content || d.text || "", { speaker: EN ? "@@ASSISTANT_EN@@" : "@@ASSISTANT_AR@@" });
   }, true);
   document.addEventListener("anam-agent:session-ended", function () { hide(); }, true);
 

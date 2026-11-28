@@ -1,16 +1,16 @@
-/* Sheikha's opportunity HUNT (port of madeinegyptgate worker/src/web-hunt.js): for a SELLER (a factory, supplier or service, registered on
+/* Maryam's opportunity HUNT (port of madeinegyptgate worker/src/web-hunt.js): for a SELLER (a factory, supplier or service, registered on
    the platform or not) several web searches at once for NEW public tenders, buyers' RFQs, companies whose industry uses the product, and
-   new plants / expansions that will need it — after the platform's own data (sheikha_lookup), which Sheikha says first.
-     POST /api/sheikha/hunt  Anam SERVER_WEBHOOK "sheikha_web_hunt", header X-Sheikha-Tool = the tool secret (websearch.js toolSecret)
+   new plants / expansions that will need it — after the platform's own data (maryam_lookup), which Maryam says first.
+     POST /api/maryam/hunt  Anam SERVER_WEBHOOK "maryam_web_hunt", header X-Maryam-Tool = the tool secret (websearch.js toolSecret)
        body {product (alias query / q): the seller's words, 1–3 names; product_en?: the English trade name; buyer_industries?: ≤ 3
-             industries whose plants buy it («ورق، كرتون، بلاستيك»); market?: ae (default) | a country | gulf | arab | africa | asia |
-             europe | world; emirate?: a UAE emirate for a UAE hunt; intents?: tenders, rfq, buyers, projects (default all four);
-             service?: the seller offers a service (detected from «صيانة / تركيب / طلاء …» too); lang?: ar | en — the language Sheikha SPEAKS}
+             industries whose plants buy it («ورق، كرتون، بلاستيك»); market?: qa (default) | a country | gulf | arab | africa | asia |
+             europe | world; municipality?: a Qatar municipality for a Qatar hunt; intents?: tenders, rfq, buyers, projects (default all four);
+             service?: the seller offers a service (detected from «صيانة / تركيب / طلاء …» too); lang?: ar | en — the language Maryam SPEAKS}
        200  {count, counts: {tender, rfq, buyer, buyer_list, project, news}, results: [{type, title, date?, market?, entity?, official?}]
              grouped by type (websearch.js sayResult: the opportunity itself — never its url, site, source or snippet), text, query,
              market, queries, sent, cached, partial, note, hint?}
        errors: HTTP 200 soft errors exactly like websearch.js (product_required, industries_required, …); 401 wrong / missing
-             X-Sheikha-Tool, 405 wrong method.
+             X-Maryam-Tool, 405 wrong method.
    How (deterministic, never an LLM): the query PLAN (planHunt: 3–6 templates by intent and market — Arabic first for Arab markets,
    English first elsewhere; a service swaps «توريد» for «صيانة») → the 1-hour cache → ONE round of counter reservations for the misses
    (websearch.js reserveUnits; what is not granted is given back) → the granted queries in parallel under ONE deadline of HUNT_MS (Brave one
@@ -20,7 +20,7 @@
    a link, a contact, «موثّق», «على الإنترنت» or «مو من بيانات المنصة»). Cost: 1 cap unit per provider query sent (≤ 6 a hunt; cached
    queries free). */
 import { WS_MARKETS, WS_NOTE, voiceText, isEn, soft, refusal, out, gate, queryHygiene, marketOf, runProvider, cleanResults, cacheKey, cacheGet, cachePut,
-  reserveUnits, giveBack, sayable, sayResult, instructionLike, letters, uaeDay, toolSoftError } from "./websearch.js";
+  reserveUnits, giveBack, sayable, sayResult, instructionLike, letters, qaDay, toolSoftError } from "./websearch.js";
 import { productNeed, industryNeed, classify, relevant, namedIn, canonUrl, bareHost, wnorm, SERVICE_RX } from "./webclassify.js";
 import { publishable, publish } from "./webopps.js";
 import { knownTitles } from "./lookup.js";
@@ -40,10 +40,10 @@ const ARABIC = /[؀-ۿ]/;
 const T = (...xs) => xs.filter(x => x != null && String(x).trim()).join(" ").replace(/\s+/g, " ").trim();
 
 /* ---------- arguments ---------- */
-export const EMIRATES = Object.freeze([["أبوظبي", "Abu Dhabi", ["ابوظبي", "أبو ظبي", "ابو ظبي", "abu dhabi", "abudhabi"]], ["دبي", "Dubai", ["dubai"]],
-  ["الشارقة", "Sharjah", ["الشارقه", "sharjah"]], ["عجمان", "Ajman", ["ajman"]], ["أم القيوين", "Umm Al Quwain", ["ام القيوين", "umm al quwain", "umm al-quwain"]],
-  ["رأس الخيمة", "Ras Al Khaimah", ["راس الخيمه", "راس الخيمة", "ras al khaimah", "ras al-khaimah", "rak"]], ["الفجيرة", "Fujairah", ["الفجيره", "fujairah"]]]);
-export function emirateOf(v) {
+export const EMIRATES = Object.freeze([["الدوحة", "Doha", ["الدوحه", "doha"]], ["الريان", "Al Rayyan", ["rayyan", "al rayyan"]], ["الوكرة", "Al Wakrah", ["الوكره", "wakrah", "al wakrah", "مسيعيد", "mesaieed"]],
+  ["الخور والذخيرة", "Al Khor and Al Thakhira", ["الخور", "al khor", "رأس لفان", "راس لفان", "ras laffan"]], ["الشمال", "Al Shamal", ["al shamal", "shamal"]], ["أم صلال", "Umm Salal", ["ام صلال", "umm salal"]],
+  ["الضعاين", "Al Daayen", ["daayen", "al daayen", "لوسيل", "lusail"]], ["الشحانية", "Al Shahaniya", ["الشحانيه", "shahaniya", "al shahaniya", "دخان", "dukhan"]]]);  // the 8 municipalities of Qatar
+export function municipalityOf(v) {
   const s = wnorm(String(v == null ? "" : v).slice(0, 40)); if (!s) return null;
   const e = EMIRATES.find(([ar, en, al]) => wnorm(ar) === s || wnorm(en) === s || al.some(x => wnorm(x) === s));
   return e ? { ar: e[0], en: e[1] } : null;
@@ -60,18 +60,18 @@ export function parseHunt(a) {
   const indRaw = typeof a.buyer_industries === "string" ? a.buyer_industries : Array.isArray(a.buyer_industries) ? a.buyer_industries.filter(x => typeof x === "string").join("، ") : "";
   const ind = queryHygiene(indRaw, 120).q;
   const mk = String(a.market == null ? "" : a.market).trim();
-  const world = WORLD.test(mk), market = !mk ? WS_MARKETS.ae : world ? null : marketOf(mk);
+  const world = WORLD.test(mk), market = !mk ? WS_MARKETS.qa : world ? null : marketOf(mk);
   const list = Array.isArray(a.intents) ? a.intents : typeof a.intents === "string" ? a.intents.split(/[,،;]+/) : [];
   const intents = [...new Set(list.map(x => INTENT_ALIAS[String(x || "").trim().toLowerCase()] || "").filter(Boolean))];
-  const emirate = market && market.code === "ae" ? emirateOf(a.emirate || a.governorate) : null;
+  const municipality = market && market.code === "qa" ? municipalityOf(a.municipality || a.governorate) : null;
   return { product: h.q, product_en: instructionLike(pe, { money: false }) ? "" : pe, industries: instructionLike(ind, { money: false }) ? "" : ind, market, world: !market,
-    unknown_market: !!(mk && !market && !world), emirate, intents, service: a.service === true || a.service === "true", lang: String(a.lang || "").toLowerCase() === "en" ? "en" : "ar" };
+    unknown_market: !!(mk && !market && !world), municipality, intents, service: a.service === true || a.service === "true", lang: String(a.lang || "").toLowerCase() === "en" ? "en" : "ar" };
 }
 
 /* ---------- the query plan (deterministic) → [{intent, q, text, lang, fresh, vertical, market, kind, prio}] (≤ HUNT_MAX) ---------- */
 export function planHunt(h, need, inds, nowMs = Date.now()) {
-  const Y = uaeDay(nowMs).slice(0, 4), mk = h.market, code = mk ? mk.code : "", arab = !!mk && ARAB.has(code);
-  const WA = mk ? mk.ar : "", WE = mk ? mk.en : "", E = code === "ae" && h.emirate ? h.emirate.ar : "";
+  const Y = qaDay(nowMs).slice(0, 4), mk = h.market, code = mk ? mk.code : "", arab = !!mk && ARAB.has(code);
+  const WA = mk ? mk.ar : "", WE = mk ? mk.en : "", E = code === "qa" && h.municipality ? h.municipality.ar : "";
   const P = need.ar, PE = need.en, O = need.obj || need.ar, OE = need.objEn || need.en, svc = need.service;
   const SP = svc && P && !SERVICE_RX.test(" " + wnorm(P) + " ") ? "صيانة " + P : P, SPE = svc && PE && !SERVICE_RX.test(" " + wnorm(PE) + " ") ? "maintenance " + PE : PE;
   const U = inds.map(x => x.ar).filter(Boolean), UE = inds.map(x => x.en).filter(Boolean);
@@ -83,7 +83,7 @@ export function planHunt(h, need, inds, nowMs = Date.now()) {
     buyers: U.length ? U.map((u, i) => inW(i === 0 && E ? E : WA, "مصانع", u)) : !svc && P ? [T("مستوردين", P, WA), T("موزعين", P, WA)] : [],
     projects: U.length ? [T("مصنع", U[0], "جديد", WA, Y), T("توسعات مصنع", U[0], WA)] : [],
   };
-  const WEE = code === "ae" && h.emirate ? h.emirate.en : WE;
+  const WEE = code === "qa" && h.municipality ? h.municipality.en : WE;
   const en = {
     tenders: PE ? [svc ? T("tender", SPE, WE, Y) : T("tender supply of", PE, WE, Y), svc ? T(OE, "maintenance tender", WE) : T(PE, "tender notice", WE)] : [],
     rfq: PE ? [T("RFQ", SPE, WE), svc ? T("request for quotation", SPE, WE) : T("buying request", PE, WE)] : [],
@@ -160,12 +160,12 @@ export function huntText(picked, h, need, voice, asked) {
   const off = offs.length, tenders = off > 0 && offs.every(x => x.c.type === "tender");
   const want = asked && asked.length ? asked : INTENTS;
   if (isEn(voice)) {
-    const name = need.en && !ARABIC.test(need.en) ? `“${sayable(need.en, 40)}”` : "your product", where = h.emirate ? " in " + h.emirate.en : h.market ? " in " + h.market.en : "";
+    const name = need.en && !ARABIC.test(need.en) ? `“${sayable(need.en, 40)}”` : "your product", where = h.municipality ? " in " + h.municipality.en : h.market ? " in " + h.market.en : "";
     if (!picked.length) return `I searched for ${joinEn(want.map(i => NONE_EN[i]))} for ${name}${where} and there is little new right now. Shall I widen it to another market or another name for the product?`;
     return `I found ${joinEn(types.map(t => NOUN_EN[t](counts[t])))} for ${name}${where}.`
       + (!off ? "" : picked.length === 1 ? ` It is an official ${tenders ? "tender" : "opportunity"}.` : off === 1 ? ` One of them is an official ${tenders ? "tender" : "opportunity"}.` : ` ${off} of them are official ${tenders ? "tenders" : "opportunities"}.`);
   }
-  const name = sayable(h.product, 40) || "منتجك", where = h.emirate ? " في " + h.emirate.ar : h.market ? " في " + h.market.ar : "";
+  const name = sayable(h.product, 40) || "منتجك", where = h.municipality ? " في " + h.municipality.ar : h.market ? " في " + h.market.ar : "";
   if (!picked.length) return `دوّرت لك على ${want.map(i => NONE_AR[i]).join(" و")} لـ «${name}»${where}، والجديد فيه قليل الحين. أوسّع لك البحث لسوق ثاني ولا أدوّر باسم ثاني للمنتج؟`;
   return `لقيت ${joinAr(types.map(t => NOUN_AR[t](counts[t])))} لـ «${name}»${where}.`
     + (!off ? "" : picked.length === 1 ? ` وهذي ${tenders ? "مناقصة رسمية" : "فرصة رسمية"}.` : off === 1 ? ` واحدة منها ${tenders ? "مناقصة رسمية" : "فرصة رسمية"}.` : ` ${off === 2 ? "اثنتين" : off} منها ${tenders ? "مناقصات رسمية" : "فرص رسمية"}.`);
@@ -174,7 +174,7 @@ export function huntText(picked, h, need, voice, asked) {
 /* ---------- running it ---------- */
 async function pool(items, n, fn) { const q = [...items], run = async () => { while (q.length) await fn(q.shift()); }; await Promise.all(Array.from({ length: Math.max(1, Math.min(n, q.length)) }, run)); }
 /* → {body} | {error, reason} */
-export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), ctx = null, origin = "", by = "sheikha" } = {}) {
+export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), ctx = null, origin = "", by = "maryam" } = {}) {
   const t0 = Date.now(), deadline = t0 + HUNT_MS, wait = p => { if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(p); else p.catch(() => null); };
   const need = productNeed(h.product, h.product_en, { service: h.service }), inds = industryNeed(h.industries);
   if (need.empty) return { error: "product_required" };
@@ -222,7 +222,7 @@ export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), c
   /* auto-publish (owner 2026-11-28, webopps.js): the official opportunities with a future closing date, and the buyers and news from an
      official source («النشر التلقائي للمشترين والأخبار بشرط المصدر الرسمي: اه»), go on the platform, members only */
   const recs = [], byUrl = new Set();
-  for (const x of cands) { const p = publishable(x.r, x.c, { nowMs, market: h.market, emirate: h.emirate, product: h.product, industries: inds.length ? inds[0].label : "", by }); if (p && !byUrl.has(p.url)) { byUrl.add(p.url); recs.push(p); } }
+  for (const x of cands) { const p = publishable(x.r, x.c, { nowMs, market: h.market, municipality: h.municipality, product: h.product, industries: inds.length ? inds[0].label : "", by }); if (p && !byUrl.has(p.url)) { byUrl.add(p.url); recs.push(p); } }
   let pub = { published: 0, on: new Set() };
   if (recs.length && env && env.DB) {
     let known = null; try { known = origin ? await knownTitles(env, origin) : null; } catch (e) { known = null; }
@@ -231,9 +231,9 @@ export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), c
   }
   const partial = misses.length > res.granted || skipped > 0 || failed.length > 0;
   if (partial) hints.push("some searches did not run or answer in time: say only what came back");
-  console.log("web-hunt sheikha planned", plan.length, "sent", send.length - skipped, "cached", plan.length - misses.length, "kept", picked.length, "ms", Date.now() - t0);
+  console.log("web-hunt maryam planned", plan.length, "sent", send.length - skipped, "cached", plan.length - misses.length, "kept", picked.length, "ms", Date.now() - t0);
   const counts = {}; for (const x of picked) counts[x.c.type] = (counts[x.c.type] || 0) + 1;
-  const en = isEn(voice), where = h.emirate ? (en ? h.emirate.en : h.emirate.ar) : h.market ? (en ? h.market.en : h.market.ar) : "";
+  const en = isEn(voice), where = h.municipality ? (en ? h.municipality.en : h.municipality.ar) : h.market ? (en ? h.market.en : h.market.ar) : "";
   const onPlat = x => pub.on && pub.on.has(canonUrl(x.r.url));
   const shown = picked.map(x => {
     const s = sayResult(x.r, x.c, { market: where, product: en && need.en ? need.en : h.product, en });
@@ -252,8 +252,8 @@ export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), c
     queries: plan.length, sent: send.length - skipped, cached: plan.length - misses.length, partial, note: WS_NOTE, ...(hints.length ? { hint: hints.join("; ") } : {}) } };
 }
 
-/* ---------- HTTP: POST /api/sheikha/hunt ---------- */
-export const HUNT_PATH = "/api/sheikha/hunt";
+/* ---------- HTTP: POST /api/maryam/hunt ---------- */
+export const HUNT_PATH = "/api/maryam/hunt";
 async function serveHunt(request, env, ctx, nowMs) {
   const g = await gate(request, env, HUNT_PATH, ["product", "query", "q"]); if (g.res) return g.res;
   const { voice, a, cfg } = g;

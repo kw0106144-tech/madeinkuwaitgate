@@ -1,9 +1,10 @@
-// Test helpers for Sheikha's web search: a D1 stand-in on node:sqlite with schema/websearch.sql, a mocked fetch, request builders.
+// Test helpers for Maryam's web search: a D1 stand-in on node:sqlite with schema/websearch.sql, a mocked fetch, request builders.
 // Never calls a real provider or Anam: every fetch goes to the mock, and an unexpected URL fails the test.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { hmacHex, TOOL_SECRET_LABEL } from "../_lib/websearch.js";
+import { NAMES as N } from "../_lib/names.js";
 
 export const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 export const ANAM_KEY = "test-anam-key-not-real-0123456789";
@@ -42,8 +43,8 @@ export const jsonRes = (o, status = 200) => new Response(JSON.stringify(o), { st
 
 export async function toolReq(path, body, { secret, method = "POST", headers = {} } = {}) {
   const h = { "Content-Type": "application/json", ...headers };
-  if (secret !== null) h["X-Sheikha-Tool"] = secret === undefined ? await toolSecretFor() : secret;
-  return new Request("https://madeinuaegate.pages.dev" + path, { method, headers: h, ...(method === "GET" ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) });
+  if (secret !== null) h["X-Maryam-Tool"] = secret === undefined ? await toolSecretFor() : secret;
+  return new Request("https://madeinqatargate.pages.dev" + path, { method, headers: h, ...(method === "GET" ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) });
 }
 export const ctx = () => { const p = []; return { waitUntil: x => p.push(Promise.resolve(x).catch(() => null)), flush: () => Promise.all(p) }; };
 /* Tavily-shaped answer */

@@ -13,33 +13,33 @@ const go = (url, next = notFound, method = "GET") => gate({ request: new Request
 
 test("legacyTarget: exact old pages, encoded Arabic slugs, missing slash, prefixes; the query goes before the fragment", () => {
   const t = u => legacyTarget(MAP, new URL(u));
-  assert.equal(t("https://madeinuaegate.ae/factories/acme-llc/"), "/company#7");
-  assert.equal(t("https://madeinuaegate.ae/factories/acme-llc"), "/company#7");
-  assert.equal(t("https://madeinuaegate.ae/factories/acme-llc/?lang=en"), "/company?lang=en#7");
-  assert.equal(t("https://madeinuaegate.ae/products/" + encodeURIComponent("سافو-2") + "/"), "/market#p1003");
-  assert.equal(t("https://madeinuaegate.ae/factories/unknown/"), "/factories");
-  assert.equal(t("https://madeinuaegate.ae/old-news-post/"), "/news");
-  assert.equal(t("https://madeinuaegate.ae/factories/"), "");
-  assert.equal(t("https://madeinuaegate.ae/nothing-here/"), "");
+  assert.equal(t("https://madeinqatar.qa/factories/acme-llc/"), "/company#7");
+  assert.equal(t("https://madeinqatar.qa/factories/acme-llc"), "/company#7");
+  assert.equal(t("https://madeinqatar.qa/factories/acme-llc/?lang=en"), "/company?lang=en#7");
+  assert.equal(t("https://madeinqatar.qa/products/" + encodeURIComponent("سافو-2") + "/"), "/market#p1003");
+  assert.equal(t("https://madeinqatar.qa/factories/unknown/"), "/factories");
+  assert.equal(t("https://madeinqatar.qa/old-news-post/"), "/news");
+  assert.equal(t("https://madeinqatar.qa/factories/"), "");
+  assert.equal(t("https://madeinqatar.qa/nothing-here/"), "");
 });
 
 test("middleware: a 404 on an old URL becomes one 301; a page that exists and an unknown path are left alone", async () => {
-  let r = await go("https://madeinuaegate.ae/factories/acme-llc/");
+  let r = await go("https://madeinqatar.qa/factories/acme-llc/");
   assert.equal(r.status, 301); assert.equal(r.headers.get("Location"), "/company#7");
-  r = await go("https://madeinuaegate.ae/factories/acme-llc/", ok);
+  r = await go("https://madeinqatar.qa/factories/acme-llc/", ok);
   assert.equal(r.status, 200);
-  r = await go("https://madeinuaegate.ae/nothing-here/");
+  r = await go("https://madeinqatar.qa/nothing-here/");
   assert.equal(r.status, 404);
 });
 
 test("middleware: www → the apex in one 301 with path and query; POST is not redirected", async () => {
-  let r = await go("https://www.madeinuaegate.ae/market?lang=en", ok);
-  assert.equal(r.status, 301); assert.equal(r.headers.get("Location"), "https://madeinuaegate.ae/market?lang=en");
-  r = await go("https://www.madeinuaegate.ae/api/inquiries", async () => new Response("{}", { status: 200 }), "POST");
+  let r = await go("https://www.madeinqatar.qa/market?lang=en", ok);
+  assert.equal(r.status, 301); assert.equal(r.headers.get("Location"), "https://madeinqatar.qa/market?lang=en");
+  r = await go("https://www.madeinqatar.qa/api/inquiries", async () => new Response("{}", { status: 200 }), "POST");
   assert.notEqual(r.status, 301);
 });
 
 test("security headers: no bluetooth in Permissions-Policy (Chrome warns about the unknown feature)", async () => {
-  const r = await go("https://madeinuaegate.ae/", ok);
+  const r = await go("https://madeinqatar.qa/", ok);
   assert.ok(!/bluetooth/.test(r.headers.get("Permissions-Policy") || ""));
 });

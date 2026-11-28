@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Points madeinuaegate.ae and www.madeinuaegate.ae at the Pages project (owner request and approval 2026-11-26:
-   «احنا هنعمل replace مش اكتر» · «موافق يلا نفذ»).
+"""Points madeinqatar.qa and www.madeinqatar.qa at the Pages project. Run "apply" only on the owner's word for Qatar (not given yet:
+   docs/OWNER-TODO.md); the approvals quoted below were given for the UAE platform and are kept as the description of each mode.
    MODE=check  (default): reads only — the zone, the records of @ and www, the Workers routes of the zone — into the job summary.
-   MODE=apply : replaces ONLY the A / AAAA / CNAME records named madeinuaegate.ae and www.madeinuaegate.ae by one proxied CNAME each to
-                madeinuaegate.pages.dev (the old records are printed first, so they can be put back). MX, TXT (SPF / DKIM / Resend) and every
+   MODE=apply : replaces ONLY the A / AAAA / CNAME records named madeinqatar.qa and www.madeinqatar.qa by one proxied CNAME each to
+                madeinqatargate.pages.dev (the old records are printed first, so they can be put back). MX, TXT (SPF / DKIM / Resend) and every
                 other record are never touched. Workers routes are only listed, unless ROUTE_IDS names the ones to remove.
-   MODE=drop-v-redirect : deletes ONLY the zone rule(s) that add the "_v" cache-busting query (owner approval 2026-11-28: «امسحها في
+   MODE=drop-v-redirect : deletes ONLY the zone rule(s) that add the "_v" cache-busting query (UAE owner approval: «امسحها في
                 الاتنين»): a rewrite whose ONLY change is a query expression containing "_v=", or a redirect whose target contains "_v=". Each rule
                 is printed in full before it is deleted and its ruleset is printed after; every other rule (robots.txt rewrite, firewall, rate
                 limit, managed) is refused and stays.
    Token: CLOUDFLARE_API_TOKEN (GitHub secret, never printed)."""
 import json, os, sys, urllib.request, urllib.error
 
-ZONE_NAME, TARGET = "madeinuaegate.ae", "madeinuaegate.pages.dev"
+ZONE_NAME, TARGET = "madeinqatar.qa", "madeinqatargate.pages.dev"
 NAMES = [ZONE_NAME, "www." + ZONE_NAME]
 TOKEN = os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()
 MODE = os.environ.get("MODE", "check").strip().lower()
@@ -167,7 +167,7 @@ def main():
             if not d.get("success"):
                 return 1
         c = cf("POST", "/zones/%s/dns_records" % zid, {"type": "CNAME", "name": n, "content": TARGET, "proxied": True, "ttl": 1,
-                                                      "comment": "Cloudflare Pages madeinuaegate (owner request)"})
+                                                      "comment": "Cloudflare Pages madeinqatargate (owner request)"})
         say("- create CNAME %s -> %s proxied: %s" % (n, TARGET, "ok" if c.get("success") else "FAILED " + errs(c)))
         if not c.get("success"):
             return 1

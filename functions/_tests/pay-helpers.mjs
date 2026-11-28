@@ -20,7 +20,7 @@ export class D1 {
   async batch(stmts) { this.db.exec("BEGIN"); try { const out = stmts.map(s => s._runSync()); this.db.exec("COMMIT"); return out.map(() => ({ success: true })); } catch (e) { this.db.exec("ROLLBACK"); throw e; } }
   rows(sql, ...a) { return this.db.prepare(sql).all(...a).map(plain); }
 }
-export const ORIGIN = "https://madeinuaegate.pages.dev";
+export const ORIGIN = "https://madeinqatargate.pages.dev";
 export const OUTLET = "11111111-2222-4333-8444-555555555555";
 export const envOf = (over = {}) => ({ DB: new D1(), AUTH_SECRET: "test-secret-not-real-0123456789", ...over });
 export const payEnv = (over = {}) => envOf({ NGENIUS_API_KEY: "dGVzdC1rZXktbm90LXJlYWwtMDAwMA==", NGENIUS_OUTLET_REF: OUTLET, ...over });
@@ -36,9 +36,9 @@ export async function call(onRequest, env, path, opts) {
 }
 export function signupBody(over = {}, fields = {}) {
   return { kind: "signup", plan: "basic", lang: "ar", idem: "idem-" + Math.random().toString(36).slice(2, 14) + "xxxxxxxx",
-    fields: { company: "مصنع الاختبار للصناعات", manager: "أحمد علي", tel: "+971 4 123 4567", pob: "12345", emirate: "DXB", address: "المنطقة الصناعية، دبي",
-      licence_no: "CN-1234567", industrial_licence: "", trn: "100123456700003", website: "www.example.ae", email: "Info@Example.ae", activity: "تصنيع أنابيب PVC",
-      products: "أنابيب\nوصلات", categories: ["plastic"], officer_name: "سارة", officer_mobile: "+971 50 123 4567", officer_email: "sara@example.ae", terms: true, signed: true, docs: ["cr", "vat", "logo"], ...fields }, ...over };
+    fields: { company: "مصنع الاختبار للصناعات", manager: "أحمد علي", tel: "+974 4412 3456", pob: "12345", municipality: "DOH", address: "شارع 24، المنطقة الصناعية",
+      licence_no: "CN-1234567", industrial_licence: "", trn: "100123456700003", website: "www.example.qa", email: "Info@Example.qa", activity: "تصنيع أنابيب PVC",
+      products: "أنابيب\nوصلات", categories: ["plastic"], officer_name: "سارة", officer_mobile: "+974 5512 3456", officer_email: "sara@example.qa", terms: true, signed: true, docs: ["cr", "vat", "logo"], ...fields }, ...over };
 }
 
 /* fetch → a fake N-Genius: token, order create, order get. orders[ref] = {state, amount, currency, merchant} */

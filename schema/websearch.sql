@@ -1,5 +1,5 @@
--- Sheikha's web search: the money counters (functions/_lib/websearch.js reserveUnits). One row per counter key:
---   wsday|<UAE day>, wshour|<UAE day>|<hour>, wsmin|<minute>; n = provider calls reserved; exp = when the row may be deleted (ms epoch).
+-- Maryam's web search: the money counters (functions/_lib/websearch.js reserveUnits). One row per counter key:
+--   wsday|<Qatar day>, wshour|<Qatar day>|<hour>, wsmin|<minute>; n = provider calls reserved; exp = when the row may be deleted (ms epoch).
 -- Safe to re-run. Until it is applied (or without the DB binding) the code counts per isolate with the same limits.
 CREATE TABLE IF NOT EXISTS ws_counters (
   k   TEXT PRIMARY KEY,

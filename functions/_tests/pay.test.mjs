@@ -21,11 +21,11 @@ test("public invoice view: amounts and status, bank transfer, no personal data b
   const r = await view(env, s.t);
   assert.equal(r.status, 200);
   const i = r.data.invoice;
-  assert.deepEqual([i.no, i.status, i.plan, i.net_minor, i.vat_minor, i.total_minor, i.currency, i.vat_bp], [s.invoice.no, "open", "premium", 2500000, 125000, 2625000, "AED", 500]);
+  assert.deepEqual([i.no, i.status, i.plan, i.net_minor, i.vat_minor, i.total_minor, i.currency, i.vat_bp], [s.invoice.no, "open", "premium", 2500000, 0, 2500000, "QAR", 0]);
   assert.equal(i.company, "مصنع الاختبار للصناعات");
   assert.equal(r.data.method, "bank_transfer"); assert.equal(r.data.review.state, "open");
   const txt = JSON.stringify(r.data);
-  for (const pii of ["example.ae", "+971", "أحمد", "100123456700003", "CN-1234567"]) assert.ok(!txt.includes(pii), "no " + pii);
+  for (const pii of ["example.qa", "+974", "أحمد", "100123456700003", "CN-1234567"]) assert.ok(!txt.includes(pii), "no " + pii);
   assert.equal((await view(env, "x".repeat(32))).status, 404);
   assert.equal((await view(env, "short")).status, 404);
 });

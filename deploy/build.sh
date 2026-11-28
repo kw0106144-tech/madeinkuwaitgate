@@ -21,7 +21,7 @@ python3 "$ROOT/deploy/old_urls.py" "$OUT"
 mv "$OUT/_legacy.json" "$OUT/data/legacy-urls.json"
 
 # Headers. The temporary *.pages.dev address must never be indexed by search engines
-# (the live domain still serves the old site); the security headers apply everywhere.
+# (until the owner points madeinqatar.qa at the project the old site stays live there); the security headers apply everywhere.
 cat > "$OUT/_headers" <<'H'
 https://:project.pages.dev/*
   X-Robots-Tag: noindex, nofollow
@@ -71,12 +71,15 @@ PY
 
 # Members only (owner decision 2026-11-28): the public data files keep each tender's, RFQ's, award's, project's and procurement news
 # item's teaser only; the details go to functions/_gen/opps.js (bundled into the Functions, never a file on the site), served by
-# /api/opps to a member whose plan includes them (functions/_lib/opps.js). Sheikha's search index holds the details too, so it is
+# /api/opps to a member whose plan includes them (functions/_lib/opps.js). Maryam's search index holds the details too, so it is
 # written there as well, never under data/ (functions/_lib/lookup.js gives a visitor the teaser only). Both read the repository's
 # full data/*.js (tools/daily_media/merge.py writes them as before).
 node "$ROOT/tools/opps_split.mjs" "$OUT" "$ROOT/functions/_gen"
-node "$ROOT/tools/build_index.mjs" "$ROOT/functions/_gen/sheikha-index.js"
-rm -f "$OUT/data/sheikha-index.json"
+node "$ROOT/tools/build_index.mjs" "$ROOT/functions/_gen/maryam-index.js"
+rm -f "$OUT/data/maryam-index.json"
+
+# the assistants' names (config/assistants.mjs) into the pages, the data files and the Functions' generated data
+python3 "$ROOT/deploy/names.py" "$OUT" "$ROOT/functions/_gen"
 
 # a changed script or stylesheet reaches visitors at once
 python3 "$ROOT/deploy/bust.py" "$OUT"

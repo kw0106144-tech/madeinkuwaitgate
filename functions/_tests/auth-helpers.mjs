@@ -3,7 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
 const SCHEMA = readFileSync(new URL("../../schema/auth.sql", import.meta.url), "utf8");
-export const REGISTERED = [...[1, 2, 3, 4].map(i => "j.o.e+" + i + "@gmail.com"), ...Array.from({ length: 20 }, (_, i) => "u" + i + "@b.ae"), "a+x@b.ae", "a.b+c@x.ae", "a.b@x.ae", "a@b.ae", "b@c.ae", "c@b.ae", "j.o.e+x@googlemail.com", "jo.e@googlemail.com", "joe@gmail.com", "late@b.ae", "new@x.ae", "old@x.ae", "owner@factory.ae", "payer@factory.ae", "secret.person@factory.ae", "v@b.ae", "x@b.ae", "x@y.ae", "z@b.ae"];
+export const REGISTERED = [...[1, 2, 3, 4].map(i => "j.o.e+" + i + "@gmail.com"), ...Array.from({ length: 20 }, (_, i) => "u" + i + "@b.qa"), "a+x@b.qa", "a.b+c@x.qa", "a.b@x.qa", "a@b.qa", "b@c.qa", "c@b.qa", "j.o.e+x@googlemail.com", "jo.e@googlemail.com", "joe@gmail.com", "late@b.qa", "new@x.qa", "old@x.qa", "owner@factory.qa", "payer@factory.qa", "secret.person@factory.qa", "v@b.qa", "x@b.qa", "x@y.qa", "z@b.qa"];
 const plain = r => (r ? { ...r } : null);
 class Stmt {
   constructor(db, sql, args = []) { this.db = db; this.sql = sql; this.args = args; }
@@ -25,7 +25,7 @@ export class D1 {
   async batch(stmts) { this.db.exec("BEGIN"); try { const out = stmts.map(s => s._runSync()); this.db.exec("COMMIT"); return out.map(() => ({ success: true })); } catch (e) { this.db.exec("ROLLBACK"); throw e; } }
 }
 
-export const ORIGIN = "https://madeinuaegate.pages.dev";
+export const ORIGIN = "https://madeinqatargate.pages.dev";
 export function req(path, { method = "GET", body, token, headers = {}, ip = "203.0.113.7" } = {}) {
   const h = { "CF-Connecting-IP": ip, ...headers };
   if (body !== undefined) h["Content-Type"] = "application/json";

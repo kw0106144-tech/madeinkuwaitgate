@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The remote part of .github/workflows/deploy-site.yml (runs in CI only, with CLOUDFLARE_API_TOKEN):
 #   1. the Pages project exists (created once);
-#   2. D1 muae-db: found with `wrangler d1 list --json`, or created; its id is written into the runner's copy of wrangler.toml
+#   2. D1 mqa-db: found with `wrangler d1 list --json`, or created; its id is written into the runner's copy of wrangler.toml
 #      (the id is not secret; it is printed in the job summary so it can be committed); every schema/*.sql is applied
 #      (deploy/check_schema.py already refused anything but CREATE … IF NOT EXISTS / INSERT OR IGNORE);
 #   3. Pages secrets copied from GitHub secrets (only those that are set; never printed);
@@ -12,8 +12,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 WR="npx --yes wrangler@4.164.0"
 SUM="${GITHUB_STEP_SUMMARY:-/dev/stdout}"
-D1_NAME="${D1_NAME:-muae-db}"
-PAGES_PROJECT="${PAGES_PROJECT:-madeinuaegate}"
+D1_NAME="${D1_NAME:-mqa-db}"
+PAGES_PROJECT="${PAGES_PROJECT:-madeinqatargate}"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 
 strip_d1() { python3 - <<'PY'
@@ -81,14 +81,14 @@ echo "- N-Genius mode: $MODE" >> "$SUM"
 
 # ---- secrets the owner never has to make: generated here, never printed, never stored anywhere else ----
 #   AUTH_SECRET (signs sign-in tokens): made once when neither GitHub nor the Pages project has it, then kept on Pages.
-#   SHEIKHA_CONNECT_CODE: a fresh one-time code at every deploy, used below to connect Sheikha's web tools, so nobody holds it.
+#   MARYAM_CONNECT_CODE: a fresh one-time code at every deploy, used below to connect Maryam's web tools, so nobody holds it.
 HAVE="$($WR pages secret list --project-name "$PAGES_PROJECT" 2>/dev/null || true)"
 if [ -z "${AUTH_SECRET:-}" ] && ! printf '%s' "$HAVE" | grep -qw AUTH_SECRET; then
   if openssl rand -hex 32 | tr -d '\n' | $WR pages secret put AUTH_SECRET --project-name "$PAGES_PROJECT" >/dev/null 2>&1; then echo "- AUTH_SECRET: generated once (kept on Cloudflare)" >> "$SUM"; fi
 fi
-if [ -z "${SHEIKHA_CONNECT_CODE:-}" ]; then SHEIKHA_CONNECT_CODE="$(openssl rand -hex 24)"; export SHEIKHA_CONNECT_CODE; fi
-echo "::add-mask::$SHEIKHA_CONNECT_CODE"
-printf '%s' "$SHEIKHA_CONNECT_CODE" | $WR pages secret put SHEIKHA_CONNECT_CODE --project-name "$PAGES_PROJECT" >/dev/null 2>&1 || true
+if [ -z "${MARYAM_CONNECT_CODE:-}" ]; then MARYAM_CONNECT_CODE="$(openssl rand -hex 24)"; export MARYAM_CONNECT_CODE; fi
+echo "::add-mask::$MARYAM_CONNECT_CODE"
+printf '%s' "$MARYAM_CONNECT_CODE" | $WR pages secret put MARYAM_CONNECT_CODE --project-name "$PAGES_PROJECT" >/dev/null 2>&1 || true
 unset HAVE
 
 # ---- Pages secrets kept in this repository's GitHub secrets (never printed; set before the upload so this deployment uses them) ----
@@ -119,15 +119,19 @@ URL="$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' "$TMP/deploy.log" | tail -1 ||
 echo "### Deployed" >> "$SUM"
 echo "${URL:-see log}" >> "$SUM"
 
-# ---- Sheikha's internet-search tools in Anam (with this deploy's one-time connect code) ----
-# /api/sheikha/web/connect creates or updates the two Anam tools server to server; the tool secret never passes through CI.
+# ---- Maryam's internet-search tools in Anam (with this deploy's one-time connect code) ----
+# /api/maryam/web/connect creates or updates the two Anam tools server to server; the tool secret never passes through CI.
 # It answers only tool names and ids (printed for the owner's record); the persona is not changed here.
-if [ -n "${SHEIKHA_CONNECT_CODE:-}" ]; then
+# Off until the owner has created Maryam's persona in Anam (after go-live) and sets the repository variable ANAM_CONNECT=1: before that,
+# nothing in Anam is created or changed by a deploy.
+if [ "${ANAM_CONNECT:-0}" != "1" ]; then
+  echo "- Maryam web tools: not connected (repository variable ANAM_CONNECT is not 1; nothing is created in Anam)" >> "$SUM"
+elif [ -n "${MARYAM_CONNECT_CODE:-}" ]; then
   sleep 15
-  OUT="$(curl -s -m 40 -X POST "https://$PAGES_PROJECT.pages.dev/api/sheikha/web/connect" -H "X-Connect-Code: $SHEIKHA_CONNECT_CODE" || true)"
+  OUT="$(curl -s -m 40 -X POST "https://$PAGES_PROJECT.pages.dev/api/maryam/web/connect" -H "X-Connect-Code: $MARYAM_CONNECT_CODE" || true)"
   TOOLS="$(printf '%s' "$OUT" | python3 -c 'import sys,json
 try:
   j=json.load(sys.stdin); print(", ".join("%s=%s" % (t.get("name"), t.get("id")) for t in j.get("tools",[])) if j.get("ok") else "not connected: %s %s %s" % (j.get("code") or j.get("error") or "?", j.get("step") or "", j.get("anam_status") or ""))
 except Exception: print("not connected: no JSON answer")' 2>/dev/null)"
-  echo "Sheikha web tools: $TOOLS"; echo "- Sheikha web tools: $TOOLS" >> "$SUM"
+  echo "Maryam web tools: $TOOLS"; echo "- Maryam web tools: $TOOLS" >> "$SUM"
 fi

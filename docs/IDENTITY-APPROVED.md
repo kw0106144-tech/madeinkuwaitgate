@@ -1,28 +1,53 @@
-# نصوص التعريف المعتمدة من صاحب المنصة (2026-11-27: «موافق على النصوص التلاتة»)
+# نصوص التعريف المعتمدة — منصة صنع في قطر · Made in Qatar Gate
 
-## السعودية (النص النهائي من صاحب المنصة 2026-11-27، يحل محل النص السابق؛ الإملاء فقط اتظبط: الهمزات والتاء المربوطة)
-«منصة صنع في السعودية هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة اتحاد الصناعات لدول مجلس التعاون الخليجي، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع السعودية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات السعودية إلى حصة سوقية متطورة.»
+هذه النصوص هي المرجع الوحيد لتعريف المنصة في الموقع (الرئيسية، عن المنصة، اتصل بنا، الفوتر، المركز القانوني، JSON-LD، `/llms.txt`)
+وفي ملفات المساعدين (`docs/maryam/`، `docs/jassim/`). لا يُغيَّر حرف منها إلا بكلمة صاحب المنصة. ما لم يعتمده صاحب المنصة بعد مكتوب في
+`docs/OWNER-TODO.md`، ولا يُكتب في الموقع حتى يُعتمد.
 
-## الإمارات (النص النهائي من صاحب المنصة 2026-11-27، يحل محل النص السابق؛ الإملاء فقط اتظبط: الهمزات والتاء المربوطة)
-«منصة صنع في الإمارات هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة اتحاد الصناعات لدول مجلس التعاون الخليجي، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع الإماراتية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات الإماراتية إلى حصة سوقية متطورة.»
+## 1) جملة التعريف (النص النهائي من صاحب المنصة 2026-11-27؛ الإملاء فقط اتظبط: الهمزات والتاء المربوطة)
+«منصة صنع في قطر هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة اتحاد الصناعات لدول مجلس التعاون الخليجي، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع القطرية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات القطرية إلى حصة سوقية متطورة.»
 
-## مصر (النص النهائي من صاحب المنصة 2026-11-27، يحل محل جملة التعريف السابقة؛ الإملاء فقط اتظبط. سطور المالك والمشغّل المعتمدة 2026-11-19 تفضل زي ما هي بالحرف)
-«منصة صنع في مصر هي منظومة رقمية متكاملة للصناعة والتوريدات والمشتريات والتصدير، تعمل تحت مظلة الجمعية المصرية للتنمية الصناعية، أُطلقت في عام 2020، وتُعد المنصة الأولى التي تساعد المصانع المصرية في التوسع محلياً وخليجياً وعالمياً، ووصول المنتجات المصرية إلى حصة سوقية متطورة.»
+English (the same sentence as the UAE platform's approved English, with Qatar / Qatari; used by `data/i18n-en.js`, `/llms.txt`,
+`seo.part.py` `IDENTITY_EN`):
+"Made in Qatar Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the
+Federation of GCC Industries. Launched in 2020, it is the first platform that helps Qatari factories expand locally, across the Gulf and
+worldwide, and brings Qatari products to an advanced market share."
 
-## English — Made in UAE Gate (English translation, approved by the owner on 2026-11-28: «اه»)
-Used by the site's English version (data/i18n-en.js), the English texts of /llms.txt and /en/llms.txt, and seo.part.py
-(IDENTITY_EN, ADDR_EN, HOURS_EN). The Arabic above stays the reference.
-- Identity: "Made in UAE Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Federation of GCC Industries. Launched in 2020, it is the first platform that helps Emirati factories expand locally, across the Gulf and worldwide, and brings Emirati products to an advanced market share."
-- Address: "First Floor, Office 103-09, Al Makhawi Building, Umm Hurair Road, Oud Metha, Dubai" — phone 04 398 4283 (+971 4 398 4283).
-- Working hours: "Monday to Friday, 8 am to 4 pm; Saturday and Sunday closed."
+## 2) رسمية، وليست خاصة (صاحب المنصة 2026-11-28)
+«منصة صنع في قطر منصة رسمية تابعة لاتحاد الصناعات لدول مجلس التعاون الخليجي، المسؤول عن الترويج للمنتجات الوطنية.»
+English: "Made in Qatar Gate is an official platform affiliated with the Federation of GCC Industries, which is responsible for promoting
+national products."
 
-## Official, not private — the «اصنع في الإمارات» initiative (owner 2026-11-28)
-The owner's words: the platform is official, not private. It is affiliated with the Federation of GCC Industries (اتحاد الصناعات لدول
-مجلس التعاون الخليجي), which is responsible for promoting national products. The «اصنع في الإمارات» initiative is a different body: it is
-for accrediting products and getting its mark. The assistants' answer:
-«مبادرة اصنع في الإمارات جهة مختلفة: هي لاعتماد المنتجات والحصول على علامتها. أما منصة صنع في الإمارات فهي منصة رسمية تابعة لاتحاد
-الصناعات لدول مجلس التعاون الخليجي، المسؤول عن الترويج للمنتجات الوطنية.»
-English: "Made in UAE Gate is an official platform affiliated with the Federation of GCC Industries, which is responsible for promoting
-national products. The Make it in the Emirates initiative is a different body: it is for accrediting products and getting its mark."
-Never call the platform private or independent.
-Applied to Sheikha and Sultan (Anam prompts and knowledge files: docs/sheikha/, docs/sultan/).
+- لا تُوصف المنصة أبداً بأنها «خاصة» أو «مستقلة».
+- لا تُكتب جمل نفي عن طبيعة المنصة («ليست جهة حكومية»، «ليست جهة مشتريات حكومية» …): صاحب المنصة شالها من كل المنصات. المسموح هو
+  الوصف الإيجابي لما تفعله المنصة، وتنبيه المناقصات المعتاد (التقديم يتم عبر البوابات الرسمية، والمنصة لا ترسي العقود ولا تضمنها).
+- مبادرة «اصنع في الإمارات» كانت جهة مختلفة في المنصة الإماراتية؛ لا يوجد لها مقابل قطري معتمد هنا، ولا يُذكر أي اسم مبادرة قطرية
+  حتى يحدده صاحب المنصة (`docs/OWNER-TODO.md`).
+
+## 3) المشغّل (منسّق صاحب المنصة 2026-11-28، من صفحة «عن المنصة» في qbusinessgate.qa)
+- «المشغّل: المركز الاتحادي للخدمات والتنظيم»
+- الاسم الإنجليزي لم يُنشر رسمياً: الموقع يكتب مؤقتاً "Al Markaz Al Ittihadi for Services and Regulation" (نقل حرفي، **بانتظار
+  الاعتماد**: `docs/OWNER-TODO.md`).
+- لا شيء غير ذلك منقول من qbusinessgate.qa: لا أرقام ولا نصوص ولا جملة «وليست جهة مشتريات حكومية».
+
+## 4) بيانات التواصل (معتمدة)
+| | عربي | English |
+|---|---|---|
+| المقر | جلوبل بيزنس سنتر، قرية الهتمي، مبنى 36، الدور الرابع، شارع 230، منطقة 27، طريق الكورنيش، الدوحة، قطر | Global Business Centre, Al Hitmi Village, Building 36, 4th Floor, Street 230, Zone 27, Corniche Road, Doha, Qatar |
+| الهاتف | ‎+974 4402 3000 | +974 4402 3000 |
+| البريد | info@madeinqatar.qa (أكده صاحب المنصة: «ايوه الإيميل ده تمام») | info@madeinqatar.qa |
+| ساعات العمل | من الأحد للخميس، من 8 صباحاً حتى 4 عصراً؛ الجمعة والسبت إجازة | Sunday to Thursday, 8 am to 4 pm; Friday and Saturday closed |
+
+أماكن الاستخدام: `seo.part.py` (`ADDR_AR/EN`، `PHONE_E164`، `PHONE_SHOW`، `HOURS`، `OPERATOR_AR/EN`، JSON-LD `Organization` و`ProfessionalService`،
+`/llms.txt`)، الفوتر وشريط الأعلى (`site.py`)، صفحة اتصل بنا (`pages.part.py`)، المركز القانوني (`legal.part.py`)، عن المنصة
+(`about.part.py`)، رسائل البريد (`functions/_lib/mail.js`، `mail-center.js`)، و`data/bot.js`.
+
+لا رقم واتساب في الموقع ولا في الرسائل حتى يعطيه صاحب المنصة؛ التواصل بالهاتف والبريد وصفحة التواصل.
+
+## 5) المساعدان (صاحب المنصة 2026-11-28)
+- **«مريم» Maryam**: مساعدة المنصة للزوار والتسجيل (الصفحة `/maryam`).
+- **«جاسم» Jassim**: مستشار الأعمال لأعضاء باقتي الشريك الأساسي والشريك الاستراتيجي (الصفحة `/jassim`).
+- الاسمان في مكان واحد: `config/assistants.mjs` (الموقع يكتبهما وقت البناء عبر `deploy/names.py`، والخادم يقرأهما من
+  `functions/_lib/names.js`). الصور: `img/maryam.jpg`، `img/jassim.jpg` ونسخها المصغّرة.
+- اللهجة: قطرية خليجية في المكالمة والردود (`docs/maryam/system-prompt.md`، `docs/jassim/system-prompt.md`).
+- لم يُنشأ أي شيء في Anam من هذا المستودع: صاحب المنصة ينشئ الشخصيتين بعد إطلاق الموقع (`docs/OWNER-TODO.md`).

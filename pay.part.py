@@ -9,8 +9,8 @@
 #   rejected receipt → the owner's reason + the upload again;  paid · void · refunded → final messages;  unknown token → invalid link
 # Every visible string is bilingual in the code (T(ar, en), window.MIGLANG); the containers carry translate="no". noindex: deploy/build.sh.
 # pay-admin.html (the owner's review of a receipt, standalone, noindex) is written at the end of this file.
-PAGES['pay'] = ('دفع الفاتورة – صنع في الإمارات', '', COMMON_CSS + '''
-.payh { background: linear-gradient(120deg, #003d1d 0%, var(--green-deep) 55%, var(--green) 100%); color: #fff; }
+PAGES['pay'] = ('دفع الفاتورة – صنع في قطر', '', COMMON_CSS + '''
+.payh { background: linear-gradient(120deg, #3F0A1A 0%, var(--green-deep) 55%, var(--green) 100%); color: #fff; }
 .payh .wrap { padding-block: 26px 24px; display: flex; flex-direction: column; gap: 6px; }
 .payh .crumb { font-size: .8rem; opacity: .85; } .payh .crumb a { color: #fff; }
 .payh h1 { font-size: clamp(1.3rem, 3vw, 1.9rem); font-weight: 800; color: #fff; margin: 0; }
@@ -22,7 +22,7 @@ PAGES['pay'] = ('دفع الفاتورة – صنع في الإمارات', '', 
 .payinv dt { color: var(--muted); } .payinv dd { margin: 0; font-weight: 700; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .payinv dd.tot { font-size: 1.25rem; color: var(--green); font-weight: 800; }
 .payst { border-radius: 14px; padding: 12px 14px; font-weight: 700; font-size: .95rem; line-height: 1.8; }
-.payst.warn { background: #FFF4D6; color: #6B4E00; } .payst.err { background: #FDECEE; color: #9B1020; } .payst.ok { background: #E3F7EA; color: #0B6B35; } .payst.info { background: #E8F1FB; color: #0B3B66; }
+.payst.warn { background: #FFF4D6; color: #6B4E00; } .payst.err { background: #FBF3E4; color: #9B1020; } .payst.ok { background: #E3F7EA; color: #0B6B35; } .payst.info { background: #E8F1FB; color: #0B3B66; }
 .paybtn { font: inherit; font-weight: 800; font-size: 1.1rem; border: 0; border-radius: 14px; padding: 15px 26px; background: var(--green); color: #fff; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; justify-content: center; text-decoration: none; min-height: 52px; }
 .paybtn:hover { background: var(--green-deep); } .paybtn[disabled] { background: #9fb5ae; cursor: not-allowed; }
 .paya { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
@@ -60,8 +60,8 @@ PAGES['pay'] = ('دفع الفاتورة – صنع في الإمارات', '', 
 var W = window, EN = W.MIGLANG === "en", T = function (a, e) { return EN ? e : a; };
 var TOKEN = "", DONE = false;
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"'`]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[c]; }); }
-function money(minor, cur) { var v = (+minor || 0) / 100, s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return EN ? (cur || "AED") + " " + s : s + " " + (!cur || cur === "AED" ? "درهم" : cur); }
-function day(s) { if (!s) return ""; try { return new Intl.DateTimeFormat(EN ? "en-GB" : "ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" }).format(new Date(s)); } catch (e) { return String(s).slice(0, 10); } }
+function money(minor, cur) { var v = (+minor || 0) / 100, s = v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); return EN ? (cur || "QAR") + " " + s : s + " " + (!cur || cur === "QAR" ? "ريال قطري" : cur); }
+function day(s) { if (!s) return ""; try { return new Intl.DateTimeFormat(EN ? "en-GB" : "ar-QA-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Qatar" }).format(new Date(s)); } catch (e) { return String(s).slice(0, 10); } }
 function readHash() {
   var h = (location.hash || "").slice(1), q = {};
   h.split("&").forEach(function (p) { var i = p.indexOf("="); if (i > 0) q[p.slice(0, i)] = p.slice(i + 1); else if (p) q[p] = "1"; });
@@ -79,9 +79,9 @@ function side() {
     + T("ارفع صورة إيصال التحويل أو ملف PDF هنا.", "Upload a photo or PDF of the transfer receipt here.") + "</li><li>"
     + T("يفعّل فريق المنصة حسابك بعد تأكيد وصول المبلغ، ويصلك بريد بذلك.", "The platform team activates your account once the money arrives, and you get an e-mail.") + "</li></ol>"
     + '<p class="paynote">🔒 ' + T("لا تطلب المنصة بيانات بطاقتك ولا كلمات مرور البنك.", "The platform never asks for your card or bank passwords.") + "</p></div>"
-    + '<div class="payc"><h3>💬 ' + T("تحتاج مساعدة؟", "Need help?") + '</h3><p class="paynote">' + T("فريق المنصة يرد عليك من صفحة التواصل أو على الواتساب 971569855558.", "The platform team answers you from the contact page or on WhatsApp 971569855558.") + "</p>" + contact() + "</div>";
+    + '<div class="payc"><h3>💬 ' + T("تحتاج مساعدة؟", "Need help?") + '</h3><p class="paynote">' + T("فريق المنصة يرد عليك من صفحة التواصل أو على الهاتف +974 4402 3000.", "The platform team answers you from the contact page or on +974 4402 3000.") + "</p>" + contact() + "</div>";
   $("#payCr").innerHTML = '<a href="home.html">' + T("الرئيسية", "Home") + "</a> › " + T("دفع الفاتورة", "Invoice payment");
-  document.title = T("دفع الفاتورة – صنع في الإمارات", "Invoice payment – Made in UAE Gate");
+  document.title = T("دفع الفاتورة – صنع في قطر", "Invoice payment – Made in Qatar Gate");
 }
 /* JSON from the API; a static host (no Functions) answers HTML → offline */
 function req(path, o) {
@@ -109,14 +109,16 @@ function card(i) {
     + '<dl class="payinv">' + (i.company ? "<dt>" + T("الشركة", "Company") + '</dt><dd dir="auto">' + esc(i.company) + "</dd>" : "")
     + "<dt>" + T("الباقة", "Plan") + '</dt><dd dir="auto">' + esc(name) + "</dd><dt>" + T("المدة", "Period") + "</dt><dd>" + ((+i.period_days || 365) === 365 ? T("سنة واحدة", "One year") : esc(i.period_days) + T(" يوماً", " days")) + "</dd>"
     + "<dt>" + T("رسوم الاشتراك", "Subscription fee") + '</dt><dd class="num">' + esc(money(i.net_minor, i.currency)) + "</dd>"
-    + "<dt>" + T("ضريبة القيمة المضافة", "VAT") + " " + esc(vat + "%") + '</dt><dd class="num">' + esc(money(i.vat_minor, i.currency)) + "</dd>"
+    + (+i.vat_minor ? "<dt>" + T("ضريبة القيمة المضافة", "VAT") + " " + esc(vat + "%") + '</dt><dd class="num">' + esc(money(i.vat_minor, i.currency)) + "</dd>" : "")
     + "<dt><b>" + T("الإجمالي", "Total") + '</b></dt><dd class="num tot">' + esc(money(i.total_minor, i.currency)) + "</dd>"
     + (i.issued_at ? "<dt>" + T("تاريخ الإصدار", "Issued on") + "</dt><dd>" + esc(day(i.issued_at)) + "</dd>" : "")
     + (i.paid_at ? "<dt>" + T("تاريخ التفعيل", "Activated on") + "</dt><dd>" + esc(day(i.paid_at)) + "</dd>" : "") + "</dl>";
 }
 /* the platform's bank account (data/bank.js) with copy buttons; the reference = the invoice number */
 function bankCard(i) {
-  var B = W.MIGBANK || {}, row = function (k, label, v, cp, cls) { return "<dt>" + label + '</dt><dd class="' + (cls || "") + '" id="bk-' + k + '">' + esc(v) + "</dd>" + (cp ? '<button type="button" class="cp" data-cp="' + esc(v) + '">' + T("نسخ", "Copy") + "</button>" : '<span class="nc"></span>'); };
+  var B = W.MIGBANK || {};
+  if (!B.account_name || !B.iban) return '<div class="bankc"><h3>🧾 ' + T("تعليمات الدفع", "Payment instructions") + '</h3><p class="paynote">' + T("يرسل لكم فريق المنصة تعليمات الدفع لهذه الفاتورة على بريدكم. المرجع: رقم الفاتورة ", "The platform team e-mails you the payment instructions for this invoice. Reference: invoice number ") + '<b class="num" dir="ltr">' + esc(i.no) + "</b></p></div>";
+  var row = function (k, label, v, cp, cls) { return "<dt>" + label + '</dt><dd class="' + (cls || "") + '" id="bk-' + k + '">' + esc(v) + "</dd>" + (cp ? '<button type="button" class="cp" data-cp="' + esc(v) + '">' + T("نسخ", "Copy") + "</button>" : '<span class="nc"></span>'); };
   return '<div class="bankc"><h3>🏦 ' + T("بيانات التحويل البنكي", "Bank transfer details") + '</h3><dl class="bankr">'
     + row("an", T("اسم الحساب", "Account name"), B.account_name, true)
     + row("ib", "IBAN", B.iban, true)
@@ -228,7 +230,7 @@ side(); load();
 # pay-admin.html#i=<invoice id>&k=<review key>: the owner's review of a bank-transfer receipt (the link is only in the team's e-mail;
 # the key is HMAC(AUTH_SECRET, "activate|" + invoice id), checked by the server). A GET never activates anything: the owner presses
 # «تأكيد وصول المبلغ وتفعيل الحساب» (POST /api/pay/activate) or «رفض» with a reason (POST /api/pay/reject). noindex (/pay* in _headers).
-PAGES['pay-admin'] = ('مراجعة التحويل البنكي – صنع في الإمارات', '', COMMON_CSS + '''
+PAGES['pay-admin'] = ('مراجعة التحويل البنكي – صنع في قطر', '', COMMON_CSS + '''
 .pa { padding-block: 24px 70px; display: flex; flex-direction: column; gap: 16px; max-width: 900px; }
 .pa .payc { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
 .pa h1 { font-size: 1.4rem; font-weight: 800; margin: 0; } .pa h2 { font-size: 1.1rem; font-weight: 800; margin: 0; }
@@ -240,7 +242,7 @@ PAGES['pay-admin'] = ('مراجعة التحويل البنكي – صنع في 
 .pa .go { font: inherit; font-weight: 800; font-size: 1.05rem; border: 0; border-radius: 14px; padding: 14px 22px; background: var(--green); color: #fff; cursor: pointer; }
 .pa .no { font: inherit; font-weight: 800; border: 2px solid #B91C1C; color: #B91C1C; background: #fff; border-radius: 14px; padding: 12px 18px; cursor: pointer; }
 .pa .go[disabled], .pa .no[disabled] { opacity: .55; cursor: not-allowed; }
-.pa .st { border-radius: 14px; padding: 12px 14px; font-weight: 700; } .pa .st.ok { background: #E3F7EA; color: #0B6B35; } .pa .st.err { background: #FDECEE; color: #9B1020; } .pa .st.warn { background: #FFF4D6; color: #6B4E00; }
+.pa .st { border-radius: 14px; padding: 12px 14px; font-weight: 700; } .pa .st.ok { background: #E3F7EA; color: #0B6B35; } .pa .st.err { background: #FBF3E4; color: #9B1020; } .pa .st.warn { background: #FFF4D6; color: #6B4E00; }
 .pa textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font: inherit; }
 @media (max-width: 560px) { .pa dl { grid-template-columns: minmax(0, 1fr); } .pa dt { margin-top: 4px; } }
 ''', '''
@@ -248,7 +250,7 @@ PAGES['pay-admin'] = ('مراجعة التحويل البنكي – صنع في 
 ''', r'''
 var W = window, EN = W.MIGLANG === "en", T = function (a, e) { return EN ? e : a; }, I = "", K = "";
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"'`]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;" }[c]; }); }
-function money(m) { return ((+m || 0) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " AED"; }
+function money(m) { return ((+m || 0) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " QAR"; }
 function day(s) { return s ? String(s).replace("T", " ").slice(0, 16) : ""; }
 function st(kind, t) { return '<div class="st ' + kind + '">' + esc(t) + "</div>"; }
 function api(path, body) {
@@ -263,7 +265,7 @@ function render(j) {
     [T("الحالة", "Status"), i.status === "paid" ? T("مدفوعة ومفعّلة", "Paid and active") : i.review === "proof_submitted" ? T("إيصال بانتظار المراجعة", "Receipt awaiting review") : i.review === "rejected" ? T("إيصال مرفوض", "Receipt rejected") : i.status],
     [T("الباقة", "Plan"), (i.plan_name || "") + " / " + (i.plan_name_en || "")], [T("الإجمالي", "Total"), money(i.total_minor)], [T("تاريخ الإصدار", "Issued"), day(i.issued_at)], [T("تاريخ الدفع", "Paid"), day(i.paid_at)]]);
   h += "<h2>🏢 " + T("العميل", "Customer") + "</h2>" + rows([
-    [T("الشركة", "Company"), c.company], [T("البريد", "E-mail"), c.email], [T("الاسم", "Name"), c.name], [T("الهاتف", "Phone"), c.phone], [T("الإمارة", "Emirate"), c.emirate],
+    [T("الشركة", "Company"), c.company], [T("البريد", "E-mail"), c.email], [T("الاسم", "Name"), c.name], [T("الهاتف", "Phone"), c.phone], [T("البلدية", "Municipality"), c.municipality],
     [T("رقم الرخصة", "Licence no."), c.licence_no], ["TRN", c.trn], [T("العنوان", "Address"), c.address], [T("مسؤول التسجيل", "Registration officer"), [c.officer_name, c.officer_mobile, c.officer_email].filter(Boolean).join(" · ")], [T("رقم الطلب", "Request ref"), c.ref]]);
   h += "<h2>📎 " + T("إيصالات التحويل", "Transfer receipts") + " (" + ps.length + ")</h2>";
   if (!ps.length) h += st("warn", T("لم يُرفع أي إيصال بعد.", "No receipt uploaded yet."));
@@ -275,7 +277,7 @@ function render(j) {
   });
   if (i.status === "paid") h += st("ok", T("الحساب مفعّل", "The account is active") + (a.plan_until ? T(" حتى ", " until ") + day(a.plan_until) : "") + ".")
     + '<div class="acts"><a class="btn btn-line" href="/api/pay/invoice-pdf?i=' + encodeURIComponent(I) + "&k=" + encodeURIComponent(K) + '" target="_blank" rel="noopener">🧾 ' + T("الفاتورة الضريبية (PDF)", "The tax invoice (PDF)") + "</a></div>";
-  else if (i.status === "open") h += '<div class="st warn">' + T("تأكد من وصول ", "Check that ") + esc(money(i.total_minor)) + T(" إلى حساب ETENDER GATE PORTAL بالمرجع ", " reached the ETENDER GATE PORTAL account with the reference ") + esc(i.no) + T(" قبل التفعيل.", " before activating.") + "</div>"
+  else if (i.status === "open") h += '<div class="st warn">' + T("تأكد من وصول ", "Check that ") + esc(money(i.total_minor)) + T(" إلى حساب Al Markaz Al Ittihadi for Services and Regulation بالمرجع ", " reached the Al Markaz Al Ittihadi for Services and Regulation account with the reference ") + esc(i.no) + T(" قبل التفعيل.", " before activating.") + "</div>"
     + '<div class="acts"><button class="go" type="button" id="paGo">✅ ' + T("تأكيد وصول المبلغ وتفعيل الحساب", "Confirm the money arrived and activate the account") + "</button></div>"
     + '<label style="font-weight:700">' + T("أو ارفض مع ذكر السبب (يصل للعميل):", "Or reject with a reason (sent to the customer):") + '<textarea id="paWhy" rows="2" maxlength="500"></textarea></label><div class="acts"><button class="no" type="button" id="paNo">❌ ' + T("رفض الإيصال", "Reject the receipt") + "</button></div>";
   h += '<div id="paMsg" role="status"></div>';
@@ -298,7 +300,7 @@ function render(j) {
 function load() {
   var q = {}; (location.hash || "").slice(1).split("&").forEach(function (p) { var x = p.indexOf("="); if (x > 0) q[p.slice(0, x)] = decodeURIComponent(p.slice(x + 1)); });
   I = q.i || ""; K = q.k || "";
-  document.title = T("مراجعة التحويل البنكي – صنع في الإمارات", "Bank transfer review – Made in UAE Gate");
+  document.title = T("مراجعة التحويل البنكي – صنع في قطر", "Bank transfer review – Made in Qatar Gate");
   document.getElementById("paH").textContent = T("مراجعة التحويل البنكي", "Bank transfer review");
   if (!I || !K) { document.getElementById("paBox").innerHTML = st("err", T("رابط المراجعة ناقص. افتحه من البريد كما وصلك.", "The review link is incomplete. Open it from the e-mail as it reached you.")); return; }
   api("review?i=" + encodeURIComponent(I) + "&k=" + encodeURIComponent(K)).then(render, function (e) { document.getElementById("paBox").innerHTML = st("err", pick(e)); });

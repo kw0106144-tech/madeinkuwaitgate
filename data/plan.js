@@ -48,10 +48,10 @@
   };
   /* ---------- whole-page gate (site.py PAGE_GATES): the subscriber-only sections ----------
      visitor (not signed in) -> the plans page; signed in but not activated yet -> «حسابك قيد التفعيل»; a plan that ended -> renew;
-     a plan below the section -> upgrade. Never inside Sheikha's shared screen (her guided tour shows these pages to the visitor). */
+     a plan below the section -> upgrade. Never inside @@ASSISTANT_EN@@'s shared screen (her guided tour shows these pages to the visitor). */
   var EN = function () { return window.MIGLANG === "en" || (document.documentElement.getAttribute("lang") === "en"); };
   var TT = function (ar, en) { return EN() ? en : ar; };
-  function inCall() { try { return window.top !== window && window.parent.__sheikhaCall === 1; } catch (e) { return false; } }
+  function inCall() { try { return window.top !== window && window.parent.__maryamCall === 1; } catch (e) { return false; } }
   function cachedMember() { try { if (!localStorage.getItem("mig-tok")) return null; var c = JSON.parse(localStorage.getItem("mig-me") || "null"); return (c && c.member) || null; } catch (e) { return null; } }
   var ANCHOR = { 2: "basic", 3: "premium", 4: "partner", 5: "strategic" };
   var CLOSABLE = false;
@@ -88,7 +88,7 @@
     return false;
   };
   /* the click on a members-only item (data/opps.js MIGOPP.go): the same answers as the page gate, the visitor's registration page opens
-     as a new history entry (Back returns to the list); also inside Sheikha's shared screen, where the list shows the teaser only */
+     as a new history entry (Back returns to the list); also inside @@ASSISTANT_EN@@'s shared screen, where the list shows the teaser only */
   window.MIGPLAN.ask = function (f, ar, en) { CLOSABLE = true; try { return MIGPLAN.gate(f, ar, en, "go"); } finally { CLOSABLE = false; } };
   var css = '.mig-gate{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}.mig-gate .mg-card{background:var(--surface,#fff);color:var(--fg,#0F172A);border-radius:20px;max-width:520px;width:100%;padding:28px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.45)}.mig-gate h2{font-size:1.3rem;font-weight:800;margin:0}.mig-gate p{color:var(--muted,#475569);line-height:1.8;margin:0}html.mig-gated body{overflow:hidden}' + '.lockbox{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:34px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin:20px auto;max-width:640px}.lockbox .lk-ic{width:70px;height:70px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center;font-size:2rem}.lockbox h2{font-size:1.25rem;font-weight:800}.lockbox p{color:var(--muted)}.lk-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.lk-blur{position:relative}.lk-blur>.lk-inner{filter:blur(6px);pointer-events:none;user-select:none;opacity:.6}.lk-blur>.lockbox{position:absolute;inset:0;margin:auto;height:fit-content;z-index:5;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}';
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);

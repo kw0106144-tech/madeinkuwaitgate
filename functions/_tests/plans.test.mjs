@@ -1,5 +1,5 @@
 // node --test functions/_tests/plans.test.mjs — config/plans.json is THE one source of the five packages (owner decision 2026-11-27:
-// the official price sheet; «سلطان» only in the two partner packages). Every other place that states a fee, a product limit, a market or
+// the official price sheet; «جاسم» only in the two partner packages). Every other place that states a fee, a product limit, a market or
 // a page gate must agree with it, or this test fails before a deploy.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import vm from "node:vm";
 import { PLANS } from "../_lib/inquiries.js";
+import { NAMES as N } from "../_lib/names.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = f => readFileSync(join(ROOT, f), "utf8");
@@ -45,23 +46,23 @@ test("the register page takes its packages from the config and its product limit
   for (const p of CFG.plans) assert.equal(LIM[p.key], lim(p), p.key);
 });
 
-test("Sheikha's prompt and knowledge base state the same fees and product limits, and Sultan only for the partners", () => {
-  const prompt = read("docs/sheikha/system-prompt.md"), kb = read("docs/sheikha/knowledge-base.md");
+test((N.assistant.en + "'s prompt and knowledge base state the same fees and product limits, and " + N.advisor.en + " only for the partners"), () => {
+  const prompt = read("docs/maryam/system-prompt.md"), kb = read("docs/maryam/knowledge-base.md");
   for (const p of CFG.plans) {
     const fee = p.fee.toLocaleString("en-US");
     assert.ok(prompt.includes(fee) && kb.includes(fee), p.key + " fee " + fee);
     if (p.products) { assert.ok(prompt.includes("up to " + p.products + " products"), p.key + " prompt products"); assert.ok(kb.includes("حتى " + p.products + " منت"), p.key + " kb products"); }
   }
-  assert.equal(CFG.plans.filter(p => p.sultan).map(p => p.key).join(","), "partner,strategic");
-  assert.match(prompt, /«سلطان» is ONLY in Core Partner and Strategic Partner/);
+  assert.equal(CFG.plans.filter(p => p.jassim).map(p => p.key).join(","), "partner,strategic");
+  assert.match(prompt, /«جاسم» is ONLY in Core Partner and Strategic Partner/);
   assert.doesNotMatch(prompt + kb, /up to 30 products|حتى 30 منت/);
 });
 
-test("Sultan's knowledge base states the official fees and product limits", () => {
-  const kb = read("docs/sultan/knowledge-base.md");
+test((N.advisor.en + "'s knowledge base states the official fees and product limits"), () => {
+  const kb = read("docs/jassim/knowledge-base.md");
   for (const p of CFG.plans) {
-    assert.ok(kb.includes(p.fee.toLocaleString("en-US") + " درهم"), p.key + " fee");
+    assert.ok(kb.includes(p.fee.toLocaleString("en-US") + " ريال قطري"), p.key + " fee");
     if (p.products) assert.ok(kb.includes("حتى " + p.products + " منت"), p.key + " products");
   }
-  assert.doesNotMatch(kb, /السعودية|ريال|حتى 30 منت|جنة/);
+  assert.doesNotMatch(kb, /السعودية|درهم|ريال سعودي|حتى 30 منت|جنة|الإمارات|ضريبة القيمة المضافة 5/);
 });

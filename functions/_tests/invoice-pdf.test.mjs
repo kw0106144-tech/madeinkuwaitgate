@@ -30,13 +30,13 @@ const latin1 = b => Buffer.from(b).toString("latin1");
 
 test("Arabic shaping: contextual forms, lam-alef, right-to-left order with Latin and numbers kept", () => {
   assert.deepEqual(shapeArabic("مصنع"), [0xFEE3, 0xFEBC, 0xFEE8, 0xFECA]);
-  assert.deepEqual(shapeArabic("الإمارات"), [0xFE8D, 0xFEF9, 0xFEE3, 0xFE8E, 0xFEAD, 0xFE8D, 0xFE95], "lam + alef with hamza below = one ligature");
+  assert.deepEqual(shapeArabic("الإنتاج"), [0xFE8D, 0xFEF9, 0xFEE7, 0xFE98, 0xFE8E, 0xFE9D], "lam + alef with hamza below = one ligature");
   const v = visualRtl(shapeArabic("مصنع ABC 12"));
   assert.equal(String.fromCodePoint(...v), "ABC 12 " + String.fromCodePoint(0xFECA, 0xFEE8, 0xFEBC, 0xFEE3), "like the Unicode bidi order: the Latin run on the left of the Arabic");
 });
 
 test("the PDF: one A4 page, the template's background, the values as text in embedded fonts", () => {
-  const b = invoicePdf({ no: "INV-2026-000001", date: "1 Dec, 2026", company: "شركة الاختبار ذ.م.م", total: "10,500.00 AED", qty: "1" });
+  const b = invoicePdf({ no: "INV-2026-000001", date: "1 Dec, 2026", company: "شركة الاختبار ذ.م.م", total: "10,000.00 QAR", qty: "1" });
   const s = latin1(b);
   assert.ok(s.startsWith("%PDF-1.7")); assert.ok(s.trimEnd().endsWith("%%EOF"));
   assert.match(s, /\/MediaBox \[0 0 595\.276 841\.89\]/); assert.equal((s.match(/\/Type \/Page /g) || []).length, 1);
@@ -47,7 +47,7 @@ test("the PDF: one A4 page, the template's background, the values as text in emb
   assert.ok(b.length < 600 * 1024, "small enough for an e-mail: " + b.length);
 });
 
-test("not paid → no tax invoice; paid → attached to the «activated» e-mail and downloadable by token and by review key", async () => {
+test("the invoice PDF waits for the Qatar template: not paid → 409; paid → 503 invoice_pending, the «activated» e-mail has no attachment", async () => {
   const env = envOf({ RESEND_API_KEY: "re_test_not_real", TEAM_EMAIL: "team@example.com" }), rs = mockResend();
   try {
     const s = await paidInvoice(env);
@@ -58,17 +58,11 @@ test("not paid → no tax invoice; paid → attached to the «activated» e-mail
     const a = await call(pay, env, "/api/pay/activate", { method: "POST", body: { i: s.id, k: s.k } });
     assert.equal(a.status, 200); assert.equal(a.data.mailed, true);
     const m = rs.sent[0];
-    assert.equal(m.attachments.length, 1);
-    assert.equal(m.attachments[0].filename, `Tax-Invoice-${s.no}.pdf`);
-    const pdf = latin1(Buffer.from(m.attachments[0].content, "base64"));
-    assert.ok(pdf.startsWith("%PDF-")); assert.match(m.text, /الفاتورة الضريبية مرفقة/); assert.match(m.text, /tax invoice is attached/);
-
-    const byToken = await call(pay, env, "/api/pay/invoice-pdf?t=" + s.t + "&dl=1");
-    assert.equal(byToken.status, 200); assert.equal(byToken.headers.get("Content-Type"), "application/pdf");
-    assert.match(byToken.headers.get("Content-Disposition"), /^attachment; filename="Tax-Invoice-INV-/);
-    assert.match(byToken.headers.get("Cache-Control"), /no-store/);
-    assert.ok(latin1(new Uint8Array(await byToken.res.arrayBuffer())).startsWith("%PDF-"));
-    assert.equal((await call(pay, env, `/api/pay/invoice-pdf?i=${s.id}&k=${s.k}`)).status, 200);
+    assert.equal(m.attachments, undefined, "no PDF until the template exists");
+    assert.doesNotMatch(m.text, /مرفقة بهذا البريد|is attached/);
+    const byToken = await call(pay, env, "/api/pay/invoice-pdf?t=" + s.t);
+    assert.equal(byToken.status, 503); assert.equal(byToken.data.code, "invoice_pending");
+    assert.equal((await call(pay, env, `/api/pay/invoice-pdf?i=${s.id}&k=${s.k}`)).status, 503);
     assert.equal((await call(pay, env, `/api/pay/invoice-pdf?i=${s.id}&k=${"0".repeat(s.k.length)}`)).status, 403, "a wrong review key");
     assert.equal((await call(pay, env, "/api/pay/invoice-pdf?t=" + "x".repeat(32))).status, 404);
     assert.equal((await call(pay, env, "/api/pay/invoice-pdf?t=" + s.t, { method: "POST", body: {} })).status, 405);
@@ -81,9 +75,9 @@ test("the values come from the invoice and the company's own form only", async (
   const inv = env.DB.rows("SELECT * FROM invoices")[0];
   const v = await invoiceValues(env, inv);
   assert.equal(v.no, s.no); assert.equal(v.date, "1 Dec, 2026");
-  assert.equal(v.company, "مصنع الاختبار للصناعات"); assert.equal(v.trn, "100123456700003"); assert.equal(v.tel, "+971 4 123 4567");
-  assert.equal(v.email, "info@example.ae"); assert.equal(v.address, "المنطقة الصناعية، دبي، دبي، ص.ب 12345");
-  assert.equal(v.package, "Basic package"); assert.deepEqual([v.unit, v.vat, v.amount], ["10,000.00", "500.00", "10,500.00"]);
-  assert.equal(v.total, "10,500.00 AED"); assert.equal(v.taxableTotal, "10,000.00 AED"); assert.equal(v.taxTotal, "500.00 AED");
+  assert.equal(v.company, "مصنع الاختبار للصناعات"); assert.equal(v.trn, "100123456700003"); assert.equal(v.tel, "+974 4412 3456");
+  assert.equal(v.email, "info@example.qa"); assert.equal(v.address, "شارع 24، المنطقة الصناعية، الدوحة، ص.ب 12345");
+  assert.equal(v.package, "Basic package"); assert.deepEqual([v.unit, v.vat, v.amount], ["10,000.00", "0.00", "10,000.00"]);
+  assert.equal(v.total, "10,000.00 QAR"); assert.equal(v.taxableTotal, "10,000.00 QAR"); assert.equal(v.taxTotal, "0.00 QAR");
   assert.equal(await invoiceValues(env, { ...inv, status: "open" }), null);
 });

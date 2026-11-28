@@ -1,4 +1,4 @@
-/* The gate in front of every page of Made in UAE Gate (owner 2026-11-26: «الأمان والـ FIREWALL», like Made in Egypt Gate).
+/* The gate in front of every page of Made in Qatar Gate (owner 2026-11-26: «الأمان والـ FIREWALL», like Made in Egypt Gate).
    Runs on the paths of _routes.json (pages and functions; the pictures, media and data files are served directly with _headers):
    - exploit scanners and secret-file probes (wp-login, xmlrpc, .env, .git, phpmyadmin, server-status, backups …) → 404, counted;
    - site-copying programs (HTTrack, WebCopier, SiteSucker, Wget, WebZIP, Offline Explorer, Teleport, scrapy, python-requests …)
@@ -44,7 +44,7 @@ export function legacyTarget(L, url) {
   const h = to.indexOf("#"), base = h < 0 ? to : to.slice(0, h), frag = h < 0 ? "" : to.slice(h);
   return base + url.search + frag;
 }
-const APEX = "madeinuaegate.ae";
+const APEX = "madeinqatar.qa";
 
 /* English pages (owner 2026-11-28: «تظهر في جوجل»): the English version of a page is the same page with ?lang=en (data/i18n.js translates
    it in the browser). So that a search engine sees it as its own page — the pair of the Arabic one in hreflang — its head is given here:
@@ -73,8 +73,8 @@ export function enHead(html, path, m) {
   h = h.replace(/<html lang="ar" dir="rtl">/, '<html lang="en" dir="ltr">')
     .replace(/(<link rel="canonical" href=")[^"]*(")/, "$1" + canon + "$2")
     .replace(/(<meta property="og:url" content=")[^"]*(")/, "$1" + canon + "$2")
-    .replace(/<meta property="og:locale" content="ar_AE">/, '<meta property="og:locale" content="en_US">')
-    .replace(/<meta property="og:locale:alternate" content="en_US">/, '<meta property="og:locale:alternate" content="ar_AE">');
+    .replace(/<meta property="og:locale" content="ar_QA">/, '<meta property="og:locale" content="en_US">')
+    .replace(/<meta property="og:locale:alternate" content="en_US">/, '<meta property="og:locale:alternate" content="ar_QA">');
   if (m && typeof m.t === "string" && m.t) {
     const t = escAttr(m.t);
     h = h.replace(/<title>[^<]*<\/title>/, "<title>" + t + "</title>")

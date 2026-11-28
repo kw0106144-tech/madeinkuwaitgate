@@ -5,7 +5,7 @@ Every input item must be real and verified (see tools/daily_media/PLAYBOOK.md); 
 and writes. Usage (repo root): python3 -I tools/daily_media/merge.py . <dir with new-*.json and / or market.json>"""
 import json, re, sys, os, datetime, urllib.request
 REPO, M = sys.argv[1], sys.argv[2]
-TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=4)).strftime('%Y-%m-%d')  # UAE date
+TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=4)).strftime('%Y-%m-%d')  # Qatar date
 AR = re.compile(r'[\u0600-\u06FF]')
 PHONE = re.compile(r'(\+?\d[\d \-]{8,}\d)')
 MAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+')
@@ -43,7 +43,7 @@ vhead, V = load_js(REPO + '/data/videos.js', 'MIGVIDS')
 added = {'news': 0, 'awards': 0, 'projects': 0, 'events': 0, 'videos': 0, 'dict': 0}
 drop = []
 MISS = []
-REGS = ('AUH', 'DXB', 'SHJ', 'AJM', 'UAQ', 'RAK', 'FUJ')
+REGS = ('DOH', 'RAY', 'WAK', 'KHO', 'SHA', 'USL', 'DAA', 'SHH')
 
 NUM = re.compile(r'[0-9\u0660-\u0669][0-9\u0660-\u0669,.:%/\-]*')
 def tr(ar, en):
@@ -59,11 +59,11 @@ def tr(ar, en):
     if ar not in D:
         D[ar] = en; added['dict'] += 1
 
-CUR, CUR_CODE, AWARD_KEY = 'estimated_value_aed', 'AED', 'value_aed_million'
+CUR, CUR_CODE, AWARD_KEY = 'estimated_value_aed', 'QAR', 'value_aed_million'  # the template's key names; the amounts are in QAR
 AWARD_EXTRA = lambda v, vm, cur, a: {'value_sar_million': v}   # the old field name some page code still reads
 KIND_STORE = {'gov': 'gov', 'semi-gov': 'semi-gov', 'private': 'pvt'}   # «pvt» = private buyer (the dashboard's private / RFQ tab)
-COUNTRY_EN = 'United Arab Emirates'
-GCC = ('United Arab Emirates', 'Saudi Arabia', 'Kuwait', 'Qatar', 'Bahrain', 'Oman')
+COUNTRY_EN = 'Qatar'
+GCC = ('Qatar', 'Saudi Arabia', 'Kuwait', 'Qatar', 'Bahrain', 'Oman')
 EN_RULE = lambda t: None
 # ---- procurement (owner 2026-11-28): every day, tenders (government / semi-government), RFQs and procurement requests (public and
 # private) and contract awards (public and private), for three markets: local (this country), Gulf (the other GCC countries) and
@@ -176,7 +176,7 @@ PJ = REPO + '/data/projects.js'
 pj_lines = open(PJ, encoding='utf-8').read().split('\n')
 PJI = [i for i, l in enumerate(pj_lines) if l.startswith('MIG.PROJECTS_REAL = ')][0]
 P = json.loads(pj_lines[PJI][len('MIG.PROJECTS_REAL = '):].rstrip().rstrip(';'))
-REGNAME = {'AUH': 'إمارة أبوظبي', 'DXB': 'إمارة دبي', 'SHJ': 'إمارة الشارقة', 'AJM': 'إمارة عجمان', 'UAQ': 'إمارة أم القيوين', 'RAK': 'إمارة رأس الخيمة', 'FUJ': 'إمارة الفجيرة'}
+REGNAME = {'DOH': 'الدوحة', 'RAY': 'الريان', 'WAK': 'الوكرة', 'KHO': 'الخور والذخيرة', 'SHA': 'الشمال', 'USL': 'أم صلال', 'DAA': 'الضعاين', 'SHH': 'الشحانية'}
 SECT = ["سكني", "تجاري", "بنية تحتية", "صناعي", "صحي", "تعليمي", "ضيافة وسياحة", "طاقة ومرافق"]
 for l in pj_lines:
     if l.startswith('MIG.SECTORS = '): SECT = json.loads(l[len('MIG.SECTORS = '):].rstrip().rstrip(';'))
@@ -214,7 +214,7 @@ for e in sorted(read('new-events.json'), key=lambda e: e.get('start_date', '')):
     elif sd <= TODAY: why = 'past/today'
     elif ed < sd: why = 'end before start'
     elif e['id'] in seen_ev or e['name_en'].lower() in seen_ev: why = 'duplicate'
-    elif e.get('region_code') not in ('AUH', 'DXB', 'SHJ', 'AJM', 'UAQ', 'RAK', 'FUJ'): why = 'region'
+    elif e.get('region_code') not in ('DOH', 'RAY', 'WAK', 'KHO', 'SHA', 'USL', 'DAA', 'SHH'): why = 'region'
     elif not safe(e.get('about_ar', ''), e.get('about_en', '')): why = 'contact in text'
     if why: drop.append(('event', e.get('name_en', '')[:60], why)); continue
     seen_ev.add(e['id']); seen_ev.add(e['name_en'].lower())
@@ -245,7 +245,7 @@ for v in read('new-videos.json'):
     new_v.append({'id': vid, 'url': 'https://www.youtube.com/watch?v=' + vid, 'title_original': clean(v.get('title_original')),
                   'title_ar': clean(v['title_ar']), 'title_en': clean(v['title_en']), 'channel': clean(v.get('channel')),
                   'date': clean(v.get('date')), 'duration': clean(v.get('duration')), 'category_ar': v['category_ar'],
-                  'emirate': v.get('emirate') or '', 'thumb': 'img/yt/%s.jpg' % vid})
+                  'municipality': v.get('municipality') or '', 'thumb': 'img/yt/%s.jpg' % vid})
     tr(v['title_ar'], v['title_en']); added['videos'] += 1
 V = sorted(V + new_v, key=lambda v: v.get('date') or '', reverse=True)
 

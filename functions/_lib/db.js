@@ -1,4 +1,4 @@
-// Shared D1 + HTTP helpers for the Pages Functions (binding DB = D1 database muae-db, schema/*.sql).
+// Shared D1 + HTTP helpers for the Pages Functions (binding DB = D1 database mqa-db, schema/*.sql).
 // Fail soft: without the binding, or before the schema is applied, every API answers 503 {code: "db_off"}.
 
 export const H = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer" };
@@ -39,8 +39,8 @@ export function sameOrigin(request, url) {
 
 export const now = () => new Date().toISOString();
 export const iso = ms => new Date(ms).toISOString();
-/* the UAE calendar year (Asia/Dubai is UTC+4 all year, no daylight saving) */
-export const uaeYear = (ms = Date.now()) => new Date(ms + 4 * 3600000).getUTCFullYear();
+/* Qatar calendar year (Asia/Qatar is UTC+3 all year, no daylight saving) */
+export const uaeYear = (ms = Date.now()) => new Date(ms + 3 * 3600000).getUTCFullYear();
 
 /* one line of text: no control characters, collapsed spaces, bounded */
 export const line = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -76,8 +76,8 @@ const SALT = new WeakMap();
 async function salt(env) {
   const s = String(env.AUTH_SECRET || "").trim(); if (s) return s;
   const db = needDb(env); if (SALT.has(db)) return SALT.get(db);
-  await db.prepare("INSERT OR IGNORE INTO muae_meta (k, v) VALUES ('ip_salt', ?)").bind(token32() + token32()).run();
-  const v = await db.prepare("SELECT v FROM muae_meta WHERE k = 'ip_salt'").first("v");
+  await db.prepare("INSERT OR IGNORE INTO mqa_meta (k, v) VALUES ('ip_salt', ?)").bind(token32() + token32()).run();
+  const v = await db.prepare("SELECT v FROM mqa_meta WHERE k = 'ip_salt'").first("v");
   SALT.set(db, v); return v;
 }
 /* keyed hash of the caller's network — a raw IP is never stored */
@@ -90,13 +90,13 @@ export async function keyHash(env, s) { return (await sha256((await salt(env)) +
 /* fixed-window counter in D1: true while this call is within `limit` per `windowSec` */
 export async function rateOk(env, key, limit, windowSec, nowMs = Date.now()) {
   const db = needDb(env), win = Math.floor(nowMs / 1000 / windowSec), k = key + "|" + win;
-  const n = await db.prepare("INSERT INTO muae_rl (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, iso((win + 1) * windowSec * 1000)).first("n");
-  if (Math.random() < 0.02) { try { await db.prepare("DELETE FROM muae_rl WHERE exp < ?").bind(iso(nowMs)).run(); } catch (e) { /* housekeeping only */ } }
+  const n = await db.prepare("INSERT INTO mqa_rl (k, n, exp) VALUES (?, 1, ?) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k, iso((win + 1) * windowSec * 1000)).first("n");
+  if (Math.random() < 0.02) { try { await db.prepare("DELETE FROM mqa_rl WHERE exp < ?").bind(iso(nowMs)).run(); } catch (e) { /* housekeeping only */ } }
   return (n || 0) <= limit;
 }
 /* next running number of a sequence ('inq:2026' → 1, 2, 3 …) */
 export async function nextSeq(env, k) {
-  const n = await needDb(env).prepare("INSERT INTO muae_seq (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k).first("n");
+  const n = await needDb(env).prepare("INSERT INTO mqa_seq (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1 RETURNING n").bind(k).first("n");
   if (!(n > 0)) throw new Error("sequence failed");
   return n;
 }

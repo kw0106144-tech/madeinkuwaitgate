@@ -1,25 +1,43 @@
-"""The old site's URLs keep working: one 301 for every page of the old WordPress site that the data still names
-(data/oldfac.js, oldprod.js, oldrfq.js, oldtend.js, oldsup.js, real.js) to its page or section on this site.
-  /factories/<slug>/            → /company#<N>          (N = the company's row in data/oldfac.js; unknown company → /factories)
-  /products/<slug>/             → /market#p<1000+N>     (the product's window in the market; N = its row in data/oldprod.js)
-  /tenders/<slug>/ (an RFQ)     → /rfqs#no-<number>      (the request's details)
-  /tenders/<slug>/ (a tender)   → /tenders#no-<ref>      (the tender's details)
-  /supporting-facilitie/<slug>/ → /suppliers
-  /<news-slug>/                 → /news
-Writes <out>/_redirects (Cloudflare Pages format, static rules first, the four prefix fallbacks last; at most 2,000 static and
-100 dynamic rules) and <out>/_legacy.json ({decoded path: target}), which functions/_middleware.js reads: Pages does not apply
-_redirects to paths that run Functions, and every page path does (the middleware is the site's gate).
+"""The OLD madeinqatar.qa site's URLs keep working (owner 2026-11-28: «امسح القديم ده خالص واعمل الجديد» — nothing of its content is
+imported, but every address Google knows gets ONE 301 to the closest section of the new site, so its links do not break).
+The list: deploy/legacy/madeinqatar-old-urls.txt (the public URLs found on the old site: REST item links, taxonomy archives, Yoast
+sitemaps). Each also existed under /ar/ (TranslatePress), which maps to the same target.
+  /factories/<slug>/ · /sectors/… · /sector-classification/      → /factories
+  /products/<slug>/ · /products-category/…                          → /market
+  /tenders/<slug>/ · /tender-category/…                             → /tenders
+  /supporting-facilitie/<slug>/ · /supporting-facilities-category/  → /suppliers
+  /event/… · /events/…                                              → /events
+  /category/… · /tag/… · every other one-segment page (old news)    → /news
+  the old site's own pages (about-us, contact-us, register-as-vendor …) → their page here (PAGES below)
+Data-driven additions (a member listing of data/oldfac.js, data/oldprod.js … carrying an old URL) still go to the exact item.
+Writes <out>/_redirects (Cloudflare Pages format: the prefix fallbacks; at most 2,000 static and 100 dynamic rules) and
+<out>/_legacy.json ({decoded path: target}), which functions/_middleware.js reads: Pages does not apply _redirects to paths that run
+Functions, and every page path does (the middleware is the site's gate). A path the new site has itself is never redirected.
 Usage: python3 deploy/old_urls.py <out-dir>"""
 import json, os, re, sys
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, quote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = sys.argv[1]
-OWN = re.compile(r'^https?://(www\.)?madeinuaegate\.ae(/[^?#]*)', re.I)
+OWN = re.compile(r'^https?://(www\.)?madeinqatar\.qa(/[^?#]*)', re.I)
+LIST = os.path.join(ROOT, 'deploy', 'legacy', 'madeinqatar-old-urls.txt')
+
+# the old site's pages → the new site's page
+PAGES = {'/': '/', '/about-us/': '/about', '/contact-us/': '/contact', '/advertise-with-us/': '/contact', '/register-as-vendor/': '/register',
+         '/register-as-customer/': '/register', '/strategic-partners/': '/register#strategic', '/media-center/': '/media-center',
+         '/privacy-policy/': '/legal#privacy', '/how-it-works/': '/about', '/sample-page/': '/', '/account/': '/dashboard',
+         '/account-2/': '/dashboard', '/user/': '/dashboard', '/login/': '/dashboard', '/sector-classification/': '/factories',
+         '/factories/': '/factories', '/products/': '/market', '/tenders/': '/tenders', '/events/': '/events', '/supporting-facilitie/': '/suppliers'}
+PREFIX = [('/factories/', '/factories'), ('/sectors/', '/factories'), ('/products/', '/market'), ('/products-category/', '/market'),
+          ('/tenders/', '/tenders'), ('/tender-category/', '/tenders'), ('/supporting-facilitie/', '/suppliers'),
+          ('/supporting-facilities-category/', '/suppliers'), ('/event/', '/events'), ('/events/', '/events'), ('/category/', '/news'), ('/tag/', '/news')]
 
 
 def load(fn, var):
-    for ln in open(os.path.join(ROOT, 'data', fn), encoding='utf-8'):
+    p = os.path.join(ROOT, 'data', fn)
+    if not os.path.exists(p):
+        return []
+    for ln in open(p, encoding='utf-8'):
         if ln.startswith('window.' + var + '='):
             return json.loads(ln[len('window.' + var) + 1:].strip().rstrip(';'))
     return []
@@ -29,81 +47,67 @@ def key(s):  # the same rule as MIGOPPKEY in site.py: lower case, letters/digits
     return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9_-]+', '-', str(s).lower()))
 
 
-def path_of(u):
-    m = OWN.match(u or '')
-    if not m:
-        return ''
-    p = unquote(m.group(2))
-    if not p.endswith('/'):
-        p += '/'
-    return p if p != '/' else ''
+def norm(p):
+    p = unquote(p)
+    if not p.startswith('/'):
+        p = '/' + p
+    return p if p.endswith('/') else p + '/'
 
 
+def target(p):
+    if p in PAGES:
+        return PAGES[p]
+    for a, b in PREFIX:
+        if p.startswith(a):
+            return b
+    if p.count('/') == 2:  # /<slug>/ = an old news post
+        return '/news'
+    return '/'
+
+
+# pages the new site has itself (built files and clean addresses): never redirected
+OWN_PAGES = set()
+for f in os.listdir(OUT):
+    if f.endswith('.html'):
+        OWN_PAGES.add('/' + f[:-5] + '/')
 M = {}
 
 
-def add(u, to):
-    p = path_of(u)
-    if p and p not in M and not p.startswith('/wp-content/'):
-        M[p] = to
+def add(p, to):
+    if not p or p in M or p in OWN_PAGES or p.startswith('/wp-') or p.startswith('/data/') or p.startswith('/img/'):
+        return
+    M[p] = to
 
 
-FAC = load('oldfac.js', 'MIGOLDFAC')
-# a member with its own static page (profiles.part.py → <out>/fac-paths.js): its old address goes there
-_FP = {}
-try:
-    _t = open(os.path.join(OUT, "fac-paths.js"), encoding='utf-8').read()
-    _FP = json.loads(_t[_t.index('window.MIGFACURL=') + len('window.MIGFACURL='):].split(';\n', 1)[0]).get('m', {})
-except (OSError, ValueError):
-    pass
-def _mto(i):
-    return '/' + _FP[str(i)] if str(i) in _FP else '/company#%d' % i
-for i, f in enumerate(FAC):
-    if f:  # an emptied slot = a removed duplicate listing (its URL is in MIGOLDFAC_URLMAP)
-        add(f[7] if len(f) > 7 else '', _mto(i))
-_FI = {f[7]: i for i, f in enumerate(FAC) if f and len(f) > 7}
-for u, keep in (load('oldfac.js', 'MIGOLDFAC_URLMAP') or {}).items():  # removed duplicate listing → the company kept
-    if keep in _FI:
-        add(u, _mto(_FI[keep]))
-for u in load('oldprod.js', 'MIGP2F'):
-    add(u, '/factories')  # a seller page the directory does not list
-_PI = {}
+# the exact items still named by the data (empty for Qatar today; kept so a future import keeps its old links)
+for i, f in enumerate(load('oldfac.js', 'MIGOLDFAC')):
+    m = OWN.match((f[7] if f and len(f) > 7 else '') or '')
+    if m: add(norm(m.group(2)), '/company#%d' % i)
 for i, p in enumerate(load('oldprod.js', 'MIGOLDP')):
-    if p:  # an emptied slot = a removed duplicate product (its URL is in MIGOLDP_URLMAP)
-        add(p[5] if len(p) > 5 else '', '/market#p%d' % (1000 + i)); _PI[p[5] if len(p) > 5 else ''] = i
-for u, keep in (load('oldprod.js', 'MIGOLDP_URLMAP') or {}).items():
-    if keep in _PI:
-        add(u, '/market#p%d' % (1000 + _PI[keep]))
-for r in load('oldrfq.js', 'MIGRFQ'):
-    add(r[8] if len(r) > 8 else '', '/rfqs#no-' + key(r[0]))
+    m = OWN.match((p[5] if p and len(p) > 5 else '') or '')
+    if m: add(norm(m.group(2)), '/market#p%d' % (1000 + i))
 for t in load('oldtend.js', 'MIGTEND'):
-    add(t[11] if len(t) > 11 else '', '/tenders#no-' + key(t[0]))
-for u, ref in (load('oldtend.js', 'MIGTEND_URLMAP') or {}).items():  # a removed duplicate tender → the copy kept
-    add(u, '/tenders#no-' + key(ref))
-for s in load('oldsup.js', 'MIGSUP'):
-    add(s[4] if len(s) > 4 else '', '/suppliers')
-REAL = load('real.js', 'REAL') or {}
-for n in (REAL.get('news') or []) if isinstance(REAL, dict) else []:
-    add(n.get('url'), '/news')
+    m = OWN.match((t[11] if len(t) > 11 else '') or '')
+    if m: add(norm(m.group(2)), '/tenders#no-' + key(t[0]))
 
-PREFIX = [('/factories/', '/factories'), ('/products/', '/market'), ('/tenders/', '/tenders'), ('/supporting-facilitie/', '/suppliers')]
+n_list = 0
+for ln in open(LIST, encoding='utf-8'):
+    ln = ln.strip()
+    if not ln or ln.startswith('#'):
+        continue
+    n_list += 1
+    p = norm(ln)
+    t = target(p)
+    add(p, t)
+    add('/ar' + p if p != '/' else '/ar/', t)
+    # the Arabic slugs: the encoded form a browser or the old sitemap sends (the middleware decodes, the _redirects file does not)
 
-lines = []
-for p in sorted(M):
-    forms = {p}
-    if re.search(r'[^\x21-\x7e]', p):  # an Arabic slug: the encoded forms a browser or the old sitemap sends
-        from urllib.parse import quote
-        e = quote(p, safe='/-_.~')
-        forms = {e, e.lower().replace('%2f', '/')}
-    for f in sorted(forms):
-        lines.append('%s %s 301' % (f, M[p]))
-static = len(lines)
-for a, b in PREFIX:
-    lines.append('%s* %s 301' % (a, b))
-if static > 2000 or len(lines) - static > 100:
-    sys.exit('old_urls: too many redirects for Cloudflare Pages (%d static, %d dynamic)' % (static, len(lines) - static))
+lines = ['%s* %s 301' % (a, b) for a, b in PREFIX] + ['/ar%s* %s 301' % (a, b) for a, b in PREFIX]
+if len(lines) > 100:
+    sys.exit('old_urls: too many dynamic redirects for Cloudflare Pages (%d)' % len(lines))
 with open(os.path.join(OUT, '_redirects'), 'w', encoding='utf-8') as fh:
-    fh.write('# The old site\'s URLs (deploy/old_urls.py): one 301 each to its page or section on this site.\n' + '\n'.join(lines) + '\n')
+    fh.write('# The old madeinqatar.qa site (deploy/old_urls.py): its sections, one 301 each; every exact old address is in\n'
+             '# /data/legacy-urls.json, applied by functions/_middleware.js.\n' + '\n'.join(lines) + '\n')
 with open(os.path.join(OUT, '_legacy.json'), 'w', encoding='utf-8') as fh:
-    json.dump({'map': M, 'prefix': PREFIX}, fh, ensure_ascii=False, separators=(',', ':'))
-print('old_urls: %d old pages → 301 (%d _redirects lines, %d prefix fallbacks)' % (len(M), static, len(PREFIX)))
+    json.dump({'map': M, 'prefix': PREFIX + [('/ar' + a, b) for a, b in PREFIX]}, fh, ensure_ascii=False, separators=(',', ':'))
+print('old_urls: %d old addresses in the list → %d 301 paths (with /ar/), %d prefix fallbacks' % (n_list, len(M), len(lines)))

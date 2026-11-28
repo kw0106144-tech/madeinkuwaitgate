@@ -11,7 +11,7 @@ beforeEach(() => { rs = mockResend(); });
 afterEach(() => { rs.restore(); });
 const A = (env, path, o) => call(handleAuth, env, "/api/auth" + path, o);
 const ME = (env, o) => call(handleMe, env, "/api/me", o);
-async function signIn(env, email = "owner@factory.ae", o = {}) {
+async function signIn(env, email = "owner@factory.qa", o = {}) {
   const r1 = await A(env, "/request", { method: "POST", body: { email, lang: "ar" }, ...o });
   assert.equal(r1.status, 200, JSON.stringify(r1.data));
   const r2 = await A(env, "/verify", { method: "POST", body: { email, code: rs.code() }, ...o });
@@ -28,7 +28,7 @@ test("health tells which pieces are configured (booleans only)", async () => {
 });
 
 test("fails soft: db_off, auth_off, mail_off", async () => {
-  const body = { email: "a@b.ae" };
+  const body = { email: "a@b.qa" };
   assert.equal((await A({ AUTH_SECRET: "x", RESEND_API_KEY: "re_x" }, "/request", { method: "POST", body })).data.code, "db_off");
   const r = await A({ DB: new D1(), RESEND_API_KEY: "re_x" }, "/request", { method: "POST", body });
   assert.equal(r.status, 503); assert.equal(r.data.code, "auth_off");
@@ -39,16 +39,16 @@ test("fails soft: db_off, auth_off, mail_off", async () => {
   assert.equal((await ME({ DB: new D1() }, {})).data.code, "auth_off");
 });
 
-test("request → e-mail with a 6-digit code from the UAE sender; verify → token + member; /api/me", async () => {
+test("request → e-mail with a 6-digit code from Qatar sender; verify → token + member; /api/me", async () => {
   const env = env0();
-  const r = await A(env, "/request", { method: "POST", body: { email: "  Owner@Factory.AE ", lang: "en" } });
+  const r = await A(env, "/request", { method: "POST", body: { email: "  Owner@Factory.QA ", lang: "en" } });
   assert.deepEqual(r.data, { ok: true });
   assert.equal(rs.sent.length, 1);
   const m = rs.sent[0];
-  assert.equal(m.body.from, "منصة صنع في الإمارات <no-reply@madeinuaegate.ae>");
-  assert.deepEqual(m.body.to, ["owner@factory.ae"]);
+  assert.equal(m.body.from, "منصة صنع في قطر <no-reply@madeinqatar.qa>");
+  assert.deepEqual(m.body.to, ["owner@factory.qa"]);
   assert.match(m.body.subject, /^Your sign-in code: \d{6}$/);
-  assert.match(m.body.text, /Made in UAE Gate/); assert.match(m.body.text, /منصة صنع في الإمارات/);
+  assert.match(m.body.text, /Made in Qatar Gate/); assert.match(m.body.text, /منصة صنع في قطر/);
   assert.ok(m.headers["Idempotency-Key"]); assert.equal(m.headers.Authorization, "Bearer re_test_dummy_key");
   assert.ok(!/مصر|Egypt/.test(m.body.text + m.body.html));
   // the code is never stored in clear
@@ -56,10 +56,10 @@ test("request → e-mail with a 6-digit code from the UAE sender; verify → tok
   assert.ok(!JSON.stringify(row).includes(rs.code()));
   // no account exists before the code is verified (no enumeration through /request)
   assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM members").first("n"), 0);
-  const v = await A(env, "/verify", { method: "POST", body: { email: "owner@factory.ae", code: rs.code() } });
+  const v = await A(env, "/verify", { method: "POST", body: { email: "owner@factory.qa", code: rs.code() } });
   assert.equal(v.status, 200);
   assert.match(v.data.token, /^v2\.[A-Za-z0-9_-]+\.[a-f0-9]{32}\.\d+\.[A-Za-z0-9_-]+$/);
-  assert.equal(v.data.member.email, "owner@factory.ae");
+  assert.equal(v.data.member.email, "owner@factory.qa");
   assert.equal(v.data.member.plan, "visitor"); assert.equal(v.data.member.role, "visitor");
   assert.ok(v.data.member.last_login);
   const me = await ME(env, { token: v.data.token });
@@ -69,70 +69,70 @@ test("request → e-mail with a 6-digit code from the UAE sender; verify → tok
   assert.ok(!v.data.token.includes(s.sid_hash));
 });
 
-test("the Arabic e-mail is neutral Gulf / MSA and names the UAE platform", async () => {
+test("the Arabic e-mail is neutral Gulf / MSA and names Qatar platform", async () => {
   const env = env0();
-  await A(env, "/request", { method: "POST", body: { email: "a@b.ae", lang: "ar" } });
+  await A(env, "/request", { method: "POST", body: { email: "a@b.qa", lang: "ar" } });
   const b = rs.sent[0].body;
   assert.match(b.subject, /^رمز الدخول: \d{6}$/);
-  assert.ok(b.text.indexOf("رمز الدخول إلى منصة صنع في الإمارات") === 0);
+  assert.ok(b.text.indexOf("رمز الدخول إلى منصة صنع في قطر") === 0);
   assert.ok(b.html.includes('dir="rtl"'));
 });
 
 test("same answer for any address; invalid addresses refused", async () => {
   const env = env0();
-  const a = await A(env, "/request", { method: "POST", body: { email: "new@x.ae" } });
-  await signIn(env, "old@x.ae");
-  const b = await A(env, "/request", { method: "POST", body: { email: "old@x.ae" } });
+  const a = await A(env, "/request", { method: "POST", body: { email: "new@x.qa" } });
+  await signIn(env, "old@x.qa");
+  const b = await A(env, "/request", { method: "POST", body: { email: "old@x.qa" } });
   assert.deepEqual(a.data, b.data); assert.equal(a.status, b.status);
-  for (const e of ["", "x", "a@b", "a b@c.ae", "<a@b.ae>"]) assert.equal((await A(env, "/request", { method: "POST", body: { email: e } })).data.code, "invalid_email");
+  for (const e of ["", "x", "a@b", "a b@c.qa", "<a@b.qa>"]) assert.equal((await A(env, "/request", { method: "POST", body: { email: e } })).data.code, "invalid_email");
   assert.equal((await A(env, "/request", { method: "POST", body: "{bad" })).data.code, "bad_json");
-  assert.equal((await A(env, "/request", { method: "POST", body: { email: "a@b.ae", pad: "x".repeat(9000) } })).status, 413);
+  assert.equal((await A(env, "/request", { method: "POST", body: { email: "a@b.qa", pad: "x".repeat(9000) } })).status, 413);
 });
 
 test("only POST; a foreign Origin is refused", async () => {
   const env = env0();
   assert.equal((await A(env, "/request")).status, 405);
-  const r = await A(env, "/request", { method: "POST", body: { email: "a@b.ae" }, headers: { Origin: "https://evil.example" } });
+  const r = await A(env, "/request", { method: "POST", body: { email: "a@b.qa" }, headers: { Origin: "https://evil.example" } });
   assert.equal(r.status, 403); assert.equal(rs.sent.length, 0);
-  assert.equal((await A(env, "/request", { method: "POST", body: { email: "a@b.ae" }, headers: { Origin: "https://madeinuaegate.pages.dev" } })).status, 200);
+  assert.equal((await A(env, "/request", { method: "POST", body: { email: "a@b.qa" }, headers: { Origin: "https://madeinqatargate.pages.dev" } })).status, 200);
 });
 
 test("wrong codes: attempts_left, burnt after 5, the right code no longer works", async () => {
   const env = env0();
-  await A(env, "/request", { method: "POST", body: { email: "a@b.ae" } });
+  await A(env, "/request", { method: "POST", body: { email: "a@b.qa" } });
   const good = rs.code(), bad = good === "000000" ? "111111" : "000000";
   for (let i = 1; i <= 4; i++) {
-    const r = await A(env, "/verify", { method: "POST", body: { email: "a@b.ae", code: bad } });
+    const r = await A(env, "/verify", { method: "POST", body: { email: "a@b.qa", code: bad } });
     assert.equal(r.status, 401); assert.equal(r.data.attempts_left, 5 - i);
   }
-  const r5 = await A(env, "/verify", { method: "POST", body: { email: "a@b.ae", code: bad } });
+  const r5 = await A(env, "/verify", { method: "POST", body: { email: "a@b.qa", code: bad } });
   assert.equal(r5.data.attempts_left, 0);
-  const r6 = await A(env, "/verify", { method: "POST", body: { email: "a@b.ae", code: good } });
+  const r6 = await A(env, "/verify", { method: "POST", body: { email: "a@b.qa", code: good } });
   assert.equal(r6.status, 401); assert.equal(r6.data.code, "invalid_code");
 });
 
 test("a code works once, only for its exact address, only the newest one, and not after 10 minutes", async () => {
   const env = env0();
-  await A(env, "/request", { method: "POST", body: { email: "a+x@b.ae" } });
+  await A(env, "/request", { method: "POST", body: { email: "a+x@b.qa" } });
   const c1 = rs.code();
-  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "a@b.ae", code: c1 } })).status, 401);
-  await A(env, "/request", { method: "POST", body: { email: "a+x@b.ae" } });
+  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "a@b.qa", code: c1 } })).status, 401);
+  await A(env, "/request", { method: "POST", body: { email: "a+x@b.qa" } });
   const c2 = rs.code();
-  if (c1 !== c2) assert.equal((await A(env, "/verify", { method: "POST", body: { email: "a+x@b.ae", code: c1 } })).status, 401);
-  const ok = await A(env, "/verify", { method: "POST", body: { email: "a+x@b.ae", code: c2 } });
+  if (c1 !== c2) assert.equal((await A(env, "/verify", { method: "POST", body: { email: "a+x@b.qa", code: c1 } })).status, 401);
+  const ok = await A(env, "/verify", { method: "POST", body: { email: "a+x@b.qa", code: c2 } });
   assert.equal(ok.status, 200);
-  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "a+x@b.ae", code: c2 } })).status, 401);
+  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "a+x@b.qa", code: c2 } })).status, 401);
   // expiry
-  await A(env, "/request", { method: "POST", body: { email: "late@b.ae" } });
-  await env.DB.prepare("UPDATE auth_codes SET expires_at = ? WHERE email = 'late@b.ae'").bind(new Date(Date.now() - 1000).toISOString()).run();
-  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "late@b.ae", code: rs.code() } })).data.code, "invalid_code");
+  await A(env, "/request", { method: "POST", body: { email: "late@b.qa" } });
+  await env.DB.prepare("UPDATE auth_codes SET expires_at = ? WHERE email = 'late@b.qa'").bind(new Date(Date.now() - 1000).toISOString()).run();
+  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "late@b.qa", code: rs.code() } })).data.code, "invalid_code");
 });
 
 test("Arabic-Indic digits and spaces in the code are accepted", async () => {
   const env = env0();
-  await A(env, "/request", { method: "POST", body: { email: "a@b.ae" } });
+  await A(env, "/request", { method: "POST", body: { email: "a@b.qa" } });
   const ar = rs.code().replace(/\d/g, d => String.fromCharCode(1632 + +d));
-  const r = await A(env, "/verify", { method: "POST", body: { email: "a@b.ae", code: ar.slice(0, 3) + " " + ar.slice(3) } });
+  const r = await A(env, "/verify", { method: "POST", body: { email: "a@b.qa", code: ar.slice(0, 3) + " " + ar.slice(3) } });
   assert.equal(r.status, 200);
 });
 
@@ -142,9 +142,9 @@ test("rate limits: 5 codes per address per hour (+tag and Gmail dots count as on
   const r = await A(env, "/request", { method: "POST", body: { email: "jo.e@googlemail.com" } });
   assert.equal(r.status, 429); assert.equal(r.data.code, "rate_limited");
   const env2 = env0();
-  for (let i = 0; i < 20; i++) assert.equal((await A(env2, "/request", { method: "POST", body: { email: "u" + i + "@b.ae" }, ip: "2001:db8:1:2::" + i })).status, 200);
-  assert.equal((await A(env2, "/request", { method: "POST", body: { email: "z@b.ae" }, ip: "2001:db8:1:2:ffff::9" })).status, 429); // same /64
-  assert.equal((await A(env2, "/request", { method: "POST", body: { email: "z@b.ae" }, ip: "198.51.100.1" })).status, 200);
+  for (let i = 0; i < 20; i++) assert.equal((await A(env2, "/request", { method: "POST", body: { email: "u" + i + "@b.qa" }, ip: "2001:db8:1:2::" + i })).status, 200);
+  assert.equal((await A(env2, "/request", { method: "POST", body: { email: "z@b.qa" }, ip: "2001:db8:1:2:ffff::9" })).status, 429); // same /64
+  assert.equal((await A(env2, "/request", { method: "POST", body: { email: "z@b.qa" }, ip: "198.51.100.1" })).status, 200);
   // the counters hold no address and no IP
   const keys = (await env2.DB.prepare("SELECT k FROM auth_rl").all()).results.map(x => x.k).join(" ");
   assert.ok(!/@|2001|198\.51/.test(keys));
@@ -152,14 +152,14 @@ test("rate limits: 5 codes per address per hour (+tag and Gmail dots count as on
 
 test("verify: 30 attempts per network per 10 minutes; 15 per address per day lock it", async () => {
   const env = env0();
-  for (let i = 0; i < 30; i++) await A(env, "/verify", { method: "POST", body: { email: "n" + i + "@b.ae", code: "123456" } });
-  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "x@b.ae", code: "123456" } })).status, 429);
+  for (let i = 0; i < 30; i++) await A(env, "/verify", { method: "POST", body: { email: "n" + i + "@b.qa", code: "123456" } });
+  assert.equal((await A(env, "/verify", { method: "POST", body: { email: "x@b.qa", code: "123456" } })).status, 429);
   const env2 = env0();
   let locked = false;
   for (let k = 0; k < 4 && !locked; k++) {
-    await A(env2, "/request", { method: "POST", body: { email: "v@b.ae" }, ip: "198.51.100." + k });
+    await A(env2, "/request", { method: "POST", body: { email: "v@b.qa" }, ip: "198.51.100." + k });
     const bad = rs.code() === "000000" ? "111111" : "000000";
-    for (let i = 0; i < 5; i++) { const r = await A(env2, "/verify", { method: "POST", body: { email: "v@b.ae", code: bad }, ip: "192.0.2." + (k * 10 + i) }); if (r.data.code === "locked") { locked = true; break; } }
+    for (let i = 0; i < 5; i++) { const r = await A(env2, "/verify", { method: "POST", body: { email: "v@b.qa", code: bad }, ip: "192.0.2." + (k * 10 + i) }); if (r.data.code === "locked") { locked = true; break; } }
   }
   assert.ok(locked);
 });
@@ -167,11 +167,11 @@ test("verify: 30 attempts per network per 10 minutes; 15 per address per day loc
 test("a failed send burns the code and says send_failed (no 'sent' without the provider's id)", async () => {
   rs.restore(); rs = mockResend({ status: 403 });
   const env = env0();
-  const r = await A(env, "/request", { method: "POST", body: { email: "a@b.ae" } });
+  const r = await A(env, "/request", { method: "POST", body: { email: "a@b.qa" } });
   assert.equal(r.status, 502); assert.equal(r.data.code, "send_failed");
   assert.equal(await env.DB.prepare("SELECT COUNT(*) AS n FROM auth_codes WHERE used_at = ''").first("n"), 0);
   rs.restore(); rs = mockResend({ fail: true });
-  assert.equal((await A(env, "/request", { method: "POST", body: { email: "c@b.ae" } })).data.code, "send_failed");
+  assert.equal((await A(env, "/request", { method: "POST", body: { email: "c@b.qa" } })).data.code, "send_failed");
 });
 
 test("tokens: tampered, expired, revoked (logout) and wrong-secret tokens are refused", async () => {
@@ -193,10 +193,10 @@ test("tokens: tampered, expired, revoked (logout) and wrong-secret tokens are re
 test("POST /api/me updates the member's own name, company and phone", async () => {
   const env = env0();
   const { token } = await signIn(env);
-  const r = await ME(env, { method: "POST", token, body: { name: " Aisha\nAl Mansoori ", company: "Gulf Glass LLC", phone: "+971 50 123 4567", plan: "strategic", email: "x@y.ae" } });
+  const r = await ME(env, { method: "POST", token, body: { name: " Aisha\nAl Mansoori ", company: "Gulf Glass LLC", phone: "+974 5512 3456", plan: "strategic", email: "x@y.qa" } });
   assert.equal(r.status, 200);
-  assert.equal(r.data.member.name, "Aisha Al Mansoori"); assert.equal(r.data.member.company, "Gulf Glass LLC"); assert.equal(r.data.member.phone, "+971 50 123 4567");
-  assert.equal(r.data.member.plan, "visitor"); assert.equal(r.data.member.email, "owner@factory.ae"); // plan and e-mail are not the member's to set
+  assert.equal(r.data.member.name, "Aisha Al Mansoori"); assert.equal(r.data.member.company, "Gulf Glass LLC"); assert.equal(r.data.member.phone, "+974 5512 3456");
+  assert.equal(r.data.member.plan, "visitor"); assert.equal(r.data.member.email, "owner@factory.qa"); // plan and e-mail are not the member's to set
   assert.equal((await ME(env, { method: "POST", token, body: { phone: "call me" } })).data.code, "invalid_phone");
   assert.equal((await ME(env, { method: "POST", token, body: {}, headers: { Origin: "https://evil.example" } })).status, 403);
   assert.equal((await ME(env, { method: "DELETE", token })).status, 405);
@@ -205,21 +205,21 @@ test("POST /api/me updates the member's own name, company and phone", async () =
 test("activatePlan: creates the member when needed, the next sign-in finds the plan; validation; expiry → visitor", async () => {
   const env = env0();
   const until = new Date(Date.now() + 365 * 86400000).toISOString();
-  const a = await activatePlan(env, "Payer@Factory.AE", "premium", until);
-  assert.equal(a.ok, true); assert.equal(a.created, true); assert.equal(a.member.plan, "premium"); assert.equal(a.member.email, "payer@factory.ae");
-  const s = await signIn(env, "payer@factory.ae");
+  const a = await activatePlan(env, "Payer@Factory.QA", "premium", until);
+  assert.equal(a.ok, true); assert.equal(a.created, true); assert.equal(a.member.plan, "premium"); assert.equal(a.member.email, "payer@factory.qa");
+  const s = await signIn(env, "payer@factory.qa");
   assert.equal(s.member.plan, "premium"); assert.equal(s.member.role, "member"); assert.equal(s.member.id, a.member.id);
-  const b = await activatePlan(env, "payer@factory.ae", "strategic", until);
+  const b = await activatePlan(env, "payer@factory.qa", "strategic", until);
   assert.equal(b.created, false); assert.equal(b.member.plan, "strategic");
   assert.equal((await ME(env, { token: s.token })).data.member.plan, "strategic");
-  assert.deepEqual(await activatePlan({}, "a@b.ae", "basic", until), { ok: false, code: "db_off" });
+  assert.deepEqual(await activatePlan({}, "a@b.qa", "basic", until), { ok: false, code: "db_off" });
   assert.equal((await activatePlan(env, "nope", "basic", until)).code, "invalid_email");
-  assert.equal((await activatePlan(env, "a@b.ae", "gold", until)).code, "invalid_plan");
-  assert.equal((await activatePlan(env, "a@b.ae", "basic", "2020-01-01")).code, "invalid_until");
-  assert.equal((await activatePlan(env, "a@b.ae", "basic", "soon")).code, "invalid_until");
-  assert.equal((await activatePlan(env, "payer@factory.ae", "visitor")).member.plan, "visitor");
+  assert.equal((await activatePlan(env, "a@b.qa", "gold", until)).code, "invalid_plan");
+  assert.equal((await activatePlan(env, "a@b.qa", "basic", "2020-01-01")).code, "invalid_until");
+  assert.equal((await activatePlan(env, "a@b.qa", "basic", "soon")).code, "invalid_until");
+  assert.equal((await activatePlan(env, "payer@factory.qa", "visitor")).member.plan, "visitor");
   // a plan whose period ended reads as visitor
-  await env.DB.prepare("UPDATE members SET plan = 'basic', plan_until = ? WHERE email = 'payer@factory.ae'").bind(new Date(Date.now() - 1000).toISOString()).run();
+  await env.DB.prepare("UPDATE members SET plan = 'basic', plan_until = ? WHERE email = 'payer@factory.qa'").bind(new Date(Date.now() - 1000).toISOString()).run();
   assert.equal((await ME(env, { token: s.token })).data.member.plan, "visitor");
 });
 
@@ -243,7 +243,7 @@ test("Pages routes call the handlers", async () => {
 
 test("helpers: emailKey, ipNet, safeEq", () => {
   assert.equal(emailKey("J.O.E+x@GoogleMail.com"), "joe@gmail.com");
-  assert.equal(emailKey("a.b+c@x.ae"), "a.b@x.ae");
+  assert.equal(emailKey("a.b+c@x.qa"), "a.b@x.qa");
   assert.equal(ipNet("2001:db8:1:2:3:4:5:6"), "2001:db8:1:2::/64");
   assert.equal(ipNet("::ffff:198.51.100.4"), "198.51.100.4");
   assert.equal(safeEq("abc", "abc"), true); assert.equal(safeEq("abc", "abd"), false); assert.equal(safeEq("abc", "ab"), false);
@@ -254,10 +254,10 @@ test("no address, code or token in the logs", async () => {
   console.log = console.warn = console.error = (...a) => lines.push(a.join(" "));
   try {
     const env = env0();
-    const s = await signIn(env, "secret.person@factory.ae");
+    const s = await signIn(env, "secret.person@factory.qa");
     rs.restore(); rs = mockResend({ status: 403 });
-    await A(env, "/request", { method: "POST", body: { email: "secret.person@factory.ae" } });
-    await A({ ...env, DB: { prepare() { throw new Error("boom secret.person@factory.ae"); } } }, "/verify", { method: "POST", body: { email: "secret.person@factory.ae", code: "123456" } });
+    await A(env, "/request", { method: "POST", body: { email: "secret.person@factory.qa" } });
+    await A({ ...env, DB: { prepare() { throw new Error("boom secret.person@factory.qa"); } } }, "/verify", { method: "POST", body: { email: "secret.person@factory.qa", code: "123456" } });
     const all = lines.join("\n");
     assert.ok(/auth error Error boom <email>/.test(all), all);
     assert.ok(!all.includes("secret.person"));
@@ -268,7 +268,7 @@ test("no address, code or token in the logs", async () => {
 test("sign-in only for a registered company: an unknown address gets not_registered and no e-mail", async () => {
   const env = env0(), mail = mockResend();
   try {
-    const r = await call(handleAuth, env, "/api/auth/request", { method: "POST", body: { email: "stranger@nowhere.ae" } });
+    const r = await call(handleAuth, env, "/api/auth/request", { method: "POST", body: { email: "stranger@nowhere.qa" } });
     assert.equal(r.status, 403); assert.equal(r.data.code, "not_registered"); assert.equal(mail.sent.length, 0);
   } finally { mail.restore(); }
 });

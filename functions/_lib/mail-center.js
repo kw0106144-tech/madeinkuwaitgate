@@ -7,24 +7,25 @@
        requests = the buyer requests sent to a member
        teaser   = the short notice of a buyer request sent to a directory company that is not registered
      «Withdraw» means only this: no account is closed and nothing is erased.
-   - instant alerts to the platform's own inbox (TEAM_EMAIL, default info@madeinuaegate.ae): a member stopped the daily e-mails (company,
-     e-mail, time), and somebody told an assistant (Sheikha, Sultan) that he wanted to register but could not (what he said, the contact he
+   - instant alerts to the platform's own inbox (TEAM_EMAIL, default info@madeinqatar.qa): a member stopped the daily e-mails (company,
+     e-mail, time), and somebody told an assistant (Maryam, Jassim) that he wanted to register but could not (what he said, the contact he
      gave, time). Recipient addresses are written ONLY into these internal messages and the owner's report, never into a page or a file.
    Nothing here logs an address, a subject or a body. */
 import { sendMail, mailOn, esc } from "./mail.js";
 import { keyHash, line, lines, ipHash, rateOk } from "./db.js";
 import { isEmail, isPhone } from "./inquiries.js";
+import { NAMES as N } from "./names.js";
 
-export const SITE = "https://madeinuaegate.ae";
+export const SITE = "https://madeinqatar.qa";
 export const STOP_KINDS = Object.freeze({
   daily: ["التقرير اليومي للأعضاء", "the members' daily report"],
   requests: ["طلبات المشترين المطابقة لنشاطكم", "the buyer requests that match your activity"],
-  teaser: ["إشعارات طلبات المشترين من منصة صنع في الإمارات", "notices of buyer requests from Made in UAE Gate"],
+  teaser: ["إشعارات طلبات المشترين من منصة صنع في قطر", "notices of buyer requests from Made in Qatar Gate"],
 });
-export const teamTo = env => String((env && env.TEAM_EMAIL) || "info@madeinuaegate.ae").trim();
-export const uaeDay = (ms = Date.now()) => new Date(ms + 4 * 3600e3).toISOString().slice(0, 10);
-export const uaeHour = (ms = Date.now()) => new Date(ms + 4 * 3600e3).getUTCHours();
-export const uaeTime = (ms = Date.now()) => new Date(ms + 4 * 3600e3).toISOString().slice(0, 16).replace("T", " ") + " (UAE)";
+export const teamTo = env => String((env && env.TEAM_EMAIL) || "info@madeinqatar.qa").trim();
+export const qaDay = (ms = Date.now()) => new Date(ms + 3 * 3600e3).toISOString().slice(0, 10);
+export const qaHour = (ms = Date.now()) => new Date(ms + 3 * 3600e3).getUTCHours();
+export const qaTime = (ms = Date.now()) => new Date(ms + 3 * 3600e3).toISOString().slice(0, 16).replace("T", " ") + " (Qatar)";
 const nowIso = () => new Date().toISOString();
 const noTable = e => /no such table|no such column/i.test(String((e && e.message) || e || ""));
 
@@ -47,7 +48,7 @@ export async function isStopped(env, email, kind) {
 }
 
 function page(status, ar, en) {
-  return new Response(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>منصة صنع في الإمارات · Made in UAE Gate</title></head><body style="font-family:Tahoma,Arial,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;line-height:1.8;color:#1F2937"><h2 style="color:#005A2B">${esc(ar)}</h2><p dir="ltr" style="text-align:left">${esc(en)}</p><p><a href="${SITE}/" style="color:#005A2B">madeinuaegate.ae</a></p></body></html>`,
+  return new Response(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>منصة صنع في قطر · Made in Qatar Gate</title></head><body style="font-family:Tahoma,Arial,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;line-height:1.8;color:#1F2937"><h2 style="color:#5E0F27">${esc(ar)}</h2><p dir="ltr" style="text-align:left">${esc(en)}</p><p><a href="${SITE}/" style="color:#5E0F27">madeinqatar.qa</a></p></body></html>`,
     { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" } });
 }
 
@@ -65,7 +66,7 @@ export async function mailStop(env, url, nowMs = Date.now()) {
     /* instant alert: a member stopped his e-mails (once per address and kind) */
     if (fresh && m && kind !== "teaser") await alertOwner(env, { kind: "stop", dedupe: "stop|" + kind + "|" + email, nowMs,
       subject: `تنبيه: عضو أوقف ${L[0]} / A member stopped ${L[1]} — ${company || email}`,
-      lines: [`الشركة / Company: ${company || "-"}`, `البريد / E-mail: ${email}`, `ما أوقفه / Stopped: ${L[0]} / ${L[1]}`, `الوقت / Time: ${uaeTime(nowMs)}`,
+      lines: [`الشركة / Company: ${company || "-"}`, `البريد / E-mail: ${email}`, `ما أوقفه / Stopped: ${L[0]} / ${L[1]}`, `الوقت / Time: ${qaTime(nowMs)}`,
         "لم يُغلق أي حساب ولم يُحذف أي بيان؛ الإيقاف لهذا النوع من الرسائل فقط. / No account was closed and nothing was erased: only this kind of e-mail stops."] });
   } catch (e) { if (noTable(e)) return page(503, "الخدمة غير متاحة مؤقتاً، جرّب بعد قليل", "The service is temporarily unavailable, please try again shortly."); throw e; }
   return page(200, "تم الإيقاف ✓ لن تصلك رسائل " + L[0] + " بعد الآن.", "Done: you will not receive " + L[1] + " any more. Your account (if you have one) stays as it is.");
@@ -75,10 +76,10 @@ async function routeCompany(env, email) {
 }
 
 /* ---------- instant alerts to the platform's own inbox ---------- */
-export const ALERT_CAP = 60; // alerts of one kind in one UAE day (a flood never fills the owner's inbox)
+export const ALERT_CAP = 60; // alerts of one kind in one Qatar day (a flood never fills the owner's inbox)
 export async function alertOwner(env, { kind, dedupe, subject, lines: ls, nowMs = Date.now() }) {
   if (!env || !env.DB) return { sent: false, code: "db_off" };
-  const day = uaeDay(nowMs), t = new Date(nowMs).toISOString(), key = dedupe ? (await keyHash(env, "alert|" + dedupe)).slice(0, 32) : "";
+  const day = qaDay(nowMs), t = new Date(nowMs).toISOString(), key = dedupe ? (await keyHash(env, "alert|" + dedupe)).slice(0, 32) : "";
   try {
     const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM mail_alerts WHERE day = ? AND kind = ?").bind(day, kind).first("n");
     if ((n || 0) >= ALERT_CAP) return { sent: false, code: "alert_cap" };
@@ -104,14 +105,14 @@ export const REGISTER_TROUBLE = [
 ];
 export const registerTrouble = s => { const t = String(s || "").slice(0, 4000); return REGISTER_TROUBLE.some(rx => rx.test(t)); };
 
-const PERSONA = { sheikha: "شيخة / Sheikha", sultan: "سلطان / Sultan", form: "نموذج الموقع / the site's form" };
+const PERSONA = { maryam: (N.assistant.ar + " / " + N.assistant.en), jassim: (N.advisor.ar + " / " + N.advisor.en), form: "نموذج الموقع / the site's form" };
 /* the alert itself: what he said, the contact he gave, the time (one alert per same words and contact in a day) */
 export async function registerHelpAlert(env, { what, name, company, email, phone, persona, page: pg, verified, ref }, nowMs = Date.now()) {
   const said = lines(what, 1500), em = isEmail(String(email || "").trim().toLowerCase()) ? String(email).trim().toLowerCase() : "", ph = isPhone(String(phone || "").trim()) ? line(phone, 24) : "";
   const who = line(company, 160) || line(name, 120) || em || ph || "-";
-  return alertOwner(env, { kind: "register_help", nowMs, dedupe: "reg|" + uaeDay(nowMs) + "|" + (em || ph) + "|" + said.slice(0, 200),
+  return alertOwner(env, { kind: "register_help", nowMs, dedupe: "reg|" + qaDay(nowMs) + "|" + (em || ph) + "|" + said.slice(0, 200),
     subject: `تنبيه: عميل أراد التسجيل ولم يستطع / Could not register — ${who}`,
-    lines: [`الوقت / Time: ${uaeTime(nowMs)}`, `عن طريق / Via: ${PERSONA[persona] || line(persona, 40) || "-"}${verified ? "" : " (غير موثّق / unverified call)"}`,
+    lines: [`الوقت / Time: ${qaTime(nowMs)}`, `عن طريق / Via: ${PERSONA[persona] || line(persona, 40) || "-"}${verified ? "" : " (غير موثّق / unverified call)"}`,
       `الاسم / Name: ${line(name, 120) || "-"}`, `الشركة / Company: ${line(company, 160) || "-"}`, `البريد / E-mail: ${em || "-"}`, `الهاتف / Phone: ${ph || "-"}`,
       ...(ref ? [`رقم الطلب / Reference: ${line(ref, 40)}`] : []), ...(pg ? [`الصفحة / Page: ${line(pg, 200)}`] : []), "", "ما قاله / What he said:", said || "-",
       "", "تواصلوا معه وساعدوه يكمل التسجيل. / Please contact him and help him finish the registration."] });
@@ -119,7 +120,7 @@ export async function registerHelpAlert(env, { what, name, company, email, phone
 
 /* POST /api/assist/register-help — the assistants' tool (Anam SERVER_WEBHOOK «report_register_problem», docs/assist/REGISTER-HELP-TOOL.md):
    {what, name?, company?, email?, phone?, persona?, lang?} → 200 {ok, text} (a tool always gets a sentence it can say).
-   Its tool secret (X-Sheikha-Tool / X-Sultan-Tool, when the tool carries one) marks the alert verified; without it the call is still
+   Its tool secret (X-Maryam-Tool / X-Jassim-Tool, when the tool carries one) marks the alert verified; without it the call is still
    taken (it can only send the owner a capped, de-duplicated alert) under tighter limits. */
 export async function registerHelpTool(env, request, body, toolOk, nowMs = Date.now()) {
   const en = String((body && body.lang) || "").toLowerCase() === "en";
@@ -130,8 +131,8 @@ export async function registerHelpTool(env, request, body, toolOk, nowMs = Date.
   const net = await ipHash(request, env).catch(() => "");
   if (!(await rateOk(env, "reghelp|" + (toolOk ? "tool" : "open") + "|" + net, toolOk ? 60 : 8, 3600, nowMs).catch(() => true)))
     return say(false, "وصلت رسائل كثيرة الحين؛ خذ بريده أو رقمه وقل له إن الفريق يتواصل معه.", "Too many messages right now; take his e-mail or number and tell him the team will contact him.", { code: "rate_limited" });
-  const persona = ["sheikha", "sultan"].includes(String(body.persona || "").toLowerCase()) ? String(body.persona).toLowerCase() : "sheikha";
+  const persona = ["maryam", "jassim"].includes(String(body.persona || "").toLowerCase()) ? String(body.persona).toLowerCase() : "maryam";
   const r = await registerHelpAlert(env, { what, name: body.name, company: body.company, email: body.email, phone: body.phone, persona, page: body.page, verified: !!toolOk }, nowMs);
   if (r.sent || r.code === "duplicate") return say(true, "وصلت مشكلتك لفريق المنصة الحين، ويتواصلون معك على بياناتك عشان يكملون معك التسجيل.", "Your problem has reached the platform's team now; they will contact you to finish the registration with you.", { code: r.code });
-  return say(false, "سجّلت كلامك، بس الإرسال للفريق ما اشتغل الحين؛ تقدر تراسلهم على info@madeinuaegate.ae أو واتساب 971569855558.", "I noted it, but it could not reach the team right now; you can write to info@madeinuaegate.ae or WhatsApp 971569855558.", { code: r.code });
+  return say(false, "سجّلت كلامك، بس الإرسال للفريق ما اشتغل الحين؛ تقدر تراسلهم على info@madeinqatar.qa أو الهاتف +974 4402 3000.", "I noted it, but it could not reach the team right now; you can write to info@madeinqatar.qa or call +974 4402 3000.", { code: r.code });
 }

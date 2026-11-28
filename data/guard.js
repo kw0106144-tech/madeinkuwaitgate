@@ -1,12 +1,12 @@
-/* data/guard.js — «حماية الموقع» on Made in UAE Gate, the same protection as Made in Egypt Gate (owner 2026-11-26: «محدش يقدر يعمل نسخ
+/* data/guard.js — «حماية الموقع» on Made in Qatar Gate, the same protection as Made in Egypt Gate (owner 2026-11-26: «محدش يقدر يعمل نسخ
    لأي حاجة في المنصة ولا يطلع على الكود»). Loaded on every page (site.py), ES5, no dependencies.
    The honest limit: what a browser shows it has downloaded, so nothing here can make copying impossible — it makes it harder and
-   reports the attempts. The secret parts (the server code, the keys, Sheikha's and Sultan's instructions on Anam, member data) never
+   reports the attempts. The secret parts (the server code, the keys, @@ASSISTANT_EN@@'s and @@ADVISOR_EN@@'s instructions on Anam, member data) never
    reach a browser at all; functions/_middleware.js turns away site-copying programs and exploit scanners before a page is served.
    - Ctrl/Cmd+S (save), Ctrl+U / Cmd+Opt+U (view source), F12, Ctrl+Shift+I|J|C, Cmd+Opt+I|J|C, Cmd+Shift+C (developer tools): the
      browser's action is cancelled. Nothing else: typing, copy / paste in fields, Ctrl+P, Ctrl+F, AltGr letters, an IME, screen readers'
      keys and Ctrl+U inside an editable field (underline) are left alone.
-   - Right-click and drag on pictures, videos, canvases and SVG, and on the figures of Sheikha and Sultan, the live call and the
+   - Right-click and drag on pictures, videos, canvases and SVG, and on the figures of @@ASSISTANT_EN@@ and @@ADVISOR_EN@@, the live call and the
      hologram (a link or a button inside them keeps its own menu); no selection on their elements (input fields stay selectable).
    - Developer tools opened (approximate: a docked panel shrinks the page a lot without a zoom change — desktops only).
    - Each kind of attempt is reported ONCE per page (≤ 6 a page) with navigator.sendBeacon to POST /api/ev/guard {t, p}: the kind and
@@ -25,7 +25,7 @@
   var path = function () { try { return String(W.location.pathname || "/"); } catch (e) { return "/"; } };
   var top = (function () { try { return W.top === W; } catch (e) { return false; } })();
   var REPORT = (function () {
-    try { return top && !BOT.test(UA) && !STAFF.test(path()) && W.location.protocol === "https:" && /(^|\.)(madeinuaegate\.ae|madeinuaegate\.pages\.dev)$/i.test(W.location.hostname); } catch (e) { return false; }
+    try { return top && !BOT.test(UA) && !STAFF.test(path()) && W.location.protocol === "https:" && /(^|\.)(madeinqatar\.qa|madeinqatargate\.pages\.dev)$/i.test(W.location.hostname); } catch (e) { return false; }
   })();
   W.MIGGUARD = { state: function () { return { on: ON, why: WHY, reported: SENT, report: REPORT }; } };
   if (SC && SC.getAttribute("data-guard") === "off") { WHY = "build_off"; return; }
@@ -85,8 +85,8 @@
   }
 
   /* ---------- pictures, videos and the personas ---------- */
-  /* the figures of Sheikha (data/sheikha-live.js), the live call of Sheikha and Sultan (sheikha-call.js: jnl-*, jv-*), the call's hologram
-     cards (call-holo.js: jvh-*), the holo screens (holo.js: mgh*) and Sultan's picture on advisor.html — not their chat text */
+  /* the figures of @@ASSISTANT_EN@@ (data/maryam-live.js), the live call of @@ASSISTANT_EN@@ and @@ADVISOR_EN@@ (maryam-call.js: jnl-*, jv-*), the call's hologram
+     cards (call-holo.js: jvh-*), the holo screens (holo.js: mgh*) and @@ADVISOR_EN@@'s picture on advisor.html — not their chat text */
   var FIG = /(^|\s)(shk-fig|shk-dot|jnl-sdk|jnl-me|jv-[\w-]+|jvh-[\w-]+|mgh[\w-]*|pic)(\s|$)/;
   var MEDIA = { IMG: 1, VIDEO: 1, CANVAS: 1, PICTURE: 1, SVG: 1 };
   function guarded(el) {

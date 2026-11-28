@@ -1,4 +1,4 @@
-/* «فرص جديدة أضيفت للمنصة» — the opportunities Sheikha / Sultan found outside the platform and published on it automatically (owner
+/* «فرص جديدة أضيفت للمنصة» — the opportunities @@ASSISTANT_EN@@ / @@ADVISOR_EN@@ found outside the platform and published on it automatically (owner
    decision 2026-11-28; functions/_lib/webopps.js). Shown on top of the lists of tenders.html, rfqs.html and projects.html, and of
    news.html, in the box <div id="migWeb" data-kind="tenders|rfqs|projects|news|rfqs,buyers" hidden> (owner 2026-11-28: buyers and news
    from an official source are published too; rfqs.html shows the buyers in the same box, each card with its label). Members only like every opportunity: everybody sees the teaser (title,
@@ -15,7 +15,7 @@
     function T(ar, en) { return EN() ? en : ar; }
     function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function tok() { try { return localStorage.getItem("mig-tok") || ""; } catch (e) { return ""; } }
-    function today() { return W.MIGTODAY ? MIGTODAY() : new Date(Date.now() + 144e5).toISOString().slice(0, 10); }
+    function today() { return W.MIGTODAY ? MIGTODAY() : new Date(Date.now() + 108e5).toISOString().slice(0, 10); }
     function days(d) { return Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(today() + "T00:00:00Z")) / 864e5); }
     function get(url, auth, cb) {
       var x = new XMLHttpRequest();

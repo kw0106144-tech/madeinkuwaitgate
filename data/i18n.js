@@ -43,7 +43,7 @@
   document.head.appendChild(css);
   var pending = [], tmr = 0;
   var mo = new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === "characterData") pending.push(m.target); else { m.addedNodes.forEach(function (a) { pending.push(a); }); if (m.type === "attributes") pending.push(m.target); } }); if (!tmr) tmr = requestAnimationFrame(function () { tmr = 0; var p = pending; pending = []; p.forEach(walk); title(); }); });
-  function start() { walk(document.head); walk(document.body); title(); mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "alt", "dir"] }); }
+  function start() { walk(document.head); walk(document.body); title(); mo.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "alt", "dir", "content"] }); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   window.MIGTR = function (s) { var r = tr(String(s)); return r == null ? s : r; };
 })();
