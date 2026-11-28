@@ -14,6 +14,11 @@ MIG_OUT="$TMP/site/" python3 "$ROOT/site.py"
 cp -RL "$TMP/site" "$OUT"
 # build-only and private files never go online
 rm -f "$OUT"/data/*.py "$OUT"/data/*.md 2>/dev/null || true
+# the translation sources of the import scripts (tools/gen_*): no page loads them
+rm -f "$OUT"/data/i18n-old.json "$OUT"/data/i18n-real.json "$OUT"/data/i18n-news.json
+# the old site's URLs: one 301 each (_redirects + data/legacy-urls.json for functions/_middleware.js)
+python3 "$ROOT/deploy/old_urls.py" "$OUT"
+mv "$OUT/_legacy.json" "$OUT/data/legacy-urls.json"
 
 # Headers. The temporary *.pages.dev address must never be indexed by search engines
 # (the live domain still serves the old site); the security headers apply everywhere.
@@ -25,7 +30,7 @@ https://:project.pages.dev/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
-  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=()
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), serial=()
   Strict-Transport-Security: max-age=15552000
   Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests
   X-Permitted-Cross-Domain-Policies: none
