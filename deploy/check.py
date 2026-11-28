@@ -195,6 +195,62 @@ _QA_ALLOW = [  # (file, context, why): the official GCC references name each sta
     (r'^useful-links\.html$', r'قطر – وزارة التجارة والصناعة|في دولة قطر\.|سوق قطر', "the GCC official references (Qatar's ministry)"),
     (r'^data/i18n-en\.js$', r'"قطر":"Qatar"|في دولة قطر\.":"|"قطر – وزارة التجارة والصناعة":"Qatar|State of Qatar\.|"Qatar – Ministry|"سوق قطر":"Qatar market"', 'the English of those GCC names'),
 ]
+# ---- the data items' own texts (owner 2026-11-28): a news item, award, tender, event, project or video that the daily update took from
+# its source (it keeps its https source URL: tools/daily_media/merge.py) may name Qatar as a COUNTRY — a Gulf tender or award in Qatar,
+# a national campaign held in Doha … — so the leftover check does not count a Qatar name inside such an item's text, wherever that text
+# stands (the data file, the Functions' generated data, a page) and in the dictionary entry that translates it. Only the country name:
+# Qatar's operator, bank, account, currency code and domain stay refused everywhere, inside data items too, and so does a Qatar name in
+# the platform's own texts.
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_NUMK = re.compile(r'[0-9٠-٩][0-9٠-٩,.:%/\-]*')
+def _js_value(rel, prefix):
+    try:
+        for l in open(os.path.join(_ROOT, rel), encoding='utf-8').read().split('\n'):
+            if l.startswith(prefix): return _json.loads(l[len(prefix):].rstrip().rstrip(';'))
+    except (OSError, ValueError):
+        pass
+    return None
+def _strings(x, out):
+    if isinstance(x, str): out.append(x)
+    elif isinstance(x, list):
+        for y in x: _strings(y, out)
+    elif isinstance(x, dict):
+        for y in x.values(): _strings(y, out)
+    return out
+def _sourced_texts():
+    """every text of every data item that has its https source (the repository's FULL data files, not the built teasers)"""
+    https = lambda u: isinstance(u, str) and u.startswith('https://')
+    items = []
+    R = _js_value('data/real.js', 'window.REAL=') or {}
+    items += [x for x in R.get('news') or [] if isinstance(x, dict) and https(x.get('url'))]
+    for k in ('awards', 'tenders', 'tenders_intl'):
+        items += [x for x in R.get(k) or [] if isinstance(x, dict) and https(x.get('source_url'))]
+    items += [x for x in R.get('events') or [] if isinstance(x, dict) and (https(x.get('url')) or https(x.get('source_url')))]
+    items += [p for p in _js_value('data/projects.js', 'MIG.PROJECTS_REAL = ') or [] if isinstance(p, list) and len(p) > 15 and https(p[15])]
+    items += [v for v in _js_value('data/videos.js', 'window.MIGVIDS=') or [] if isinstance(v, dict) and https(v.get('url'))]
+    texts = set(re.sub(r'\s+', ' ', t).strip() for t in _strings(items, []))
+    return set(t for t in texts if t), set(_NUMK.sub('{n}', t) for t in texts if t)
+_ITEM_TEXTS, _ITEM_KEYS = _sourced_texts()
+_ITEM_BLOB = '\x00'.join(sorted(_ITEM_TEXTS))
+_STOP = '"<>&\\\n\x00'
+_DATA_FILE = re.compile(r'(^|/)(real|projects|videos|opps)\.js$|-index\.js$')   # the data files and the Functions' generated data
+def _entry_key(t, pos):
+    """the Arabic key of the dictionary entry ("key":"value") that holds t[pos]"""
+    i, j = t.rfind('","', 0, pos), t.rfind('{"', 0, pos)
+    k = max(i + 3 if i >= 0 else -1, j + 2 if j >= 0 else -1)
+    e = t.find('":"', k) if k >= 0 else -1
+    return t[k:e] if e >= 0 else None
+def _in_item(t, start, end, rel):
+    """True when the Qatar name t[start:end] stands inside a sourced data item's text (or the dictionary entry that translates it)"""
+    if rel.endswith('i18n-en.js'):
+        return _entry_key(t, start) in _ITEM_KEYS
+    a, b = start, end
+    while a > 0 and start - a < 80 and t[a - 1] not in _STOP: a -= 1
+    while b < len(t) and b - end < 80 and t[b] not in _STOP: b += 1
+    run = re.sub(r'\s+', ' ', t[a:b]).strip()
+    if not run: return False
+    if run in _ITEM_TEXTS and _DATA_FILE.search(rel.replace(os.sep, '/')): return True   # a whole field («قطر» / "Qatar": a Gulf item's country)
+    return len(run) >= 12 and run in _ITEM_BLOB           # a stretch of a longer item text (a title, a summary, a cut summary)
 def check_leaks(out, errors):
     hits, allowed = [], 0
     for d, _, fs in os.walk(out):
@@ -205,13 +261,15 @@ def check_leaks(out, errors):
             t = open(os.path.join(d, f), encoding='utf-8', errors='replace').read()
             for rx in _QA:
                 for m in rx.finditer(t):
+                    if rx in _QA[:2] and _in_item(t, m.start(), m.end(), rel):   # a sourced data item names the country (Qatar's name only)
+                        allowed += 1; continue
                     ctx = t[max(0, m.start() - 160):m.end() + 160]
                     if len(set(x.group(0) for x in _GCC.finditer(ctx))) >= 2 or any(re.search(fr, rel) and re.search(cr, t[max(0, m.start() - 60):m.end() + 60]) for fr, cr, _ in _QA_ALLOW):
                         allowed += 1; continue
                     hits.append('%s: «%s»' % (rel, re.sub(r'\s+', ' ', t[max(0, m.start() - 40):m.end() + 40])))
     if hits:
         errors.append('leaks: Qatar leftovers on the site (%d): ' % len(hits) + ' | '.join(hits[:15]))
-    print('check: Qatar leftovers: none (%d in Gulf lists next to the other GCC states)' % allowed if not hits else 'check: Qatar leftovers: REFUSED (%d)' % len(hits))
+    print('check: Qatar leftovers: none (%d in Gulf lists next to the other GCC states or in a sourced data item)' % allowed if not hits else 'check: Qatar leftovers: REFUSED (%d)' % len(hits))
 check_leaks(out, errors)
 if n > LIMIT_FILES:
     errors.append('too many files: %d' % n)

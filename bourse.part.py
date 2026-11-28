@@ -45,7 +45,7 @@ function lnk_(sec, sym) { if (LNK_[sec]) return LNK_[sec]; if (LNK_[SEC_[sym]]) 
 function isIdx_(m) { return m.kind === "index" || m.type === "index" || /^(BKA|BKM|BKP)$/i.test(m.symbol) || /^مؤشر/.test(m.name_ar || ""); }
 function exch_(m) { var t = (m.exchange || "") + " " + (m.source_url || "") + " " + m.symbol; return /BOURSA|\bBK\b|boursakuwait|KUWAIT/i.test(t) ? "BK" : ""; }
 var INS = [
- ["s-BKALL", "مؤشر السوق العام لبورصة الكويت", "—", null, 0, "نقطة", "مؤشر", "المؤشر العام", LNK_["المؤشر العام"], "", "", "BK"],
+ ["s-BKA", "مؤشر السوق العام لبورصة الكويت", "BKA", null, 0, "نقطة", "مؤشر", "المؤشر العام", LNK_["المؤشر العام"], "", "", "BK"],
  ["s-KCEM", "شركة أسمنت الكويت", "KCEM", null, 0, "د.ك", "سهم", "مواد البناء", LNK_["مواد البناء"], "", "", "BK"],
  ["s-PCEM", "شركة الكويت لأسمنت البورتلاند", "PCEM", null, 0, "د.ك", "سهم", "مواد البناء", LNK_["مواد البناء"], "", "", "BK"],
  ["s-ACICO", "شركة أسيكو للصناعات", "ACICO", null, 0, "د.ك", "سهم", "مواد البناء", LNK_["مواد البناء"], "", "", "BK"],
@@ -53,7 +53,6 @@ var INS = [
  ["s-SHIP", "شركة الصناعات الهندسية الثقيلة وبناء السفن (هيسكو)", "SHIP", null, 0, "د.ك", "سهم", "الحديد والصلب", LNK_["الحديد والصلب"], "", "", "BK"],
  ["s-KFOUC", "شركة مسبك الكويت", "KFOUC", null, 0, "د.ك", "سهم", "المعادن", LNK_["المعادن"], "", "", "BK"],
  ["s-BPCC", "شركة بوبيان للبتروكيماويات", "BPCC", null, 0, "د.ك", "سهم", "البتروكيماويات", LNK_["البتروكيماويات"], "", "", "BK"],
- ["s-ALQURAIN", "شركة القرين لصناعة الكيماويات البترولية", "ALQURAIN", null, 0, "د.ك", "سهم", "البتروكيماويات", LNK_["البتروكيماويات"], "", "", "BK"],
  ["s-MEZZAN", "شركة ميزان القابضة", "MEZZAN", null, 0, "د.ك", "سهم", "الصناعات الغذائية", LNK_["الصناعات الغذائية"], "", "", "BK"]
 ];
 /* real closes (research feed): Kuwait instruments and international commodity references only */
@@ -63,7 +62,7 @@ if (RMK_.length) {
   var R_ = RMK_.map(function (m) {
     var al = /LME|ALUM/i.test(m.symbol), rb = /REBAR/i.test(m.symbol), ix = isIdx_(m), ex = exch_(m);
     var sec = al ? "المعادن" : rb ? "الحديد والصلب" : ix ? "المؤشر العام" : (m.sector_ar || SEC_[m.symbol] || "الصناعة");
-    return [rb ? "rebar" : al ? "aluminum" : "s-" + m.symbol, m.name_ar || m.symbol, (al || rb) ? "—" : m.symbol, +m.close, typeof m.change_pct === "number" && isFinite(m.change_pct) ? m.change_pct : null, al ? "$/طن" : rb ? (m.unit_ar || "د.ك/طن") : ix ? "نقطة" : "د.ك", ix ? "مؤشر" : (al || rb) ? "سلعة" : "سهم", sec, lnk_(sec, m.symbol), m.as_of_date || "", m.source_url || "", ex];
+    return [rb ? "rebar" : al ? "aluminum" : "s-" + m.symbol, (window.MIGLANG === "en" && m.name_en) || m.name_ar || m.symbol, (al || rb) ? "—" : m.symbol, +m.close, typeof m.change_pct === "number" && isFinite(m.change_pct) ? m.change_pct : null, al ? "$/طن" : rb ? (m.unit_ar || "د.ك/طن") : ix ? "نقطة" : m.currency === "KWF" ? (window.MIGLANG === "en" ? "fils" : "فلس") : "د.ك", ix ? "مؤشر" : (al || rb) ? "سلعة" : "سهم", sec, lnk_(sec, m.symbol), m.as_of_date || "", m.source_url || "", ex];
   });
   /* a feed with Kuwait instruments replaces the list; a feed with commodity references only is added after Kuwait names */
   INS = uae_ ? R_ : INS.concat(R_.filter(function (r) { return r[0] === "rebar" || r[0] === "aluminum"; }));
