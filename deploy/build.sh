@@ -45,11 +45,20 @@ https://:project.pages.dev/*
 
 /advisor*
   X-Robots-Tag: noindex, nofollow
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/en/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/seo-en.json
+  X-Robots-Tag: noindex
 H
 # functions/_middleware.js (the gate: copiers, exploit probes, security headers) runs on pages and functions only; pictures, media and
 # data files are served directly with the _headers above
 cat > "$OUT/_routes.json" <<'R'
-{"version": 1, "include": ["/*"], "exclude": ["/data/*", "/img/*", "/media/*", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]}
+{"version": 1, "include": ["/*"], "exclude": ["/data/*", "/img/*", "/media/*", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/llms.txt", "/en/llms.txt", "/seo-en.json"]}
 R
 # the invoice payment page is private (its link carries the invoice's secret): not in the sitemap
 python3 - "$OUT" <<'PY'

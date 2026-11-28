@@ -324,7 +324,7 @@
     return '<svg class="svgph" viewBox="0 0 24 24" fill="' + c + '22" stroke="' + c + '" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (ICON[p.c] || ICON.other) + '"/></svg>';
   }
   function KIND(k) { return k === "factory" ? T("مصنع", "Factory") : k === "supplier" ? T("شركة / مورد", "Company / supplier") : T("عضو في المنصة", "Platform member"); }
-  function SELLER(p) { return p.fi != null ? "company.html#" + p.fi : ""; }
+  function SELLER(p) { return p.fi != null ? (window.MIGPROF ? MIGPROF("m", p.fi) : "company.html#" + p.fi) : ""; }
   function regName(c) { return c && window.MIGREG ? MIGREG.name(c) : ""; }
 
   /* ---------- Departments + search ---------- */
@@ -410,7 +410,7 @@
   (function () {
     var cnt = {}; P.forEach(function (p) { if (p.fi != null) cnt[p.fi] = (cnt[p.fi] || 0) + 1; });
     var L = FAC.map(function (o, i) { return [o, i]; }).filter(function (a) { return a[0][5] >= 0 && a[0][3] === "مصنع"; }).sort(function (a, b) { return (cnt[b[1]] || 0) - (cnt[a[1]] || 0); }).slice(0, 12);
-    $("#sellers").innerHTML = L.map(function (a) { var o = a[0], c = o[6]; return '<a class="sl" href="company.html#' + a[1] + '"><span class="lg"><i class="sllg" style="background-image:url(img/old/lg' + o[5] + '.jpg);background-position:' + (c % 10) * 100 / 9 + '% ' + Math.floor(c / 10) * 100 / 9 + '%"></i></span><span><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + (cnt[a[1]] ? ' · ' + nf.format(cnt[a[1]]) + ' ' + T("منتج", "products") : '') + '</small></span></a>'; }).join("");
+    $("#sellers").innerHTML = L.map(function (a) { var o = a[0], c = o[6]; return '<a class="sl" href="' + (window.MIGPROF ? MIGPROF("m", a[1]) : "company.html#" + a[1]) + '"><span class="lg"><i class="sllg" style="background-image:url(img/old/lg' + o[5] + '.jpg);background-position:' + (c % 10) * 100 / 9 + '% ' + Math.floor(c / 10) * 100 / 9 + '%"></i></span><span><b>' + esc(o[0]) + '</b><small>' + esc(o[1]) + (cnt[a[1]] ? ' · ' + nf.format(cnt[a[1]]) + ' ' + T("منتج", "products") : '') + '</small></span></a>'; }).join("");
   })();
 
   /* ---------- Recently viewed + the quote-request list (this viewer's browser only) ---------- */
@@ -506,6 +506,8 @@
     var rg0 = window.MIGREG ? MIGREG.take() : ""; if (rg0) { F.reg = rg0; $("#fReg").value = rg0; }
     var h = (location.hash || "").slice(1), q = "", op = "";
     try { q = sessionStorage.getItem("mig-q") || ""; op = sessionStorage.getItem("mig-open") || ""; sessionStorage.removeItem("mig-q"); sessionStorage.removeItem("mig-open"); } catch (x) {}
+    /* market?q=… (the site search of the WebSite JSON-LD, seo.part.py): the query fills the search box */
+    var qs = /[?&]q=([^&#]*)/.exec(location.search); if (qs) { try { q = decodeURIComponent(qs[1].replace(/\+/g, " ")).slice(0, 120); } catch (x) {} }
     function kinds(k) { F.kinds = k; $$('input[name="fk"]').forEach(function (i) { i.checked = k.indexOf(i.value) > -1; }); }
     if (h === "sellers" || h === "suppliers" || h === "outlets") kinds(["supplier"]); else if (h === "factories-only") kinds(["factory"]);
     else if (h.indexOf("cat-") === 0 && CN[h.slice(4)]) F.cat = h.slice(4);

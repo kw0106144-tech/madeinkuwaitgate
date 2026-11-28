@@ -619,7 +619,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
         <svg class="lines" viewBox="0 0 400 400" aria-hidden="true"><circle class="ring2" cx="200" cy="200" r="190"/><circle class="ring" cx="200" cy="200" r="150"/><circle class="ring2" cx="200" cy="200" r="100"/><g id="spokes"></g><g id="dots"></g></svg>
         <a class="orb-core" id="orbCore" href="register.html#plans" style="color:#fff"><b>مصنعك</b><small>في مركز المنظومة</small></a>
         <div id="orbNodes"></div>
-        <div class="orb-log"><div id="orbLog">📨 طلب عرض سعر جديد من مقاول في أبوظبي</div></div>
+        <div class="orb-log"><div id="orbLog"></div></div>
       </div>
       <form class="sbox" id="sbox" role="search">
         <div class="stabs" id="stabs"><button type="button" class="on">الكل</button><button type="button">مصانع</button><button type="button">شركات وموردون</button><button type="button">منتجات</button><button type="button">مناقصات وطلبات أسعار</button></div>
@@ -858,7 +858,26 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
 
   /* Hub orbit */
   var ORB = [["🚚", "الموردون", "market.html#suppliers"], ["🏬", "منافذ البيع", "market.html#outlets"], ["🏛️", "الحكومة", "dashboard.html#tenders"], ["🚢", "الشحن", "dashboard.html#shipping"], ["🛡️", "التأمين", "dashboard.html#insurance"], ["🏦", "جهات التمويل", "dashboard.html#bank"]];
-  var LOG = [[1, "📨 طلب عرض سعر من سلسلة متاجر في الكويت"], [2, "🏛️ مناقصة حكومية جديدة في قطاع مواد البناء"], [0, "🚚 مورد خامات أرسل عرضاً لحبيبات HDPE"], [5, "🏦 مصنع وصل لجهة تمويل مناسبة من الدليل"], [3, "🚢 شحنة من جبل علي إلى مومباسا في الطريق"], [4, "🛡️ تم تأمين شحنة متجهة إلى مسقط"]];
+  /* the activity log: the newest real additions of the data files (a tender, an RFQ, an announced award, a news item, a retail offer)
+     with their own dates — only the public title of each (members-only details stay out); nothing is invented. With no data: hidden. */
+  var LOG = (function () {
+    var L = [], R = window.REAL || {}, td = window.MIGTODAY ? MIGTODAY() : "";
+    function dd(x) { x = String(x || "").slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(x) && (!td || x <= td) ? x : ""; }
+    function cut(t) { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > 70 ? t.slice(0, 68) + "…" : t; }
+    function add(node, ic, lbl, t, d) { d = dd(d); if (t && d) L.push([node, ic + " " + lbl + ": " + cut(t), d]); }
+    (R.tenders || []).forEach(function (t) { add(2, "🏛️", "مناقصة", t.title_ar, t.publish_date); });
+    (window.MIGRFQ || []).forEach(function (r) { add(0, "📨", "طلب عرض سعر", r[2], r[1]); });
+    (R.tenders_intl || []).forEach(function (t) { add(2, "🌍", "مناقصة دولية", t.title_ar + (t.country_ar ? " – " + t.country_ar : ""), t.publish_date); });
+    (R.awards || []).forEach(function (a) { add(2, "🏆", "ترسية", a.title_ar, a.date); });
+    (R.news || []).forEach(function (n) { if (!n.locked) add(0, "📰", "خبر", n.title_ar, n.date); });
+    (window.MIGOFFERS || []).forEach(function (o) { if (!window.MIGOFFOK || MIGOFFOK(o)) add(1, "🏬", "عرض", o.product_ar + (o.store_ar ? " – " + o.store_ar : ""), o.valid_from); });
+    L.sort(function (a, b) { return a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : 0; });
+    var seen = {}, out = [];
+    L.forEach(function (x) { if (out.length < 8 && !seen[x[1]]) { seen[x[1]] = 1; out.push([x[0], x[1] + " · " + x[2]]); } });
+    return out;
+  })();
+  if (!LOG.length) { var olg = document.querySelector(".orb-log"); if (olg) olg.hidden = true; }
+  else $("#orbLog").textContent = LOG[0][1];
   var orbA = 0, orbNodes = [];
   $("#orbNodes").innerHTML = ORB.map(function (o) { return '<a class="orb-node" href="' + o[2] + '" style="color:#fff"><span class="ic">' + o[0] + '</span><span>' + o[1] + '</span></a>'; }).join("");
   orbNodes = $$("#orbNodes .orb-node");
@@ -870,6 +889,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   orbPos();
   var orbPulses = [], li = 0;
   function orbSend() {
+    if (!LOG.length) return;
     var e = LOG[li % LOG.length]; li++;
     var inbound = li % 2 === 1;
     orbPulses.push({ n: e[0], t: 0, inb: inbound, msg: e[1] });
@@ -985,7 +1005,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   /* platform member factories with their real logos (old platform, data/oldfac.js), then the research directory as fallback */
   var NF = (function () { var out = [], seen = {}; (window.MIGOLDFAC || []).forEach(function (o, oi) { if (out.length < 14 && o[5] >= 0 && o[3] === "مصنع" && !seen[o[0]]) { seen[o[0]] = 1; out.push([o[0], o[1], o[2].split("،").pop().trim(), '<i class="splg" style="background-image:url(img/old/lg' + o[5] + '.jpg);background-position:' + (o[6] % 10) * 100 / 9 + '% ' + Math.floor(o[6] / 10) * 100 / 9 + '%"></i>', o[10] ? MIGREG.name(o[10]) : "عضو في المنصة", oi]); } }); if (!out.length) (window.MIGFAC || []).slice(0, 12).forEach(function (f) { out.push([f.name_ar, f.sector_ar, f.city, f.name_ar.charAt(0), MIGREG.name(f.region_code)]); }); return out; })();
 
-  var sp = NF.map(function (s) { return '<a class="sp" href="' + (s[5] != null ? "company.html#" + s[5] : "factories.html") + '"' + (s[5] != null ? "" : ' data-q="' + s[0] + '"') + '><span class="when">' + s[4] + '</span><span class="lg">' + s[3] + '</span><span><b>' + s[0] + '</b><small>' + s[1] + ' · ' + s[2] + '</small><small style="color:var(--green);font-weight:700">✓ عضو في منصة صنع في الإمارات</small></span></a>'; }).join("")
+  var sp = NF.map(function (s) { return '<a class="sp" href="' + (s[5] != null ? (window.MIGPROF ? MIGPROF("m", s[5]) : "company.html#" + s[5]) : "factories.html") + '"' + (s[5] != null ? "" : ' data-q="' + s[0] + '"') + '><span class="when">' + s[4] + '</span><span class="lg">' + s[3] + '</span><span><b>' + s[0] + '</b><small>' + s[1] + ' · ' + s[2] + '</small><small style="color:var(--green);font-weight:700">✓ عضو في منصة صنع في الإمارات</small></span></a>'; }).join("")
     + '<a class="sp cta" href="register.html"><span class="lg">+</span><span><b>سجّل مصنعك الآن</b><small>اظهر هنا مع المصانع الإماراتية ↗</small></span></a>';
   $("#sprun").innerHTML = sp + sp;
   $("#sprun").addEventListener("click", function (e) { var a = e.target.closest(".sp[data-q]"); if (a) { try { sessionStorage.setItem("mig-q", a.dataset.q); } catch (x) {} } });
@@ -1015,7 +1035,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   $("#mcxVlist").innerHTML = MVID.map(function (v) { return '<a class="vi" href="' + (v[4] || "media-center.html#videos") + '"' + (v[4] ? ' target="_blank" rel="noopener"' : '') + '><span class="th"><img src="' + v[0] + '" alt="" loading="lazy"><i>' + v[3] + '</i></span><span><b>' + v[1] + '</b><small>' + v[2] + '</small></span></a>'; }).join("");
   $("#mcxPlay").onclick = function () { var v = $("#mcxVid"); v.muted = false; v.controls = true; v.play(); $("#mcxFeat").classList.add("playing"); };
   /* platform partners = member companies with logos on the platform (skips the factories already shown in the strip above) */
-  var PL = (function () { var out = [], seen = {}; NF.forEach(function (n) { seen[n[0]] = 1; }); (window.MIGOLDFAC || []).forEach(function (o, oi) { if (out.length < 18 && o[5] >= 0 && !seen[o[0]]) { seen[o[0]] = 1; out.push(['<i class="splg plg" style="background-image:url(img/old/lg' + o[5] + '.jpg);background-position:' + (o[6] % 10) * 100 / 9 + '% ' + Math.floor(o[6] / 10) * 100 / 9 + '%"></i>', o[0], "company.html#" + oi]); } }); return out; })();
+  var PL = (function () { var out = [], seen = {}; NF.forEach(function (n) { seen[n[0]] = 1; }); (window.MIGOLDFAC || []).forEach(function (o, oi) { if (out.length < 18 && o[5] >= 0 && !seen[o[0]]) { seen[o[0]] = 1; out.push(['<i class="splg plg" style="background-image:url(img/old/lg' + o[5] + '.jpg);background-position:' + (o[6] % 10) * 100 / 9 + '% ' + Math.floor(o[6] / 10) * 100 / 9 + '%"></i>', o[0], (window.MIGPROF ? MIGPROF("m", oi) : "company.html#" + oi)]); } }); return out; })();
   var pl = PL.map(function (p) { return '<a class="pl" href="' + p[2] + '" title="' + p[1] + '" aria-label="' + p[1] + '">' + p[0] + '<span class="pln">' + p[1] + '</span></a>'; }).join("");
   if (false) pl = PL.concat(PL, PL).map(function (p) { return '<a class="pl" href="' + p[2] + '"' + (p[2].indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : '') + '>' + (p[0] ? '<img src="' + p[0] + '" alt="' + p[1] + '" loading="lazy">' : '<span class="wm">' + p[1] + '</span>') + '</a>'; }).join("");
   $("#plTrack").innerHTML = pl + pl;
@@ -1142,20 +1162,20 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   }
   drawDonut();
   $("#legend").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; dsel = dsel === +b.dataset.i ? -1 : +b.dataset.i; drawDonut(); });
-  var AW = [["أبوظبي", "ترسية توريد مواسير لشبكة مياه بقيمة 4.1 مليون درهم"], ["دبي", "عقد إنارة طرق بقيمة 2.3 مليون درهم لمصنع وطني"], ["الشارقة", "ترسية أثاث مكتبي لمبنى حكومي بقيمة 1.2 مليون درهم"], ["رأس الخيمة", "عقد توريد بلاط وسيراميك بقيمة 860 ألف درهم"], ["أبوظبي", "توريد حبيبات بلاستيك بقيمة 5.6 مليون درهم"], ["الفجيرة", "ترسية زجاج واجهات لفندق بقيمة 3.4 مليون درهم"]];
+  /* the real announced awards only (data/real.js REAL.awards); with none the box says so and links to the awards page */
+  var AW = [];
   var RAW_ = window.REAL && REAL.awards ? REAL.awards.filter(function (a) { return inUAE(a.region_code); }) : [];
   /* an award of the Gulf or abroad (market ≠ local) carries its country and, when published, its value in its own currency */
   function awWhere(a) { return a.market && a.market !== "local" ? (a.country_ar || "") + (a.city ? " – " + a.city : "") : ""; }
   function awFx(a) { return a.value_million && a.currency && a.currency !== "AED" ? fmt.format(Math.round(a.value_million * 1e6)) + " " + a.currency : ""; }
   if (RAW_.length) AW = RAW_.map(function (a) { var vm = a.value_aed_million != null ? a.value_aed_million : a.value_sar_million, fx = awFx(a); return [awWhere(a) || a.city, a.title_ar + (a.winner_ar ? " — " + a.winner_ar : "") + (vm ? " · " + (vm >= 1000 ? (vm / 1000).toFixed(1) + " مليار" : vm + " مليون") + " درهم" : fx ? " · " + fx : ""), a.source_url]; });
-  var AWL = ["c4", "c11", "c9", "c1", "c5", "c2"];
-  var aw = AW.map(function (a, i) { return '<a class="aw" href="' + (a[2] || "entity.html#" + AWL[i % AWL.length]) + '"' + (a[2] ? ' target="_blank" rel="noopener"' : '') + ' style="color:inherit"><span class="ic">🏆</span><div><b>' + a[1] + '</b><br><small class="muted">' + a[0] + ' · تفاصيل الترسية ←</small></div></a>'; }).join("");
-  $("#awrun").innerHTML = aw + aw;
+  var aw = AW.map(function (a) { return '<a class="aw" href="' + (a[2] || "winners.html") + '"' + (a[2] ? ' target="_blank" rel="noopener"' : '') + ' style="color:inherit"><span class="ic">🏆</span><div><b>' + a[1] + '</b><br><small class="muted">' + a[0] + ' · تفاصيل الترسية ←</small></div></a>'; }).join("");
+  if (aw) $("#awrun").innerHTML = aw + aw; else { $("#awrun").style.animation = "none"; $("#awrun").innerHTML = '<a class="aw" href="winners.html" style="color:inherit"><span class="ic">🏆</span><div><b>لا توجد ترسيات منشورة حالياً</b><br><small class="muted">صفحة الترسيات المعلنة ←</small></div></a>'; }
   if (window.MIGSAMap) MIGSAMap.mount(document.getElementById("saMap"));
 
   /* Deal journey */
   var JL = [["deal.html#rfq", "تفاصيل طلب السعر"], ["deal.html#offer", "تفاصيل عرض السعر"], ["deal.html#agreement", "الاتفاق وشروط التسليم"], ["deal.html#finance", "دليل جهات التمويل"], ["deal.html#shipping", "شركات الشحن والتأمين"], ["deal.html#delivery", "التسليم والتقييم"]];
-  var JR = [["📨", "طلب سعر", "المشتري يطلب", "نشر مقاول في دبي طلباً لـ 4,000 م² من الزجاج الشفاف 8 مم، فأرسلته المنصة إلى المصانع المطابقة.", [["🏗️", "المشتري"], ["🏭", "المصانع المطابقة"]]], ["💬", "عرض سعر", "المصنع يرد", "يرسل المصنع عرضه بالسعر ومدة التوريد والمرفقات الفنية من لوحته.", [["🏭", "المصنع"], ["📄", "Datasheet وشهادات"]]], ["🤝", "اتفاق", "أمر الشراء", "يقارن المشتري العروض ويعتمد أمر الشراء على المنصة.", [["🏗️", "المشتري"], ["🏭", "المصنع"]]], ["🏦", "تمويل", "دليل الجهات", "يطّلع المصنع على دليل جهات التمويل ويتقدّم مباشرة للجهة المناسبة؛ المنصة لا تقدّم التمويل ولا تتوسط فيه.", [["📚", "دليل جهات التمويل"], ["🏭", "المصنع"]]], ["🚢", "شحن وتأمين", "في الطريق", "تستلم شركة شحن من الدليل البضاعة، وتغطي شركة تأمين الشحنة.", [["🚢", "شركة الشحن"], ["🛡️", "التأمين"]]], ["✅", "تسليم", "صفقة مكتملة", "تصل الشحنة، ويقيّم المشتري المصنع، ويظهر التقييم في ملفه.", [["🏗️", "المشتري"], ["⭐", "تقييم المصنع"]]]];
+  var JR = [["📨", "طلب سعر", "المشتري يطلب", "ينشر المشتري طلبه بالمنتج والكمية ومكان التسليم، فترسله المنصة إلى المصانع المطابقة.", [["🏗️", "المشتري"], ["🏭", "المصانع المطابقة"]]], ["💬", "عرض سعر", "المصنع يرد", "يرسل المصنع عرضه بالسعر ومدة التوريد والمرفقات الفنية من لوحته.", [["🏭", "المصنع"], ["📄", "Datasheet وشهادات"]]], ["🤝", "اتفاق", "أمر الشراء", "يقارن المشتري العروض ويتفق مع المصنع على السعر وشروط التسليم.", [["🏗️", "المشتري"], ["🏭", "المصنع"]]], ["🏦", "تمويل", "دليل الجهات", "يطّلع المصنع على دليل جهات التمويل ويتقدّم مباشرة للجهة المناسبة؛ المنصة لا تقدّم التمويل ولا تتوسط فيه.", [["📚", "دليل جهات التمويل"], ["🏭", "المصنع"]]], ["🚢", "شحن وتأمين", "في الطريق", "تستلم شركة شحن من الدليل البضاعة، وتغطي شركة تأمين الشحنة.", [["🚢", "شركة الشحن"], ["🛡️", "التأمين"]]], ["✅", "تسليم", "صفقة مكتملة", "تصل الشحنة إلى المشتري وفق الشروط المتفق عليها، وتكتمل الصفقة.", [["🏗️", "المشتري"], ["🏭", "المصنع"]]]];
   var js = 0;
   $("#track").insertAdjacentHTML("beforeend", JR.map(function (j, i) { return '<button class="stg" data-i="' + i + '"><span class="dot">' + j[0] + '</span><b>' + j[1] + '</b><small>' + j[2] + '</small></button>'; }).join(""));
   function setJ(i) {

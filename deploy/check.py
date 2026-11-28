@@ -92,6 +92,7 @@ COUNT_ALLOW = [
     (r'^(home|index|register)\.html$', r'(?:حتى |["«] *)\d+ منتج', 'plan limits of the plan cards (data/plan.js), not a count'),
     (r'^(cities|region)\.html$', r'(?:أكثر من|نحو|تستضيف أكثر من|عبر) [\d,]+(?: ألف)? (?:شركة|مصنع)', "a zone's or an emirate's own published figure, not a platform count"),
     (r'^(home|index)\.html$', r'توطين إنتاج أكثر من 5000 منتج', 'the published target of the national localisation programme, not a platform count'),
+    (r'^company-[a-z0-9-]+\.html$', r'.', "a company's own figure in its profile (data/factories.js, data/oldfac.js: its description and products), not a platform count"),
 ]
 check_counts(out, [(f, open(os.path.join(out, f), encoding='utf-8', errors='replace').read()) for f in sorted(os.listdir(out)) if f.endswith('.html')], COUNT_ALLOW, errors)
 # ---- official contacts of the public-source directory companies (owner decision 2026-11-28): data/factories.js MIGFAC may carry
@@ -127,6 +128,42 @@ def check_contacts(out, errors):
                 errors.append("contacts: %s official_email %r is not on the company's own website domain (%s)" % (nm, e, site or 'none'))
     print('check: official contacts: %d values, all landline / generic company mailbox' % n if not [x for x in errors if x.startswith('contacts:')] else 'check: official contacts: REFUSED')
 check_contacts(out, errors)
+# ---- search engines (owner 2026-11-28: «تظهر في جوجل ونسق البيانات زي ما جوجل طالب»): every JSON-LD block parses and has a
+# schema.org context, no rating / review is claimed, the sitemap lists each indexable page once at its clean address (never a
+# redirecting .html address, a noindex page or a missing one), robots.txt names the sitemap, llms.txt exists.
+def check_seo(out, errors):
+    ld_rx = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+    built = {}
+    for f in sorted(os.listdir(out)):
+        if not f.endswith('.html'): continue
+        h = open(os.path.join(out, f), encoding='utf-8', errors='replace').read()
+        built[f[:-5]] = h
+        for blk in ld_rx.findall(h):
+            try:
+                j = _json.loads(blk)
+            except ValueError as e:
+                errors.append('seo: %s: JSON-LD does not parse (%s)' % (f, e)); continue
+            if 'schema.org' not in str(j.get('@context', '')):
+                errors.append('seo: %s: JSON-LD without the schema.org @context' % f)
+            if re.search(r'"(aggregateRating|reviewRating|review)"|"@type": ?"(Review|AggregateRating)"', blk):
+                errors.append('seo: %s: a rating or review in JSON-LD (none exists)' % f)
+    sm = os.path.join(out, 'sitemap.xml')
+    locs = re.findall(r'<loc>([^<]+)</loc>', open(sm, encoding='utf-8').read()) if os.path.exists(sm) else []
+    if not locs: errors.append('seo: the sitemap is missing or empty')
+    if len(locs) != len(set(locs)): errors.append('seo: the sitemap lists an address twice')
+    for u in locs:
+        k = re.sub(r'^https://madeinuaegate\.ae/', '', u) or 'home'
+        if k.endswith('.html') or '#' in u or '?' in u: errors.append('seo: sitemap address that redirects or carries a fragment: ' + u); continue
+        h = built.get(k)
+        if h is None: errors.append('seo: sitemap address without a page: ' + u); continue
+        if re.search(r'<meta name="robots" content="noindex', h): errors.append('seo: noindex page in the sitemap: ' + u)
+        c = re.search(r'<link rel="canonical" href="([^"]+)"', h)
+        if not c or c.group(1) != u: errors.append('seo: %s: canonical %s is not its sitemap address' % (k, c.group(1) if c else 'missing'))
+    rb = os.path.join(out, 'robots.txt')
+    if not os.path.exists(rb) or 'Sitemap: https://madeinuaegate.ae/sitemap.xml' not in open(rb, encoding='utf-8').read(): errors.append('seo: robots.txt without the sitemap line')
+    if not os.path.exists(os.path.join(out, 'llms.txt')): errors.append('seo: llms.txt is missing')
+    print('check: seo: %d sitemap addresses, %d pages with JSON-LD' % (len(locs), sum(1 for h in built.values() if 'application/ld+json' in h)) if not [e for e in errors if e.startswith('seo:')] else 'check: seo: REFUSED')
+check_seo(out, errors)
 if n > LIMIT_FILES:
     errors.append('too many files: %d' % n)
 idx = os.path.join(out, 'index.html')

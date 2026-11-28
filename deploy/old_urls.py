@@ -49,13 +49,22 @@ def add(u, to):
 
 
 FAC = load('oldfac.js', 'MIGOLDFAC')
+# a member with its own static page (profiles.part.py → <out>/fac-paths.js): its old address goes there
+_FP = {}
+try:
+    _t = open(os.path.join(OUT, "fac-paths.js"), encoding='utf-8').read()
+    _FP = json.loads(_t[_t.index('window.MIGFACURL=') + len('window.MIGFACURL='):].split(';\n', 1)[0]).get('m', {})
+except (OSError, ValueError):
+    pass
+def _mto(i):
+    return '/' + _FP[str(i)] if str(i) in _FP else '/company#%d' % i
 for i, f in enumerate(FAC):
     if f:  # an emptied slot = a removed duplicate listing (its URL is in MIGOLDFAC_URLMAP)
-        add(f[7] if len(f) > 7 else '', '/company#%d' % i)
+        add(f[7] if len(f) > 7 else '', _mto(i))
 _FI = {f[7]: i for i, f in enumerate(FAC) if f and len(f) > 7}
 for u, keep in (load('oldfac.js', 'MIGOLDFAC_URLMAP') or {}).items():  # removed duplicate listing → the company kept
     if keep in _FI:
-        add(u, '/company#%d' % _FI[keep])
+        add(u, _mto(_FI[keep]))
 for u in load('oldprod.js', 'MIGP2F'):
     add(u, '/factories')  # a seller page the directory does not list
 _PI = {}

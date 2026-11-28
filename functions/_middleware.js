@@ -10,7 +10,7 @@
 import { blocked } from "./_lib/guard.js";
 
 const PROBE = /(^|\/)(wp-login\.php|xmlrpc\.php|wp-admin|wp-content|wp-includes|wp-json|\.env|\.git|\.svn|\.hg|\.DS_Store|phpmyadmin|pma|adminer|phpunit|cgi-bin|\.aws|\.ssh|server-status|server-info|config\.php|configuration\.php|web\.config|composer\.(json|lock)|package-lock\.json|\.npmrc|\.htaccess|\.htpasswd|id_rsa|vendor\/|actuator|boaform|HNAP1|owa\/|ecp\/|autodiscover)($|[\/?#.])|\.(sql|sqlite|db|bak|old|orig|swp|tar|tgz|gz|7z|rar|zip|log|ini|pem|key|crt)$/i;
-const COPIER = /(HTTrack|WebCopier|SiteSucker|\bWget\b|WebZIP|Offline Explorer|Teleport ?Pro|WebReaper|BlackWidow|WebStripper|SiteSnagger|WebWhacker|Website ?Extractor|Website ?Downloader|Web ?Downloader|Website Ripper|grab-site|scrapy|python-requests|python-urllib|aiohttp|httpx|Go-http-client|libwww-perl|\bJava\/|okhttp|node-fetch|axios\/|PhantomJS|Nutch|Heritrix|ia_archiver|archive\.org_bot|MJ12bot|AhrefsBot|SemrushBot|DotBot|PetalBot|MegaIndex|BLEXBot|Bytespider|DataForSeoBot|SeekportBot|Barkrowler)/i;
+export const COPIER = /(HTTrack|WebCopier|SiteSucker|\bWget\b|WebZIP|Offline Explorer|Teleport ?Pro|WebReaper|BlackWidow|WebStripper|SiteSnagger|WebWhacker|Website ?Extractor|Website ?Downloader|Web ?Downloader|Website Ripper|grab-site|scrapy|python-requests|python-urllib|aiohttp|httpx|Go-http-client|libwww-perl|\bJava\/|okhttp|node-fetch|axios\/|PhantomJS|Nutch|Heritrix|ia_archiver|archive\.org_bot|MJ12bot|AhrefsBot|SemrushBot|DotBot|PetalBot|MegaIndex|BLEXBot|Bytespider|DataForSeoBot|SeekportBot|Barkrowler)/i;
 const SEC = {
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "SAMEORIGIN",
@@ -46,6 +46,48 @@ export function legacyTarget(L, url) {
 }
 const APEX = "madeinuaegate.ae";
 
+/* English pages (owner 2026-11-28: «تظهر في جوجل»): the English version of a page is the same page with ?lang=en (data/i18n.js translates
+   it in the browser). So that a search engine sees it as its own page — the pair of the Arabic one in hreflang — its head is given here:
+   <html lang="en" dir="ltr">, its own canonical and og:url (the clean address + ?lang=en), og:locale en_US, and the English <title> and
+   description of /seo-en.json (seo.part.py seo_en, from the site's dictionary; a page without an English text keeps its Arabic one, which
+   the browser then translates). Memo per isolate, 10 minutes. */
+let SEOEN = null, SEOEN_T = 0;
+async function seoEn(env, url) {
+  if (SEOEN && Date.now() - SEOEN_T < 6e5) return SEOEN;
+  SEOEN = {};
+  try { const r = env && env.ASSETS ? await env.ASSETS.fetch(new URL("/seo-en.json", url.origin)) : null; if (r && r.ok) { const j = await r.json(); if (j && typeof j === "object") SEOEN = j; } } catch (e) { /* no map: the Arabic texts stay */ }
+  SEOEN_T = Date.now();
+  return SEOEN;
+}
+export function pageKey(path) {
+  let p = path.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
+  if (p === "/index" || p === "/home") p = "/";
+  return p;
+}
+const escAttr = s => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export function enHead(html, path, m) {
+  const i = html.indexOf("</head>");
+  if (i < 0) return html;
+  let h = html.slice(0, i);
+  const key = pageKey(path), canon = "https://" + APEX + (key === "/" ? "/" : key) + "?lang=en";
+  h = h.replace(/<html lang="ar" dir="rtl">/, '<html lang="en" dir="ltr">')
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, "$1" + canon + "$2")
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, "$1" + canon + "$2")
+    .replace(/<meta property="og:locale" content="ar_AE">/, '<meta property="og:locale" content="en_US">')
+    .replace(/<meta property="og:locale:alternate" content="en_US">/, '<meta property="og:locale:alternate" content="ar_AE">');
+  if (m && typeof m.t === "string" && m.t) {
+    const t = escAttr(m.t);
+    h = h.replace(/<title>[^<]*<\/title>/, "<title>" + t + "</title>")
+      .replace(/(<meta property="og:title" content=")[^"]*(")/, "$1" + t + "$2").replace(/(<meta name="twitter:title" content=")[^"]*(")/, "$1" + t + "$2");
+  }
+  if (m && typeof m.d === "string" && m.d) {
+    const d = escAttr(m.d);
+    h = h.replace(/(<meta name="description" content=")[^"]*(")/, "$1" + d + "$2")
+      .replace(/(<meta property="og:description" content=")[^"]*(")/, "$1" + d + "$2").replace(/(<meta name="twitter:description" content=")[^"]*(")/, "$1" + d + "$2");
+  }
+  return h + html.slice(i);
+}
+
 export async function onRequest(context) {
   const { request, env } = context, url = new URL(request.url), path = url.pathname, m = request.method;
   const wait = context.waitUntil ? x => context.waitUntil(x) : null;
@@ -66,7 +108,13 @@ export async function onRequest(context) {
   }
   const h = new Headers(res.headers);
   for (const k in SEC) if (!h.has(k)) h.set(k, SEC[k]);
+  let body = res.body;
+  if (m === "GET" && res.status === 200 && url.searchParams.get("lang") === "en" && /^text\/html/i.test(h.get("Content-Type") || "") && !/^\/(pay|pay-admin|advisor|dashboard)(\.html)?$/.test(path)) {
+    body = enHead(await res.text(), path, (await seoEn(env, url))[pageKey(path)]);
+    h.delete("Content-Length"); h.set("Content-Language", "en");
+    const et = h.get("ETag"); if (et) h.set("ETag", 'W/"en-' + et.replace(/^W\//, "").replace(/"/g, "") + '"');
+  }
   if (/\.pages\.dev$/i.test(url.hostname) || /^\/(pay|pay-admin|advisor|dashboard)(\.html)?$/.test(path)) h.set("X-Robots-Tag", "noindex, nofollow");
   if (/^\/pay(-admin)?(\.html)?$/.test(path)) { h.set("Cache-Control", "no-store"); h.set("Referrer-Policy", "no-referrer"); }
-  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+  return new Response(body, { status: res.status, statusText: res.statusText, headers: h });
 }

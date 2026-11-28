@@ -112,7 +112,14 @@ function XPROF(f) {
   if (f.main_products_ar && f.main_products_ar.length) ld.knowsAbout = f.main_products_ar.map(function (p) { var r = window.MIGTR ? MIGTR(p) : null; return r || p; });
   window.__seoDone = 1; setTimeout(function () { if (window.MIGSEO) MIGSEO(document.title, desc.slice(0, 155), ld); }, 0);
 }
-if (XF) { XPROF(XF); }
+/* the static page of this company (profiles.part.py → /fac-paths.js): the canonical address and a link to it */
+function PERMA(k, v) {
+  var p = window.MIGFACURL && MIGFACURL[k] && MIGFACURL[k][String(v)]; if (!p) return;
+  var u = "https://madeinuaegate.ae/" + p;
+  setTimeout(function () { var c = document.querySelector('link[rel="canonical"]'); if (c) c.setAttribute("href", u); var m = document.querySelector('meta[property="og:url"]'); if (m) m.setAttribute("content", u); }, 60);
+  var cpa = document.querySelector(".cpa"); if (cpa) cpa.insertAdjacentHTML("beforeend", '<a class="btn btn-line" href="' + p + '">📄 ' + (window.MIGLANG === "en" ? "The company's page" : "صفحة المنشأة") + '</a>');
+}
+if (XF) { XPROF(XF); PERMA("x", XF.slug); }
 else if (!o) { $("#cpD").innerHTML = '<div class="card2">لم يُعثر على المنشأة. <a href="factories.html">ارجع إلى دليل المصانع ←</a></div>'; }
 else {
   var em = EMN[o[10]] || "", city = o[2] || "الإمارات العربية المتحدة";
@@ -143,5 +150,6 @@ else {
   document.addEventListener("click", function (e) { var a = e.target.closest(".pi[data-q]"); if (a) try { sessionStorage.setItem("mig-mq", a.dataset.q); } catch (x) {} });
   window.__seoDone = 1; setTimeout(function () { if (window.MIGSEO) MIGSEO(document.title, (o[8] || o[0]).slice(0, 155), { "@context": "https://schema.org", "@type": "Organization", name: o[0], address: { "@type": "PostalAddress", addressLocality: city, addressCountry: "AE" } }); }, 0);
 }
+if (!XF && o) PERMA("m", id);
 window.addEventListener("hashchange", function () { location.reload(); window.scrollTo(0, 0); });
 ''')
