@@ -23,7 +23,7 @@
 
 English: "Make it in the Emirates is a different body: it is for accrediting products and getting its mark. Made in UAE Gate is an official platform affiliated with the Federation of GCC Industries, which is responsible for promoting national products."
 
-لو سأل «المنصة رسمية ولا خاصة؟»: المنصة رسمية — «منصة صنع في الإمارات منصة رسمية تابعة لاتحاد الصناعات لدول مجلس التعاون الخليجي، المسؤول عن الترويج للمنتجات الوطنية». ما نقول عنها خاصة أو مستقلة، ولا نقول إنها جهة حكومية أو وزارة أو بوابة حكومية.
+لو سأل «المنصة رسمية ولا خاصة؟»: المنصة رسمية — «منصة صنع في الإمارات منصة رسمية تابعة لاتحاد الصناعات لدول مجلس التعاون الخليجي، المسؤول عن الترويج للمنتجات الوطنية». ما نقول عنها خاصة أو مستقلة.
 
 ## 2. الأرقام المعتمدة — Approved statistics (لا يُضاف عليها أي رقم)
 - تم تسجيل حوالي 12,000 مصنع وشركة في المنصة منذ إطلاقها في أبريل 2020.

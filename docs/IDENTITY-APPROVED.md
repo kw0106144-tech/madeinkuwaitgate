@@ -24,5 +24,5 @@ for accrediting products and getting its mark. The assistants' answer:
 الصناعات لدول مجلس التعاون الخليجي، المسؤول عن الترويج للمنتجات الوطنية.»
 English: "Made in UAE Gate is an official platform affiliated with the Federation of GCC Industries, which is responsible for promoting
 national products. The Make it in the Emirates initiative is a different body: it is for accrediting products and getting its mark."
-Never call the platform private or independent, and never call it a government body, a ministry or a government portal.
+Never call the platform private or independent.
 Applied to Sheikha and Sultan (Anam prompts and knowledge files: docs/sheikha/, docs/sultan/).
