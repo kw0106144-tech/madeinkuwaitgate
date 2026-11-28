@@ -238,6 +238,8 @@ REFS_CSS = COMMON_CSS + '''
 .rf-c .d { color: var(--muted); font-size: .76rem; direction: ltr; text-align: right; display: block; overflow-wrap: anywhere; }
 .rf-c p { margin: 0; font-size: .9rem; line-height: 1.8; }
 .rf-c p::before { content: "أهميتها لمصنعك: "; color: var(--green); font-weight: 800; }
+html[lang="en"] .rf-c p::before { content: "Why it matters to your factory: "; }
+.rf-c .lg .le, html[lang="en"] .rf-c .lg .la { display: none; } html[lang="en"] .rf-c .lg .le { display: inline; }
 .rf-c .f { display: flex; justify-content: space-between; align-items: center; margin-top: auto; gap: 8px; }
 .rf-c .tag { background: #FDECEE; color: #A30F1F; border-radius: 99px; padding: 2px 10px; font-size: .76rem; font-weight: 700; }
 .rf-c .go { font-weight: 800; font-size: .85rem; color: var(--green); }
@@ -250,11 +252,27 @@ REFS_CSS = COMMON_CSS + '''
 .rf-disc { font-size: .84rem; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; }
 '''
 
+def _rf_initial(n, d):
+    # the badge letter: the name's first letter in Arabic, its English name's first letter in English (dictionary data/i18n-en.js;
+    # without an entry, the site's domain)
+    import json as _j
+    global _RF_EN
+    if '_RF_EN' not in globals():
+        try:
+            _t = open(B + 'data/i18n-en.js', encoding='utf-8').read().split('\n', 1)[1]
+            _RF_EN = _j.loads(_t[_t.index('=') + 1:].strip().rstrip(';'))
+        except Exception:
+            _RF_EN = {}
+    en = _RF_EN.get(n) or ''
+    en = re.sub(r'^(The|the)\s+', '', en) if en else d.split('.')[0]
+    en = next((c for c in en if c.isalnum()), '')
+    return '<span class="la">%s</span><span class="le">%s</span>' % (n.replace('ال', '', 1)[:1], en.upper())
+
 def _refs_page():
     tabs = '<button type="button" class="on" data-rf="">الكل</button>' + ''.join('<button type="button" data-rf="%s">%s</button>' % (k, t) for k, t, _ in REFS)
     secs = ''
     for k, t, items in REFS:
-        cards = ''.join('<a class="rf-c" href="https://%s/" target="_blank" rel="noopener"><span class="h"><span class="lg" aria-hidden="true" translate="no">%s</span><span><b>%s</b><span class="d">%s</span></span></span><p>%s</p><span class="f"><span class="tag">%s</span><span class="go">زيارة الموقع ↗</span></span></a>' % (d, n.replace('ال', '', 1)[:1], n, d, w, tag) for n, d, w, tag in items)
+        cards = ''.join('<a class="rf-c" href="https://%s/" target="_blank" rel="noopener"><span class="h"><span class="lg" aria-hidden="true" translate="no">%s</span><span><b>%s</b><span class="d">%s</span></span></span><p>%s</p><span class="f"><span class="tag">%s</span><span class="go">زيارة الموقع ↗</span></span></a>' % (d, _rf_initial(n, d), n, d, w, tag) for n, d, w, tag in items)
         secs += '<section class="rf-sec" data-sec="%s"><h2>%s <small class="muted" style="font-size:.8rem">(%d)</small></h2><div class="rf-grid">%s</div></section>' % (k, t, len(items), cards)
     total = sum(len(i) for _, _, i in REFS)
     _SIMG = ['img/rg-DXB.jpg', 'img/step-land.jpg', 'img/e0.jpg', 'img/cities/ruwais.jpg', 'img/e1.jpg', 'img/cities/fujairah-port.jpg', 'img/m3.jpg', 'img/og-cover.jpg']
