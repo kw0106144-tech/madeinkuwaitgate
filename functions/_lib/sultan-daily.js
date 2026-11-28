@@ -14,10 +14,13 @@ import { sendMail, bilingual, mailOn } from "./mail.js";
 import { keyHash, now, line } from "./db.js";
 import { tokens, norm } from "./text.js";
 import { SULTAN_PLANS, firstName } from "./sultan.js";
+import { reportPdf, toBase64 } from "./report-pdf.js";
+import { alertOwner, uaeTime } from "./mail-center.js";
 
 export const SITE = "https://madeinuaegate.ae";
-export const DAILY = Object.freeze({ hourUae: 6, maxMembers: 200, perSection: { tenders: 5, rfqs: 3, projects: 3 }, maxKeywords: 6 });
-const LBL = { tenders: ["مناقصات مفتوحة", "Open tenders"], rfqs: ["طلبات عروض أسعار مفتوحة", "Open RFQs"], projects: ["مشاريع تحتاج منتجاتك", "Projects that need your products"] };
+export const DAILY = Object.freeze({ hourUae: 6, maxMembers: 200, perSection: { tenders: 5, rfqs: 3, projects: 3, news: 3 }, maxKeywords: 6 });
+const LBL = { tenders: ["مناقصات مفتوحة", "Open tenders"], rfqs: ["طلبات عروض أسعار مفتوحة", "Open RFQs"], projects: ["مشاريع تحتاج منتجاتك", "Projects that need your products"],
+  news: ["أخبار تخص قطاعك", "News about your sector"] };
 
 export const uaeDay = ms => new Date(ms + 4 * 3600e3).toISOString().slice(0, 10);
 export const uaeHour = ms => new Date(ms + 4 * 3600e3).getUTCHours();
@@ -85,6 +88,8 @@ export function composeDaily(m, picked, stopUrl, day) {
       E.push(`• ${t}${who ? " — " + who : ""}${it.deadline ? " · deadline " + it.deadline : ""}${leftEn} · ${g.en}\n  ${url}`);
     }
   }
+  A.push("\n📎 التقرير الكامل بكل التفاصيل مرفق بهذا الإيميل (PDF).");
+  E.push("\n📎 The full report with every detail is attached to this e-mail (PDF).");
   A.push("\nتبي أحلل لك أي وحدة منها أو أكتب لك إيميل للجهة؟ افتح «مستشارك سلطان» من حسابك وكلمني.");
   E.push("\nWant me to analyse one of them or draft an e-mail to the buyer? Open «Sultan» from your account and talk to me.");
   A.push(`لإيقاف هذا التقرير اليومي: ${stopUrl}`); E.push(`To stop this daily report: ${stopUrl}`);
@@ -115,7 +120,12 @@ export async function dailyRun(env, origin, nowMs = Date.now()) {
       if (!all.length) { out.nothing_new++; await fin("nothing_new", 0); continue; }
       const stopUrl = `${SITE}/api/sultan/daily-stop?m=${encodeURIComponent(m.id)}&k=${await stopSig(env, m.id)}`;
       const c = composeDaily(m, picked, stopUrl, day);
-      const r = await sendMail(env, { to: m.email, subject: c.subject, text: c.text, html: c.html, id: "sultan-daily-" + m.id + "-" + day });
+      let att = [];
+      try { att = [{ filename: `Sultan-daily-report-${day}.pdf`, content: toBase64(reportPdf(await pdfContent(env, origin, m, picked, day, nowMs))) }]; }
+      catch (e) { console.warn("sultan daily: pdf failed", String(e && e.name)); }
+      const r = await sendMail(env, { to: m.email, subject: c.subject, text: c.text, html: c.html, id: "sultan-daily-" + m.id + "-" + day, attachments: att,
+        headers: { "List-Unsubscribe": `<${stopUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+        log: { kind: "sultan_daily", company: m.company, what: c.subject + (att.length ? " + PDF" : "") } });
       if (!r.sent) { out.failed++; await fin("failed", 0); continue; }
       for (const x of all) await env.DB.prepare("INSERT OR IGNORE INTO sultan_daily_items (member_id, item_key, sent_at) VALUES (?, ?, ?)").bind(m.id, x.k, stamp).run();
       out.sent++; await fin("sent", all.length, r.id);
@@ -128,6 +138,55 @@ export async function dailyStop(env, url) {
   const id = String(url.searchParams.get("m") || "").slice(0, 64), k = String(url.searchParams.get("k") || "");
   const page = (code, ar, en) => new Response(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>تقرير سلطان اليومي</title></head><body style="font-family:Tahoma,Arial,sans-serif;max-width:560px;margin:40px auto;padding:0 16px;line-height:1.8;color:#1F2937"><h2 style="color:#005A2B">${ar}</h2><p dir="ltr" style="text-align:left">${en}</p><p><a href="${SITE}/">madeinuaegate.ae</a></p></body></html>`, { status: code, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
   if (!id || !k || k !== (await stopSig(env, id))) return page(400, "الرابط غير صحيح", "This link is not valid.");
+  const was = await env.DB.prepare("SELECT stopped FROM sultan_daily_prefs WHERE member_id = ?").bind(id).first();
   await env.DB.prepare("INSERT INTO sultan_daily_prefs (member_id, stopped, updated_at) VALUES (?, 1, ?) ON CONFLICT(member_id) DO UPDATE SET stopped = 1, updated_at = excluded.updated_at").bind(id, now()).run();
+  /* instant alert to info@: a member stopped his daily e-mails (company, e-mail, time); nothing else changes on his account */
+  if (!(was && was.stopped)) {
+    try {
+      const m = await env.DB.prepare("SELECT email, company, name FROM members WHERE id = ?").bind(id).first();
+      if (m) await alertOwner(env, { kind: "stop", dedupe: "stop|sultan_daily|" + id + "|" + now().slice(0, 10),
+        subject: `تنبيه: عضو أوقف تقرير سلطان اليومي / A member stopped Sultan's daily report — ${line(m.company || m.name, 160) || m.email}`,
+        lines: [`الشركة / Company: ${line(m.company || m.name, 160) || "-"}`, `البريد / E-mail: ${m.email}`, "ما أوقفه / Stopped: تقرير سلطان اليومي / Sultan's daily report", `الوقت / Time: ${uaeTime()}`,
+          "لم يُغلق أي حساب ولم يُحذف أي بيان. / No account was closed and nothing was erased."] });
+    } catch (e) { /* the stop itself is saved */ }
+  }
   return page(200, "تم إيقاف تقرير سلطان اليومي ✓", "Sultan's daily report is stopped. You can still talk to Sultan from your account any time.");
+}
+
+/* the PDF of the partner's daily report: every new match with its full details, the buyer requests routed to him in the last 7 days,
+   and the open opportunities per market today (counted from the platform's data). Only the platform's own data. */
+const MKT = [["ae", "الإمارات", "UAE"], ["gcc", "الخليج", "GCC"], ["africa", "أفريقيا", "Africa"], ["asia", "آسيا", "Asia"], ["europe", "أوروبا", "Europe"]];
+export async function pdfContent(env, origin, m, picked, day, nowMs = Date.now()) {
+  const blocks = [], co = line(m.company, 160) || line(m.name, 120);
+  blocks.push({ p: `هذا تقريرك اليومي من سلطان، مستشار تطوير الأعمال في منصة صنع في الإمارات، بكل الفرص الجديدة اللي تطابق منتجات ${co || "شركتك"}.` });
+  blocks.push({ p: "Your daily report from Sultan, the business advisor of Made in UAE Gate: every new opportunity that matches your company's products." });
+  for (const s of Object.keys(DAILY.perSection)) {
+    const rows = picked[s] || []; if (!rows.length) continue;
+    blocks.push({ h: `${LBL[s][0]} (${rows.length})` }, { small: LBL[s][1] });
+    for (const { it, g, d } of rows) {
+      blocks.push({ li: it.title || it.name || "" });
+      /* one language per line (the PDF orders a line right to left or left to right as a whole) */
+      const det = [it.buyer && "الجهة: " + it.buyer, it.owner && "المالك: " + it.owner, it.place && "الموقع: " + it.place, it.sector && "القطاع: " + it.sector,
+        it.type && "النوع: " + it.type, it.quantity && "الكمية: " + it.quantity, it.deadline && "آخر موعد: " + it.deadline + (d === null ? "" : d === 0 ? "، آخر يوم اليوم" : "، باقي " + d + " يوم"),
+        it.status && "الحالة: " + it.status, it.materials && "المواد: " + it.materials, it.date && "التاريخ: " + it.date, g && "المطابقة: " + g.ar].filter(Boolean);
+      for (const x of det) blocks.push({ small: x });
+      blocks.push({ small: abs(it.open_url) });
+      if (it.about || it.summary) blocks.push({ small: String(it.about || it.summary).slice(0, 600) });
+    }
+  }
+  try {
+    const since = new Date(nowMs - 7 * 864e5).toISOString();
+    const rs = (await env.DB.prepare("SELECT r.inquiry_ref, r.replies, i.subject FROM rfq_routes r JOIN inquiries i ON i.ref = r.inquiry_ref WHERE (r.member_id = ? OR r.to_email = ?) AND r.status = 'sent' AND r.created_at > ? ORDER BY r.created_at DESC LIMIT 20").bind(m.id, String(m.email || "").toLowerCase(), since).all()).results || [];
+    if (rs.length) {
+      blocks.push({ h: `طلبات المشترين اللي وصلتك في آخر 7 أيام (${rs.length})` }, { small: "Buyer requests routed to you in the last 7 days" });
+      for (const r of rs) blocks.push({ li: `${line(r.subject, 120)}، ${r.replies ? "تم الرد" : "بانتظار ردك"}` }, { small: r.inquiry_ref });
+      blocks.push({ small: SITE + "/dashboard.html#myrfq" });
+    }
+  } catch (e) { /* the routing tables come with the deploy */ }
+  const mk = [];
+  for (const [code, ar] of MKT) { try { const r = await lookup(env, origin, { section: "tenders", query: "", market: code, limit: 1 }, { full: true }); mk.push(`${ar}: ${r.total || 0}`); } catch (e) { /* skip */ } }
+  if (mk.length) { blocks.push({ h: "السوق اليوم: المناقصات المفتوحة على المنصة" }, { small: "The market today: open tenders on the platform (UAE, GCC, Africa, Asia, Europe)" }); for (const x of mk) blocks.push({ li: x }); }
+  blocks.push({ gap: true }, { small: "منصة صنع في الإمارات — تقرير سلطان اليومي لأعضاء باقتي الشريك. البيانات من المنصة نفسها؛ حالة كل فرصة محسوبة من موعدها." },
+    { small: "Made in UAE Gate — Sultan's daily report for partner members. Data from the platform itself; each status is computed from its deadline." });
+  return { title: "تقرير سلطان اليومي · Sultan's daily report", subtitle: `${co ? co + " · " : ""}${day}`, blocks };
 }

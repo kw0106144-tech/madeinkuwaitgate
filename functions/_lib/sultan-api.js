@@ -25,7 +25,7 @@ export async function handleSultan(request, env) {
     if (p === "/api/sultan/health") return json(200, { ok: true, db: !!env.DB, anam: !!String(env.ANAM_API_KEY || "").trim(), mail: mailOn(env) });
     /* the morning report (sultan-daily.js): the run is public and idempotent; the stop link carries the member's own signature */
     if (p === "/api/sultan/daily-run") { if (M !== "POST") return json(405, { error: "POST only", code: "method" }, { Allow: "POST" }); const r = await dailyRun(env, url.origin); return json(r.status, r.body); }
-    if (p === "/api/sultan/daily-stop") { if (M !== "GET") return json(405, { error: "GET only", code: "method" }, { Allow: "GET" }); return await dailyStop(env, url); }
+    if (p === "/api/sultan/daily-stop") { if (M !== "GET" && M !== "POST") return json(405, { error: "GET / POST only", code: "method" }, { Allow: "GET, POST" }); return await dailyStop(env, url); } // POST = a mail app's one-click stop (RFC 8058)
     /* Sultan's search with the full records: his Anam tool (its own secret) or a member with the plan (sultan-lookup.js) */
     if (p === "/api/sultan/lookup") return await sultanLookup(request, env);
     const known = ["/api/sultan/session", "/api/sultan/profile", "/api/sultan/mail/draft", "/api/sultan/mail/approve", "/api/sultan/mail/send"];

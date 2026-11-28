@@ -61,6 +61,11 @@ test("sends once a day to partner members in force, only new open matches, never
     assert.match(m.text, /مطابقة قوية لمنتجاتك/); assert.match(m.text, /باقي \d+ يوم/);
     assert.match(m.text, /https:\/\/madeinuaegate\.ae\/tenders\.html#t1/);
     assert.match(m.text, /daily-stop\?m=m1&k=/);
+    /* the partner's PDF report is attached, and a mail app's own «unsubscribe» works (RFC 8058) */
+    assert.equal(m.attachments.length, 1); assert.match(m.attachments[0].filename, /^Sultan-daily-report-\d{4}-\d{2}-\d{2}\.pdf$/);
+    assert.match(Buffer.from(m.attachments[0].content, "base64").toString("latin1"), /^%PDF-1\.7[\s\S]*%%EOF\n$/);
+    assert.match(m.headers["List-Unsubscribe"], /^<https:\/\/madeinuaegate\.ae\/api\/sultan\/daily-stop\?m=m1&k=\w+>$/);
+    assert.equal(m.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
     const again = await dailyRun(env, ORIGIN, NOW + 3600e3);
     assert.equal(again.body.sent, 0); assert.equal(mail.length, 1);          // never twice a day
     const next = await dailyRun(env, ORIGIN, NOW + 86400e3);
@@ -77,7 +82,12 @@ test("the stop link stops the report and a wrong signature does nothing", async 
     const ok = await handleSultan(new Request(ORIGIN + "/api/sultan/daily-stop?m=m9&k=" + (await stopSig(env, "m9"))), env);
     assert.equal(ok.status, 200);
     const r = await dailyRun(env, ORIGIN, NOW);
-    assert.equal(r.body.stopped, 1); assert.equal(mail.length, 0);
+    assert.equal(r.body.stopped, 1);
+    /* the only e-mail: the instant alert to the platform's own inbox (owner 2026-11-28), with the company, the address and the time */
+    assert.equal(mail.length, 1); assert.deepEqual(mail[0].to, ["info@madeinuaegate.ae"]);
+    assert.match(mail[0].subject, /أوقف تقرير سلطان اليومي/); assert.match(mail[0].text, /m9@factory\.ae/); assert.match(mail[0].text, /\(UAE\)/);
+    const again = await handleSultan(new Request(ORIGIN + "/api/sultan/daily-stop?m=m9&k=" + (await stopSig(env, "m9")), { method: "POST" }), env);
+    assert.equal(again.status, 200); assert.equal(mail.length, 1);          // a mail app's one-click POST works; no second alert
     const get = await handleSultan(new Request(ORIGIN + "/api/sultan/daily-run"), env);
     assert.equal(get.status, 405);
   } finally { mail.restore(); }

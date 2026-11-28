@@ -1,0 +1,298 @@
+// The mail centre (owner decisions 2026-11-28): buyer requests routed to the matching companies (registered members get the full request,
+// directory companies with an OFFICIAL company e-mail the teaser only), one per request per recipient, a working one-click stop link that
+// blocks, the daily teaser cap; the 10:00 member report; the owner's daily report; the instant alerts to info@.
+// D1 = node:sqlite with every schema/*.sql (applied twice: idempotent); fetch is mocked (never a real e-mail, never a provider).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { envOf, ORIGIN } from "./pay-helpers.mjs";
+import { handleAuth, activatePlan } from "../_lib/auth.js";
+import { setIndex } from "../_lib/lookup.js";
+import { setOppsData } from "../_lib/opps.js";
+import { onRequest as inquiries } from "../api/inquiries/[[path]].js";
+import { handleMail, handleAssist, handleMeRequests } from "../_lib/mail-api.js";
+import { routeRequest, teaserTitle, matchScore, rfqText } from "../_lib/rfq-route.js";
+import { officialEmail, directoryContacts } from "../_lib/dir-contacts.js";
+import { registerTrouble, stopUrl, uaeDay } from "../_lib/mail-center.js";
+import { memberDailyRun, setAwards } from "../_lib/member-daily.js";
+import { ownerRun, setOwnerIndex } from "../_lib/owner-report.js";
+import { toolSecret } from "../_lib/websearch.js";
+
+const INDEX = {
+  tenders: [
+    { id: "T1", title: "توريد مقاطع ألمنيوم للواجهات", buyer: "بلدية دبي", market: "ae", place: "دبي", sector: "المعادن", published: "2026-11-29", deadline: "2099-12-20", status: "open", url: "/tenders.html#t1" },
+    { id: "T2", title: "توريد ألمنيوم لمشروع في كينيا", buyer: "وزارة كينية", market: "africa", place: "نيروبي", sector: "المعادن", deadline: "2099-12-20", status: "open", url: "/tenders.html#t2" },
+    { id: "T3", title: "صيانة مكيفات", buyer: "جهة", market: "ae", place: "دبي", sector: "تكييف", deadline: "2099-12-20", status: "open", url: "/tenders.html#t3" },
+  ],
+  rfqs: [{ id: "Q1", title: "طلب سعر نوافذ ألمنيوم", about: "نوافذ ألمنيوم بمواصفات خاصة", place: "الشارقة", emirate: "الشارقة", sector: "المعادن", qty: "40 قطعة", posted: "2026-11-29", deadline: "2099-12-10", status: "open", url: "/rfqs.html#q1" }],
+  projects: [{ id: "r1", name: "مجمع سكني", place: "أبوظبي", type: "سكني", owner: "مطور عقاري", materials: "ألمنيوم وزجاج", url: "/project.html#r1" }],
+  news: [{ title: "ترسية عقد توريد ألمنيوم", about: "تفاصيل الترسية", cat: "مشتريات", date: "2026-11-29" }, { title: "نمو صناعة الألمنيوم في الإمارات", about: "ملخص عام", cat: "صناعة", date: "2026-11-29" }],
+  factories: [{ id: "x1", name: "مصنع قديم", sector: "المعادن", products: "ألمنيوم", place: "دبي" }], products: [], zones: [],
+};
+setIndex(INDEX); setOwnerIndex(INDEX);
+setOppsData({ v: "t", built: "2026-11-29", d: { aw: { "2026-11-29|ترسية مشروع واجهات ألمنيوم لبرج في دبي": { winner_ar: "شركة الواجهات", awarding_entity_ar: "مطور البرج" } } } });
+setAwards([{ key: "2026-11-29|ترسية مشروع واجهات ألمنيوم لبرج في دبي", title: "ترسية مشروع واجهات ألمنيوم لبرج في دبي", place: "دبي", date: "2026-11-29" }]);
+
+const D10 = Date.UTC(2026, 10, 29, 6, 30), D23 = Date.UTC(2026, 10, 29, 19, 40); // 10:30 and 23:40 UAE on 29 Nov 2026
+const YEAR = "2099-01-01T00:00:00.000Z";
+function net() {
+  const mail = [], real = globalThis.fetch;
+  globalThis.fetch = async (u, init = {}) => {
+    if (String(u) === "https://api.resend.com/emails") { mail.push(JSON.parse(init.body)); return new Response(JSON.stringify({ id: "re_" + mail.length }), { status: 200 }); }
+    throw new Error("unexpected fetch " + u);
+  };
+  return { mail, restore() { globalThis.fetch = real; }, to(a) { return mail.filter(m => m.to[0] === a); } };
+}
+const rq = (path, { method = "GET", token, ip = "203.0.113.7", body, headers = {} } = {}) => new Request(ORIGIN + path, { method,
+  headers: { "CF-Connecting-IP": ip, ...(token ? { Authorization: "Bearer " + token } : {}), ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...headers },
+  body: body === undefined ? undefined : JSON.stringify(body) });
+/* a registered member: his registration (products, emirate) and his plan in force */
+async function member(env, email, plan, products, emirate = "DXB", company, cats = /عصائر|ألبان/.test(products) ? ["food"] : ["steel"]) {
+  await env.DB.prepare("INSERT INTO inquiries (id, ref, kind, name, company, email, email_key, emirate, plan, payload_json, created_at, updated_at) VALUES (?, ?, 'signup', 'أحمد', ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind("s" + Math.random().toString(36).slice(2, 10), "MUAE-2026-9" + String(Math.floor(Math.random() * 1e5)).padStart(5, "0"), company || "شركة " + email, email, email, emirate, plan,
+      JSON.stringify({ products, activity: products, emirate, categories: cats, company: company || "شركة " + email }), "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z").run();
+  assert.equal((await activatePlan(env, email, plan, YEAR)).ok, true);
+  await env.DB.prepare("UPDATE members SET company = ?, name = ? WHERE email = ?").bind(company || "شركة " + email, "أحمد علي", email).run();
+}
+async function signIn(env, n, email) {
+  await handleAuth(rq("/api/auth/request", { method: "POST", body: { email, lang: "ar" } }), env);
+  const code = (/\b(\d{6})\b/.exec(n.mail[n.mail.length - 1].text) || [])[1];
+  const v = await (await handleAuth(rq("/api/auth/verify", { method: "POST", body: { email, code } }), env)).json();
+  assert.ok(v.token, "signed in"); return v.token;
+}
+/* a buyer's request through the real endpoint; the background work (mails, routing, alerts) is awaited */
+async function rfq(env, fields, kind = "rfq") {
+  const bg = [];
+  const r = await inquiries({ request: rq("/api/inquiries", { method: "POST", body: { kind, lang: "ar", fields, idem: "idem-" + Math.random().toString(36).slice(2, 12) + "xxxxxxxx" } }), env, waitUntil: p => bg.push(p) });
+  const j = await r.json(); await Promise.all(bg); return j;
+}
+const BUYER = { name: "سالم المشتري", email: "buyer@buyer-co.ae", phone: "+971 50 123 4567", company: "شركة المشتري للتجارة", product: "توريد 500 قطعة مقاطع ألمنيوم للنوافذ",
+  quantity: "500 قطعة", city: "دبي", sector: "المعادن", deadline: "2099-12-15", message: "نحتاج مقاطع ألمنيوم مطلية بودرة، للتواصل 0501234567 أو buyer@buyer-co.ae" };
+const DIR = [
+  { name: "مصنع الخليج للألمنيوم", email: "info@gulf-alu.ae", website: "gulf-alu.ae", source_url: "https://www.gulf-alu.ae/contact", sector: "المعادن", products: "مقاطع ألمنيوم، نوافذ", emirate: "SHJ" },
+  { name: "مصنع الواحة للألمنيوم", email: "sales@oasis-alu.com", website: "www.oasis-alu.com", source_url: "https://oasis-alu.com/about", sector: "المعادن", products: "ألمنيوم", emirate: "AJM" },
+  { name: "شخص", email: "ahmed.k@person-alu.ae", website: "person-alu.ae", source_url: "https://person-alu.ae/", products: "ألمنيوم" },   // a person's address: never
+  { name: "بريد مجاني", email: "info@gmail.com", website: "gmail.com", source_url: "https://gmail.com/", products: "ألمنيوم" },          // free mail: never
+  { name: "مصنع الأغذية", email: "info@food.ae", website: "food.ae", source_url: "https://food.ae/contact", products: "عصائر، ألبان" },     // does not match
+];
+
+test("only an official generic company address on the company's own domain can receive a teaser", () => {
+  assert.equal(officialEmail(DIR[0]), "info@gulf-alu.ae");
+  assert.equal(officialEmail(DIR[1]), "sales@oasis-alu.com");
+  assert.equal(officialEmail(DIR[2]), "");
+  assert.equal(officialEmail(DIR[3]), "");
+  assert.equal(officialEmail({ email: "info@other.ae", website: "gulf-alu.ae", source_url: "https://gulf-alu.ae/" }), "");   // not its own domain
+  assert.equal(officialEmail({ email: "info@gulf-alu.ae", website: "gulf-alu.ae", source_url: "http://gulf-alu.ae/" }), "");  // the source must be https
+  assert.equal(directoryContacts(DIR).length, 3);
+  assert.equal(directoryContacts().length, 0, "the shipped list is empty: nothing collected is invented");
+});
+
+test("the teaser title keeps no number, contact or link; matching is by the product / sector words", () => {
+  assert.equal(teaserTitle("توريد 500 طن حديد تسليح 12 مم"), "توريد حديد تسليح");
+  assert.doesNotMatch(teaserTitle("Supply 1,000 PVC pipes, call 0501234567 or a@b.ae http://x.ae"), /\d|@|http/);
+  const rt = rfqText({ product: "مقاطع ألمنيوم", sector: "المعادن", message: "", city: "دبي" });
+  assert.ok(matchScore(["ألمنيوم"], [], "DXB", rt) >= 3);
+  assert.equal(matchScore(["عصائر"], [], "DXB", rt), 0);
+});
+
+test("a buyer request: matching members get the FULL request, the company-data plan and directory companies the teaser only; never twice", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy" }), n = net();
+  try {
+    await member(env, "basic@alu-member.ae", "basic", "مقاطع ألمنيوم، نوافذ ألمنيوم");
+    await member(env, "premium@alu-two.ae", "premium", "ألمنيوم");
+    await member(env, "profile@alu-three.ae", "profile", "ألمنيوم");
+    await member(env, "food@food-member.ae", "basic", "عصائر، ألبان");              // does not match: nothing
+    await member(env, "old@alu-old.ae", "basic", "ألمنيوم");
+    await env.DB.prepare("UPDATE members SET plan_until = '2020-01-01T00:00:00Z' WHERE email = 'old@alu-old.ae'").run(); // expired: nothing
+    const a = await rfq(env, BUYER);
+    assert.match(a.ref, /^MUAE-\d{4}-\d{6}$/);
+    const ref = a.ref;
+    /* before the routing, the buyer's confirmation and the team's copy went as before */
+    assert.equal(n.to("buyer@buyer-co.ae").length, 1); assert.equal(n.to("info@madeinuaegate.ae").length, 1);
+    const full = n.to("basic@alu-member.ae")[0], prem = n.to("premium@alu-two.ae")[0], prof = n.to("profile@alu-three.ae")[0];
+    for (const m of [full, prem]) {
+      assert.ok(m, "full request sent");
+      assert.match(m.text, new RegExp(ref)); assert.match(m.text, /الكمية: 500 قطعة/); assert.match(m.text, /مطلية بودرة/); assert.match(m.text, /شركة المشتري للتجارة/);
+      assert.match(m.text, /خلال يوم عمل واحد/); assert.match(m.text, /within one business day/); assert.match(m.text, /dashboard\.html#myrfq/);
+      assert.doesNotMatch(m.text, /buyer@buyer-co\.ae|0501234567|123 4567|سالم/);     // the buyer's contact and name stay with the platform
+      assert.match(m.headers["List-Unsubscribe"], /^<https:\/\/madeinuaegate\.ae\/api\/mail\/stop\?t=requests&e=[\w-]+&k=\w{24}>$/);
+      assert.equal(m.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
+      assert.match(m.text, /api\/mail\/stop\?t=requests/); assert.match(m.html, /api\/mail\/stop\?t=requests/);
+    }
+    assert.ok(n.mail.indexOf(prem) < n.mail.indexOf(full), "the higher plan first");
+    assert.ok(prof, "the company-data plan gets the teaser"); assert.doesNotMatch(prof.text, /500|مطلية|شركة المشتري|buyer@/); assert.match(prof.text, /رقّوا باقتكم|register\.html#basic/);
+    assert.equal(n.to("food@food-member.ae").length, 0); assert.equal(n.to("old@alu-old.ae").length, 0);
+    /* nobody twice: routing the same request again sends nothing */
+    const before = n.mail.length, again = await routeRequest(env, ref);
+    assert.equal(n.mail.length, before); assert.ok(again.already >= 3);
+    /* the member's dashboard: the full request; his answer reaches the buyer through the platform (Reply-To = the member) */
+    const tb = await signIn(env, n, "basic@alu-member.ae");
+    const list = await (await handleMeRequests(rq("/api/me/requests", { token: tb }), env)).json();
+    assert.equal(list.requests.length, 1); assert.equal(list.requests[0].ref, ref); assert.equal(list.requests[0].quantity, "500 قطعة");
+    assert.doesNotMatch(JSON.stringify(list), /buyer@buyer-co\.ae|0501234567/);
+    const rep = await handleMeRequests(rq("/api/me/requests/reply", { method: "POST", token: tb, body: { ref, message: "نقدر نورّد خلال أسبوعين، السعر حسب المواصفات." } }), env);
+    assert.equal(rep.status, 200);
+    const toBuyer = n.to("buyer@buyer-co.ae").pop();
+    assert.match(toBuyer.text, /نقدر نورّد خلال أسبوعين/); assert.equal(toBuyer.reply_to, "basic@alu-member.ae");
+    const tp = await signIn(env, n, "profile@alu-three.ae");
+    const pl = await (await handleMeRequests(rq("/api/me/requests", { token: tp }), env)).json();
+    assert.equal(pl.requests[0].locked, true); assert.equal(pl.requests[0].quantity, undefined);
+    assert.equal((await handleMeRequests(rq("/api/me/requests/reply", { method: "POST", token: tp, body: { ref, message: "نقدر نورّد هذا المنتج بسرعة." } }), env)).status, 403);
+    assert.equal((await handleMeRequests(rq("/api/me/requests"), env)).status, 401);
+  } finally { n.restore(); }
+});
+
+test("directory companies: the teaser only, at their official address, one per request, a stop link that blocks, the daily cap, the switch", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy" }), n = net();
+  try {
+    const a = await rfq(env, BUYER);
+    await env.DB.prepare("DELETE FROM rfq_routes").run(); // route again with the test's directory list
+    let r = await routeRequest(env, a.ref, { contacts: DIR });
+    assert.equal(r.directory, 2);
+    const t = n.to("info@gulf-alu.ae")[0];
+    assert.ok(t); assert.equal(n.to("ahmed.k@person-alu.ae").length + n.to("info@gmail.com").length + n.to("info@food.ae").length, 0);
+    assert.match(t.text, /الطلب: توريد قطعة مقاطع ألمنيوم للنوافذ|الطلب: توريد مقاطع ألمنيوم للنوافذ/); assert.match(t.text, /القطاع: المعادن/); assert.match(t.text, /الإمارة: دبي/);
+    assert.match(t.text, /آخر موعد: 2099-12-15/); assert.match(t.text, /register\.html#basic/); assert.match(t.text, /خلال يوم عمل واحد/); assert.match(t.text, /within one business day/);
+    for (const x of [/500/, /مطلية/, /شركة المشتري/, /سالم/, /buyer@/, /0501234567/, new RegExp(a.ref)]) assert.doesNotMatch(t.text + t.html + t.subject, x);
+    assert.match(t.headers["List-Unsubscribe"], /t=teaser/);
+    /* one per request */
+    r = await routeRequest(env, a.ref, { contacts: DIR }); assert.equal(r.directory, 0); assert.equal(n.to("info@gulf-alu.ae").length, 1);
+    /* the stop link works (GET) and blocks the next request; a wrong signature does nothing */
+    const url = new URL(await stopUrl(env, "teaser", "info@gulf-alu.ae"));
+    assert.equal((await handleMail(new Request(ORIGIN + url.pathname + url.search.replace(/k=\w+/, "k=nope")), env)).status, 400);
+    assert.equal((await handleMail(new Request(ORIGIN + url.pathname + url.search), env)).status, 200);
+    const b = await rfq(env, { ...BUYER, product: "مقاطع ألمنيوم للأبواب" });
+    await routeRequest(env, b.ref, { contacts: DIR });
+    assert.equal(n.to("info@gulf-alu.ae").length, 1, "a stopped address never gets another teaser");
+    assert.equal(n.to("sales@oasis-alu.com").length, 2);
+    /* the daily cap */
+    const env2 = envOf({ RESEND_API_KEY: "re_test_dummy", TEASER_DAILY_CAP: "1" });
+    const c = await rfq(env2, BUYER); await env2.DB.prepare("DELETE FROM rfq_routes").run();
+    r = await routeRequest(env2, c.ref, { contacts: DIR }); assert.equal(r.directory, 1); assert.equal(r.capped, 1);
+    /* the switch */
+    const env3 = envOf({ RESEND_API_KEY: "re_test_dummy", RFQ_TEASER: "off" });
+    const d = await rfq(env3, BUYER); await env3.DB.prepare("DELETE FROM rfq_routes").run();
+    r = await routeRequest(env3, d.ref, { contacts: DIR }); assert.equal(r.directory, 0);
+    /* a registered member's company is never teased as a directory company */
+    const env4 = envOf({ RESEND_API_KEY: "re_test_dummy" });
+    await member(env4, "info@gulf-alu.ae", "basic", "مقاطع ألمنيوم");
+    const e = await rfq(env4, BUYER); await env4.DB.prepare("DELETE FROM rfq_routes").run();
+    const before = n.to("info@gulf-alu.ae").length;
+    r = await routeRequest(env4, e.ref, { contacts: DIR });
+    assert.equal(r.full, 1); assert.equal(n.to("info@gulf-alu.ae").length, before + 1); assert.match(n.to("info@gulf-alu.ae").pop().text, /الكمية: 500 قطعة/);
+  } finally { n.restore(); }
+});
+
+test("a member who stops the request e-mails: no more of them, and an instant alert to info@ (company, e-mail, time)", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy" }), n = net();
+  try {
+    await member(env, "basic@alu-member.ae", "basic", "مقاطع ألمنيوم", "DXB", "مصنع الأعضاء للألمنيوم");
+    const url = new URL(await stopUrl(env, "requests", "basic@alu-member.ae"));
+    const res = await handleMail(new Request(ORIGIN + url.pathname + url.search, { method: "POST" }), env);   // a mail app's one-click
+    assert.equal(res.status, 200); assert.match(await res.text(), /تم الإيقاف/);
+    const al = n.to("info@madeinuaegate.ae").pop();
+    assert.match(al.subject, /عضو أوقف/); assert.match(al.text, /مصنع الأعضاء للألمنيوم/); assert.match(al.text, /basic@alu-member\.ae/); assert.match(al.text, /\(UAE\)/);
+    assert.match(al.text, /لم يُغلق أي حساب/);
+    await handleMail(new Request(ORIGIN + url.pathname + url.search), env);
+    assert.equal(n.to("info@madeinuaegate.ae").length, 1, "one alert, however often the link is pressed");
+    await rfq(env, BUYER);
+    assert.equal(n.to("basic@alu-member.ae").length, 0);
+    const m = await (await handleMe(env)).json();
+    assert.equal(m.plan, "basic", "the account stays as it is");
+  } finally { n.restore(); }
+});
+async function handleMe(env) { const r = await env.DB.prepare("SELECT plan FROM members WHERE email = 'basic@alu-member.ae'").first(); return new Response(JSON.stringify(r)); }
+
+test("the 10:00 member report: matching new items by plan, the members-only details only for the plan, activity, nothing → no e-mail, once a day, stop", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy", ASSETS: { fetch: async () => new Response("", { status: 404 }) } }), n = net();
+  try {
+    await member(env, "basic@alu-member.ae", "basic", "ألمنيوم");
+    await member(env, "profile@alu-three.ae", "profile", "ألمنيوم");
+    await member(env, "food@food-member.ae", "basic", "عصائر");
+    await member(env, "stop@alu-stop.ae", "premium", "ألمنيوم");
+    const su = new URL(await stopUrl(env, "daily", "stop@alu-stop.ae")); await handleMail(new Request(ORIGIN + su.pathname + su.search), env);
+    const sent0 = n.mail.length;
+    assert.equal((await memberDailyRun(env, ORIGIN, Date.UTC(2026, 10, 29, 5, 0))).body.skipped, "before_10am_uae");
+    const r = await memberDailyRun(env, ORIGIN, D10);
+    assert.equal(r.body.sent, 2); assert.equal(r.body.nothing_new, 1); assert.equal(r.body.stopped, 1);
+    const b = n.to("basic@alu-member.ae").pop(), p = n.to("profile@alu-three.ae").pop();
+    assert.equal(n.mail.length, sent0 + 2);
+    assert.match(b.text, /توريد مقاطع ألمنيوم للواجهات — بلدية دبي/); assert.match(b.text, /طلب سعر نوافذ ألمنيوم/); assert.match(b.text, /مجمع سكني — مطور عقاري/);
+    assert.match(b.text, /ترسية عقد توريد ألمنيوم/); assert.match(b.text, /ترسية مشروع واجهات ألمنيوم لبرج في دبي — الفائز: شركة الواجهات، الجهة: مطور البرج/);
+    assert.doesNotMatch(b.text, /كينيا/, "an Africa tender is not in the Basic plan's markets"); assert.doesNotMatch(b.text, /صيانة مكيفات/);
+    assert.match(b.headers["List-Unsubscribe"], /t=daily/); assert.match(b.text, /api\/mail\/stop\?t=daily/);
+    /* the company-data plan: teasers, no members-only details, the upgrade link */
+    assert.match(p.text, /توريد مقاطع ألمنيوم للواجهات/); assert.doesNotMatch(p.text, /بلدية دبي|مطور عقاري|شركة الواجهات/); assert.match(p.text, /🔒/); assert.match(p.text, /register\.html#basic/);
+    /* once a day; the same items never again */
+    assert.equal((await memberDailyRun(env, ORIGIN, D10 + 3600e3)).body.members, 0);
+    const next = await memberDailyRun(env, ORIGIN, D10 + 864e5);
+    assert.equal(next.body.sent, 0); assert.equal(next.body.nothing_new, 3);
+    /* the member's own activity is reported: a request routed to him and waiting for his answer */
+    await rfq(env, BUYER);
+    const later = Date.parse(uaeDay(Date.now() + 5 * 864e5) + "T06:30:00Z"); // 10:30 UAE, five days on
+    const act = await memberDailyRun(env, ORIGIN, later);
+    assert.equal(act.body.sent, 1); assert.match(n.to("basic@alu-member.ae").pop().text, /طلبات تنتظر ردّكم: 1/);
+    assert.equal((await handleMail(rq("/api/mail/daily-run"), env)).status, 405);
+  } finally { n.restore(); }
+});
+
+test("the owner's daily report: what was published today and every e-mail of the day (company, address, what), once a day", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy", ASSETS: { fetch: async () => new Response("", { status: 404 }) } }), n = net();
+  try {
+    await member(env, "basic@alu-member.ae", "basic", "ألمنيوم", "DXB", "مصنع الأعضاء للألمنيوم");
+    await memberDailyRun(env, ORIGIN, D10);
+    await env.DB.prepare("UPDATE mail_log SET day = '2026-11-29'").run();
+    assert.equal((await ownerRun(env, ORIGIN, D10)).body.skipped, "before_11pm_uae");
+    const r = await ownerRun(env, ORIGIN, D23);
+    assert.equal(r.body.sent, true); assert.equal(r.body.baseline, true);
+    const o = n.to("info@madeinuaegate.ae").pop();
+    assert.match(o.subject, /تقرير المنصة اليومي 2026-11-29/);
+    assert.match(o.text, /المناقصات \/ Tenders: 1\n  - توريد مقاطع ألمنيوم للواجهات/);   // dated today (the first report has no snapshot)
+    assert.match(o.text, /طلبات عروض الأسعار \/ RFQs: 1/); assert.match(o.text, /الأخبار \/ News: 2/); assert.match(o.text, /ترسيات العقود \/ Contract awards: 1/);
+    assert.match(o.text, /مصنع الأعضاء للألمنيوم · basic@alu-member\.ae · تقريركم اليومي/);
+    assert.equal(o.attachments[0].filename, "emails-2026-11-29.csv");
+    assert.match(Buffer.from(o.attachments[0].content, "base64").toString("utf8"), /basic@alu-member\.ae/);
+    assert.equal((await ownerRun(env, ORIGIN, D23 + 600e3)).body.skipped, "already_sent");
+    /* the next day: only what is new since the snapshot */
+    INDEX.tenders.push({ id: "T9", title: "توريد زجاج جديد", buyer: "جهة", market: "ae", place: "دبي", deadline: "2099-12-20", status: "open", url: "/tenders.html#t9" });
+    const r2 = await ownerRun(env, ORIGIN, D23 + 864e5);
+    assert.equal(r2.body.baseline, false); assert.equal(r2.body.counts.tenders, 1); assert.equal(r2.body.counts.news, 0);
+    assert.match(n.to("info@madeinuaegate.ae").pop().text, /Tenders: 1\n  - توريد زجاج جديد/);
+    INDEX.tenders.pop();
+  } finally { n.restore(); }
+});
+
+test("«wanted to register but could not»: the assistants' tool and the site's form alert info@ at once, with what was said and the contact", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy", ANAM_API_KEY: "anam_test_dummy" }), n = net();
+  try {
+    for (const s of ["حاولت أسجل بس ما قدرت أكمل التسجيل", "التسجيل ما يشتغل عندي", "عندي مشكلة في التسجيل", "I tried but couldn't register my company", "The registration form is not working"]) assert.equal(registerTrouble(s), true, s);
+    for (const s of ["أبي أسجل شركتي", "كم سعر الباقة الأساسية؟", "I want to register"]) assert.equal(registerTrouble(s), false, s);
+    const h = { "X-Sheikha-Tool": await toolSecret(env) };
+    const r = await (await handleAssist(rq("/api/assist/register-help", { method: "POST", headers: h, body: { what: "يقول حاول يسجل ثلاث مرات والصفحة تعلق عند رفع الرخصة", company: "مصنع النور", email: "owner@noor-factory.ae", phone: "+971 50 765 4321", persona: "sheikha" } }), env)).json();
+    assert.equal(r.ok, true); assert.match(r.text, /فريق المنصة/);
+    const al = n.to("info@madeinuaegate.ae").pop();
+    assert.match(al.subject, /أراد التسجيل ولم يستطع/); assert.match(al.text, /الصفحة تعلق عند رفع الرخصة/); assert.match(al.text, /owner@noor-factory\.ae/); assert.match(al.text, /\+971 50 765 4321/);
+    assert.match(al.text, /شيخة \/ Sheikha/); assert.doesNotMatch(al.text, /unverified/); assert.match(al.text, /\(UAE\)/);
+    await handleAssist(rq("/api/assist/register-help", { method: "POST", headers: h, body: { what: "يقول حاول يسجل ثلاث مرات والصفحة تعلق عند رفع الرخصة", email: "owner@noor-factory.ae" } }), env);
+    assert.equal(n.to("info@madeinuaegate.ae").length, 1, "the same words and contact: one alert");
+    const bad = await (await handleAssist(rq("/api/assist/register-help", { method: "POST", body: { what: "" } }), env)).json();
+    assert.equal(bad.ok, false); assert.equal(bad.code, "what_required");
+    /* the site's contact form */
+    await rfq(env, { name: "خالد", email: "k@khalid-co.ae", company: "شركة خالد", subject: "مشكلة", message: "حاولت أسجل الشركة من الموقع وما قدرت، الصفحة ترجع خطأ" }, "contact");
+    const f = n.to("info@madeinuaegate.ae").filter(m => /أراد التسجيل/.test(m.subject)).pop();
+    assert.match(f.text, /الصفحة ترجع خطأ/); assert.match(f.text, /k@khalid-co\.ae/); assert.match(f.text, /MUAE-\d{4}-\d{6}/);
+    assert.equal((await handleAssist(rq("/api/assist/register-help"), env)).status, 405);
+  } finally { n.restore(); }
+});
+
+test("health and every e-mail logged for the owner (a sign-in code is never written down)", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy" }), n = net();
+  try {
+    const h = await (await handleMail(rq("/api/mail/health"), env)).json();
+    assert.deepEqual(h, { ok: true, db: true, mail: true, teaser: true, teaser_cap: 100 });
+    await member(env, "basic@alu-member.ae", "basic", "ألمنيوم");
+    await signIn(env, n, "basic@alu-member.ae");
+    const rows = env.DB.rows("SELECT kind, to_email, what FROM mail_log");
+    const code = rows.find(r => r.kind === "signin_code");
+    assert.ok(code); assert.equal(code.what, "رمز الدخول / Sign-in code"); assert.doesNotMatch(JSON.stringify(rows), /\b\d{6}\b/);
+  } finally { n.restore(); }
+});

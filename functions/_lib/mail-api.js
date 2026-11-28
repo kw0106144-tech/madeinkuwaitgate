@@ -1,0 +1,66 @@
+// The mail centre's endpoints (functions/api/mail/[[path]].js, functions/api/assist/[[path]].js, functions/api/me/requests/[[path]].js):
+//   GET  /api/mail/health                     → {ok, db, mail, teaser, teaser_cap}   (booleans and the cap only)
+//   GET | POST /api/mail/stop?t=&e=&k=        → the stop page (mail-center.js); POST = a mail app's one-click (RFC 8058)
+//   POST /api/mail/daily-run[?limit=N]        → the 10:00 member report (member-daily.js), public and idempotent
+//   POST /api/mail/owner-run                  → the owner's daily report (owner-report.js), public and idempotent
+//   POST /api/assist/register-help {what, …}  → the assistants' «could not register» tool (mail-center.js) → 200 {ok, text}
+//   GET  /api/me/requests                     → the buyer requests routed to the signed-in member (rfq-route.js)
+//   POST /api/me/requests/reply {ref, message}→ his answer to the buyer, through the platform
+import { json, errOut, readJson, sameOrigin, needDb } from "./db.js";
+import { mailOn } from "./mail.js";
+import { mailStop, registerHelpTool } from "./mail-center.js";
+import { memberDailyRun } from "./member-daily.js";
+import { ownerRun } from "./owner-report.js";
+import { teasersOn, teaserCap, memberRequests, replyRequest } from "./rfq-route.js";
+import { authMember, effPlan, bearer, secretOf } from "./auth.js";
+import { checkTool, readBody } from "./websearch.js";
+import { sultanToolOk } from "./sultan-lookup.js";
+
+const POST_ONLY = () => json(405, { error: "POST only", code: "method" }, { Allow: "POST" });
+export async function handleMail(request, env) {
+  env = env || {};
+  const url = new URL(request.url), p = url.pathname.replace(/\/+$/, ""), M = request.method;
+  try {
+    if (p === "/api/mail/health") return json(200, { ok: true, db: !!env.DB, mail: mailOn(env), teaser: teasersOn(env), teaser_cap: teaserCap(env) });
+    if (p === "/api/mail/stop") { if (M !== "GET" && M !== "POST") return json(405, { error: "GET / POST only", code: "method" }, { Allow: "GET, POST" }); return await mailStop(env, url); }
+    if (p === "/api/mail/daily-run") { if (M !== "POST") return POST_ONLY(); const r = await memberDailyRun(env, url.origin, Date.now(), { limit: parseInt(url.searchParams.get("limit"), 10) || 0 }); return json(r.status, r.body); }
+    if (p === "/api/mail/owner-run") { if (M !== "POST") return POST_ONLY(); const r = await ownerRun(env, url.origin); return json(r.status, r.body); }
+    return json(404, { error: "غير موجود / not found", code: "not_found" });
+  } catch (e) { return errOut(e, "mail"); }
+}
+
+export async function handleAssist(request, env) {
+  env = env || {};
+  const url = new URL(request.url), p = url.pathname.replace(/\/+$/, "");
+  try {
+    if (p !== "/api/assist/register-help") return json(404, { error: "غير موجود / not found", code: "not_found" });
+    if (request.method !== "POST") return POST_ONLY();
+    if (+(request.headers.get("Content-Length") || 0) > 20000) return json(413, { error: "too large", code: "too_large" });
+    const o = request.headers.get("Origin"); if (o && o !== url.origin) return json(403, { error: "forbidden", code: "origin" });
+    const verified = (await checkTool(request, env)) === "" || (await sultanToolOk(request, env));
+    const rb = (await readBody(request)) || {};
+    if (rb.error === "too_large") return json(413, { error: "too large", code: "too_large" });
+    let b = rb.b && typeof rb.b === "object" ? rb.b : {};
+    if (b.arguments && typeof b.arguments === "object") b = b.arguments; // Anam may wrap a tool's arguments
+    const r = await registerHelpTool(env, request, b, verified);
+    return json(r.status, r.body);
+  } catch (e) { console.error("assist error", e && e.name); return json(200, { ok: false, text: "صار خلل بسيط؛ خذ بريده أو رقمه وقل له إن الفريق يتواصل معه." }); }
+}
+
+export async function handleMeRequests(request, env) {
+  env = env || {};
+  const url = new URL(request.url), p = url.pathname.replace(/\/+$/, ""), M = request.method;
+  try {
+    if (p !== "/api/me/requests" && p !== "/api/me/requests/reply") return json(404, { error: "غير موجود / not found", code: "not_found" });
+    if (p === "/api/me/requests" && M !== "GET") return json(405, { error: "GET only", code: "method" }, { Allow: "GET" });
+    if (p === "/api/me/requests/reply" && M !== "POST") return POST_ONLY();
+    if (M === "POST") sameOrigin(request, url);
+    needDb(env);
+    if (!secretOf(env)) return json(503, { error: "الحسابات غير متاحة بعد / accounts are not available yet", code: "auth_off" });
+    const m = bearer(request) ? await authMember(request, env) : null;
+    if (!m) return json(401, { error: "سجّل الدخول أولاً / sign in first", code: "unauthorized" });
+    const plan = effPlan(m);
+    if (p === "/api/me/requests") return json(200, { ok: true, plan, requests: await memberRequests(env, m, plan) });
+    return json(200, await replyRequest(env, m, plan, await readJson(request, 16384)));
+  } catch (e) { return errOut(e, "me-requests"); }
+}

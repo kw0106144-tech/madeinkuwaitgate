@@ -4,6 +4,8 @@
 import { json, errOut, readJson, sameOrigin, needDb } from "../../_lib/db.js";
 import { createInquiry } from "../../_lib/inquiries.js";
 import { mailInquiry } from "../../_lib/inquiry-mail.js";
+import { routeRequest } from "../../_lib/rfq-route.js";
+import { registerTrouble, registerHelpAlert } from "../../_lib/mail-center.js";
 
 export async function onRequest(context) {
   const { request, env } = context, url = new URL(request.url), p = url.pathname.replace(/\/+$/, "");
@@ -16,7 +18,19 @@ export async function onRequest(context) {
     const body = await readJson(request, 32768);
     const r = await createInquiry(env, request, body);
     /* the sender's e-mail (signup: the invoice and its payment link) and the team's copy, after the answer */
-    if (r.status === 201 && context.waitUntil) context.waitUntil(mailInquiry(env, url.origin, body, r.body).catch(() => {}));
+    if (r.status === 201 && context.waitUntil) context.waitUntil(afterInquiry(env, url.origin, body, r.body));
     return json(r.status, r.body);
   } catch (e) { return errOut(e, "inquiries"); }
+}
+
+/* after the answer, in the background: the sender's and the team's e-mails; a buyer request (rfq) routed to the matching companies
+   (functions/_lib/rfq-route.js); and an instant alert to info@ when the message says its sender wanted to register but could not */
+async function afterInquiry(env, origin, body, answer) {
+  try { await mailInquiry(env, origin, body, answer); } catch (e) { /* never changes the request */ }
+  const f = (body && body.fields && typeof body.fields === "object" ? body.fields : body) || {};
+  if (body && body.kind === "rfq") { try { await routeRequest(env, answer.ref); } catch (e) { console.warn("rfq routing failed", e && e.name); } }
+  const said = [f.subject, f.message].filter(x => typeof x === "string").join("\n");
+  if (body && body.kind !== "signup" && registerTrouble(said)) {
+    try { await registerHelpAlert(env, { what: said, name: f.name, company: f.company, email: f.email, phone: f.phone, persona: body.source === "sheikha" ? "sheikha" : "form", page: body.page, verified: true, ref: answer.ref }); } catch (e) { /* the team's copy went anyway */ }
+  }
 }

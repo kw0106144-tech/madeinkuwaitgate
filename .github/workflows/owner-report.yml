@@ -1,0 +1,30 @@
+name: owner-report
+
+# «تقرير المالك اليومي» (functions/_lib/owner-report.js): every day at 23:40 UAE (19:40 UTC) the platform e-mails its own inbox
+# (info@madeinuaegate.ae) what was published that day (counts and titles per section) and every e-mail it sent that day (company,
+# address, what; also as a CSV attachment), with the day's alerts and stops. Public and idempotent (from 23:00 UAE, once a day; a run that
+# starts late, before 04:00 UAE, still reports the day before). No secret is needed here.
+on:
+  schedule:
+    - cron: "40 19 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: owner-report
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Owner's daily report
+        run: |
+          set -e
+          out=$(curl -fsS --max-time 240 -X POST -H "Content-Type: application/json" -d '{}' https://madeinuaegate.ae/api/mail/owner-run)
+          echo "$out"
+          echo "### تقرير المالك اليومي" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; echo "$out" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"

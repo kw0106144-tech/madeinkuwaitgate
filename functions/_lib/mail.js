@@ -14,17 +14,46 @@ export const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "
 /* RFC 5322 display name: quoted when it holds a special character */
 export const fmtFrom = f => { const n = String((f && f.name) || "").replace(/["\\\r\n]/g, "").trim(); return n ? `${/[()<>\[\]:;@\\,."]/.test(n) ? `"${n}"` : n} <${f.email}>` : f.email; };
 
-/* m = {to, subject, text, html, id?, replyTo?, attachments?: [{filename, content: base64}]} → {sent:true, id} | {sent:false, error} (never throws) */
+/* what the owner's daily report says about a message (functions/_lib/owner-report.js): its kind from the id, one line of what it was.
+   A sign-in code is never written down (the subject holds it). */
+const KIND_OF = [[/^code-/, "signin_code"], [/^inq-/, "inquiry"], [/^sultan-daily-/, "sultan_daily"], [/^sultan-/, "sultan_mail"], [/^proof-/, "bank_proof"],
+  [/^act-/, "activation"], [/^rej-/, "transfer_rejected"], [/^guard-/, "guard_alert"]];
+export function logLine(m) {
+  const id = String((m && m.id) || ""), k = (m && m.log && m.log.kind) || (KIND_OF.find(x => x[0].test(id)) || [0, "other"])[1];
+  const what = k === "signin_code" ? "رمز الدخول / Sign-in code" : line1((m && m.log && m.log.what) || (m && m.subject) || "", 300);
+  return { kind: line1(k, 40), company: line1((m && m.log && m.log.company) || "", 160), what };
+}
+const line1 = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+/* one row of mail_log (schema/mail-center.sql) per message: internal, read only by the owner's daily report. Never throws. */
+async function logMail(env, m, r) {
+  try {
+    if (!env || !env.DB || typeof env.DB.prepare !== "function" || (m && m.log === false)) return;
+    const l = logLine(m), t = new Date().toISOString(), day = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+    await env.DB.prepare("INSERT INTO mail_log (day, kind, to_email, company, what, status, provider_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(day, l.kind, line1(m.to, 254).toLowerCase(), l.company, l.what, r.sent ? "sent" : "failed", r.sent ? r.id : line1(r.error, 60), t).run();
+  } catch (e) { /* the table comes with the deploy; a message is never held back by its log */ }
+}
+
+/* m = {to, subject, text, html, id?, replyTo?, attachments?: [{filename, content: base64}], headers?: {List-Unsubscribe…},
+        log?: {kind, company, what} | false} → {sent:true, id} | {sent:false, error} (never throws) */
 export async function sendMail(env, m) {
+  const r = await deliver(env, m);
+  if (r.error !== "mail_off" && r.error !== "bad_message") await logMail(env, m, r);
+  return r;
+}
+const HEADER_OK = /^(List-Unsubscribe|List-Unsubscribe-Post|List-Id|X-Entity-Ref-ID)$/;
+async function deliver(env, m) {
   if (!mailOn(env)) return { sent: false, error: "mail_off" };
   if (!m || !m.to || !m.subject) return { sent: false, error: "bad_message" };
+  const hdr = {};
+  if (m.headers && typeof m.headers === "object") for (const [k, v] of Object.entries(m.headers)) if (HEADER_OK.test(k) && v) hdr[k] = line1(v, 900);
   const att = Array.isArray(m.attachments) && m.attachments.length ? m.attachments.map(a => ({ filename: clip(a.filename, 120), content: String(a.content || "") })) : null;
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), att ? 30000 : 10000);
   try {
     const r = await fetch(RESEND_URL, {
       method: "POST", signal: ctl.signal,
       headers: { Authorization: "Bearer " + String(env.RESEND_API_KEY).trim(), "Content-Type": "application/json", ...(m.id ? { "Idempotency-Key": clip(m.id, 200) } : {}) },
-      body: JSON.stringify({ from: fmtFrom(SENDER), to: [m.to], reply_to: m.replyTo || String((env && env.MAIL_REPLY_TO) || "info@madeinuaegate.ae"), subject: clip(m.subject, 200), text: m.text, html: m.html, ...(att ? { attachments: att } : {}) }),
+      body: JSON.stringify({ from: fmtFrom(SENDER), to: [m.to], reply_to: m.replyTo || String((env && env.MAIL_REPLY_TO) || "info@madeinuaegate.ae"), subject: clip(m.subject, 200), text: m.text, html: m.html, ...(att ? { attachments: att } : {}), ...(Object.keys(hdr).length ? { headers: hdr } : {}) }),
     });
     let j = {}; try { j = (await r.json()) || {}; } catch (e) { /* empty body */ }
     if (!r.ok || !j.id) { console.warn("mail: resend refused", r.status, clip(j.name || "", 60)); return { sent: false, error: "resend " + r.status }; }
@@ -41,9 +70,10 @@ export async function sendMail(env, m) {
 const LOGO = "https://madeinuaegate.pages.dev/img/logo-site.png";
 const C = { green: "#005A2B", red: "#D2172A", ink: "#1F2937", muted: "#6B7280", line: "#E5E7EB", bg: "#F3F6F4" };
 const para = s => esc(s).replace(/\r?\n\r?\n/g, "</p><p style=\"margin:0 0 14px\">").replace(/\r?\n/g, "<br>");
-export function bilingual({ lang, ar, en, footAr, footEn, code, button }) {
+export function bilingual({ lang, ar, en, footAr, footEn, code, button, stop }) {
   const first = lang === "en" ? "en" : "ar", second = first === "en" ? "ar" : "en", TXT = { ar, en };
-  const foot = "—\n" + footAr + "\n" + footEn;
+  /* stop = {url, ar, en}: the one-click stop link of this kind of e-mail, in the text and at the foot of the HTML */
+  const foot = "—\n" + footAr + "\n" + footEn + (stop && stop.url ? "\n" + stop.ar + " / " + stop.en + ": " + stop.url : "");
   const text = `${TXT[first]}\n\n—\n\n${TXT[second]}${button ? "\n\n" + button.url : ""}\n\n${foot}`;
   const font = "font-family:Tahoma,'Segoe UI',Arial,sans-serif";
   const codeBox = code ? `<div style="margin:6px 0 18px;text-align:center"><span style="display:inline-block;${font};font-size:32px;font-weight:700;letter-spacing:8px;color:${C.green};background:#EAF4EE;border:1px dashed ${C.green};border-radius:12px;padding:12px 22px" dir="ltr">${esc(code)}</span></div>` : "";
@@ -66,6 +96,7 @@ export function bilingual({ lang, ar, en, footAr, footEn, code, button }) {
     + `<tr>${block(second)}</tr>`
     + `<tr><td style="background:#F9FAFB;border-top:1px solid ${C.line};padding:16px 28px;${font};font-size:12px;line-height:1.7;color:${C.muted}">`
     + `<div dir="rtl" style="text-align:right">${esc(footAr)}</div><div dir="ltr" style="text-align:left">${esc(footEn)}</div>`
+    + (stop && stop.url ? `<div style="text-align:center;margin-top:8px"><a href="${esc(stop.url)}" style="color:${C.muted};text-decoration:underline">${esc(stop.ar)}</a> · <a href="${esc(stop.url)}" style="color:${C.muted};text-decoration:underline" dir="ltr">${esc(stop.en)}</a></div>` : "")
     + `<div style="text-align:center;margin-top:8px"><a href="https://wa.me/971569855558" style="color:${C.green};text-decoration:none">WhatsApp 971569855558</a> · <a href="mailto:info@madeinuaegate.ae" style="color:${C.green};text-decoration:none">info@madeinuaegate.ae</a></div></td></tr>`
     + `</table></td></tr></table></body></html>`;
   return { text, html };
