@@ -106,7 +106,7 @@ var now = new Date((window.MIGTODAY ? MIGTODAY() : new Date(Date.now() + 144e5).
 var CITIES = Object.keys(C).map(function (k) { var c = C[k]; c.total = c.tend + c.rfq + c.proj; return c; });
 function fmtV(m) { return m ? (m >= 1000 ? (m / 1000).toFixed(1) + " مليار" : Math.round(m) + " مليون") : "—"; }
 var T = CITIES.reduce(function (a, c) { a.open += c.open; a.tend += c.tend; a.rfq += c.rfq; a.proj += c.proj; a.val += c.val; a.fac += c.fac; return a; }, { open: 0, tend: 0, rfq: 0, proj: 0, val: 0, fac: 0 });
-$("#mk2").innerHTML = [[CITIES.filter(function (c) { return c.total > 0; }).length, "مدينة ومنطقة عليها فرص"], [T.open, "مناقصة مفتوحة الآن"], [T.tend, "مناقصة منشورة"], [T.proj, "مشروع قائم"], [fmtV(T.val), "درهم قيمة المشاريع"], [T.fac, "مصنع مسجّل"]].map(function (k) { return '<div><b class="num">' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join("");
+$("#mk2").innerHTML = [[CITIES.filter(function (c) { return c.total > 0; }).length, "مدينة ومنطقة عليها فرص"], [T.open, "مناقصة مفتوحة الآن"], [T.tend, "مناقصة منشورة"], [T.proj, "مشروع قائم"], [fmtV(T.val), "درهم قيمة المشاريع"], [T.fac, "مصنع من مصادر عامة"]].map(function (k) { return '<div><b class="num">' + k[0] + '</b><span>' + k[1] + '</span></div>'; }).join("");
 /* charts */
 var top = CITIES.slice().sort(function (a, b) { return b.total - a.total; }).slice(0, 10), tm = Math.max(1, top[0] ? top[0].total : 1);
 $("#chTop").innerHTML = top.map(function (c) { return '<div class="hb3"><button type="button" data-c="' + c.name + '">' + c.name + '</button><span class="t"><i style="width:' + (c.total / tm * 100) + '%"></i></span><b class="num">' + c.total + '</b></div>'; }).join("");

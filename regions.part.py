@@ -86,9 +86,9 @@ PAGES['region'] = ('الإمارات السبع – صنع في الإمارات
   <span class="note2">بيانات السكان والمساحة والصناعة مأخوذة من المصادر الرسمية المذكورة مع كل إمارة. الفرص والمنتجات والمشاريع المعروضة لبيان التقسيم الجغرافي، وتُصنَّف كل فرصة ومنتج ومنشأة ومشروع تلقائياً حسب إمارتها.</span>
 </main>
 <script src="data/zones.js"></script>
-''', OPPS_JS + _FAC + '\n' + _FP + '\n' + _CITY + '\n' + _MKP + '\n' + _SREG + '''
-var COVER = { "مواد البناء": "m3", "الأغذية": "m2", "الصناعات الغذائية": "m2", "البتروكيماويات": "m1", "الكيماويات": "m1", "المعادن": "m4", "الألمنيوم": "m4", "الأدوية": "e1", "الكهرباء": "e2", "الورق": "m3", "السيارات وقطع الغيار": "e0", "البلاستيك والتغليف": "m3", "الزجاج": "m0" };
-if (window.MIGFAC) MIGFAC.forEach(function (f) { if (FAC.some(function (x) { return x[0] === f.name_ar; })) return; var cv = "e3"; Object.keys(COVER).forEach(function (k) { if ((f.sector_ar || "").indexOf(k) > -1) cv = COVER[k]; }); FAC.push([f.name_ar, f.sector_ar, f.city, "مصنع", (f.main_products_ar || []).join("، "), 0, "", cv, f.source_url, f.website]); });
+''', OPPS_JS + FAC_DIR_JS + '\n' + _FP + '\n' + _CITY + '\n' + _MKP + '\n' + _SREG + '''
+var COVER = { "مواد البناء": "m3", "الأغذية": "m2", "الصناعات الغذائية": "m2", "البتروكيماويات": "m1", "الكيماويات": "m1", "المعادن": "m4", "الألمنيوم": "m4", "الأدوية": "e1", "الكهرباء": "e2", "الورق": "m3", "السيارات وقطع الغيار": "e0", "البلاستيك والتغليف": "m3", "الزجاج": "m0", "الأنابيب": "m4", "المعادن المشكلة": "m4", "الحديد": "m4", "الكهربائية": "e2", "التكييف": "e2", "الألبان": "m2", "التمور": "m2", "المنظفات": "m1", "الدهانات": "m1", "الأسمدة": "m1", "معالجة المياه": "m1", "الطباعة": "m3", "الأثاث": "m3", "الأسمنت": "m3", "السيراميك": "m3" };
+if (window.MIGFAC) MIGFAC.forEach(function (f) { if (FAC.some(function (x) { return x[0] === f.name_ar; })) return; var cv = "e3"; Object.keys(COVER).forEach(function (k) { if ((f.sector_ar || "").indexOf(k) > -1) cv = COVER[k]; }); FAC.push([f.name_ar, f.sector_ar, f.city, "مصنع", f.description_ar || (f.main_products_ar || []).join("، "), 0, "", cv, f.source_url, f.website]); });
 
 var R = MIGREG;
 /* Emirate profiles (official sources: u.ae, SCAD, Dubai Media Office, emirate statistics centres). */
@@ -98,7 +98,8 @@ var PIMG = { food: "m2", build: "cat-build", plastic: "cat-plastic", elec: "cat-
 var PRODS = (function () { var F = window.MIGOLDFAC || [], U = {}, out = []; F.forEach(function (o, i) { if (o[7]) U[o[7]] = i; });
   (window.MIGOLDP || []).forEach(function (o, i) { var u = window.MIGP2F ? MIGP2F[i] : "", fi = u && U[u] != null ? U[u] : null, f = fi != null ? F[fi] : null; if (f && f[10]) out.push({ p: [1000 + i, o[0], o[2], f[0], o[3] >= 0 ? "SP:" + o[3] + ":" + o[4] : (PIMG[o[2]] || "e3"), 0, fi], r: f[10] }); });
   return out; })();
-var FACS = FAC.map(function (f) { return { f: f, r: R.of(f[2]) || R.seller(f[0]) }; });
+/* the whole factory directory (pages.part.py FAC_DIR_JS), each establishment in its emirate by the directory's own rule, so a region shows the same establishments as the directory filtered on it */
+var FACS = FAC.map(function (f) { return { f: f, r: R.of(f[2]) || (f[10] === "old" ? "" : R.seller(f[0])) }; });
 var PROJ = (window.MIG && MIG.PROJECTS ? MIG.PROJECTS : []).map(function (p) { return { p: p, r: R.of(p[2]) || R.of(p[3]) }; });
 var ZTY = { industrial_city: "مدينة صناعية", industrial_area: "منطقة صناعية", free_zone: "منطقة حرة", tech_park: "مجمع تقني", port_zone: "ميناء ومنطقة مينائية" };
 var CITIES = (window.MIGZONES || []).map(function (z) { return { c: z.name_ar, t: ZTY[z.type] || "منطقة صناعية", r: (R.by[z.region_code] ? z.region_code : "") || R.of(z.city) || R.of(z.name_ar) }; });
