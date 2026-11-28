@@ -15,3 +15,14 @@ Used by the site's English version (data/i18n-en.js), the English texts of /llms
 - Identity: "Made in UAE Gate is an integrated digital ecosystem for industry, supply, procurement and export, operating under the umbrella of the Federation of GCC Industries. Launched in 2020, it is the first platform that helps Emirati factories expand locally, across the Gulf and worldwide, and brings Emirati products to an advanced market share."
 - Address: "First Floor, Office 103-09, Al Makhawi Building, Umm Hurair Road, Oud Metha, Dubai" — phone 04 398 4283 (+971 4 398 4283).
 - Working hours: "Monday to Friday, 8 am to 4 pm; Saturday and Sunday closed."
+
+## Official, not private — the «اصنع في الإمارات» initiative (owner 2026-11-28)
+The owner's words: the platform is official, not private. It is affiliated with the Federation of GCC Industries (اتحاد الصناعات لدول
+مجلس التعاون الخليجي), which is responsible for promoting national products. The «اصنع في الإمارات» initiative is a different body: it is
+for accrediting products and getting its mark. The assistants' answer:
+«مبادرة اصنع في الإمارات جهة مختلفة: هي لاعتماد المنتجات والحصول على علامتها. أما منصة صنع في الإمارات فهي منصة رسمية تابعة لاتحاد
+الصناعات لدول مجلس التعاون الخليجي، المسؤول عن الترويج للمنتجات الوطنية.»
+English: "Made in UAE Gate is an official platform affiliated with the Federation of GCC Industries, which is responsible for promoting
+national products. The Make it in the Emirates initiative is a different body: it is for accrediting products and getting its mark."
+Never call the platform private or independent, and never call it a government body, a ministry or a government portal.
+Applied to Sheikha and Sultan (Anam prompts and knowledge files: docs/sheikha/, docs/sultan/).
