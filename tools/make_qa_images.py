@@ -60,7 +60,7 @@ def logo():
     ar(d, (512, 66), 'صنع في قطر', font(F7, 48), MAROON, anchor='ra')
     en(d, (512, 150), 'MADE IN QATAR', font(F7, 32), MAROON, anchor='ra')
     en(d, (512, 196), 'GATE', font(F5, 26), GOLD, anchor='ra')
-    im.save(B + 'img/logo-site.png', optimize=True)
+    return  # the official logo is img/logo-original.png (owner 2026-11-28); img/logo-site.png is a copy of it, never regenerated
 
 def poster(path, size, title_ar, title_en, sub=None, jpg_q=84):
     im = grad(size, (70, 12, 30), (24, 6, 14)); d = ImageDraw.Draw(im)
