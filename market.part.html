@@ -1,4 +1,5 @@
 <style>
+.mkt-h1 { font-size: clamp(1.2rem, 2.6vw, 1.55rem); font-weight: 800; margin: 20px 0 4px; line-height: 1.5; }
 /* Marketplace (Amazon-style B2B): util bar → store header (search + deliver-to + cart) → dept strip → hero carousel → category tiles → deals with countdown → best sellers row → results with filter sidebar → recently viewed. Quick-view modal + cart drawer. */
 .util { background: var(--green-deep); color: #E6F0EA; font-size: .8rem; }
 .util .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 18px; padding-block: 6px; }
@@ -247,6 +248,7 @@
   </section>
 
   <div class="wrap">
+    <h1 class="mkt-h1">سوق منتجات المصانع الإماراتية</h1>
     <div class="tiles" id="tiles"></div>
 
     <div class="results" id="results">
@@ -431,7 +433,7 @@
       '<div class="price"><b style="font-size:.95rem;color:var(--green,#00843D)">' + T("السعر عند الطلب", "Price on request") + '</b></div>' +
       '<table class="specs"><tr><th>' + T("القسم", "Department") + '</th><td>' + esc(CN[p.c]) + '</td></tr>' + (p.d ? '<tr><th>' + T("الوصف", "Description") + '</th><td>' + esc(p.d) + '</td></tr>' : '') +
       '<tr><th>' + T("البائع", "Seller") + '</th><td>' + (p.s ? '<a href="' + sl + '">' + esc(p.s) + '</a> <small class="muted">(' + esc(KIND(p.k)) + ')</small>' : esc(KIND(""))) + '</td></tr>' + (p.r ? '<tr><th>' + T("الإمارة", "Emirate") + '</th><td>' + esc(regName(p.r)) + '</td></tr>' : '') + '</table>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" type="button" id="mRfq">📝 ' + (CART[p.id] != null ? T("عرض طلب عرض السعر", "Open the quote request") : T("أضف لطلب عرض السعر", "Add to a quote request")) + '</button>' + (sl ? '<a class="btn btn-line" href="' + sl + '">' + T("ملف البائع", "Seller's profile") + '</a>' : '') + (p.u ? '<a class="btn btn-line" href="' + esc(p.u) + '" target="_blank" rel="noopener">' + T("صفحة المنتج ↗", "Product page ↗") + '</a>' : '') + '</div></div>';
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-green" type="button" id="mRfq">📝 ' + (CART[p.id] != null ? T("عرض طلب عرض السعر", "Open the quote request") : T("أضف لطلب عرض السعر", "Add to a quote request")) + '</button>' + (sl ? '<a class="btn btn-line" href="' + sl + '">' + T("ملف البائع", "Seller's profile") + '</a>' : '') + (p.u && !(window.MIGOWN && MIGOWN(p.u)) ? '<a class="btn btn-line" href="' + esc(p.u) + '" target="_blank" rel="noopener">' + T("صفحة المنتج ↗", "Product page ↗") + '</a>' : '') + '</div></div>';
     $("#ov").classList.add("open"); $("#ov").setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden";
     $("#mx").focus();
   }
@@ -512,6 +514,7 @@
     render(); renderRecent(); renderDrawer();
     if (h && h !== "top") setTimeout(goResults, 300); else if (F.reg || q) setTimeout(goResults, 300);
     if (op && IMG[+op]) setTimeout(function () { openModal(+op); }, 500);
+    else if (/^p\d+$/.test(h) && IMG[+h.slice(1)]) setTimeout(function () { openModal(+h.slice(1)); }, 500);  /* market#p1234: one product (the old /products/<slug>/ URLs land here) */
     if (h === "cart" || h === "rfq") openDrawer();
   })();
 })();

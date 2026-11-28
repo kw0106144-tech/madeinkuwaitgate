@@ -37,7 +37,7 @@ PAGES['offers'] = ('آخر العروض – صنع في الإمارات', 'mark
   <span class="note2" id="onote"></span>
 </main>
 ''', OFF_JS + r'''
-var O = (window.MIGOFFERS || []).map(function (o) { if (window.MIGLANG === "en" && o.product_en && !o._en) { o._en = 1; o.product_ar = o.product_en; } return o; });
+var O = (window.MIGOFFERS || []).filter(function (o) { return !window.MIGOFFOK || MIGOFFOK(o); }).map(function (o) { if (window.MIGLANG === "en" && o.product_en && !o._en) { o._en = 1; o.product_ar = o.product_en; } return o; });  /* ended offers are not listed */
 function uniq(f) { var u = []; O.forEach(function (o) { [].concat(f(o)).forEach(function (x) { if (x && u.indexOf(x) < 0) u.push(x); }); }); return u.sort(function (a, b) { return a.localeCompare(b, "ar"); }); }
 $("#ocity").innerHTML += uniq(function (o) { return o.cities_ar.filter(function (c) { return c !== "جميع الفروع"; }); }).map(function (c) { return "<option>" + c + "</option>"; }).join("");
 $("#ostore").innerHTML += uniq(function (o) { return o.store_ar; }).map(function (c) { return "<option>" + c + "</option>"; }).join("");
@@ -47,7 +47,8 @@ function render() { var q = $("#oq").value.trim(), c = $("#ocity").value, s = $(
   var l = O.filter(function (o) { return (!q || (o.product_ar + o.brand + (o.product_en || "")).indexOf(q) > -1) && (!c || o.cities_ar.indexOf(c) > -1 || (o.cities_ar.indexOf("جميع الفروع") > -1 && o.cities_ar.length === 1)) && (!s || o.store_ar === s) && (!k || o.category_ar === k) && (!sa || o.made_in_uae); }).sort(function (a, b) { return (b.made_in_uae === true) - (a.made_in_uae === true) || (b.discount_pct || 0) - (a.discount_pct || 0); });
   $("#ocnt").textContent = l.length + " عرض"; $("#ogrid").innerHTML = l.map(offCard).join("") || '<div class="card2" style="grid-column:1/-1">لا توجد عروض بهذا البحث.</div>'; }
 ["#oq"].forEach(function (i) { $(i).addEventListener("input", render); }); ["#ocity", "#ostore", "#ocat", "#osa"].forEach(function (i) { $(i).addEventListener("change", render); });
-$("#onote").textContent = "العروض من نشرات ومواقع المتاجر الرسمية، آخر تحديث " + (O[0] ? O[0].source_checked : "") + ". الأسعار والتواريخ كما نشرها المتجر، وقد تختلف بين الفروع.";
+var chk = O.map(function (o) { return o.source_checked || ""; }).sort().pop() || "";
+$("#onote").textContent = "العروض من نشرات ومواقع المتاجر الرسمية" + (chk ? "، تحقّقنا منها لدى المتاجر في " + chk : "") + ". تظهر هنا العروض السارية فقط، والأسعار والتواريخ كما نشرها المتجر، وقد تختلف بين الفروع.";
 render();
 ''')
 HEROS['offers'] = ('m2.jpg', '<a href="market.html">السوق</a> › آخر العروض', 'آخر العروض في منافذ البيع', 'عروض حقيقية من منافذ البيع في مدن الإمارات السبع، والأولوية للمنتجات المصنوعة في الإمارات. اختر مدينتك أو متجرك، واضغط على العرض لمعرفة مكانه وتفاصيله.', '<a class="btn btn-gold" href="#ogrid">تصفّح العروض</a>')
@@ -58,6 +59,12 @@ PAGES['offer'] = ('تفاصيل العرض – صنع في الإمارات', 'm
 ''', OFF_JS + r'''
 var O = (window.MIGOFFERS || []).map(function (o) { if (window.MIGLANG === "en" && o.product_en && !o._en) { o._en = 1; o.product_ar = o.product_en; } return o; }), id = decodeURIComponent((location.hash || "").slice(1)), o = O.filter(function (x) { return x.id === id; })[0];
 if (!o) $("#od").innerHTML = '<div class="card2">لم يُعثر على العرض. <a href="offers.html">كل العروض ←</a></div>';
+else if (window.MIGOFFOK && !MIGOFFOK(o)) { /* an ended offer is not shown as current */
+  $("#oT").textContent = "انتهى هذا العرض"; $("#oS").textContent = o.store_ar + " · " + o.valid_to;
+  $("#od").innerHTML = '<div class="card2"><b>⏹ انتهت صلاحية هذا العرض في ' + o.valid_to + '.</b><span class="muted">العروض تتغيّر لدى المتاجر باستمرار؛ تصفّح العروض السارية الآن.</span><a class="btn btn-green" style="align-self:flex-start" href="offers.html">العروض السارية ←</a></div>';
+  $("#omore").innerHTML = O.filter(function (x) { return x.store_ar === o.store_ar && x.id !== o.id && MIGOFFOK(x); }).slice(0, 5).map(offCard).join("");
+  document.title = "انتهى العرض – " + o.store_ar;
+}
 else {
   document.title = o.product_ar + " – عرض " + o.store_ar; window.__seoDone = 1; setTimeout(function () { MIGSEO(document.title, "عرض " + o.product_ar + sz(o) + " بسعر " + o.price_aed + " درهم" + (o.old_price_aed ? " بدلاً من " + o.old_price_aed : "") + " في " + o.store_ar + (o.valid_to ? " حتى " + o.valid_to : "") + ".", { "@context": "https://schema.org", "@type": "Product", "name": o.product_ar, "brand": o.brand ? { "@type": "Brand", "name": o.brand } : undefined, "image": o.img ? "https://madeinuaegate.ae/" + o.img : undefined, "countryOfOrigin": o.made_in_uae ? "AE" : undefined, "offers": { "@type": "Offer", "price": o.price_aed, "priceCurrency": "AED", "availability": "https://schema.org/InStock", "validFrom": o.valid_from || undefined, "priceValidUntil": o.valid_to || undefined, "seller": { "@type": "Organization", "name": o.store_ar } } }); }, 0); $("#oT").textContent = o.product_ar; $("#oS").textContent = o.store_ar + " · " + (o.branch_example || "جميع الفروع");
   var cs = o.cities_ar.filter(function (c) { return c !== "جميع الفروع"; });
@@ -65,7 +72,7 @@ else {
     + '<div style="display:flex;flex-direction:column;gap:14px;min-width:0"><div class="card2">' + (o.made_in_uae ? '<span class="chip chip-green" style="align-self:flex-start">🇦🇪 صنع في الإمارات</span>' : '') + '<h2>' + o.product_ar + sz(o) + '</h2>' + (o.product_en ? '<small class="muted" dir="ltr" style="text-align:right">' + o.product_en + '</small>' : '') + '<div class="big"><b class="num">' + o.price_aed + ' د.إ</b>' + (o.old_price_aed ? '<s class="num">' + o.old_price_aed + ' د.إ</s>' : '') + '</div>'
     + '<dl><dt>العلامة</dt><dd>' + (o.brand || "—") + '</dd><dt>القسم</dt><dd>' + o.category_ar + '</dd><dt>المتجر</dt><dd>' + o.store_ar + ' <small class="muted">(' + o.store_en + ')</small></dd><dt>الفرع</dt><dd>' + (o.branch_example || "جميع الفروع / المتجر الإلكتروني") + '</dd><dt>صلاحية العرض</dt><dd>' + (o.valid_from ? o.valid_from + ' إلى ' + o.valid_to : 'غير محددة من المتجر (سعر المتجر الإلكتروني)') + '</dd>' + '<dt>المصدر</dt><dd><a href="' + o.source_url + '" target="_blank" rel="noopener">نشرة / صفحة العرض الرسمية ↗</a> <small class="muted">· تم التحقق ' + o.source_checked + '</small></dd></dl></div>'
     + '<div class="card2"><h2>📍 أين يتوفر العرض؟</h2><div class="omap"><canvas id="omap"></canvas></div><div class="cities2">' + (cs.length ? cs.map(function (c) { return '<a href="offers.html" data-oc="' + c + '">' + c + '</a>'; }).join("") : '<span class="muted">جميع الفروع / التوصيل داخل الدولة</span>') + '</div>' + (o.lat ? '<a class="btn btn-line btn-sm" style="align-self:flex-start" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.store_ar + " " + (o.branch_example || cs[0] || "")) + '">افتح الفرع في خرائط Google ↗</a>' : '') + '<span class="note2">الموقع على الخريطة تقريبي (مركز المدينة أو الحي).</span></div></div></div>';
-  $("#omore").innerHTML = O.filter(function (x) { return x.store_ar === o.store_ar && x.id !== o.id; }).slice(0, 5).map(offCard).join("");
+  $("#omore").innerHTML = O.filter(function (x) { return x.store_ar === o.store_ar && x.id !== o.id && (!window.MIGOFFOK || MIGOFFOK(x)); }).slice(0, 5).map(offCard).join("");
   document.addEventListener("click", function (e) { var a = e.target.closest("[data-oc]"); if (a) { try { sessionStorage.setItem("mig-oc" + "ity", a.dataset.oc); } catch (x) {} } });
   /* small map: UAE outline + offer location */
   (function () { var c = $("#omap"); if (!c || !window.WORLD) return; var r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; var x = c.getContext("2d"); x.scale(d, d); var W = r.width, H = r.height, B = [51.4, 22.5, 56.6, 26.3];
@@ -77,5 +84,6 @@ else {
     if (o.lat) { var p = Pm(o.lon, o.lat); x.beginPath(); x.arc(p[0], p[1], 9, 0, 7); x.fillStyle = "rgba(180,35,24,.25)"; x.fill(); x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fillStyle = "#B42318"; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 2; x.stroke(); x.font = "700 12px Cairo"; x.fillStyle = "#0F172A"; x.textAlign = "center"; x.fillText(o.branch_example || "", p[0], p[1] - 14); }
   })();
 }
+(function () { var om = $("#omore"); if (om && !om.innerHTML) om.parentNode.hidden = true; })();  /* no «other offers» heading over an empty row */
 window.addEventListener("hashchange", function () { location.reload(); });
 ''')

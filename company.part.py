@@ -62,7 +62,7 @@ else {
     + (sHtml ? '<div class="card2"><h2>منشآت في نفس القطاع</h2>' + sHtml + '</div>' : '')
     + '</div><aside style="display:flex;flex-direction:column;gap:14px">'
     + '<div class="card2"><span class="vbadge">✓ عضو مسجّل</span><dl class="cpf" style="margin-top:12px"><dt>القطاع</dt><dd>' + esc(o[1]) + '</dd><dt>النوع</dt><dd>' + esc(o[3]) + '</dd><dt>الموقع</dt><dd>' + esc(city) + '</dd>' + (em ? '<dt>الإمارة</dt><dd>' + em + '</dd>' : '') + '<dt>المنتجات</dt><dd>' + (o[9] || []).length + '</dd></dl>'
-    + '<div class="cpa"><a class="btn btn-green" href="contact.html#rfq-form" id="cpRfq">📝 اطلب عرض سعر من المنشأة</a>' + (o[7] ? '<a class="btn btn-line" href="' + esc(o[7]) + '" target="_blank" rel="noopener">الصفحة على موقع المنصة ↗</a>' : '') + '<button class="btn btn-line" type="button" id="cpShare">🔗 نسخ رابط الملف</button></div></div>'
+    + '<div class="cpa"><a class="btn btn-green" href="contact.html#rfq-form" id="cpRfq">📝 اطلب عرض سعر من المنشأة</a>' + (o[7] && !(window.MIGOWN && MIGOWN(o[7])) ? '<a class="btn btn-line" href="' + esc(o[7]) + '" target="_blank" rel="noopener">الصفحة على موقع المنصة ↗</a>' : '') + '<button class="btn btn-line" type="button" id="cpShare">🔗 نسخ رابط الملف</button></div></div>'
     + '<div class="card2"><h2>هل هذه منشأتك؟</h2><p class="muted" style="font-size:.88rem">ادخل إلى لوحة المصنع لتحديث البيانات وإضافة المنتجات والشهادات والصور.</p><a class="btn btn-gold" style="width:100%;justify-content:center;margin-top:8px" href="dashboard.html">دخول المصانع</a></div>'
     + '</aside></div>';
   $("#cpRfq").addEventListener("click", function () { try { sessionStorage.setItem("mig-rfq-to", o[0]); } catch (x) {} });

@@ -136,7 +136,7 @@ PAGES['about'] = ('عن المنصة – صنع في الإمارات', 'home', 
     </div>
     <figure class="apic"><img src="img/about-poster.jpg" alt="شعار منصة صنع في الإمارات" loading="lazy"><figcaption>منصة صنع في الإمارات · Made in UAE Gate<small>بوابة المنتج الصناعي الإماراتي إلى الأسواق منذ 2020</small></figcaption></figure>
   </div>
-  <div class="astats" id="astats"><div><b data-n="6" data-s="+" id="stY">0</b><span>سنوات في الخدمة</span></div><div><b data-n="310" data-s="+">0</b><span>مصنع وشركة في الدليل</span></div><div><b data-n="69">0</b><span>قطاعاً صناعياً</span></div><div><b data-n="46" id="stZ">0</b><span>منطقة صناعية وحرة</span></div><div><b data-n="7">0</b><span>إمارات</span></div><div><b data-n="5">0</b><span>أسواق مستهدفة</span></div></div>
+  <div class="astats" id="astats"><div><b data-n="6" data-s="+" id="stY">0</b><span>سنوات في الخدمة</span></div><div><b data-n="{{N_DIR}}">0</b><span>مصنع وشركة في الدليل</span></div><div><b data-n="{{N_SEC}}">0</b><span>قطاعاً صناعياً</span></div><div><b data-n="46" id="stZ">0</b><span>منطقة صناعية وحرة</span></div><div><b data-n="7">0</b><span>إمارات</span></div><div><b data-n="5">0</b><span>أسواق مستهدفة</span></div></div>
 </div></section>
 
 <section class="asec alt" id="structure"><div class="wrap">
@@ -184,7 +184,7 @@ PAGES['about'] = ('عن المنصة – صنع في الإمارات', 'home', 
     <details><summary><span class="i">⚖️</span>حدود المسؤولية</summary><div class="bd"><p>المنصة منصة معلومات أعمال وخدمات تجارية، <b>وليست جهة حكومية ولا جهة مشتريات حكومية</b>، ولا ترسي العقود ولا تضمن ترسية أي مناقصة أو عقد. يتم التقديم على المناقصات الحكومية عبر بواباتها الرسمية، مثل منصة المشتريات الرقمية لوزارة المالية، وبوابات المشتريات الحكومية في أبوظبي ودبي (Dubai eSupply)، وبوابات الموردين لدى الشركات شبه الحكومية.</p><p>دليل التمويل والشحن والتأمين للتعريف بالجهات وبيانات التواصل معها فقط؛ <b>المنصة لا تقدم التمويل ولا تتوسط فيه</b>.</p></div></details>
     <details><summary><span class="i">🔒</span>حماية البيانات والسياسات</summary><div class="bd"><p>تُعالَج بيانات المنشآت والمستخدمين وفق المرسوم بقانون اتحادي رقم 45 لسنة 2021 بشأن حماية البيانات الشخصية في دولة الإمارات العربية المتحدة، ولا تُعرض بيانات التواصل التفصيلية إلا للمشتركين وفق باقاتهم.</p><p><a href="legal.html#privacy">سياسة الخصوصية</a> · <a href="legal.html#terms">الشروط والأحكام</a> · <a href="legal.html#refund">سياسة الإلغاء والاسترداد</a> · <a href="legal.html">المركز القانوني</a></p></div></details>
   </div>
-  <div class="acta" style="margin-top:28px"><div><h2>انضم إلى أكثر من 3000 منشأة صناعية</h2><p style="opacity:.9">سجّل مصنعك اليوم، ودع منتجك يصل إلى السوق المحلي والخليجي والعالمي.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-gold" href="register.html">سجّل مصنعك</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="contact.html">تواصل معنا</a></div></div>
+  <div class="acta" style="margin-top:28px"><div><h2>انضم إلى {{N_DIR}} منشأة في دليل المصانع</h2><p style="opacity:.9">سجّل مصنعك اليوم، ودع منتجك يصل إلى السوق المحلي والخليجي والعالمي.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-gold" href="register.html">سجّل مصنعك</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="contact.html">تواصل معنا</a></div></div>
 </div></section>
 ''', '''
 var now = new Date(), D = Math.max(1, now.getFullYear() - 2020), ZN = (window.MIGZONES || []).length;
@@ -215,7 +215,7 @@ $("#goalsG").innerHTML = GOALS.map(function (g, i) { return '<div class="goal ci
 /* journey */
 var TL = [
  ["🚉", "2020", "", "الانطلاق", "إطلاق منصة صنع في الإمارات لخدمة المصانع الوطنية وربطها بالمشترين.", "past"],
- ["🏭", "المحطة 2", "", "دليل المصانع الإماراتية", "ملف رقمي لكل مصنع، وأكثر من 3000 مصنع وشركة في الدليل ضمن 69 قطاعاً.", "past"],
+ ["🏭", "المحطة 2", "", "دليل المصانع الإماراتية", "ملف رقمي لكل مصنع، و{{N_DIR}} مصنعاً وشركة في الدليل ضمن {{N_SEC}} قطاعاً.", "past"],
  ["🛒", "المحطة 3", "", "السوق الإلكتروني", "أكثر من 550 منتجاً إماراتياً معروضاً للمشترين داخل الدولة وخارجها.", "past"],
  ["📑", "المحطة 4", "", "طلبات الأسعار والمناقصات", "آلاف طلبات عروض الأسعار والمناقصات الصناعية المنشورة للمصانع أولاً بأول.", "past"],
  ["🗺️", "المحطة 5", "", "الإمارات السبع", "تغطية الإمارات السبع ومناطقها الصناعية والحرة وموانئها، لكل إمارة صفحة وفرص.", "past"],

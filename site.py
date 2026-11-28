@@ -77,6 +77,8 @@ main#top { scroll-margin-top: 400px; }
   .hdr-acts { margin-inline-start: 0; }
 }
 .hdr-acts .btn-gold { background: var(--gold); color: #fff; }
+/* English: the longer labels do not fit the 1240px header between 1241 and 1500px (the Home menu lists «International Platforms» too) */
+@media (min-width: 1241px) and (max-width: 1500px) { html[lang="en"] .hdr-acts .btn-intl { display: none; } html[lang="en"] .site-nav > a, html[lang="en"] .site-nav .dd > a { padding: 6px 7px !important; } }
 @media (max-width: 760px) { .hdr-acts .hide-sm { display: none; } }
 .aff2 { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
 .aff2 a { background: #fff; border-radius: 12px; padding: 6px 10px; display: inline-flex; }
@@ -167,12 +169,14 @@ def header(active):
             '<nav class="site-nav" id="siteNav" aria-label="القائمة الرئيسية">' + items + '</nav>'
             '<div class="hdr-acts"><a class="btn btn-sm btn-gold" href="register.html">✍️ التسجيل</a><a class="btn btn-sm btn-green hide-sm" href="dashboard.html">دخول المصانع</a><a class="btn btn-sm btn-intl hide-sm" href="intl.html">🌐 المنصات الدولية</a></div></div></header>')
 
+# Footer social icons: Snapchat, Instagram, LinkedIn and TikTok are hidden (hidden attribute) until the owner gives the platform's
+# account page on each: they pointed at the networks' home pages, not at an account.
 FOOTER = '''<footer class="site-ftr"><div class="wrap"><div class="cols">
 <div><h4>منصة صنع في الإمارات</h4><p style="opacity:.85">منصة صناعية تربط المصانع والشركات الوطنية في الإمارات السبع بالمشترين والمستثمرين محلياً وعالمياً، وتسهّل الصفقات الصناعية وطلبات التوريد (RFQ) بشفافية، دعماً لرؤية «نحن الإمارات 2031» والاستراتيجية الوطنية للصناعة والتكنولوجيا المتقدمة «مشروع 300 مليار».</p>
 <div class="aff2"><a href="https://fgccci.org" aria-label="اتحاد الصناعات لدول مجلس التعاون الخليجي"><img src="img/fgcci.svg" alt="اتحاد الصناعات لدول مجلس التعاون الخليجي – Federation of GCC Industries"></a><span>منصة تابعة لاتحاد الصناعات لدول مجلس التعاون الخليجي<br><span dir="ltr">Federation of GCC Industries</span></span></div></div>
 <div><h4>المنصة</h4><ul><li><a href="about.html">عن المنصة</a></li><li><a href="market.html">السوق الإلكتروني</a></li><li><a href="factories.html">دليل المصانع</a></li><li><a href="dashboard.html#tenders">المناقصات</a></li><li><a href="cities.html">المناطق الصناعية والحرة</a></li><li><a href="intl.html">المنصات الدولية</a></li></ul></div>
 <div><h4>القطاعات الصناعية</h4><ul><li><a href="market.html#cat-metal">الألمنيوم والحديد والصناعات المعدنية</a></li><li><a href="market.html#cat-petro">البتروكيماويات والبلاستيك</a></li><li><a href="market.html#cat-build">مواد البناء والأسمنت</a></li><li><a href="market.html#cat-food">الأغذية والمشروبات</a></li><li><a href="market.html#cat-med">الأدوية والمستلزمات الطبية</a></li><li><a href="market.html#cat-elec">الكهرباء والتكييف والكابلات</a></li></ul></div>
-<div><h4>تواصل معنا</h4><ul><li><a href="contact.html">الطابق الأول، مكتب رقم 103-09، مبنى المخاوي، طريق أم هرير، عود ميثاء، دبي، الإمارات العربية المتحدة</a></li><li><a href="contact.html">info@madeinuaegate.ae</a></li><li dir="ltr" style="text-align:right"><a href="tel:+971569855558">00971569855558</a></li><li dir="ltr" style="text-align:right"><a href="tel:+97143984283">+971 4 398 4283</a></li><li><a href="legal.html">⚖️ المركز القانوني</a></li><li><a href="useful-links.html">📚 المراجع الرسمية ومواقع تهمك</a></li></ul><div class="soc-ic" aria-label="حساباتنا على وسائل التواصل الاجتماعي"><b>تابعنا</b><div><a href="https://wa.me/971569855558" target="_blank" rel="noopener" aria-label="واتساب" title="واتساب" style="--bc:#25D366"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.6 8.6 0 1 1 8 19.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.3c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .6.6 1 1.4 1.8 2.4 2.4.2.1.4.1.6 0l.6-.6c.2-.2.4-.2.6-.1l1.7.8c.2.1.3.3.3.5 0 .7-.3 1.3-.9 1.6-.7.3-1.6.3-2.9-.3-1.9-.9-3.4-2.4-4.3-4.3-.5-1.1-.4-2.1-.1-2.7z" fill="currentColor"/></svg></a><a href="https://twitter.com/GateGcc" target="_blank" rel="noopener" aria-label="إكس (تويتر)" title="إكس (تويتر)" style="--bc:#111111"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4.2l11.8 16h-4.2z" fill="currentColor"/><path d="M19.4 4L4.6 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="https://www.snapchat.com/" target="_blank" rel="noopener" aria-label="سناب شات" title="سناب شات" style="--bc:#E6C700"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 0 5 2.2 5 5.2v2.3l1.8-.5c.6 0 .8.7.3 1-.8.4-1.8.6-2 1 .3 1.3 1.7 2.6 3.1 3 .5.2.3.9-.2 1-1 .2-1.5.3-1.7.9-.2.5-.7.6-1.6.4-1.3-.3-2.2.9-4.7.9s-3.4-1.2-4.7-.9c-.9.2-1.4.1-1.6-.4-.2-.6-.7-.7-1.7-.9-.5-.1-.7-.8-.2-1 1.4-.4 2.8-1.7 3.1-3-.2-.4-1.2-.6-2-1-.5-.3-.3-1 .3-1l1.8.5V8.2C7 5.2 9 3 12 3z" fill="currentColor"/></svg></a><a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="إنستغرام" title="إنستغرام" style="--bc:#E1306C"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></a><a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="لينكدإن" title="لينكدإن" style="--bc:#0A66C2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5v5.5M8 7.6v.2M11.3 16v-5.5m0 2.7c0-1.7 1-2.8 2.4-2.8 1.4 0 2.3.9 2.3 2.8V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></a><a href="https://www.youtube.com/channel/UCyimDERlKcySe-zRjvw6xAQ" target="_blank" rel="noopener" aria-label="يوتيوب" title="يوتيوب" style="--bc:#FF0000"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5.8" width="18.4" height="12.4" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/" target="_blank" rel="noopener" aria-label="تيك توك" title="تيك توك" style="--bc:#111111"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h3c.2 1.9 1.4 3.2 3.3 3.4v3c-1.3 0-2.4-.4-3.3-1v6.4A5.2 5.2 0 1 1 11.8 9.6v3.1a2.2 2.2 0 1 0 2.2 2.2z" fill="currentColor"/></svg></a><a href="https://www.facebook.com/GCCINDUSTRIALGATE/" target="_blank" rel="noopener" aria-label="فيسبوك" title="فيسبوك" style="--bc:#1877F2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z" fill="currentColor"/></svg></a></div></div></div>
+<div><h4>تواصل معنا</h4><ul><li><a href="contact.html">الطابق الأول، مكتب رقم 103-09، مبنى المخاوي، طريق أم هرير، عود ميثاء، دبي، الإمارات العربية المتحدة</a></li><li><a href="contact.html">info@madeinuaegate.ae</a></li><li dir="ltr" style="text-align:right"><a href="tel:+971569855558">00971569855558</a></li><li dir="ltr" style="text-align:right"><a href="tel:+97143984283">+971 4 398 4283</a></li><li><a href="legal.html">⚖️ المركز القانوني</a></li><li><a href="useful-links.html">📚 المراجع الرسمية ومواقع تهمك</a></li></ul><div class="soc-ic" aria-label="حساباتنا على وسائل التواصل الاجتماعي"><b>تابعنا</b><div><a href="https://wa.me/971569855558" target="_blank" rel="noopener" aria-label="واتساب" title="واتساب" style="--bc:#25D366"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5l1.3-4.2A8.6 8.6 0 1 1 8 19.3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.3c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .6.6 1 1.4 1.8 2.4 2.4.2.1.4.1.6 0l.6-.6c.2-.2.4-.2.6-.1l1.7.8c.2.1.3.3.3.5 0 .7-.3 1.3-.9 1.6-.7.3-1.6.3-2.9-.3-1.9-.9-3.4-2.4-4.3-4.3-.5-1.1-.4-2.1-.1-2.7z" fill="currentColor"/></svg></a><a href="https://twitter.com/GateGcc" target="_blank" rel="noopener" aria-label="إكس (تويتر)" title="إكس (تويتر)" style="--bc:#111111"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4.2l11.8 16h-4.2z" fill="currentColor"/><path d="M19.4 4L4.6 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a href="https://www.snapchat.com/" hidden target="_blank" rel="noopener" aria-label="سناب شات" title="سناب شات" style="--bc:#E6C700"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 0 5 2.2 5 5.2v2.3l1.8-.5c.6 0 .8.7.3 1-.8.4-1.8.6-2 1 .3 1.3 1.7 2.6 3.1 3 .5.2.3.9-.2 1-1 .2-1.5.3-1.7.9-.2.5-.7.6-1.6.4-1.3-.3-2.2.9-4.7.9s-3.4-1.2-4.7-.9c-.9.2-1.4.1-1.6-.4-.2-.6-.7-.7-1.7-.9-.5-.1-.7-.8-.2-1 1.4-.4 2.8-1.7 3.1-3-.2-.4-1.2-.6-2-1-.5-.3-.3-1 .3-1l1.8.5V8.2C7 5.2 9 3 12 3z" fill="currentColor"/></svg></a><a href="https://www.instagram.com/" hidden target="_blank" rel="noopener" aria-label="إنستغرام" title="إنستغرام" style="--bc:#E1306C"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor"/></svg></a><a href="https://www.linkedin.com/" hidden target="_blank" rel="noopener" aria-label="لينكدإن" title="لينكدإن" style="--bc:#0A66C2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5v5.5M8 7.6v.2M11.3 16v-5.5m0 2.7c0-1.7 1-2.8 2.4-2.8 1.4 0 2.3.9 2.3 2.8V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg></a><a href="https://www.youtube.com/channel/UCyimDERlKcySe-zRjvw6xAQ" target="_blank" rel="noopener" aria-label="يوتيوب" title="يوتيوب" style="--bc:#FF0000"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.8" y="5.8" width="18.4" height="12.4" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></a><a href="https://www.tiktok.com/" hidden target="_blank" rel="noopener" aria-label="تيك توك" title="تيك توك" style="--bc:#111111"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h3c.2 1.9 1.4 3.2 3.3 3.4v3c-1.3 0-2.4-.4-3.3-1v6.4A5.2 5.2 0 1 1 11.8 9.6v3.1a2.2 2.2 0 1 0 2.2 2.2z" fill="currentColor"/></svg></a><a href="https://www.facebook.com/GCCINDUSTRIALGATE/" target="_blank" rel="noopener" aria-label="فيسبوك" title="فيسبوك" style="--bc:#1877F2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z" fill="currentColor"/></svg></a></div></div></div>
 </div><div class="ftr-refs"><a href="useful-links.html" class="fr1"><span>📚</span><span><b>المراجع الرسمية ومواقع تهمك</b><small>الجهات الصناعية في الإمارات والخليج وأهميتها لمصنعك</small></span><em>←</em></a><a href="legal.html"><span>⚖️</span><span><b>المركز القانوني</b><small>الشروط والخصوصية والعضوية والاسترداد والشكاوى</small></span><em>←</em></a></div><div class="bottom"><span>جميع الحقوق محفوظة © 2026 لمنصة صنع في الإمارات</span><span><a href="legal.html#privacy">سياسة الخصوصية</a> · <a href="legal.html#terms">الشروط والأحكام</a> · <a href="legal.html">المركز القانوني</a> · <a href="dashboard.html">لوحة المصنع</a></span></div></div></footer>
 <a class="wa-float" href="https://wa.me/971569855558" aria-label="واتساب">💬</a>
 <div class="toast" id="toast" hidden></div>'''
@@ -187,8 +191,8 @@ SHARED_JS = '''<script>
   window.toast = typeof window.toast === "function" ? window.toast : function (m) { var t = $("#toast"); if (!t) return; t.textContent = m; t.hidden = false; clearTimeout(window.__tt); window.__tt = setTimeout(function () { t.hidden = true; }, 2600); };
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-toast]"); if (b && !window.__pageToast) toast(b.getAttribute("data-toast")); });
   var now = new Date();
-  try { $("#hijri").textContent = new Intl.DateTimeFormat("ar-AE-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(now); } catch (e) {}
-  $("#greg").textContent = new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(now);
+  try { $("#hijri").textContent = new Intl.DateTimeFormat("ar-AE-u-ca-islamic-umalqura-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" }).format(now); } catch (e) {}
+  $("#greg").textContent = new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai" }).format(now);
   function clk() { $("#clk").textContent = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: "Asia/Dubai" }).format(new Date()); }
   clk(); setInterval(clk, 1000);
   var fs = 15; try { fs = +localStorage.getItem("mig-fs") || 15; } catch (e) {}
@@ -266,9 +270,25 @@ _I18N_V = _hl.md5(open(B + 'data/i18n.js', 'rb').read()).hexdigest()[:8]
 _I18N_EN_V = _hl.md5(open(B + 'data/i18n-en.js', 'rb').read()).hexdigest()[:8]
 I18N_TAG = '<script>window.I18N_V="?v=%s";</script><script src="data/i18n.js?v=%s"></script>' % (_I18N_EN_V, _I18N_V)
 SHEIKHA_JS = ('<script>window.MIGVER_CH="?v=%s";</script>' % _CH_V if _CH_V else '') + '<script src="data/captions.js" charset="utf-8" defer></script><script src="data/holo.js" defer></script><script src="data/sheikha-call.js" charset="utf-8" defer></script><script src="data/sheikha-live.js" defer></script>'
+# Shared helpers every page script may use (ES5):
+#  MIGTODAY()  = today's date in the UAE (Asia/Dubai = UTC+4 all year, no daylight saving) as YYYY-MM-DD: deadlines and offer
+#                validity are compared with the UAE date, never with the visitor's own time zone;
+#  MIGOPPID(i) = the URL-safe, unique id of the local tender REAL.tenders[i] for opportunity.html#<id> (lower case; letters, digits,
+#                "_" and "-"; a repeated reference gets "-2", "-3" …); MIGOPPKEY(s) turns any hash (old "#ETabc/12", percent-encoded)
+#                into the same form, so old links keep working;
+#  MIGOFFOK(o) = a retail offer (data/offers.js) is still valid today: no end date (the store's standing online price) or valid_to
+#                not before today's UAE date. Ended offers are never listed as current.
+#  MIGOWN(u)   = true for a link to the OLD site's pages on this domain (madeinuaegate.ae/factories/…, /products/…, /tenders/…, old
+#                news posts): those pages do not exist here (deploy/old_urls.py sends them on with a 301), so pages never show them
+#                as a source or as «the page on the platform's site».
+EARLY_JS = ('<script>window.MIGTODAY=function(){return new Date(Date.now()+144e5).toISOString().slice(0,10)};'
+            'window.MIGOWN=function(u){return /^https?:\\/\\/(www\\.)?madeinuaegate\\.ae\\//i.test(String(u||""))};'
+            'window.MIGOFFOK=function(o){return !!o&&(!o.valid_to||String(o.valid_to)>=MIGTODAY())};'
+            'window.MIGOPPKEY=function(s){s=String(s==null?"":s);try{s=decodeURIComponent(s)}catch(e){}return s.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")};'
+            'window.MIGOPPID=function(i){var R=window.REAL&&REAL.tenders||[];if(!MIGOPPID.m||MIGOPPID.n!==R.length){var seen={};MIGOPPID.n=R.length;MIGOPPID.m=R.map(function(t,k){var b=t.ref?MIGOPPKEY("et"+t.ref):"";if(!b||b==="et")b="md"+(k+1);var id=b,n=2;while(seen[id])id=b+"-"+n++;seen[id]=1;return id})}return MIGOPPID.m[i]||"md"+(i+1)};</script>')
 def page(title, active, css, body, js, main=False, key=''):
-    head = '<title>%s</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n%s%s\n<style>%s%s%s</style>\n' % (title, seo_head(key, title) if main else '', FONTS, BASE_CSS, SHARED_CSS, css)
-    html = I18N_TAG + head + '<script src="data/plan.js"></script><script src="data/guard.js" defer></script><script src="data/mig-api.js"></script><script src="data/mig-inquiry.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + SHEIKHA_JS + '<script src="data/seo.js"></script>'
+    head = '<title>%s</title>\n%s%s\n<style>%s%s%s</style>\n' % (title, seo_head(key, title) if main else '', FONTS, BASE_CSS, SHARED_CSS, css)
+    html = I18N_TAG + EARLY_JS + head + '<script src="data/plan.js"></script><script src="data/guard.js" defer></script><script src="data/mig-api.js"></script><script src="data/mig-inquiry.js"></script><script src="data/regions.js"></script><script src="data/real.js"></script><script src="data/factories.js"></script>' + '<div dir="rtl" lang="ar">' + header(active) + body.replace('<!--STRAT-->', STRAT).replace('<!--PARTNER-->', PARTNER) + FOOTER + '</div>' + SHARED_JS + SBN_JS + js + SHEIKHA_JS + '<script src="data/seo.js"></script>'
     html = html.replace('{{LOGO_OGC}}', FAC_ICON)
     html = html.replace('@media (prefers-color-scheme: dark)', '@media not all').replace('matchMedia("(prefers-color-scheme: dark)").matches', '(document.documentElement.getAttribute("data-theme") === "dark")')
     if main:
@@ -290,6 +310,21 @@ def fix(s):
     for a, b in AFF_FIX: s = s.replace(a, b)
     return s
 
+# The directory counts (home, about, factories): the factories page's own code (pages.part.py FAC_DIR_JS) run on the data files,
+# so every page prints the same number — the companies the directory lists — and the number of sectors in its filter.
+def _dir_counts():
+    import subprocess
+    js = ("var vm=require('vm'),fs=require('fs'),c={};c.window=c;vm.createContext(c);"
+          "['regions','factories','oldfac'].forEach(function(f){vm.runInContext(fs.readFileSync(process.argv[1]+'data/'+f+'.js','utf8'),c)});"
+          "vm.runInContext(process.argv[2]+';var __S={};FAC.forEach(function(f){__S[f[1]]=1});var __OUT=FAC.length+\" \"+Object.keys(__S).length;',c);"
+          "console.log(c.__OUT)")
+    out = subprocess.run(['node', '-e', js, B, FAC_DIR_JS], capture_output=True, text=True, check=True).stdout.split()
+    if len(out) != 2 or not all(x.isdigit() and int(x) > 0 for x in out):
+        raise SystemExit('directory count failed: %r' % out)
+    return out[0], out[1]
+N_DIR, N_SEC = _dir_counts()
+print('directory: %s companies, %s sectors' % (N_DIR, N_SEC))
+
 pages = {}
 # home
 css, body, js = split_part(B + 'home2.part.html')
@@ -304,7 +339,7 @@ def _count(fn, var):
         return '0'
     except Exception:
         return '0'
-body = body.replace('{{N_PROD}}', _count('oldprod.js', 'window.MIGOLDP')).replace('{{N_RFQ}}', _count('oldrfq.js', 'window.MIGRFQ'))
+body = body.replace('{{N_PROD}}', _count('oldprod.js', 'window.MIGOLDP')).replace('{{N_RFQ}}', _count('oldrfq.js', 'window.MIGRFQ')).replace('{{N_DIR}}', N_DIR).replace('{{N_FAC}}', _count('factories.js', 'window.MIGFAC'))
 pages['home'] = ('منصة صنع في الإمارات', 'home', css, fix(body), js.replace('{{DASH}}', 'dashboard.html').replace('{{PROFILE}}', 'factories.html'))
 # market
 css, body, js = split_part(B + 'market.part.html')
@@ -355,7 +390,8 @@ for key, (title, active, css2, body2, js2) in PAGES.items():
     js_full = ('<script>(function(){"use strict";var $=function(s){return document.querySelector(s)};var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};'
                'var HERO=function(img,crumb,t,p,a){return \'<section class="phero"><span class="bg" style="background-image:url(img/\'+img+\')"></span><div class="wrap"><nav class="crumb"><a href="home.html">الرئيسية</a> › \'+crumb+\'</nav><h1>\'+t+\'</h1><p>\'+p+\'</p>\'+(a?\'<div class="acts">\'+a+\'</div>\':"")+\'</div></section>\'};'
                + js2 + '})();</script>') if js2 else ''
-    pages[key] = (title, active, css2, fix(body2), js_full)
+    _n = lambda x: x.replace('{{N_DIR}}', N_DIR).replace('{{N_SEC}}', N_SEC).replace('{{N_PROD}}', _count('oldprod.js', 'window.MIGOLDP')).replace('{{N_RFQ}}', _count('oldrfq.js', 'window.MIGRFQ'))
+    pages[key] = (title, active, css2, _n(fix(body2)), _n(js_full))
 
 DATA = '<script src="data/projects.js"></script>'
 for k in ['home', 'projects', 'project', 'leads', 'contractor-leads', 'consultant-leads', 'lead', 'project-news']:
@@ -383,8 +419,19 @@ for k, (feat, ar, en) in PAGE_GATES.items():
     if k not in pages: raise SystemExit('PAGE_GATES: no page ' + k)
     t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>if (window.MIGPLAN && MIGPLAN.gate) MIGPLAN.gate(%s, %s, %s);</script>' % (_json.dumps(feat), _json.dumps(ar, ensure_ascii=False), _json.dumps(en)) + t[3], t[4])
 for key, (title, active, css, body, js) in pages.items():
-    open(OUT + key + '.html', 'w').write(page(title, active, css, body, js, main=False, key=key))
-    if key == 'home':
-        open(OUT + 'index.html', 'w').write(page(title, active, css, body, js, main=True, key=key))
+    _html = page(title, active, css, body, js, main=False, key=key)
+    open(OUT + key + '.html', 'w').write(_html)
+    if key == 'home':  # «/» is the home page exactly (doctype, charset, viewport, the same head)
+        open(OUT + 'index.html', 'w').write(_html)
+# 404.html: Cloudflare Pages answers an unknown path with this page and the status 404 (without it, it serves the home page with 200).
+# It can be shown at any depth (/a/b/c), so its links and files resolve from the site root (<base href="/">).
+_404 = ('<main class="wrap" id="top" style="padding:56px 16px 72px;min-height:52vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center">'
+        '<b class="num" style="font-size:clamp(3.4rem,9vw,5.5rem);line-height:1;color:var(--green);font-weight:800">404</b>'
+        '<h1 style="font-size:clamp(1.3rem,3.2vw,1.8rem);font-weight:800">الصفحة غير موجودة</h1>'
+        '<p class="muted" style="max-width:34em">الرابط الذي فتحته غير موجود في منصة صنع في الإمارات، أو نُقل إلى عنوان جديد.</p>'
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:6px">'
+        '<a class="btn btn-green" href="home.html">🏠 الصفحة الرئيسية</a><a class="btn btn-line" href="factories.html">🏭 دليل المصانع</a><a class="btn btn-line" href="market.html">🛒 المنتجات</a><a class="btn btn-line" href="contact.html">✉ اتصل بنا</a></div></main>')
+_html = page('الصفحة غير موجودة – صنع في الإمارات', '', '', _404, '', main=False, key='404')
+open(OUT + '404.html', 'w').write(_html.replace('<head>', '<head><base href="/">', 1))
 seo_files(OUT, [k for k in pages.keys() if k != 'factory'])
 print(sorted(os.listdir(OUT)))

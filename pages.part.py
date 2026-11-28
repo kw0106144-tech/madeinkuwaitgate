@@ -45,16 +45,16 @@ OPPS_JS = '''
 var OPPS = [];
 function realOpps(openOnly) {
   if (!(window.REAL && REAL.tenders && REAL.tenders.length)) return null;
-  var now = new Date(); now.setHours(0, 0, 0, 0);
+  var now = new Date((window.MIGTODAY ? MIGTODAY() : new Date(Date.now() + 144e5).toISOString().slice(0, 10)) + "T00:00:00");
   return REAL.tenders.map(function (t, i) {
     var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0, v = t.estimated_value_aed || t.estimated_value_sar;
     var vs = v ? (v >= 1e9 ? (v / 1e9).toFixed(1) + " مليار" : (v / 1e6).toFixed(1) + " مليون") : "";
-    return [(t.ref ? "ET" + t.ref : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar, t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.source_url, t.ref, t.procurement_type, t.publish_date, t.closing_date];
+    return [(window.MIGOPPID ? MIGOPPID(i) : t.ref ? "ET" + t.ref : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar, t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.source_url, t.ref, t.procurement_type, t.publish_date, t.closing_date];
   }).filter(function (o) { return !openOnly || o[7] > 0; });
 }
 function realIntl(openOnly) {
   if (!(window.REAL && REAL.tenders_intl && REAL.tenders_intl.length)) return null;
-  var MK = { gulf: "الخليجي", africa: "الأفريقي", asia: "الآسيوي", europe: "الأوروبي" }, now = new Date(); now.setHours(0, 0, 0, 0);
+  var MK = { gulf: "الخليجي", africa: "الأفريقي", asia: "الآسيوي", europe: "الأوروبي" }, now = new Date((window.MIGTODAY ? MIGTODAY() : new Date(Date.now() + 144e5).toISOString().slice(0, 10)) + "T00:00:00");
   return REAL.tenders_intl.map(function (t, i) {
     var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0;
     var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
@@ -101,7 +101,8 @@ function closeOf(t) { var x = new Date(); x.setDate(x.getDate() + t[7]); x.setHo
 function dAr(x) { return new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(x); }
 var cdT;
 function show() {
-  var id = (location.hash || "").slice(1).toUpperCase(), t = OPPS.filter(function (o) { return o[0] === id; })[0];
+  /* the hash is decoded and compared case-insensitively in the URL-safe form of MIGOPPID (old links: #ETabc, #etrfi%20/%20doc1 …) */
+  var hk = (location.hash || "").slice(1), id = window.MIGOPPKEY ? MIGOPPKEY(hk) : hk.toLowerCase(), t = OPPS.filter(function (o) { return (window.MIGOPPKEY ? MIGOPPKEY(o[0]) : o[0].toLowerCase()) === id; })[0];
   if (!t) {
     $("#ohero").innerHTML = HERO("m3.jpg", '<a href="dashboard.html#tenders">الفرص</a>', "كل الفرص المفتوحة", "اختر فرصة لعرض تفاصيلها والتقديم عليها.");
     $("#odet").innerHTML = '<div class="card2" style="grid-column:1/-1">' + OPPS.map(function (o) { return '<a class="sim" href="#' + o[0].toLowerCase() + '" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--fg)"><span><b>' + o[2] + '</b><br><small class="muted">' + o[3] + ' · ' + o[5] + '</small></span><span class="chip ' + (o[1] === "gov" ? "chip-green" : "chip-gold") + '">' + (o[1] === "gov" ? "مناقصة حكومية" : "طلب عرض سعر") + '</span></div></a>'; }).join("") + '</div>';
@@ -110,13 +111,13 @@ function show() {
   if (window.MIGPLAN) { var mk = { "المحلي": "local", "الخليجي": "gulf", "الأفريقي": "africa", "الآسيوي": "asia", "الأوروبي": "europe" }[t[5]]; if (!MIGPLAN.can("tenders") || !MIGPLAN.market(mk)) { try { sessionStorage.setItem("mig-gate", "تفاصيل الفرصة: " + t[2]); } catch (x) {} location.replace("register.html#" + (mk === "local" || mk === "gulf" ? "basic" : "premium")); return; } }
   var gov = t[1] === "gov", loc = t[5] === "المحلي", end = t[13] ? new Date(t[13] + "T15:00:00") : null;
   var stage = t[7] <= 0 ? 2 : 1;
-  $("#ohero").innerHTML = HERO(gov ? "m1.jpg" : "m3.jpg", '<a href="dashboard.html#' + (gov ? "tenders" : "rfq") + '">' + (gov ? "المناقصات الحكومية" : "طلبات عروض الأسعار") + '</a> › ' + t[0], t[2], t[3] + ' · ' + t[4] + ' · السوق ' + t[5], '<a class="btn btn-gold" href="#offer">كيف أقدّم؟</a><button class="btn" style="background:rgba(255,255,255,.14);color:#fff" type="button" id="shareO">🔗 مشاركة</button>');
+  $("#ohero").innerHTML = HERO(gov ? "m1.jpg" : "m3.jpg", '<a href="dashboard.html#' + (gov ? "tenders" : "rfq") + '">' + (gov ? "المناقصات الحكومية" : "طلبات عروض الأسعار") + '</a> › ' + (t[10] || t[0]), t[2], t[3] + ' · ' + t[4] + ' · السوق ' + t[5], '<a class="btn btn-gold" href="#offer">كيف أقدّم؟</a><button class="btn" style="background:rgba(255,255,255,.14);color:#fff" type="button" id="shareO">🔗 مشاركة</button>');
   var reqs = DESC[t[6]] || ["مطابقة المواصفات المطلوبة", "شهادة المنشأ"];
   if (!loc) reqs = reqs.filter(function (r) { return !/ICV|الإمارات|ECAS|بلدية دبي|أبوظبي|مختبر دبي/.test(r); }).concat(["الالتزام بشروط التسجيل والمواصفات المعتمدة في بلد الجهة الطارحة"]);
   var sim = OPPS.filter(function (o) { return o[6] === t[6] && o[0] !== t[0]; }).slice(0, 4);
   $("#odet").innerHTML =
     '<div style="display:flex;flex-direction:column;gap:18px;min-width:0">' +
-    '<div class="card2 cin"><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip chip-gray" dir="ltr">' + t[0] + '</span>' + (t[9] ? '<a class="chip chip-green" href="' + t[9] + '" target="_blank" rel="noopener">' + (/mof\\.gov\\.ae|esupply|adgpg|\\.gov\\.ae/.test(t[9]) ? 'الإعلان الرسمي على بوابة المشتريات ↗' : 'مصدر الإعلان ↗') + '</a>' + (t[11] ? '<span class="chip chip-gray" style="white-space:normal;max-width:100%;overflow-wrap:anywhere">' + t[11] + '</span>' : '') : '') + '<span class="chip ' + (gov ? "chip-green" : "chip-gold") + '">' + (gov ? "مناقصة حكومية" : "طلب عرض سعر") + '</span><span class="chip chip-gray">' + t[6] + '</span><span class="chip ' + (t[7] <= 3 ? "chip-red" : t[7] <= 10 ? "chip-amber" : "chip-green") + '">' + (t[7] === 0 ? "يُغلق اليوم" : "يُغلق بعد " + t[7] + " يوم") + '</span></div>' +
+    '<div class="card2 cin"><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="chip chip-gray" dir="ltr">' + (t[10] || t[0]) + '</span>' + (t[9] ? '<a class="chip chip-green" href="' + t[9] + '" target="_blank" rel="noopener">' + (/mof\\.gov\\.ae|esupply|adgpg|\\.gov\\.ae/.test(t[9]) ? 'الإعلان الرسمي على بوابة المشتريات ↗' : 'مصدر الإعلان ↗') + '</a>' + (t[11] ? '<span class="chip chip-gray" style="white-space:normal;max-width:100%;overflow-wrap:anywhere">' + t[11] + '</span>' : '') : '') + '<span class="chip ' + (gov ? "chip-green" : "chip-gold") + '">' + (gov ? "مناقصة حكومية" : "طلب عرض سعر") + '</span><span class="chip chip-gray">' + t[6] + '</span><span class="chip ' + (t[7] <= 3 ? "chip-red" : t[7] <= 10 ? "chip-amber" : "chip-green") + '">' + (t[7] === 0 ? "يُغلق اليوم" : "يُغلق بعد " + t[7] + " يوم") + '</span></div>' +
     '<div class="facts2"><div><small>القيمة التقديرية</small><b>' + (t[8] ? t[8] + ' درهم' : 'غير معلنة') + '</b></div><div><small>تاريخ الطرح</small><b>' + (t[12] ? dAr(new Date(t[12] + 'T12:00:00')) : 'غير معلن') + '</b></div><div><small>آخر موعد للتقديم</small><b>' + (t[13] ? dAr(new Date(t[13] + 'T12:00:00')) : 'غير معلن') + '</b></div><div><small>مكان التسليم</small><b>' + t[4] + '</b></div><div><small>السوق</small><b>' + t[5] + '</b></div><div><small>' + (t[11] ? 'نوع الطرح' : 'مدة التنفيذ') + '</small><b>' + (t[11] || (gov ? "6 أشهر" : "30–60 يوماً")) + '</b></div></div></div>' +
     '<div class="card2 cin" style="animation-delay:.08s"><h2>وصف الطلب</h2><p>' + (gov ? "تطرح " + t[3] + " منافسة عامة لـ" : "يطلب " + t[3] + " عروض أسعار لـ") + t[2] + '، وفق الشروط والمواصفات الواردة في كراسة الطلب' + (loc ? '، مع مراعاة أفضلية المنتج الوطني ومعيار القيمة الوطنية المضافة (ICV) حيث ينطبق' : '') + '. المنصة تعرض الفرصة للمعلومات ولا تطرح المناقصات ولا ترسيها.</p><h2>المتطلبات</h2><ul class="reqs">' + reqs.map(function (r) { return "<li>" + r + "</li>"; }).join("") + '<li>عرض فني وعرض مالي منفصلان</li></ul></div>' +
     '<div class="card2 cin" style="animation-delay:.16s"><h2>مراحل الطلب</h2><ol class="tline">' + ["الطرح", "الاستفسارات", "إغلاق التقديم", "فتح العروض", "الترسية"].map(function (s, i) { return '<li class="' + (i < stage ? "done" : i === stage ? "now" : "") + '"><span class="d">' + (i < stage ? "✓" : i + 1) + '</span>' + s + '</li>'; }).join("") + '</ol></div>' +
@@ -135,36 +136,10 @@ show(); window.addEventListener("hashchange", show);
 ''')
 
 # ---------------- FACTORIES DIRECTORY ----------------
-PAGES['factories'] = ('دليل المصانع – صنع في الإمارات', 'factories', COMMON_CSS + '''
-.fstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-.fstats a { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; color: var(--fg); border-inline-start: 4px solid var(--green); transition: transform .2s ease; }
-.fstats a:hover { transform: translateY(-3px); }
-.fstats b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--green); }
-.fstats span { font-size: .82rem; color: var(--muted); }
-.fgrid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-.fc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; color: var(--fg); transition: transform .25s ease, box-shadow .25s ease; }
-.fc:hover { transform: translateY(-5px); box-shadow: 0 18px 34px -20px rgba(0,0,0,.4); }
-.fc .cv { height: 92px; background-size: cover; background-position: center; position: relative; }
-.fc .cv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4,25,14,.6), rgba(4,25,14,.1)); }
-.fc .lg { position: absolute; bottom: -26px; inset-inline-start: 14px; z-index: 1; width: 58px; height: 58px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 800; color: #00843D; overflow: hidden; padding: 4px; font-size: 1.2rem; }
-.fc .lg img { max-width: 100%; max-height: 100%; }
-.fc .lg i.sp { display: block; width: 56px; height: 56px; background-size: 560px 560px; background-repeat: no-repeat; border-radius: 12px; }
-.fc .b { padding: 32px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.fc h3 { font-size: .96rem; font-weight: 800; line-height: 1.45; }
-.fc small { color: var(--muted); font-size: .78rem; }
-.fc .ft { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
-@media (max-width: 1000px) { .fgrid3 { grid-template-columns: repeat(2, 1fr); } .fstats { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 480px) { .fgrid3 { grid-template-columns: 1fr; } }
-''', '''
-%HERO%
-<main class="wrap pbody2" id="top">
-  <div class="fstats"><a href="#verified"><b class="num" id="fsN">200+</b><span>منشأة ومصنع في الدليل</span></a><a href="cities.html"><b class="num">7</b><span>إمارات بمناطقها الصناعية والحرة</span></a><a href="market.html"><b class="num">500+</b><span>منتج في السوق</span></a><a href="dashboard.html#rfq"><b class="num">200+</b><span>طلب توريد مباشر</span></a></div>
-  <div class="tools2"><input type="search" id="q" placeholder="ابحث باسم المصنع أو المنتج أو التخصص…" aria-label="بحث"><select id="pp" aria-label="المنتج"><option value="">كل المنتجات</option></select><select id="c" aria-label="الإمارة"></select><select id="s" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="k" aria-label="النوع"><option value="">كل الأنواع</option><option value="مصنع">مصانع</option><option value="مورد">موردون</option><option value="شركة">شركات</option></select><label style="display:flex;align-items:center;gap:6px;font-size:.88rem"><input type="checkbox" id="v"> ✓ موثّق فقط</label></div>
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">يجمع الدليل مصانع إماراتية من مصادر عامة موثّقة الرابط، إلى جانب أعضاء المنصة المسجّلين.</span></div>
-  <div class="fgrid3" id="grid"></div>
-  <button class="btn btn-line" type="button" id="fMore" style="align-self:center" hidden>عرض المزيد</button>
-</main>
-''', '''
+# The factory directory (factories.html): the hand-researched list below + the verified companies (data/factories.js MIGFAC) + the
+# members imported from the old site (data/oldfac.js MIGOLDFAC) that are in the UAE, without repeats. site.py runs this same code
+# (node) to print the directory count on the home and about pages, so every count of the directory is the same number.
+FAC_DIR_JS = '''
 var FAC = [
  ["الإمارات للزجاج المسطح", "الزجاج", "مدينة أبوظبي الصناعية (آيكاد)", "مصنع", "تصنيع الزجاج المسطح الطافي لقطاعي المباني والسيارات.", 0, "", "m0", "https://www.tradearabia.com/news/IND_159872.html", ""],
  ["الإمارات العالمية للألمنيوم", "الألمنيوم والمعادن", "الطويلة، أبوظبي", "شركة", "إنتاج الألمنيوم الأولي في الطويلة بأبوظبي، ولها مصهر آخر في جبل علي بدبي.", 0, "", "m4", "https://www.ega.ae/en", "ega.ae"],
@@ -190,6 +165,37 @@ var COVER = { "مواد البناء": "m3", "الأسمنت": "m3", "السير
 if (window.MIGFAC) MIGFAC.forEach(function (f) { if (FAC.some(function (x) { return x[0] === f.name_ar; })) return; var cv = "e3"; Object.keys(COVER).forEach(function (k) { if ((f.sector_ar || "").indexOf(k) > -1) cv = COVER[k]; }); FAC.push([f.name_ar, f.sector_ar, f.city, "مصنع", (f.main_products_ar || []).join("، "), 0, "", cv, f.source_url, f.website]); });
 function NN(t) { return String(t).replace(/[ةه]/g, "ه").replace(/[ىي]/g, "ي").replace(/[أإآ]/g, "ا").replace(/\\s+/g, " ").replace(/^(مصنع|شركة|الشركة)\\s+/, "").trim().toLowerCase(); }
 if (window.MIGOLDFAC) MIGOLDFAC.forEach(function (o, oi) { if (FAC.some(function (x) { return NN(x[0]) === NN(o[0]); }) || /obeikan|العبيكان/i.test(o[0]) || (o[2] !== "دولة الإمارات العربية المتحدة" && !MIGREG.of(o[2]))) return; var cv = "e3"; Object.keys(COVER).forEach(function (k) { if (o[1].indexOf(k) > -1) cv = COVER[k]; }); FAC.push([o[0], o[1], o[2], o[3], "عضو مسجّل في منصة صنع في الإمارات.", o[4], o[5] >= 0 ? "SP:" + o[5] + ":" + o[6] : "", cv, o[7], "", "old", oi]); });
+'''
+PAGES['factories'] = ('دليل المصانع – صنع في الإمارات', 'factories', COMMON_CSS + '''
+.fstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.fstats a { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; color: var(--fg); border-inline-start: 4px solid var(--green); transition: transform .2s ease; }
+.fstats a:hover { transform: translateY(-3px); }
+.fstats b { display: block; font-size: 1.6rem; font-weight: 800; color: var(--green); }
+.fstats span { font-size: .82rem; color: var(--muted); }
+.fgrid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.fc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; color: var(--fg); transition: transform .25s ease, box-shadow .25s ease; }
+.fc:hover { transform: translateY(-5px); box-shadow: 0 18px 34px -20px rgba(0,0,0,.4); }
+.fc .cv { height: 92px; background-size: cover; background-position: center; position: relative; }
+.fc .cv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4,25,14,.6), rgba(4,25,14,.1)); }
+.fc .lg { position: absolute; bottom: -26px; inset-inline-start: 14px; z-index: 1; width: 58px; height: 58px; border-radius: 14px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 800; color: #00843D; overflow: hidden; padding: 4px; font-size: 1.2rem; }
+.fc .lg img { max-width: 100%; max-height: 100%; }
+.fc .lg i.sp { display: block; width: 56px; height: 56px; background-size: 560px 560px; background-repeat: no-repeat; border-radius: 12px; }
+.fc .b { padding: 32px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.fc h3 { font-size: .96rem; font-weight: 800; line-height: 1.45; }
+.fc small { color: var(--muted); font-size: .78rem; }
+.fc .ft { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+@media (max-width: 1000px) { .fgrid3 { grid-template-columns: repeat(2, 1fr); } .fstats { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .fgrid3 { grid-template-columns: 1fr; } }
+''', '''
+%HERO%
+<main class="wrap pbody2" id="top">
+  <div class="fstats"><a href="#verified"><b class="num" id="fsN">{{N_DIR}}</b><span>منشأة ومصنع في الدليل</span></a><a href="cities.html"><b class="num">7</b><span>إمارات بمناطقها الصناعية والحرة</span></a><a href="market.html"><b class="num">{{N_PROD}}</b><span>منتج في السوق</span></a><a href="rfqs.html"><b class="num">{{N_RFQ}}</b><span>طلب عرض سعر منشور</span></a></div>
+  <div class="tools2"><input type="search" id="q" placeholder="ابحث باسم المصنع أو المنتج أو التخصص…" aria-label="بحث"><select id="pp" aria-label="المنتج"><option value="">كل المنتجات</option></select><select id="c" aria-label="الإمارة"></select><select id="s" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="k" aria-label="النوع"><option value="">كل الأنواع</option><option value="مصنع">مصانع</option><option value="مورد">موردون</option><option value="شركة">شركات</option></select><label style="display:flex;align-items:center;gap:6px;font-size:.88rem"><input type="checkbox" id="v"> ✓ موثّق فقط</label></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">يجمع الدليل مصانع إماراتية من مصادر عامة موثّقة الرابط، إلى جانب أعضاء المنصة المسجّلين.</span></div>
+  <div class="fgrid3" id="grid"></div>
+  <button class="btn btn-line" type="button" id="fMore" style="align-self:center" hidden>عرض المزيد</button>
+</main>
+''', FAC_DIR_JS + '''
 var FP = {"الإمارات للزجاج المسطح": ["الزجاج المسطح الطافي", "زجاج المباني", "زجاج السيارات"], "الإمارات العالمية للألمنيوم": ["سبائك البثق (البيليت)", "سبائك الصب", "ألواح الدرفلة", "الألمنيوم عالي النقاء"], "إمستيل (حديد الإمارات أركان سابقاً)": ["حديد التسليح", "المقاطع الفولاذية الثقيلة", "لفائف الأسلاك", "الأسمنت"], "بروج": ["البولي إيثيلين", "البولي بروبيلين", "حلول البوليمرات"], "مجموعة أغذية": ["الدقيق والأعلاف", "مياه الشرب المعبأة", "التمور", "الأغذية المصنعة"], "دوكاب": ["كابلات الجهد المنخفض والمتوسط", "كابلات الجهد العالي", "قضبان النحاس"], "الخليج للبثق": ["مقاطع الألمنيوم المبثوقة", "الألمنيوم المؤكسد (أنودايز)", "الألمنيوم المطلي بالبودرة"], "ريم للتصنيع - الشرق الأوسط وأفريقيا": ["وحدات التكييف المجمعة على الأسطح", "مكيفات الهواء المنفصلة ذات القنوات"], "الخليج للحقن": ["المحاليل الوريدية", "المستحضرات القابلة للحقن", "المضادات الحيوية الحقنية", "المخدرات الموضعية"], "كوزموبلاست": ["أنابيب PVC وHDPE", "أنابيب PPR وPEX", "المنتجات المنزلية البلاستيكية"], "الدهانات الوطنية": ["الدهانات الديكورية", "الدهانات الصناعية", "الراتنجات"], "إس كيه إم للتكييف": ["وحدات مناولة الهواء", "المبردات (التشيلرات)", "الوحدات المجمعة", "وحدات التكثيف"], "بوليفاب للصناعات البلاستيكية": ["أنابيب PVC", "أنابيب HDPE", "التجهيزات المصنعة"], "جلف كرافت": ["اليخوت الفاخرة", "اليخوت الفائقة", "القوارب الرياضية"], "سيراميك رأس الخيمة": ["بلاط السيراميك والبورسلين", "الأدوات الصحية", "الحنفيات"], "جلفار (الخليج للصناعات الدوائية)": ["الأدوية الجنيسة", "الأنسولين", "المستحضرات المعقمة القابلة للحقن"], "مسافي": ["مياه الشرب المعبأة", "العصائر"], "صناعات أسمنت الفجيرة": ["الأسمنت", "الكلنكر"]};
 if (window.MIGFAC) MIGFAC.forEach(function (f) { if (!FP[f.name_ar]) FP[f.name_ar] = f.main_products_ar || []; });
 var allP = []; FAC.forEach(function (f) { (FP[f[0]] || []).forEach(function (x) { if (allP.indexOf(x) < 0) allP.push(x); }); });
@@ -198,7 +204,7 @@ function uniq(i) { var u = []; FAC.forEach(function (f) { if (u.indexOf(f[i]) < 
 $("#c").innerHTML = MIGREG.opts(MIGREG.take());
 function FR(f) { return MIGREG.of(f[2]) || (f[10] === "old" ? "" : MIGREG.seller(f[0])); }
 var SHOW = 24;
-(function () { var n = $("#fsN"); if (n) n.textContent = (Math.floor(FAC.length / 10) * 10).toLocaleString("en-US") + "+"; })();
+(function () { var n = $("#fsN"); if (n) n.textContent = FAC.length.toLocaleString("en-US"); })();  /* the same count as the home and about pages (site.py N_DIR) */
 function FURL(f) { if (f[9]) return "https://" + String(f[9]).replace(/^https?:\\/\\//, ""); return f[8] || "factories.html"; }
 function FEXT(f) { return f[10] !== "old" && FURL(f).indexOf("http") === 0; }
 $("#s").innerHTML += uniq(1).map(function (x) { return "<option>" + x + "</option>"; }).join("");
@@ -336,7 +342,7 @@ if (window.REAL && REAL.events.length) EV = REAL.events.map(function (e) { var s
 var NK = [["أسمنت", "m3"], ["بناء", "m3"], ["عقار", "m3"], ["إسكان", "m3"], ["حديد", "m4"], ["صلب", "m4"], ["تعدين", "m4"], ["معادن", "m4"], ["بتروك", "m1"], ["كيماو", "m1"], ["بوليمر", "m1"], ["بروبيلين", "m1"], ["نفط", "m1"], ["طاقة", "e3"], ["كهرب", "e2"], ["هيدروجين", "e3"], ["أغذية", "m2"], ["غذائ", "m2"], ["زراع", "m2"], ["تمور", "m2"], ["ميناء", "hero"], ["موانئ", "hero"], ["صادرات", "hero"], ["تصدير", "hero"], ["لوجست", "hero"], ["شحن", "hero"], ["أدوية", "e1"], ["دواء", "e1"], ["صح", "e1"], ["معرض", "e2"], ["منتدى", "e0"], ["مؤتمر", "e0"], ["مصنع", "e0"], ["صناع", "m0"], ["تراخيص", "p2"], ["استثمار", "p2"], ["أسعار", "p5"], ["مؤشر", "p5"]];
 var NPOOL = ["m0", "e0", "m4", "p2", "m1", "e2", "m3", "hero"];
 function NIMG(n, i) { var t = n[2] + " " + n[3]; for (var k = 0; k < NK.length; k++) if (t.indexOf(NK[k][0]) > -1) return NK[k][1]; return NPOOL[i % NPOOL.length]; }
-$("#ngrid").innerHTML = NEWS.map(function (n, i) { return '<article class="nw2 cin" style="animation-delay:' + i * 60 + 'ms"><span class="nim" style="background-image:url(img/' + NIMG(n, i) + '.jpg)"><span class="chip chip-green">' + n[0] + '</span></span><h3>' + n[2] + '</h3><p class="muted" style="font-size:.86rem">' + n[3] + '</p><small class="muted">📅 ' + n[1] + '</small>' + (n[5] ? '<a class="nsrc" href="' + n[5] + '" target="_blank" rel="noopener">المصدر: ' + n[4] + ' ↗</a>' : '') + '</article>'; }).join("");
+$("#ngrid").innerHTML = NEWS.map(function (n, i) { return '<article class="nw2 cin" style="animation-delay:' + i * 60 + 'ms"><span class="nim" style="background-image:url(img/' + NIMG(n, i) + '.jpg)"><span class="chip chip-green">' + n[0] + '</span></span><h3>' + n[2] + '</h3><p class="muted" style="font-size:.86rem">' + n[3] + '</p><small class="muted">📅 ' + n[1] + '</small>' + (n[5] && !(window.MIGOWN && MIGOWN(n[5])) ? '<a class="nsrc" href="' + n[5] + '" target="_blank" rel="noopener">المصدر: ' + n[4] + ' ↗</a>' : '') + '</article>'; }).join("");
 if (window.MIGVIDS && MIGVIDS.length) VID = MIGVIDS.map(function (v) { return ["yt/" + v.id, v.category_ar, v.duration || "", (v.date && v.date.length >= 10) ? dA(v.date.slice(0, 10)) : (v.date ? v.date.slice(0, 4) : "يوتيوب"), v.title_ar, v.channel, v.url]; });
 var cats = ["الكل"]; VID.forEach(function (v) { if (cats.indexOf(v[1]) < 0) cats.push(v[1]); });
 $("#vcat").innerHTML = cats.map(function (c, i) { return '<button' + (i ? "" : ' class="on"') + '>' + c + (i ? "" : " (" + VID.length + ")") + '</button>'; }).join("");
