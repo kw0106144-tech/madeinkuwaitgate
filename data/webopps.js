@@ -1,6 +1,7 @@
 /* «فرص جديدة أضيفت للمنصة» — the opportunities Sheikha / Sultan found outside the platform and published on it automatically (owner
-   decision 2026-11-28; functions/_lib/webopps.js). Shown on top of the lists of tenders.html, rfqs.html and projects.html in the box
-   <div id="migWeb" data-kind="tenders|rfqs|projects" hidden>. Members only like every opportunity: everybody sees the teaser (title,
+   decision 2026-11-28; functions/_lib/webopps.js). Shown on top of the lists of tenders.html, rfqs.html and projects.html, and of
+   news.html, in the box <div id="migWeb" data-kind="tenders|rfqs|projects|news|rfqs,buyers" hidden> (owner 2026-11-28: buyers and news
+   from an official source are published too; rfqs.html shows the buyers in the same box, each card with its label). Members only like every opportunity: everybody sees the teaser (title,
    place, sector, closing date) from GET /api/opps/web; a signed-in member whose plan includes the opportunities also gets the issuing
    site, the summary and the official link from GET /api/opps?k=web. A visitor's click opens the registration (MIGOPP.go).
    ES5; every visible string Arabic + English (T); the box is translate="no". Nothing here shows a value the server did not send. */
@@ -8,7 +9,7 @@
   var W = window, D = document;
   function start() {
     var box = D.getElementById("migWeb"); if (!box || !W.XMLHttpRequest) return;
-    var kind = box.getAttribute("data-kind") || "tenders", FEAT = kind === "rfqs" ? "rfq" : kind === "projects" ? "projects" : "tenders";
+    var kind = box.getAttribute("data-kind") || "tenders", first = kind.split(",")[0], FEAT = first === "rfqs" ? "rfq" : first === "projects" ? "projects" : "tenders";
     var items = [], det = {};
     function EN() { return W.MIGLANG === "en"; }
     function T(ar, en) { return EN() ? en : ar; }
@@ -28,14 +29,26 @@
       try { x.send(); } catch (e) { cb(null); }
     }
     function card(x) {
+      if (x.kind === "buyers") return buyer(x);
       var d = det[x.id], n = /^\d{4}-\d{2}-\d{2}$/.test(x.deadline || "") ? days(x.deadline) : null;
       var when = n === null ? "" : n < 0 ? T("انتهى الموعد", "Closed") : n === 0 ? T("يغلق اليوم", "Closes today") : T("⏳ يغلق بعد " + n + " يوم", "⏳ Closes in " + n + " days");
-      var meta = (x.place ? '<span>📍 ' + esc(x.place) + '</span>' : '') + (x.sector ? '<span>' + esc(x.sector) + '</span>' : '') + (when ? '<span>' + when + '</span>' : '');
+      var meta = (x.kind === "news" ? '<span>📰 ' + T("خبر", "News") + '</span>' + (/^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? '<span>📅 ' + esc(x.date) + '</span>' : '') : '') +
+        (x.place ? '<span>📍 ' + esc(x.place) + '</span>' : '') + (x.sector ? '<span>' + esc(x.sector) + '</span>' : '') + (when ? '<span>' + when + '</span>' : '');
       var more = d
         ? '<div class="mw-d">' + (d.entity ? '<span>' + T("المصدر: ", "Source: ") + '<b>' + esc(d.entity) + '</b></span>' : '') + (d.about ? '<p>' + esc(d.about) + '</p>' : '') +
-          (/^https:\/\//.test(d.url || "") ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener nofollow">' + T("الإعلان الرسمي ↗", "Official notice ↗") + '</a>' : '') + '</div>'
+          (/^https:\/\//.test(d.url || "") ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener nofollow">' + (x.kind === "news" ? T("الخبر من مصدره الرسمي ↗", "The news at its official source ↗") : T("الإعلان الرسمي ↗", "Official notice ↗")) + '</a>' : '') + '</div>'
         : '<span class="mig-lk">🔒 ' + T("التفاصيل للأعضاء", "Details for members") + '</span>';
       return '<div class="mw-c" data-id="' + esc(x.id) + '"' + (d ? '' : ' role="button" tabindex="0"') + '><b>' + esc(x.title) + '</b><div class="mw-m">' + meta + '</div>' + more + '</div>';
+    }
+    /* a buyer: the visitor sees what kind of company it is (sector, place); its name, site and summary are a member's details */
+    function buyer(x) {
+      var d = det[x.id];
+      var meta = '<span>🏢 ' + T("مشترٍ محتمل", "Potential buyer") + '</span>' + (x.place ? '<span>📍 ' + esc(x.place) + '</span>' : '') + (x.sector ? '<span>' + esc(x.sector) + '</span>' : '');
+      var more = d
+        ? '<div class="mw-d">' + (d.about ? '<p>' + esc(d.about) + '</p>' : '') +
+          (/^https:\/\//.test(d.url || "") ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener nofollow">' + T("الموقع الرسمي ↗", "Official website ↗") + '</a>' : '') + '</div>'
+        : '<span class="mig-lk">🔒 ' + T("اسم الشركة وتفاصيلها للأعضاء", "The company's name and details are for members") + '</span>';
+      return '<div class="mw-c" data-id="' + esc(x.id) + '"' + (d ? '' : ' role="button" tabindex="0"') + '><b>' + (d && d.entity ? esc(d.entity) : T("شركة ممكن تصير عميل", "A company that could become a customer")) + '</b><div class="mw-m">' + meta + '</div>' + more + '</div>';
     }
     function render() {
       var list = items.filter(function (x) { return !(x.deadline && days(x.deadline) < 0); });

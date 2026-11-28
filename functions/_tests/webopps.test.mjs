@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { d1, mockFetch, toolReq, ctx, tavily, ANAM_KEY, WS_KEY, ROOT } from "./websearch-helpers.mjs";
 import * as WS from "../_lib/websearch.js";
 import * as O from "../_lib/webopps.js";
-import { classify, productNeed } from "../_lib/webclassify.js";
+import { classify, productNeed, industryNeed } from "../_lib/webclassify.js";
 import { lookup, setIndex } from "../_lib/lookup.js";
 import { onRequest as huntRoute } from "../api/sheikha/hunt/index.js";
 import { onRequest as oppsRoute } from "../api/opps/[[path]].js";
@@ -123,4 +123,132 @@ test("a hunt publishes the official opportunity with a closing date; its result 
     const pj = await (await oppsRoute({ request: new Request("https://madeinuaegate.pages.dev/api/opps/web", { method: "POST" }), env: e }));
     assert.equal(pj.status, 405);
   } finally { m.restore(); }
+});
+
+/* ---------- buyers and news (owner 2026-11-28: «النشر التلقائي للمشترين والأخبار بشرط المصدر الرسمي: اه») ---------- */
+const inds = industryNeed("construction");
+const RD = (title, url, snippet = "", date = "2026-11-27") => ({ title, raw_title: title, url, snippet, date });
+
+test("buyers: a company on its own official domain (or a public body) is published with its sector as the teaser; never a directory, a marketplace, social media, a person or a contact", () => {
+  const own = RD("Al Ghurair Construction Aluminium LLC | Home", "https://www.alghurairconstruction.com/", "Facade and construction contractor using aluminium extrusions across the UAE.");
+  const c = classify(own, { intent: "buyers", need, inds });
+  assert.equal(c.type, "buyer");
+  const p = O.publishable(own, c, { nowMs: NOW, market: WS.WS_MARKETS.ae, product: "مقاطع ألمنيوم", industries: "construction" });
+  assert.equal(p.kind, "buyers"); assert.equal(p.title, "Al Ghurair Construction Aluminium LLC"); assert.equal(p.url, "https://alghurairconstruction.com");
+  assert.equal(p.sector, "construction"); assert.equal(p.tkey, "al ghurair construction aluminium");
+  const about = RD("About us - Arabian Construction Co", "https://www.arabianconstructionco.com/about-us/", "A construction group in Dubai.");
+  assert.equal(O.publishable(about, { type: "buyer", official: false }, { nowMs: NOW }).title, "Arabian Construction Co");
+  const gov = RD("Dubai Municipality", "https://www.dm.gov.ae/", "Construction and infrastructure projects of Dubai.");
+  assert.equal(O.publishable(gov, { type: "buyer", official: false }, { nowMs: NOW }).kind, "buyers", "a government body is an official buyer");
+  const refused = [
+    RD("Al Ghurair Construction Aluminium LLC - Kompass", "https://ae.kompass.com/c/al-ghurair-construction/ae012345/", "Construction company in Dubai."), // a directory
+    RD("Al Ghurair Construction | Yellow Pages UAE", "https://www.yellowpages-uae.com/uae/al-ghurair-construction", "Construction company."), // a directory
+    RD("Construction Aluminium Co Ltd - buy aluminium", "https://www.alibaba.com/company/construction-aluminium", "Construction supplier."), // a B2B marketplace
+    RD("Al Ghurair Construction | LinkedIn", "https://www.linkedin.com/company/al-ghurair-construction/", "Construction company."), // social media
+    RD("Arabian Construction Co on Facebook", "https://www.facebook.com/arabianconstruction", "Construction company."), // social media
+    RD("Construction companies Dubai - Gulf News", "https://gulfnews.com/business/construction-co-1.123", "Construction company."), // a newspaper
+    RD("Eng. Ahmed Ali - Construction Co", "https://www.ahmedali-construction.com/", "Construction consultant."), // a person
+    RD("Ahmed Ali | Founder & CEO", "https://www.ahmedali.com/", "Construction."), // a person
+    RD("Arabian Construction Co", "https://www.arabianconstructionco.com/projects/tower-12", "Construction."), // not its home / about page
+    RD("Arabian Construction Co | Home", "https://www.arabianconstructionco.com/", "Call us on 0501234567 or sales@arabianconstructionco.com"), // a contact
+    RD("Arabian Construction Co | Home", "https://www.arabianconstructionco.com/?phone=0501234567", "Construction."), // a contact in the link
+    RD("Welcome | Home", "https://www.blog-site.wordpress.com/", "Construction."), // a blog host
+  ];
+  for (const r of refused) assert.equal(O.publishable(r, { type: "buyer", official: false }, { nowMs: NOW }), null, r.url);
+  assert.equal(O.publishable(own, { type: "buyer_list", official: false }, { nowMs: NOW }), null, "a list of companies is never published");
+  /* the teaser hides the name; the member's details carry it */
+  const row = { ...p, id: "w1", created_day: "2026-11-28" };
+  assert.deepEqual(O.teaser(row, NOW), { id: "w1", kind: "buyers", title: "", place: "الإمارات", sector: "construction", deadline: "", added: "2026-11-28", status: "unknown" });
+  assert.equal(O.details(row).entity, "Al Ghurair Construction Aluminium LLC"); assert.equal(O.details(row).url, "https://alghurairconstruction.com");
+});
+
+test("news: published from an official source within the news window; never a newspaper, a news aggregator, an old or undated item, or a contact", () => {
+  const gov = RD("Dubai Municipality: new standard for aluminium extrusions in facades", "https://www.dm.gov.ae/news/aluminium-standard", "The new standard for aluminium extrusions applies from January.", "2026-11-27");
+  const c = classify(gov, { need });
+  assert.equal(c.type, "news");
+  const p = O.publishable(gov, c, { nowMs: NOW, market: WS.WS_MARKETS.ae, product: "مقاطع ألمنيوم" });
+  assert.equal(p.kind, "news"); assert.equal(p.published, "2026-11-27"); assert.equal(p.title, "Dubai Municipality: new standard for aluminium extrusions in facades");
+  const wam = RD("UAE aluminium extrusions exports grow", "https://www.wam.ae/en/article/abc123", "Exports of aluminium extrusions grew.", "2 days ago");
+  assert.equal(O.publishable(wam, { type: "news", official: false }, { nowMs: NOW }).published, "2026-11-26", "an official news agency");
+  const own = RD("Gulf Extrusions opens a new aluminium extrusions press", "https://www.gulfex.com/news/new-press", "Gulf Extrusions opened a new press.", "2026-11-28");
+  assert.equal(O.publishable(own, { type: "news", official: false }, { nowMs: NOW }).kind, "news", "the company's own newsroom");
+  const refused = [
+    RD("Aluminium extrusions demand rises", "https://news.google.com/articles/CBMi123", "Demand rises."), // a news aggregator
+    RD("Aluminium extrusions demand rises", "https://www.msn.com/en-ae/money/news/aluminium/ar-AA1", "Demand rises."), // a news aggregator
+    RD("Aluminium extrusions demand rises", "https://www.zawya.com/en/business/aluminium-demand", "Demand rises."), // the press, not an official source
+    RD("Aluminium extrusions demand rises", "https://gulfnews.com/business/aluminium-demand-1.5000", "Demand rises."), // a newspaper
+    RD("Aluminium extrusions demand rises", "https://myblog.blogspot.com/2026/11/aluminium.html", "Demand rises."), // a blog host
+    RD("Gulf Extrusions opens a new press", "https://www.gulfex.com/products/press", "Gulf Extrusions opened a new press."), // a company page that is not its newsroom
+    RD("Dubai Municipality: aluminium standard", "https://www.dm.gov.ae/news/old", "Standard.", "2026-11-10"), // older than the news window
+    RD("Dubai Municipality: aluminium standard", "https://www.dm.gov.ae/news/nodate", "Standard.", ""), // no date
+    RD("Dubai Municipality: aluminium standard", "https://www.dm.gov.ae/news/future", "Standard.", "2026-12-05"), // a future date
+    RD("Dubai Municipality: aluminium standard", "https://www.dm.gov.ae/news/contact", "For details call +971 4 221 5555 or info@dm.gov.ae"), // a contact
+  ];
+  for (const r of refused) assert.equal(O.publishable(r, { type: "news", official: false }, { nowMs: NOW }), null, r.url);
+  const row = { ...p, id: "w2", created_day: "2026-11-28" };
+  const t = O.teaser(row, NOW);
+  assert.equal(t.title, p.title); assert.equal(t.date, "2026-11-27"); assert.equal(t.url, undefined); assert.equal(t.about, undefined);
+  assert.equal(O.details(row).entity, "dm.gov.ae");
+});
+
+test("buyers and news are stored once, a buyer the directory already lists is skipped, and the lookup gives a visitor the teaser only", async () => {
+  O.forgetWebOpps();
+  setIndex({ ...INDEX, factories: [{ id: "x1", name: "الغرير للإنشاءات", en: "Al Ghurair Construction Aluminium L.L.C", sector: "مقاولات", place: "دبي", kind: "member", url: "/company.html#1" }], news: [{ title: "UAE aluminium extrusions exports grow", about: "", date: "2026-11-26", cat: "", url: "/news.html" }] });
+  try {
+    const e = env();
+    const known = await (await import("../_lib/lookup.js")).knownTitles(e, "https://madeinuaegate.pages.dev");
+    const pb = (title, url, snippet) => O.publishable(RD(title, url, snippet), { type: "buyer", official: false }, { nowMs: NOW, market: WS.WS_MARKETS.ae, industries: "مقاولات" });
+    const pn = (title, url) => O.publishable(RD(title, url, "News about aluminium extrusions."), { type: "news", official: false }, { nowMs: NOW, market: WS.WS_MARKETS.ae });
+    const recs = [pb("Al Ghurair Construction Aluminium LLC | Home", "https://www.alghurairconstruction.com/", "Contractor."), // in the directory already
+      pb("Arabian Construction Co | Home", "https://www.arabianconstructionco.com/", "A construction group."),
+      pb("Arabian Construction Co | About", "https://www.arabianconstructionco.com/about/", "A construction group."), // the same company again
+      pn("UAE aluminium extrusions exports grow", "https://www.wam.ae/en/article/abc123"), // the platform's news has it
+      pn("Dubai Municipality sets an aluminium extrusions standard", "https://www.dm.gov.ae/news/aluminium-standard")];
+    assert.ok(recs.every(Boolean));
+    const r = await O.publish(e, recs, { nowMs: NOW, known });
+    assert.equal(r.published, 2, JSON.stringify(r));
+    O.forgetWebOpps();
+    const v = await lookup(e, "https://madeinuaegate.pages.dev", { section: "buyers", query: "مقاولات" }, { full: false });
+    assert.equal(v.total, 1); assert.ok(v.members_only); assert.equal(v.results[0].members_only, true);
+    const vs = JSON.stringify(v); assert.ok(!vs.includes("Arabian") && !vs.includes("http") && !vs.includes("arabianconstructionco"), vs);
+    assert.equal((await lookup(e, "https://madeinuaegate.pages.dev", { section: "buyers", query: "Arabian" }, { full: false })).total, 0, "a visitor never finds a buyer by its name");
+    const f = await lookup(e, "https://madeinuaegate.pages.dev", { section: "buyers", query: "Arabian" }, { full: true });
+    assert.equal(f.results[0].name, "Arabian Construction Co");
+    const n = await lookup(e, "https://madeinuaegate.pages.dev", { section: "news", query: "Municipality" }, { full: false });
+    assert.equal(n.total, 1); assert.equal(n.results[0].members_only, true); assert.equal(n.results[0].summary, undefined);
+    const w = await (await oppsRoute({ request: new Request("https://madeinuaegate.pages.dev/api/opps/web?k=buyers,news"), env: e })).json();
+    assert.equal(w.items.length, 2); assert.ok(!JSON.stringify(w).includes("http") && !JSON.stringify(w).includes("Arabian"), JSON.stringify(w));
+  } finally { setIndex(INDEX); O.forgetWebOpps(); }
+});
+
+test("a hunt publishes an official buyer and official news; the buyer's name stays out of the persona's answer; directory and aggregator results are not published", async () => {
+  WS.forgetWebCache(); WS.forgetCounters(); O.forgetWebOpps();
+  const today = WS.uaeDay(Date.now());
+  const m = mockFetch([{ match: /^https:\/\/api\.tavily\.com\/search$/, reply: (u, init) => {
+    const q = JSON.parse(init.body).query;
+    if (/^مصانع مقاولات/.test(q)) return tavily([
+      { title: "Arabian Construction Co | Home", url: "https://www.arabianconstructionco.com/", snippet: "شركة مقاولات في دبي", date: "" },
+      { title: "Arabian Construction Co - Kompass", url: "https://ae.kompass.com/c/arabian-construction/ae0099/", snippet: "شركة مقاولات في دبي", date: "" },
+    ]);
+    if (/^مناقصة توريد/.test(q)) return tavily([
+      { title: "Dubai Municipality: new standard for aluminium extrusions", url: "https://www.dm.gov.ae/news/aluminium-standard", snippet: "The standard for aluminium extrusions in facades.", date: today },
+      { title: "Aluminium extrusions demand rises in the UAE", url: "https://news.google.com/articles/CBMi999", snippet: "Demand for aluminium extrusions rises.", date: today },
+    ]);
+    return tavily([]);
+  } }]);
+  try {
+    const e = env(), c = ctx();
+    const r = await huntRoute({ request: await toolReq("/api/sheikha/hunt", { product: "مقاطع ألمنيوم", product_en: "aluminium extrusions", buyer_industries: "مقاولات" }), env: e, waitUntil: c.waitUntil });
+    await c.flush();
+    const j = await r.json();
+    assert.equal(j.published, 2, JSON.stringify(j));
+    const on = j.results.filter(x => x.on_platform);
+    const b = on.find(x => x.type === "buyer");
+    assert.ok(b, JSON.stringify(j.results)); assert.equal(b.title, "شركة ممكن تصير عميل"); assert.ok(!JSON.stringify(on).includes("Arabian Construction"));
+    assert.ok(!JSON.stringify(j.results).includes("http"));
+    O.forgetWebOpps();
+    const rows = await O.webOpps(e);
+    assert.deepEqual(rows.map(x => x.kind).sort(), ["buyers", "news"]);
+    assert.ok(!rows.some(x => /kompass|google/.test(x.url)));
+  } finally { m.restore(); O.forgetWebOpps(); }
 });

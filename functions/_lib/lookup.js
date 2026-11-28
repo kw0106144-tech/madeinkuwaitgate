@@ -6,7 +6,7 @@
 // (opts.full: functions/api/[[path]].js with the member's own Bearer, Sultan's member tool /api/sultan/lookup, the daily report).
 import { norm, tokens } from "./text.js";
 import { MEMBERS_ONLY_HINT, REGISTER } from "./opps.js";
-import { webOpps, asIndexRows } from "./webopps.js";
+import { webOpps, asIndexRows, companyKey } from "./webopps.js";
 import { wnorm } from "./webclassify.js";
 
 let CACHE = null, CACHE_AT = 0, MOD;
@@ -30,14 +30,18 @@ const FIELDS = {
   projects: ["name", "place", "type", "owner", "materials"],
   news: ["title", "about", "cat"],
   zones: ["name", "place", "sectors", "type"],
+  buyers: ["name", "sector", "place", "about"],
 };
 /* what a visitor's search may match: the teaser fields only (a locked field never decides whether an item is found) */
-const TEASER_FIELDS = { tenders: ["title", "sector", "place", "country"], rfqs: ["title", "sector", "emirate"], projects: ["name", "place", "type"] };
-export const LOCKED_SECTIONS = Object.freeze(["tenders", "rfqs", "projects"]);
+const TEASER_FIELDS = { tenders: ["title", "sector", "place", "country"], rfqs: ["title", "sector", "emirate"], projects: ["name", "place", "type"], buyers: ["sector", "place"] };
+export const LOCKED_SECTIONS = Object.freeze(["tenders", "rfqs", "projects", "buyers"]);
+/* the sections the opportunities found outside are merged into (webopps.js): buyers exist only there; web news is members only */
+const WEB_SECTIONS = Object.freeze(["tenders", "rfqs", "projects", "news", "buyers"]);
 const PROCUREMENT = "مشتريات";
-const ALIAS = { companies: "factories", suppliers: "factories", tender: "tenders", rfq: "rfqs", project: "projects", zone: "zones", cities: "zones", product: "products" };
+const ALIAS = { companies: "factories", suppliers: "factories", tender: "tenders", rfq: "rfqs", project: "projects", zone: "zones", cities: "zones", product: "products",
+  buyer: "buyers", customers: "buyers", clients: "buyers" };
 const MARKETS = { ae: ["ae", ""], uae: ["ae", ""], gcc: ["gcc", "gulf"], gulf: ["gcc", "gulf"], africa: ["africa"], asia: ["asia"], europe: ["europe", "eu"], intl: null, all: null };
-const LABEL = { factories: "شركة", products: "منتج", tenders: "مناقصة", rfqs: "طلب عرض سعر", projects: "مشروع", news: "خبر", zones: "منطقة صناعية" };
+const LABEL = { factories: "شركة", products: "منتج", tenders: "مناقصة", rfqs: "طلب عرض سعر", projects: "مشروع", news: "خبر", zones: "منطقة صناعية", buyers: "شركة ممكن تصير عميل" };
 const STATUS_AR = { open: "مفتوحة", closing_soon: "قربت تقفل", closed: "مقفولة", unknown: "الموعد غير منشور" };
 
 export async function lookup(env, origin, body, opts) {
@@ -45,10 +49,10 @@ export async function lookup(env, origin, body, opts) {
   const sectionIn = String(body.section || "").toLowerCase().trim();
   const section = FIELDS[sectionIn] ? sectionIn : ALIAS[sectionIn] || "";
   const q = String(body.query || "").slice(0, 200);
-  if (!section) return { ok: false, text: "حدّد القسم: factories, products, tenders, rfqs, projects, news, zones.", results: [] };
+  if (!section) return { ok: false, text: "حدّد القسم: factories, products, tenders, rfqs, projects, news, zones, buyers.", results: [] };
   const idx = await index(env, origin);
   /* the opportunities the assistants found outside and published (webopps.js, D1 web_opps): merged at request time, same gating */
-  const web = LOCKED_SECTIONS.includes(section) ? asIndexRows(await webOpps(env), section) : [];
+  const web = WEB_SECTIONS.includes(section) ? asIndexRows(await webOpps(env), section) : [];
   const rows = web.length ? (idx[section] || []).concat(web) : idx[section] || [];
   const toks = tokens(q), place = norm(body.emirate || body.place || "");
   const limit = Math.min(10, Math.max(1, parseInt(body.limit, 10) || 6)), page = Math.max(1, parseInt(body.page, 10) || 1);
@@ -60,8 +64,8 @@ export async function lookup(env, origin, body, opts) {
     if (section === "tenders" && mk && !mk.includes(r.market || "")) continue;
     let sc = 0;
     if (toks.length) {
-      const hay = (!full && TEASER_FIELDS[section] ? TEASER_FIELDS[section] : FIELDS[section]).map(f => norm(!full && section === "news" && f === "about" && r.cat === PROCUREMENT ? "" : r[f])).join(" ");
-      const title = norm(r.name || r.title);
+      const hay = (!full && TEASER_FIELDS[section] ? TEASER_FIELDS[section] : FIELDS[section]).map(f => norm(!full && section === "news" && f === "about" && (r.cat === PROCUREMENT || r.web) ? "" : r[f])).join(" ");
+      const title = !full && section === "buyers" ? "" : norm(r.name || r.title); // a buyer's name is a member's detail: never searched for a visitor
       for (const t of toks) { if (title.includes(t)) sc += 3; else if (hay.includes(t)) sc += 1; }
       if (!sc) continue;
     } else sc = 1;
@@ -98,21 +102,26 @@ function shape(section, r, full) {
   else if (section === "projects") Object.assign(o, full
     ? { name: r.name, place: r.place, type: r.type, owner: r.owner, materials: r.materials }
     : { name: r.name, place: r.place, type: r.type, members_only: true });
-  else if (section === "news") Object.assign(o, !full && r.cat === PROCUREMENT ? { title: r.title, date: r.date, members_only: true } : { title: r.title, summary: r.about, date: r.date });
+  else if (section === "news") Object.assign(o, !full && (r.cat === PROCUREMENT || r.web) ? { title: r.title, date: r.date, members_only: true } : { title: r.title, summary: r.about, date: r.date });
+  else if (section === "buyers") Object.assign(o, full
+    ? { name: r.name, sector: r.sector, place: r.place, about: r.about }
+    : { type: "شركة ممكن تصير عميل", sector: r.sector, place: r.place, members_only: true });
   else if (section === "products") Object.assign(o, { name: r.name, about: r.about });
   else Object.assign(o, { name: r.name, place: r.place, sectors: r.sectors });
   return o;
 }
 
-/* the platform's own titles of a section, normalised like webopps.js tkey: a found opportunity the platform already has is not
-   published again (webhunt.js → webopps.publish {known}) */
+/* the platform's own titles of a section, normalised like webopps.js tkey: a found opportunity, news item or buyer the platform
+   already has is not published again (webhunt.js → webopps.publish {known}); buyers are checked against the directory's companies */
 const KNOWN = new WeakMap();
 export async function knownTitles(env, origin) {
   let idx; try { idx = await index(env, origin); } catch (e) { return null; }
   let k = KNOWN.get(idx);
   if (!k) {
     k = {};
-    for (const s of LOCKED_SECTIONS) k[s] = new Set((idx[s] || []).map(r => wnorm(r.title || r.name || "").slice(0, 120)).filter(Boolean));
+    for (const s of ["tenders", "rfqs", "projects", "news"]) k[s] = new Set((idx[s] || []).map(r => wnorm(r.title || r.name || "").slice(0, 120)).filter(Boolean));
+    /* a buyer found outside is never a company the directory already lists (its Arabic or English name, without the legal form) */
+    k.buyers = new Set((idx.factories || []).flatMap(r => [companyKey(r.name || ""), companyKey(r.en || "")]).filter(Boolean));
     KNOWN.set(idx, k);
   }
   return (kind, tkey) => !!(k[kind] && k[kind].has(tkey));

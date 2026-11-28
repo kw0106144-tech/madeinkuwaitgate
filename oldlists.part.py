@@ -37,7 +37,7 @@ def _ol_body(kind):
 <div class="ol-f"><input id="olQ" type="search" placeholder="''' + ph + '''" aria-label="بحث">''' + extra + '''<select id="olO"><option value="new">الأحدث</option><option value="dl">أقرب موعد</option></select></div>
 <div class="card2" id="olClosed" hidden style="border-color:#F5C6CC;background:#FFF7F8"><b>لا توجد حالياً طلبات مفتوحة</b><span class="muted" style="font-size:.9rem">انتهى الموعد النهائي لكل الطلبات المنشورة هنا، وهي معروضة للاطلاع فقط.</span></div>
 <p class="muted" id="olC" style="margin:0"></p>
-<div id="migWeb" data-kind="''' + ('tenders' if kind == 't' else 'rfqs') + '''" hidden translate="no"></div><script src="data/webopps.js" defer></script>
+<div id="migWeb" data-kind="''' + ('tenders' if kind == 't' else 'rfqs,buyers') + '''" hidden translate="no"></div><script src="data/webopps.js" defer></script>
 <div class="ol-list" id="olL"></div>
 <div class="ol-pg" id="olP"></div>
 <p class="muted" style="font-size:.84rem">''' + ('ℹ️ المناقصات منشورة من المصادر الرسمية المفتوحة للإعلام فقط، والمرجع لشروطها ومواعيدها هو الجهة المالكة ومنصتها الرسمية. راجع <a href="legal.html#tenders">إخلاء مسؤولية المناقصات</a>.' if kind == 't' else 'ℹ️ بيانات التواصل مع أصحاب الطلبات متاحة للأعضاء المشتركين فقط. راجع <a href="legal.html#rfq">قواعد طلبات الأسعار</a>.') + '''</p>

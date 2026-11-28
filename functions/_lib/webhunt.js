@@ -219,9 +219,10 @@ export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), c
     });
   });
   const picked = pickResults(cands);
-  /* auto-publish (owner 2026-11-28, webopps.js): the official opportunities with a future closing date go on the platform, members only */
+  /* auto-publish (owner 2026-11-28, webopps.js): the official opportunities with a future closing date, and the buyers and news from an
+     official source («النشر التلقائي للمشترين والأخبار بشرط المصدر الرسمي: اه»), go on the platform, members only */
   const recs = [], byUrl = new Set();
-  for (const x of cands) { const p = publishable(x.r, x.c, { nowMs, market: h.market, emirate: h.emirate, product: h.product, by }); if (p && !byUrl.has(p.url)) { byUrl.add(p.url); recs.push(p); } }
+  for (const x of cands) { const p = publishable(x.r, x.c, { nowMs, market: h.market, emirate: h.emirate, product: h.product, industries: inds.length ? inds[0].label : "", by }); if (p && !byUrl.has(p.url)) { byUrl.add(p.url); recs.push(p); } }
   let pub = { published: 0, on: new Set() };
   if (recs.length && env && env.DB) {
     let known = null; try { known = origin ? await knownTitles(env, origin) : null; } catch (e) { known = null; }
@@ -238,10 +239,13 @@ export async function runHunt(env, cfg, h, { voice = "ar", nowMs = Date.now(), c
     const s = sayResult(x.r, x.c, { market: where, product: en && need.en ? need.en : h.product, en });
     if (!onPlat(x)) return s;
     const rec = recs.find(p => p.url === canonUrl(x.r.url)); delete s.entity; // members only: the issuing body is a member's detail now
+    /* a buyer on the platform: its name is a member's detail too — the persona says what kind of company it is, never which */
+    if (x.c.type === "buyer") return { type: "buyer", title: en ? "A company that could become a customer" : "شركة ممكن تصير عميل", ...(s.market ? { market: s.market } : {}),
+      ...(rec && rec.sector ? { sector: rec.sector } : {}), on_platform: true, members_only: true };
     return { ...s, on_platform: true, members_only: true, ...(rec && rec.deadline ? { deadline: rec.deadline } : {}) };
   });
   const nOn = shown.filter(x => x.on_platform).length;
-  if (nOn) hints.push(nOn + " of these (on_platform) are now published on the platform for members: say the platform has their full details (the issuing body, the documents) for members and invite a visitor to register; never read a link, a site or a source");
+  if (nOn) hints.push(nOn + " of these (on_platform) are now published on the platform for members: say the platform has their full details (the issuing body or the company, the official link) for members and invite a visitor to register; never read a link, a site or a source");
   return { body: { count: picked.length, counts, published: pub.published || 0,
     results: shown,
     text: huntText(picked, h, need, voice, intents), query: [h.product, h.market ? h.market.ar : "العالم"].join(" · "), market: h.market ? h.market.code : "world",

@@ -24,7 +24,11 @@ _HUB_CSS = '''
 '''
 PAGES['media-center'] = (_mc[0], _mc[1], _mc[2] + _HUB_CSS, _mc[3].replace(_TABS_OLD, _tabs('hub') + _HUB), _mc[4])
 for _k, _t, _hide in [('news', 'أخبار الصناعة – صنع في الإمارات', '#videos,#events'), ('videos', 'المرئيات واللقاءات الصناعية – صنع في الإمارات', '#news,#events')]:
-    PAGES[_k] = (_t, 'media', _mc[2] + _hide + '{display:none!important}', _mc[3].replace(_TABS_OLD, _tabs(_k)), _mc[4])
+    _b = _mc[3].replace(_TABS_OLD, _tabs(_k))
+    if _k == 'news':  # «🌐 فرص جديدة أضيفت للمنصة»: the news the assistants found at an official source (data/webopps.js, owner 2026-11-28)
+        assert _b.count('<div class="ngrid" id="ngrid">') == 1
+        _b = _b.replace('<div class="ngrid" id="ngrid">', '<div id="migWeb" data-kind="news" hidden translate="no"></div><script src="data/webopps.js" defer></script><div class="ngrid" id="ngrid">')
+    PAGES[_k] = (_t, 'media', _mc[2] + _hide + '{display:none!important}', _b, _mc[4])
 HEROS['news'] = ('e0.jpg', '<a href="media-center.html">المركز الإعلامي</a> › الأخبار', 'البوابة الإخبارية', 'آخر أخبار الصناعة الإماراتية والاستثمار والتصدير، بمصادرها الأصلية.', '')
 HEROS['videos'] = ('v0.jpg', '<a href="media-center.html">المركز الإعلامي</a> › المرئيات', 'المرئيات واللقاءات الصناعية', 'لقاءات ومؤتمرات وجولات مرئية في القطاع الصناعي الإماراتي.', '')
 
