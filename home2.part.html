@@ -613,7 +613,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
         <span class="eyebrow"><span class="live-dot"></span> منصة صنع في الإمارات · مباشر الآن</span>
         <h1>من المصنع الإماراتي<br>إلى <span class="rot" id="rot">الأسواق الخليجية</span></h1>
         <p class="lede">السوق الإلكتروني الذي يربط المصانع الإماراتية بالمشترين والموردين والجهات الحكومية وشبه الحكومية في الإمارات السبع، ويضع أمامك المناقصات وطلبات عروض الأسعار من خمسة أسواق في مكان واحد.</p>
-        <div class="hchips"><a href="factories.html" style="color:#fff"><span>🏭 <b class="num" data-count="{{N_DIR}}">{{N_DIR}}</b> منشأة في دليل المصانع</span></a><a href="cities.html" style="color:#fff"><span>📍 <b class="num" data-count="46" data-k="zones">46</b> منطقة صناعية وحرة</span></a><a href="region.html" style="color:#fff"><span>🇦🇪 <b class="num" data-count="7">7</b> إمارات</span></a></div>
+        <div class="hchips"><a href="factories.html" style="color:#fff"><span>🏭 <b class="num" data-count="{{N_DIR}}">{{N_DIR}}</b> منشأة في دليل المصانع</span></a><a href="cities.html" style="color:#fff"><span>📍 <b class="num" data-count="{{N_ZONES}}" data-k="zones">{{N_ZONES}}</b> منطقة صناعية وحرة</span></a><a href="region.html" style="color:#fff"><span>🇦🇪 <b class="num" data-count="7">7</b> إمارات</span></a></div>
       </div>
       <div class="orbit" id="orbit" aria-label="المصنع في مركز المنظومة">
         <svg class="lines" viewBox="0 0 400 400" aria-hidden="true"><circle class="ring2" cx="200" cy="200" r="190"/><circle class="ring" cx="200" cy="200" r="150"/><circle class="ring2" cx="200" cy="200" r="100"/><g id="spokes"></g><g id="dots"></g></svg>
@@ -739,7 +739,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
         <div class="rcard"><h3>الفرص المفتوحة الآن حسب القطاع<small>اضغط على قطاع</small></h3><div class="donut"><svg viewBox="0 0 42 42" id="donut" role="img" aria-label="الفرص حسب القطاع"></svg><div class="legend" id="legend"></div></div></div>
         <div class="rcard"><h3>أحدث الترسيات وعقود المشاريع<small>تتحدث تلقائياً · <a href="dashboard.html#awards">كل الترسيات ←</a></small></h3><div class="awlist"><div class="awrun" id="awrun"></div></div></div>
         <div class="rcard rmap"><h3>🗺️ خريطة المناطق الصناعية والحرة<small>خريطة تفاعلية ثلاثية الأبعاد · اضغط على أي موقع · <a href="map.html">خريطة الفرص الكاملة في كل إمارة ←</a></small></h3><div id="saMap"></div></div>
-        <div class="rstats"><a href="opportunity.html"><div><b class="num" data-count="0" data-k="all">0</b><span>مناقصة وطلب سعر منشور ←</span></div></a><a href="opportunity.html"><div><b class="num" data-count="15" data-k="open">15</b><span>فرصة مفتوحة الآن ←</span></div></a><a href="cities.html"><div><b class="num" data-count="7">7</b><span>إمارات مغطاة ←</span></div></a><a href="dashboard.html#rfq"><div><b class="num" data-count="{{N_RFQ}}">{{N_RFQ}}</b><span>طلب عرض سعر ←</span></div></a></div>
+        <div class="rstats"><a href="opportunity.html"><div><b class="num" data-count="{{N_ALL}}" data-k="all">{{N_ALL}}</b><span>مناقصة وطلب سعر منشور ←</span></div></a><a href="opportunity.html"><div><b class="num" data-count="{{N_OPEN}}" data-k="open">{{N_OPEN}}</b><span>فرصة مفتوحة الآن ←</span></div></a><a href="cities.html"><div><b class="num" data-count="7">7</b><span>إمارات مغطاة ←</span></div></a><a href="dashboard.html#rfq"><div><b class="num" data-count="{{N_RFQ}}">{{N_RFQ}}</b><span>طلب عرض سعر ←</span></div></a></div>
       </div>
       <span class="note">الأرقام محسوبة من المناقصات وطلبات الأسعار المنشورة في مصادرها؛ مواقع الخريطة تقريبية.</span>
     </div>
@@ -1144,7 +1144,10 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   $("#legend").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; dsel = dsel === +b.dataset.i ? -1 : +b.dataset.i; drawDonut(); });
   var AW = [["أبوظبي", "ترسية توريد مواسير لشبكة مياه بقيمة 4.1 مليون درهم"], ["دبي", "عقد إنارة طرق بقيمة 2.3 مليون درهم لمصنع وطني"], ["الشارقة", "ترسية أثاث مكتبي لمبنى حكومي بقيمة 1.2 مليون درهم"], ["رأس الخيمة", "عقد توريد بلاط وسيراميك بقيمة 860 ألف درهم"], ["أبوظبي", "توريد حبيبات بلاستيك بقيمة 5.6 مليون درهم"], ["الفجيرة", "ترسية زجاج واجهات لفندق بقيمة 3.4 مليون درهم"]];
   var RAW_ = window.REAL && REAL.awards ? REAL.awards.filter(function (a) { return inUAE(a.region_code); }) : [];
-  if (RAW_.length) AW = RAW_.map(function (a) { var vm = a.value_aed_million != null ? a.value_aed_million : a.value_sar_million; return [a.city, a.title_ar + (a.winner_ar ? " — " + a.winner_ar : "") + (vm ? " · " + (vm >= 1000 ? (vm / 1000).toFixed(1) + " مليار" : vm + " مليون") + " درهم" : ""), a.source_url]; });
+  /* an award of the Gulf or abroad (market ≠ local) carries its country and, when published, its value in its own currency */
+  function awWhere(a) { return a.market && a.market !== "local" ? (a.country_ar || "") + (a.city ? " – " + a.city : "") : ""; }
+  function awFx(a) { return a.value_million && a.currency && a.currency !== "AED" ? fmt.format(Math.round(a.value_million * 1e6)) + " " + a.currency : ""; }
+  if (RAW_.length) AW = RAW_.map(function (a) { var vm = a.value_aed_million != null ? a.value_aed_million : a.value_sar_million, fx = awFx(a); return [awWhere(a) || a.city, a.title_ar + (a.winner_ar ? " — " + a.winner_ar : "") + (vm ? " · " + (vm >= 1000 ? (vm / 1000).toFixed(1) + " مليار" : vm + " مليون") + " درهم" : fx ? " · " + fx : ""), a.source_url]; });
   var AWL = ["c4", "c11", "c9", "c1", "c5", "c2"];
   var aw = AW.map(function (a, i) { return '<a class="aw" href="' + (a[2] || "entity.html#" + AWL[i % AWL.length]) + '"' + (a[2] ? ' target="_blank" rel="noopener"' : '') + ' style="color:inherit"><span class="ic">🏆</span><div><b>' + a[1] + '</b><br><small class="muted">' + a[0] + ' · تفاصيل الترسية ←</small></div></a>'; }).join("");
   $("#awrun").innerHTML = aw + aw;
@@ -1174,7 +1177,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   /* the real awards (REAL.awards) only */
   var WIN = [];
   if (RAW_.length) $("#wNote").hidden = true;
-  if (RAW_.length) WIN = RAW_.map(function (a, i) { var vm = a.value_aed_million != null ? a.value_aed_million : a.value_sar_million, dt = a.date ? new Date(a.date + "T00:00:00") : null; return [a.title_ar, a.winner_ar, (window.MIGREG && a.region_code ? MIGREG.name(a.region_code) : a.city || "") + (a.awarding_entity_ar ? " – " + a.awarding_entity_ar : ""), vm ? fmt.format(Math.round(vm * 1e6)) : "—", dt && !isNaN(dt) ? new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(dt) : (a.date || ""), "AW-" + (i + 1)]; });
+  if (RAW_.length) WIN = RAW_.map(function (a, i) { var vm = a.value_aed_million != null ? a.value_aed_million : a.value_sar_million, dt = a.date ? new Date(a.date + "T00:00:00") : null; return [a.title_ar, a.winner_ar, (awWhere(a) || (window.MIGREG && a.region_code ? MIGREG.name(a.region_code) : a.city || "")) + (a.awarding_entity_ar ? " – " + a.awarding_entity_ar : ""), vm ? fmt.format(Math.round(vm * 1e6)) : awFx(a) || "—", dt && !isNaN(dt) ? new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(dt) : (a.date || ""), "AW-" + (i + 1)]; });
   var regs = []; WIN.forEach(function (w) { var r = w[2].split(" – ")[0]; if (regs.indexOf(r) < 0) regs.push(r); });
   $("#wr").innerHTML += regs.map(function (r) { return "<option>" + r + "</option>"; }).join("");
   var wp = 0;

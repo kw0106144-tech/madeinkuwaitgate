@@ -73,3 +73,5 @@ rm -f "$OUT/data/sheikha-index.json"
 python3 "$ROOT/deploy/bust.py" "$OUT"
 
 python3 "$ROOT/deploy/check.py" "$OUT"
+# the computed counts were for the check only
+rm -f "$OUT/_counts.json"

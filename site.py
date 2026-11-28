@@ -323,6 +323,49 @@ def _dir_counts():
 N_DIR, N_SEC = _dir_counts()
 print('directory: %s companies, %s sectors' % (N_DIR, N_SEC))
 
+# Every count a page prints is computed here from the data files (owner 2026-11-28: «every number on the home page and sub-pages is
+# computed from the data and agrees across pages»). Pages write {{N_<KEY>}}; the page writer below fills it in every page (markup,
+# scripts, meta) and stops the build on a placeholder it does not know. deploy/check.py reads _counts.json and refuses a page whose
+# number next to a directory / tender / RFQ / award / project / product / news word is not one of these (or an approved figure).
+import json as _json
+COUNT_TZ = 4  # the UAE date (UTC+4): «open now» as of the build day, as the pages count it
+def _data(fn, var):
+    for ln in open(B + 'data/' + fn, encoding='utf-8'):
+        if ln.startswith(var + '='):
+            return _json.loads(ln[len(var) + 1:].strip().rstrip(';'))
+    raise SystemExit('count: %s not found in data/%s' % (var, fn))
+def _floor(n):
+    """«أكثر من N»: the largest round number below the count (561 → 550), so the words stay true"""
+    st = 10 if n < 200 else 50 if n < 1000 else 100 if n < 10000 else 1000
+    return max(0, (n - 1) // st * st)
+def _today_local():
+    import datetime as _dt
+    return (_dt.datetime.now(_dt.timezone.utc) + _dt.timedelta(hours=COUNT_TZ)).strftime('%Y-%m-%d')
+_R = _data('real.js', 'window.REAL')
+_regs = set(re.findall(r'\["([A-Z]{3})", "', open(B + 'data/regions.js', encoding='utf-8').read())) or None
+_td = _today_local()
+_open_loc = len([t for t in _R.get('tenders', []) if t and (not t.get('region_code') or not _regs or t['region_code'] in _regs) and (t.get('closing_date') or '') > _td])
+_open_int = len([t for t in _R.get('tenders_intl', []) if t and (t.get('closing_date') or '') > _td])
+_pj = [l for l in open(B + 'data/projects.js', encoding='utf-8') if l.startswith('MIG.PROJECTS_REAL = ')]
+COUNTS = {'N_DIR': int(N_DIR), 'N_SEC': int(N_SEC), 'N_FAC': len([x for x in _data('factories.js', 'window.MIGFAC') if x is not None]),
+          'N_PROD': len([x for x in _data('oldprod.js', 'window.MIGOLDP') if x is not None]), 'N_RFQ': len([x for x in _data('oldrfq.js', 'window.MIGRFQ') if x is not None]),
+          'N_TEND': len([x for x in _data('oldtend.js', 'window.MIGTEND') if x is not None]),
+          'N_ALL': len(_R.get('tenders', [])) + len(_R.get('tenders_intl', [])), 'N_OPEN': _open_loc + _open_int,
+          'N_AWARDS': len(_R.get('awards', [])), 'N_NEWS': len(_R.get('news', [])), 'N_EVENTS': len(_R.get('events', [])),
+          'N_PROJ': len(_json.loads(_pj[0][len('MIG.PROJECTS_REAL = '):].strip().rstrip(';'))) if _pj else 0,
+          'N_ZONES': len(_data('zones.js', 'window.MIGZONES')), 'N_VIDEOS': len(_data('videos.js', 'window.MIGVIDS'))}
+for _k in ('N_DIR', 'N_PROD', 'N_TEND', 'N_RFQ'):
+    COUNTS[_k + '_FLOOR'] = _floor(COUNTS[_k])
+def _fmt(n):
+    return '{:,}'.format(n) if n >= 1000 else str(n)
+def fill_counts(h, where=''):
+    for _k, _v in COUNTS.items():
+        h = h.replace('{{%s}}' % _k, str(_v) if not _k.endswith('_FLOOR') else _fmt(_v))
+    if '{{N_' in h:
+        raise SystemExit('unknown count placeholder %s in %s' % (re.search(r'\{\{N_[A-Z_]*\}\}', h).group(0), where))
+    return h
+print('counts: ' + ', '.join('%s=%s' % kv for kv in sorted(COUNTS.items())))
+
 pages = {}
 # home
 css, body, js = split_part(B + 'home2.part.html')
@@ -417,7 +460,7 @@ for k, (feat, ar, en) in PAGE_GATES.items():
     if k not in pages: raise SystemExit('PAGE_GATES: no page ' + k)
     t = pages[k]; pages[k] = (t[0], t[1], t[2], '<script>if (window.MIGPLAN && MIGPLAN.gate) MIGPLAN.gate(%s, %s, %s);</script>' % (_json.dumps(feat), _json.dumps(ar, ensure_ascii=False), _json.dumps(en)) + t[3], t[4])
 for key, (title, active, css, body, js) in pages.items():
-    _html = page(title, active, css, body, js, main=False, key=key)
+    _html = fill_counts(page(title, active, css, body, js, main=False, key=key), key)
     open(OUT + key + '.html', 'w').write(_html)
     if key == 'home':  # «/» is the home page exactly (doctype, charset, viewport, the same head)
         open(OUT + 'index.html', 'w').write(_html)
@@ -432,4 +475,5 @@ _404 = ('<main class="wrap" id="top" style="padding:56px 16px 72px;min-height:52
 _html = page('الصفحة غير موجودة – صنع في الإمارات', '', '', _404, '', main=False, key='404')
 open(OUT + '404.html', 'w').write(_html.replace('<head>', '<head><base href="/">', 1))
 seo_files(OUT, [k for k in pages.keys() if k != 'factory'])
+_json.dump(dict(COUNTS, today=_td), open(OUT + '_counts.json', 'w'))  # read by deploy/check.py, never uploaded (deploy/build.sh)
 print(sorted(os.listdir(OUT)))

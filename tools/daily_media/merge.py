@@ -10,15 +10,19 @@ AR = re.compile(r'[\u0600-\u06FF]')
 PHONE = re.compile(r'(\+?\d[\d \-]{8,}\d)')
 MAIL = re.compile(r'[\w.+-]+@[\w-]+\.[\w.]+')
 
+TAILS = {}
 def load_js(path, var):
+    """line 1 = comment, line 2 = window.VAR=<JSON>; — any later lines (data/real.js: REAL_OPPALIAS) are kept as they are"""
     s = open(path, encoding='utf-8').read()
     head, rest = s.split('\n', 1)
+    line, _, tail = rest.partition('\n')
     pre = 'window.%s=' % var
-    assert rest.startswith(pre), path
-    return head, json.loads(rest[len(pre):].rstrip().rstrip(';'))
+    assert line.startswith(pre), path
+    TAILS[path] = tail
+    return head, json.loads(line[len(pre):].rstrip().rstrip(';'))
 
 def dump_js(path, head, var, obj):
-    open(path, 'w', encoding='utf-8').write(head + '\n' + 'window.%s=' % var + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    open(path, 'w', encoding='utf-8').write(head + '\n' + 'window.%s=' % var + json.dumps(obj, ensure_ascii=False, separators=(',', ':')) + ';\n' + TAILS.get(path, ''))
 
 def read(name):
     p = os.path.join(M, name)
@@ -39,6 +43,7 @@ vhead, V = load_js(REPO + '/data/videos.js', 'MIGVIDS')
 added = {'news': 0, 'awards': 0, 'projects': 0, 'events': 0, 'videos': 0, 'dict': 0}
 drop = []
 MISS = []
+REGS = ('AUH', 'DXB', 'SHJ', 'AJM', 'UAQ', 'RAK', 'FUJ')
 
 NUM = re.compile(r'[0-9\u0660-\u0669][0-9\u0660-\u0669,.:%/\-]*')
 def tr(ar, en):
@@ -54,45 +59,117 @@ def tr(ar, en):
     if ar not in D:
         D[ar] = en; added['dict'] += 1
 
-# ---- news
-NEWS_CATS = set(n['category_ar'] for n in R['news']) | {'مشتريات'}
+CUR, CUR_CODE, AWARD_KEY = 'estimated_value_aed', 'AED', 'value_aed_million'
+AWARD_EXTRA = lambda v, vm, cur, a: {'value_sar_million': v}   # the old field name some page code still reads
+KIND_STORE = {'gov': 'gov', 'semi-gov': 'semi-gov', 'private': 'pvt'}   # «pvt» = private buyer (the dashboard's private / RFQ tab)
+COUNTRY_EN = 'United Arab Emirates'
+GCC = ('United Arab Emirates', 'Saudi Arabia', 'Kuwait', 'Qatar', 'Bahrain', 'Oman')
+EN_RULE = lambda t: None
+# ---- procurement (owner 2026-11-28): every day, tenders (government / semi-government), RFQs and procurement requests (public and
+# private) and contract awards (public and private), for three markets: local (this country), Gulf (the other GCC countries) and
+# international (Africa, Asia, Europe). PLAYBOOK «Procurement». One rule set for every item:
+#   - required fields (below), dates YYYY-MM-DD, the source page https (an official or reputable page opened on the day of the update);
+#   - publish date not in the future; a tender / RFQ still open (closing date today or later) and closing after it was published;
+#   - no duplicate: the same reference number + entity, the same title + entity, or the same notice / source page;
+#   - no e-mail, phone number or person's name / contact line in any text;
+#   - no «status» field: the pages derive open / closing soon / closed from closing_date, so a status is never stored as text.
+DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+HTTPS = re.compile(r'^https://[^\s/]+\.[^\s/]+')
+PHONE2 = re.compile(r'(?:\+|00)\d[\d \-]{7,}\d|(?<![\w/.\-])0\d{8,10}(?![\w/.\-])')
+PERSON_AR = re.compile(r'(?:^|[\s(،,:؛])(?:(?:الأستاذ|الأستاذة|المهندس|المهندسة|الدكتور|الدكتورة|السيد/|السيدة/)\s+|د\.\s*|م/\s*)[ء-ي]{2,}|للتواصل|للاستفسار|ضابط الاتصال|مسؤول الاتصال|مسئول الاتصال|الشخص المسؤول')
+PERSON_EN = re.compile(r'\b(?:Mr|Mrs|Ms|Miss|Dr|Eng)\.?\s+[A-Z][a-z]+|\bcontact person\b|\battn\b|\battention:', re.I)
+KINDS = ('gov', 'semi-gov', 'private')            # who buys: a government body, a government-owned / semi-government company, a private company
+CATS = ('tender', 'rfq')                         # a tender (open / limited / practice) or a request for quotation / procurement request
+INTL_MARKETS = ('gulf', 'africa', 'asia', 'europe')   # the markets the pages and plans know (Arab countries go to their continent)
+CURRENCY = re.compile(r'^[A-Z]{3}$')
+
+def bad_text(*texts):
+    for t in texts:
+        t = clean(t) if isinstance(t, str) else ''
+        if MAIL.search(t): return 'e-mail in text'
+        if PHONE2.search(t): return 'phone number in text'
+        if PERSON_AR.search(t) or PERSON_EN.search(t): return "a person's name or contact line in text"
+    return None
+
+def dk(*parts):
+    return '|'.join(re.sub(r'[\sـ]+', ' ', clean(p if isinstance(p, str) else '')).lower() for p in parts)
+
+def money(v):
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None
+
+def proc_common(t, closing=True):
+    """the checks every tender / RFQ / award shares; returns the reason to drop it, or None"""
+    if not isinstance(t, dict): return 'not an object'
+    if 'status' in t: return 'status is never an input (the pages derive it from closing_date)'
+    if t.get('kind') not in KINDS: return 'kind %r (gov|semi-gov|private)' % (t.get('kind'),)
+    if not HTTPS.match(clean(t.get('source_url'))): return 'source_url is not https'
+    if t.get('detail_url') and not HTTPS.match(clean(t['detail_url'])): return 'detail_url is not https'
+    if not (clean(t.get('title_ar')) and AR.search(clean(t.get('title_ar'))) and clean(t.get('title_en')) and not AR.search(clean(t.get('title_en')))): return 'title_ar / title_en'
+    if not (clean(t.get('sector_ar')) and clean(t.get('sector_en'))): return 'sector_ar / sector_en'
+    if closing:
+        pd, cd = clean(t.get('publish_date')), clean(t.get('closing_date'))
+        if not (DAY.match(pd) and DAY.match(cd)): return 'publish_date / closing_date not YYYY-MM-DD'
+        if pd > TODAY: return 'publish_date %s is in the future (today %s)' % (pd, TODAY)
+        if cd <= TODAY: return 'closing_date %s is not after today (%s): the pages count it as closed' % (cd, TODAY)
+        if cd < pd: return 'closing_date before publish_date'
+        if t.get('category') not in CATS: return 'category %r (tender|rfq)' % (t.get('category'),)
+        if not clean(t.get('ref')): return 'ref (the notice number) is missing'
+        if not clean(t.get('procurement_type')) and t.get('category') == 'rfq': return 'procurement_type (as published) is missing'
+    v = t.get('estimated_value', t.get('value_million'))
+    if v is not None and money(v) is None: return 'value is not a positive number'
+    if money(v) is not None and not CURRENCY.match(clean(t.get('currency'))): return 'currency (ISO code, e.g. %s, USD) is missing' % CUR_CODE
+    why = EN_RULE(t)
+    if why: return why
+    return bad_text(t.get('title_ar'), t.get('title_en'), t.get('title_original'), t.get('entity_ar'), t.get('entity_en'), t.get('winner_ar'),
+                    t.get('winner_en'), t.get('awarding_entity_ar'), t.get('awarding_entity_en'), t.get('city'), t.get('summary_ar'), t.get('summary_en'))
+
+def market_of(t):
+    """local / gulf / africa / asia / europe, with the country checked against the market"""
+    mk = t.get('market') or 'local'
+    if mk == 'local':
+        if t.get('region_code') not in REGS + (None, ''): return mk, 'region_code %r' % (t.get('region_code'),)
+        return mk, None
+    if mk not in INTL_MARKETS: return mk, 'market %r (local|%s)' % (mk, '|'.join(INTL_MARKETS))
+    ce = clean(t.get('country_en'))
+    if not (clean(t.get('country_ar')) and ce): return mk, 'country_ar / country_en'
+    if ce.lower() == COUNTRY_EN.lower(): return mk, 'this country is market «local», not %s' % mk
+    if mk == 'gulf' and ce not in GCC: return mk, '%s is not a GCC country (market gulf)' % ce
+    if mk != 'gulf' and ce in GCC: return mk, '%s is a GCC country: market gulf' % ce
+    if t.get('region_code'): return mk, 'region_code is for local items only'
+    return mk, None
+
+# ---- news (industry news; «مشتريات» = procurement news and requests, public and private; «مشروعات» = project news of the Gulf and
+# abroad — projects of this country go to new-projects.json). Optional market (local|gulf|africa|asia|europe) + country_ar / country_en.
+NEWS_CATS = set(n['category_ar'] for n in R['news']) | {'مشتريات', 'مشروعات'}
 seen_url = set(n['url'] for n in R['news'])
 seen_title = set(clean(n['title_ar']) for n in R['news'])
 for n in read('new-news.json'):
     ta, sa, te, se = clean(n.get('title_ar')), clean(n.get('summary_ar')), clean(n.get('title_en')), clean(n.get('summary_en'))
     url, date = clean(n.get('url')), clean(n.get('date'))
+    mk, mwhy = market_of(n) if n.get('market') not in (None, '', 'local') else ('local', None)
     why = None
-    if not (ta and sa and te and se and url.startswith('http') and re.match(r'^\d{4}-\d{2}-\d{2}$', date)): why = 'missing field'
+    if not (ta and sa and te and se and HTTPS.match(url) and DAY.match(date)): why = 'missing field (or the url is not https)'
     elif date > TODAY: why = 'future date'
     elif url in seen_url or ta in seen_title: why = 'duplicate'
     elif n.get('category_ar') not in NEWS_CATS: why = 'category ' + str(n.get('category_ar'))
-    elif not safe(ta, sa): why = 'contact in text'
+    elif n.get('category_ar') == 'مشروعات' and mk == 'local': why = 'a local project goes into new-projects.json'
+    elif mwhy: why = mwhy
+    elif 'status' in n: why = 'status is never an input'
+    elif not safe(ta, sa) or PHONE2.search(ta + ' ' + sa): why = 'contact in text'
+    elif EN_RULE({'title_ar': ta, 'title_en': te}): why = EN_RULE({'title_ar': ta, 'title_en': te})
     if why: drop.append(('news', ta[:60], why)); continue
     seen_url.add(url); seen_title.add(ta)
-    R['news'].append({'title_ar': ta, 'summary_ar': sa, 'source_name': clean(n.get('source_name')), 'date': date,
-                      'category_ar': n['category_ar'], 'region_code': n.get('region_code') or '', 'url': url,
-                      'image_file': '', 'image_source_url': clean(n.get('image_source_url'))})
+    item = {'title_ar': ta, 'summary_ar': sa, 'source_name': clean(n.get('source_name')), 'date': date,
+            'category_ar': n['category_ar'], 'region_code': n.get('region_code') or '', 'url': url,
+            'image_file': '', 'image_source_url': clean(n.get('image_source_url'))}
+    if mk != 'local':
+        item.update({'market': mk, 'country_ar': clean(n['country_ar']), 'country_en': clean(n['country_en']), 'region_code': ''})
+        tr(n['country_ar'], n['country_en'])
+    R['news'].append(item)
     tr(ta, te); tr(sa, se); added['news'] += 1
+    if n['category_ar'] == 'مشروعات': tr('مشروعات', 'Projects')
 R['news'].sort(key=lambda n: n['date'], reverse=True)
 tr('مشتريات', 'Procurement')
-
-# ---- procurement: contract awards (winners page)
-REGS = ('AUH', 'DXB', 'SHJ', 'AJM', 'UAQ', 'RAK', 'FUJ')
-seen_aw = set(a.get('source_url') for a in R['awards']) | set(clean(a['title_ar']) for a in R['awards'])
-for a in read('new-awards.json'):
-    t, w, ent, url, date = clean(a.get('title_ar')), clean(a.get('winner_ar')), clean(a.get('awarding_entity_ar')), clean(a.get('source_url')), clean(a.get('date'))
-    why = None
-    if not (t and w and ent and url.startswith('http') and re.match(r'^\d{4}-\d{2}-\d{2}$', date)): why = 'missing field'
-    elif date > TODAY: why = 'future date'
-    elif url in seen_aw or t in seen_aw: why = 'duplicate'
-    elif a.get('region_code') not in REGS: why = 'region'
-    if why: drop.append(('award', t[:60], why)); continue
-    seen_aw.add(url); seen_aw.add(t)
-    v = a.get('value_aed_million')
-    v = float(v) if isinstance(v, (int, float)) and v > 0 else None
-    R['awards'].insert(0, {'title_ar': t, 'winner_ar': w, 'awarding_entity_ar': ent, 'value_aed_million': v, 'region_code': a['region_code'],
-                           'city': clean(a.get('city')), 'date': date, 'source_url': url, 'value_sar_million': v})
-    tr(t, a.get('title_en')); tr(w, a.get('winner_en')); tr(ent, a.get('awarding_entity_en')); added['awards'] += 1
 
 # ---- project news: new projects (data/projects.js MIG.PROJECTS_REAL)
 PJ = REPO + '/data/projects.js'
@@ -108,12 +185,13 @@ nxt = max(int(p[0][1:]) for p in P) + 1
 for p in read('new-projects.json'):
     name, url, date, upd = clean(p.get('name_ar')), clean(p.get('source_url')), clean(p.get('update_date')), clean(p.get('update_ar'))
     why = None
-    if not (name and url.startswith('http') and re.match(r'^\d{4}-\d{2}-\d{2}$', date) and upd): why = 'missing field'
+    if not (name and HTTPS.match(url) and re.match(r'^\d{4}-\d{2}-\d{2}$', date) and upd): why = 'missing field (or the source is not https)'
     elif date > TODAY: why = 'future date'
     elif url in seen_p or name in seen_p: why = 'duplicate'
     elif p.get('region_code') not in REGS: why = 'region'
     elif p.get('sector_ar') not in SECT: why = 'sector ' + str(p.get('sector_ar'))
     elif not isinstance(p.get('stage'), int) or not 0 <= p['stage'] <= 6: why = 'stage'
+    elif bad_text(name, upd, p.get('name_en'), p.get('update_en')): why = bad_text(name, upd, p.get('name_en'), p.get('update_en'))
     if why: drop.append(('project', name[:60], why)); continue
     seen_p.add(url); seen_p.add(name)
     v = p.get('value_aed_million'); v = v if isinstance(v, (int, float)) and v > 0 else None
@@ -171,49 +249,92 @@ for v in read('new-videos.json'):
     tr(v['title_ar'], v['title_en']); added['videos'] += 1
 V = sorted(V + new_v, key=lambda v: v.get('date') or '', reverse=True)
 
-CUR = 'estimated_value_aed'
-# ---- tenders and RFQs open now (REAL.tenders: this country; REAL.tenders_intl: GCC / Arab / Africa / Asia / Europe)
-DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
-seen_t = set((clean(t.get('ref')) + '|' + clean(t.get('entity_ar'))) for t in R['tenders']) | set(clean(t.get('detail_url')) for t in R['tenders'] if t.get('detail_url'))
+# -- tenders, RFQs and procurement requests of this country (REAL.tenders; new ones first, their ids come from the ref)
+seen_t = set()
+for t in R['tenders']:
+    if t:
+        seen_t.update([dk(t.get('ref'), t.get('entity_ar')), dk(t.get('title_ar'), t.get('entity_ar'))])
+        if t.get('detail_url'): seen_t.add(clean(t['detail_url']))
 for t in read('new-tenders.json'):
-    ref, ta, ent, url = clean(t.get('ref')), clean(t.get('title_ar')), clean(t.get('entity_ar')), clean(t.get('source_url'))
-    det, pd, cd = clean(t.get('detail_url')), clean(t.get('publish_date')), clean(t.get('closing_date'))
-    why = None
-    if not (ref and ta and clean(t.get('title_en')) and ent and url.startswith('http') and DAY.match(pd) and DAY.match(cd)): why = 'missing field'
-    elif pd > TODAY: why = 'future publish date'
-    elif cd <= TODAY: why = 'closed'
-    elif (ref + '|' + ent) in seen_t or (det and det in seen_t): why = 'duplicate'
-    elif t.get('kind') not in ('gov', 'semi-gov', 'private'): why = 'kind'
-    elif t.get('region_code') not in REGS + (None, ''): why = 'region'
-    elif not safe(ta, t.get('title_en', '')): why = 'contact in text'
-    if why: drop.append(('tender', ta[:60], why)); continue
-    seen_t.add(ref + '|' + ent); det and seen_t.add(det)
-    v = t.get(CUR); v = v if isinstance(v, (int, float)) and v > 0 else None
-    R['tenders'].insert(0, {'ref': ref, 'kind': t['kind'], 'title_ar': ta, 'title_original': clean(t.get('title_original')) or clean(t.get('title_en')),
-                            'entity_ar': ent, 'entity_en': clean(t.get('entity_en')), 'region_code': t.get('region_code') or None, 'city': clean(t.get('city')) or None,
-                            'sector_ar': clean(t.get('sector_ar')), 'publish_date': pd, 'closing_date': cd, 'procurement_type': clean(t.get('procurement_type')),
-                            CUR: v, 'source_url': url, 'detail_url': det, 'via': clean(t.get('via'))})
-    tr(ta, t.get('title_en')); tr(ent, t.get('entity_en')); tr(t.get('sector_ar'), t.get('sector_en')); tr(t.get('city'), t.get('city_en'))
-    added['tenders'] = added.get('tenders', 0) + 1
-MARKETS = ('gulf', 'arab', 'africa', 'asia', 'europe', 'world')
-seen_ti = set((clean(t.get('ref')) + '|' + clean(t.get('entity_ar'))) for t in R.get('tenders_intl', []))
+    why = proc_common(t)
+    if not why:
+        mk, why = market_of(dict(t, market='local'))
+    ent = clean(t.get('entity_ar')) if isinstance(t, dict) else ''
+    if not why and not (ent and clean(t.get('entity_en'))): why = 'entity_ar / entity_en'
+    if not why and (dk(t.get('ref'), ent) in seen_t or dk(t.get('title_ar'), ent) in seen_t or (t.get('detail_url') and clean(t['detail_url']) in seen_t)): why = 'duplicate'
+    if why: drop.append(('tender', clean(t.get('title_ar') if isinstance(t, dict) else '')[:60], why)); continue
+    seen_t.update([dk(t.get('ref'), ent), dk(t.get('title_ar'), ent)]); t.get('detail_url') and seen_t.add(clean(t['detail_url']))
+    ta, cur = clean(t['title_ar']), clean(t.get('currency'))
+    v = money(t.get('estimated_value')) if cur in ('', CUR_CODE) else None
+    v = v if v is not None else money(t.get(CUR))
+    row = {'ref': clean(t['ref']), 'kind': KIND_STORE[t['kind']], 'title_ar': ta, 'title_original': clean(t.get('title_original')) or clean(t['title_en']),
+           'entity_ar': ent, 'entity_en': clean(t['entity_en']), 'region_code': t.get('region_code') or None, 'city': clean(t.get('city')) or None,
+           'sector_ar': clean(t['sector_ar']), 'publish_date': clean(t['publish_date']), 'closing_date': clean(t['closing_date']),
+           'procurement_type': clean(t.get('procurement_type')) or ('RFQ' if t['category'] == 'rfq' else 'Tender'), CUR: v,
+           'source_url': clean(t['source_url']), 'detail_url': clean(t.get('detail_url')), 'via': clean(t.get('via')), 'category': t['category']}
+    if cur and cur != CUR_CODE and money(t.get('estimated_value')) is not None: row.update({'estimated_value': money(t['estimated_value']), 'currency': cur})
+    R['tenders'].insert(0, row)
+    tr(ta, t['title_en']); tr(ent, t['entity_en']); tr(t['sector_ar'], t['sector_en']); tr(t.get('city'), t.get('city_en'))
+    for k in ('tenders' if t['category'] == 'tender' else 'rfqs', 'local'):
+        added[k] = added.get(k, 0) + 1
+
+# -- Gulf and international tenders / RFQs (REAL.tenders_intl; appended: their page ids «IN<n>» are positional)
+seen_ti = set()
+for t in R.get('tenders_intl', []):
+    if t: seen_ti.update([dk(t.get('ref'), t.get('entity_ar')), dk(t.get('title_ar'), t.get('entity_ar')), clean(t.get('source_url'))])
 for t in read('new-tenders-intl.json'):
-    ref, ta, ent, url, pd, cd = clean(t.get('ref')), clean(t.get('title_ar')), clean(t.get('entity_ar')), clean(t.get('source_url')), clean(t.get('publish_date')), clean(t.get('closing_date'))
-    why = None
-    if not (ref and ta and clean(t.get('title_en')) and ent and url.startswith('http') and DAY.match(pd) and DAY.match(cd) and t.get('country_ar') and t.get('country_en')): why = 'missing field'
-    elif pd > TODAY: why = 'future publish date'
-    elif cd <= TODAY: why = 'closed'
-    elif (ref + '|' + ent) in seen_ti: why = 'duplicate'
-    elif t.get('market') not in MARKETS: why = 'market'
-    if why: drop.append(('tender-intl', ta[:60], why)); continue
-    seen_ti.add(ref + '|' + ent)
-    v = t.get('estimated_value'); v = v if isinstance(v, (int, float)) and v > 0 else None
-    R.setdefault('tenders_intl', []).insert(0, {'ref': ref, 'market': t['market'], 'country_ar': clean(t['country_ar']), 'country_en': clean(t['country_en']),
-        'city': clean(t.get('city')), 'kind': t.get('kind') or 'gov', 'title_ar': ta, 'title_en': clean(t['title_en']), 'entity_ar': ent,
-        'sector_ar': clean(t.get('sector_ar')), 'publish_date': pd, 'closing_date': cd, 'estimated_value': v, 'currency': clean(t.get('currency')) or None,
-        'source_name': clean(t.get('source_name')), 'source_url': url})
-    tr(ta, t['title_en']); tr(ent, t.get('entity_en')); tr(t.get('sector_ar'), t.get('sector_en')); tr(t['country_ar'], t['country_en'])
-    added['tenders_intl'] = added.get('tenders_intl', 0) + 1
+    why = proc_common(t)
+    mk = None
+    if not why:
+        mk, why = market_of(t)
+        if not why and mk == 'local': why = 'a local tender goes into new-tenders.json'
+    ent = clean(t.get('entity_ar')) if isinstance(t, dict) else ''
+    if not why and not (ent and clean(t.get('entity_en'))): why = 'entity_ar / entity_en'
+    if not why and (dk(t.get('ref'), ent) in seen_ti or dk(t.get('title_ar'), ent) in seen_ti or clean(t.get('source_url')) in seen_ti): why = 'duplicate'
+    if why: drop.append(('tender-intl', clean(t.get('title_ar') if isinstance(t, dict) else '')[:60], why)); continue
+    seen_ti.update([dk(t.get('ref'), ent), dk(t.get('title_ar'), ent), clean(t['source_url'])])
+    v = money(t.get('estimated_value'))
+    R.setdefault('tenders_intl', []).append({'ref': clean(t['ref']), 'market': mk, 'country_ar': clean(t['country_ar']), 'country_en': clean(t['country_en']),
+        'city': clean(t.get('city')), 'kind': KIND_STORE[t['kind']], 'title_ar': clean(t['title_ar']), 'title_en': clean(t['title_en']), 'entity_ar': ent,
+        'entity_en': clean(t['entity_en']), 'sector_ar': clean(t['sector_ar']), 'publish_date': clean(t['publish_date']), 'closing_date': clean(t['closing_date']),
+        'estimated_value': v, 'currency': clean(t.get('currency')) if v else None, 'source_name': clean(t.get('source_name')), 'source_url': clean(t['source_url']),
+        'procurement_type': clean(t.get('procurement_type')), 'category': t['category']})
+    tr(t['title_ar'], t['title_en']); tr(ent, t['entity_en']); tr(t['sector_ar'], t['sector_en']); tr(t['country_ar'], t['country_en']); tr(t.get('city'), t.get('city_en'))
+    for k in ('tenders' if t['category'] == 'tender' else 'rfqs', 'gulf' if mk == 'gulf' else 'intl'):
+        added[k] = added.get(k, 0) + 1
+
+# -- contract awards, public and private, local / Gulf / international (REAL.awards, newest first)
+seen_aw = set()
+for a in R['awards']:
+    if a:
+        seen_aw.update([clean(a.get('source_url')), dk(a.get('title_ar')), dk(a.get('title_ar'), a.get('awarding_entity_ar'))])
+        if a.get('ref'): seen_aw.add(dk(a['ref'], a.get('awarding_entity_ar')))
+for a in read('new-awards.json'):
+    why = proc_common(a, closing=False)
+    mk = None
+    if not why:
+        mk, why = market_of(a)
+    t, w, ent, url, date = [clean(a.get(k)) if isinstance(a, dict) else '' for k in ('title_ar', 'winner_ar', 'awarding_entity_ar', 'source_url', 'date')]
+    if not why and not (w and clean(a.get('winner_en')) and ent and clean(a.get('awarding_entity_en'))): why = 'winner_ar/en and awarding_entity_ar/en (an award names its winner)'
+    elif not why and not DAY.match(date): why = 'date (the day the award was published) not YYYY-MM-DD'
+    elif not why and date > TODAY: why = 'future date'
+    elif not why and mk == 'local' and a.get('region_code') not in REGS: why = 'region_code (one of %s)' % ' '.join(REGS)
+    elif not why and (url in seen_aw or dk(t) in seen_aw or dk(t, ent) in seen_aw or (a.get('ref') and dk(a['ref'], ent) in seen_aw)): why = 'duplicate'
+    if why: drop.append(('award', t[:60], why)); continue
+    seen_aw.update([url, dk(t), dk(t, ent)]); a.get('ref') and seen_aw.add(dk(a['ref'], ent))
+    vm, cur = money(a.get('value_million')), clean(a.get('currency'))
+    v = vm if cur == CUR_CODE else money(a.get(AWARD_KEY))
+    row = {'title_ar': t, 'winner_ar': w, 'awarding_entity_ar': ent, AWARD_KEY: v, 'region_code': a.get('region_code') if mk == 'local' else None,
+           'city': clean(a.get('city')), 'date': date, 'source_url': url}
+    row.update(AWARD_EXTRA(v, vm, cur, a))
+    row.update({'market': mk, 'kind': KIND_STORE[a['kind']], 'ref': clean(a.get('ref')), 'sector_ar': clean(a['sector_ar'])})
+    if vm is not None: row.update({'value_million': vm, 'currency': cur})
+    if mk != 'local': row.update({'country_ar': clean(a['country_ar']), 'country_en': clean(a['country_en'])})
+    R['awards'].insert(0, row)
+    tr(t, a['title_en']); tr(w, a['winner_en']); tr(ent, a['awarding_entity_en']); tr(a['sector_ar'], a['sector_en']); tr(a.get('city'), a.get('city_en'))
+    if mk != 'local': tr(a['country_ar'], a['country_en'])
+    for k in ('awards', 'local' if mk == 'local' else 'gulf' if mk == 'gulf' else 'intl'):
+        added[k] = added.get(k, 0) + 1
 
 # ---- market closes (REAL.market): market.json = [{symbol, close, change_pct, as_of_date, source_url}], read from each row's
 # source page on the day of the update (PLAYBOOK «Market prices»). Only rows that exist are updated (never added or removed);

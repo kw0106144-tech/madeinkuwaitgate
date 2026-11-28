@@ -1,5 +1,5 @@
 """Checks a built folder before it is uploaded to Cloudflare Pages.
-Refuses: too many files, a file over 25 MiB, a secret-looking value, an empty home page."""
+Refuses: too many files, a file over 25 MiB, a secret-looking value, an empty home page, a hand-typed or disagreeing count."""
 import os, re, sys
 
 out = sys.argv[1]
@@ -16,6 +16,84 @@ for d, _, fs in os.walk(out):
             with open(p, 'rb') as fh:
                 if SECRET.search(fh.read()):
                     errors.append('secret-looking value: ' + os.path.relpath(p, out))
+
+# ---- counts (owner 2026-11-28): «every number on the home page and sub-pages is computed from the data and agrees across pages».
+# site.py fills every count from the data files ({{N_<KEY>}}) and writes _counts.json; here every built page is read as a visitor
+# sees it (a number animated by data-count / data-n is that number) and a number in front of a directory / product / tender /
+# opportunity / RFQ / award / project / news word must be one of the computed counts of that kind, or an approved figure of
+# COUNT_ALLOW (the owner's registered total, plan limits, a sourced fact about a zone or a programme). The same words with two
+# different numbers on two pages is refused too.
+import html as _html, json as _json
+_COUNT_KIND = [  # (kind, the word after the number), first match wins
+    ('rfq', r'طلبات? عروض? (?:ال)?أسعار|طلبات? عرض سعر|طلبات? سعر|طلباً'),
+    ('tend', r'مناقصات|مناقصتان|مناقصة|فرصة(?! عمل| وظيف)|فرص(?! عمل| العمل| وظيف)'),
+    ('award', r'ترسيات|ترسية'),
+    ('proj', r'مشروعات|مشاريع|مشروعاً|مشروع(?! قانون)'),
+    ('prod', r'منتجات|منتجاً|منتج'),
+    ('news', r'أخبار|خبراً|خبر'),
+    ('zones', r'منطقة صناعية وحرة|مناطق صناعية وحرة'),
+    ('dir', r'منشآت|منشأة|مصانع|مصنعاً|مصنع|شركات|شركة'),
+]
+_COUNT_KEYS = {'dir': ('N_DIR', 'N_DIR_FLOOR', 'N_FAC', 'N_PUB'), 'prod': ('N_PROD', 'N_PROD_FLOOR'),
+               'tend': ('N_TEND', 'N_TEND_FLOOR', 'N_ALL', 'N_OPEN'), 'rfq': ('N_RFQ', 'N_RFQ_FLOOR', 'N_ALL', 'N_OPEN'),
+               'award': ('N_AWARDS',), 'proj': ('N_PROJ',), 'news': ('N_NEWS',), 'zones': ('N_ZONES',)}
+_CNUM = r'(?<![\w.,/:\-])([0-9٠-٩][0-9٠-٩,٬]*)(\s*ألف)?(\s*\+)?\s*'
+_CRX = re.compile(_CNUM + '(' + '|'.join('(?:%s)' % w for _, w in _COUNT_KIND) + r')(?![\u0621-\u0652])((?:\s+(?![0-9\u0660-\u0669])[^\s<>|·،,.:;!؟?()«»"\'\[\]{}]+){0,3})')
+_CKIND = [(k, re.compile('^(?:%s)' % w)) for k, w in _COUNT_KIND]
+_ANIM = re.compile(r'(<(\w+)\b[^>]*?\bdata-(?:count|n)="([0-9,]+)"[^>]*>)[^<]*(</\2>)')
+
+def _page_text(h):
+    h = re.sub(r'<style\b[^>]*>.*?</style>', ' ', h, flags=re.S | re.I)
+    h = _ANIM.sub(lambda m: m.group(1) + m.group(3) + m.group(4), h)   # the number the visitor sees once it has counted up
+    h = re.sub(r'<[^>]+>', ' ', h)
+    return re.sub(r'\s+', ' ', _html.unescape(h))
+
+def check_counts(out, pages, allow, errors):
+    """pages: [(relative path, Arabic page html)]; allow: [(page regex, text regex, why)]"""
+    cp = os.path.join(out, '_counts.json')
+    if not os.path.exists(cp):
+        errors.append('counts: _counts.json is missing (site.py writes it: the counts were not computed)'); return
+    C = _json.load(open(cp, encoding='utf-8'))
+    ok = dict((k, set(C[x] for x in keys if isinstance(C.get(x), int))) for k, keys in _COUNT_KEYS.items())
+    seen, used, found = {}, set(), 0
+    for rel, h in pages:
+        t = _page_text(h)
+        for m in _CRX.finditer(t):
+            num, thou, word = m.group(1), m.group(2), m.group(4)
+            n = int(num.translate(str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')).replace(',', '').replace('٬', '') or 0) * (1000 if thou else 1)
+            if n == 0 or (1990 <= n <= 2100 and not thou and ',' not in num):
+                continue   # a placeholder the page's script fills, or a year
+            kind = next(k for k, rx in _CKIND if rx.match(word))
+            ctx = t[max(0, m.start() - 40):m.end()]
+            found += 1
+            hit = [i for i, (pg, rx, _) in enumerate(allow) if re.search(pg, rel) and re.search(rx, ctx)]
+            if hit:
+                used.update(hit); continue
+            if n not in ok[kind]:
+                errors.append('counts: %s shows «%s» — not a count computed from the data (%s: %s); compute it in site.py ({{N_…}}) or, for an '
+                              'approved figure, add it to COUNT_ALLOW' % (rel, m.group(0).strip(), kind, ', '.join(str(x) for x in sorted(ok[kind])) or 'none'))
+                continue
+            label = re.sub(r'\s+', ' ', (word + m.group(5)).strip())
+            seen.setdefault((kind, label), {}).setdefault(n, set()).add(rel)
+    for (kind, label), vals in sorted(seen.items()):
+        per = {}
+        for v, ps in vals.items():
+            for pg in ps: per.setdefault(pg, set()).add(v)
+        if len(vals) > 1 and all(len(x) < 3 for x in per.values()):   # a label with 3+ numbers on one page is a table (per region, per sector)
+            errors.append('counts: «%s» shows different numbers on different pages: %s' % (label, '; '.join('%s on %s' % (v, ', '.join(sorted(p)[:3])) for v, p in sorted(vals.items()))))
+    for i, (pg, rx, why) in enumerate(allow):
+        if i not in used:
+            print('check: note: COUNT_ALLOW entry %r matches no page today (%s)' % (rx, why))
+    print('check: counts: %d numbers next to count words, all computed or approved' % found if not [e for e in errors if e.startswith('counts:')] else 'check: counts: REFUSED')
+
+# approved figures and words that are not platform counts (page regex, text regex, why); a stale entry is reported, never silently kept
+COUNT_ALLOW = [
+    (r'', r'12 ألف', "the owner's approved registered total («12 ألف»)"),
+    (r'^(home|index|register)\.html$', r'(?:حتى |["«] *)\d+ منتج', 'plan limits of the plan cards (data/plan.js), not a count'),
+    (r'^(cities|region)\.html$', r'(?:أكثر من|نحو|تستضيف أكثر من|عبر) [\d,]+(?: ألف)? (?:شركة|مصنع)', "a zone's or an emirate's own published figure, not a platform count"),
+    (r'^(home|index)\.html$', r'توطين إنتاج أكثر من 5000 منتج', 'the published target of the national localisation programme, not a platform count'),
+]
+check_counts(out, [(f, open(os.path.join(out, f), encoding='utf-8', errors='replace').read()) for f in sorted(os.listdir(out)) if f.endswith('.html')], COUNT_ALLOW, errors)
 if n > LIMIT_FILES:
     errors.append('too many files: %d' % n)
 idx = os.path.join(out, 'index.html')
