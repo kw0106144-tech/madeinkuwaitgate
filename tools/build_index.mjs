@@ -26,7 +26,7 @@ const s = v => (v == null ? "" : String(v)).trim();
 const R = box.REAL || {}, M = box.MIG || {};
 const idx = { built: today, factories: [], products: [], tenders: [], rfqs: [], projects: [], news: [], zones: [] };
 
-(box.MIGFAC || []).forEach((f, i) => idx.factories.push({ id: "x" + i, name: s(f.name_ar), en: s(f.name_en), sector: s(f.sector_ar), place: s(f.city), products: (f.main_products_ar || []).join("، "), kind: "public_source", url: "/factories.html" }));
+(box.MIGFAC || []).forEach((f, i) => idx.factories.push({ id: "x" + i, name: s(f.name_ar), en: s(f.name_en), sector: s(f.sector_ar), place: s(f.city), products: (f.main_products_ar || []).join("، "), kind: "public_source", url: f.slug ? "/company.html#x-" + encodeURIComponent(f.slug) : "/factories.html" }));
 (box.MIGOLDFAC || []).forEach((f, i) => idx.factories.push({ id: String(i), name: s(f[0]), sector: s(f[1]), place: s(f[2]), products: (f[9] || []).join("، "), about: s(f[8]).slice(0, 300), kind: "member", url: "/company.html#" + i }));
 (box.MIGOLDP || []).forEach((p, i) => idx.products.push({ id: "p" + i, name: s(p[0]), about: s(p[1]).slice(0, 200), cat: s(p[2]), url: "/market.html" }));
 

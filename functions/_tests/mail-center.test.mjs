@@ -11,7 +11,8 @@ import { setOppsData } from "../_lib/opps.js";
 import { onRequest as inquiries } from "../api/inquiries/[[path]].js";
 import { handleMail, handleAssist, handleMeRequests } from "../_lib/mail-api.js";
 import { routeRequest, teaserTitle, matchScore, rfqText } from "../_lib/rfq-route.js";
-import { officialEmail, directoryContacts } from "../_lib/dir-contacts.js";
+import { officialEmail, directoryContacts, DIRECTORY_CONTACTS } from "../_lib/dir-contacts.js";
+import { readFileSync } from "node:fs";
 import { registerTrouble, stopUrl, uaeDay } from "../_lib/mail-center.js";
 import { memberDailyRun, setAwards } from "../_lib/member-daily.js";
 import { ownerRun, setOwnerIndex } from "../_lib/owner-report.js";
@@ -83,7 +84,19 @@ test("only an official generic company address on the company's own domain can r
   assert.equal(officialEmail({ email: "info@other.ae", website: "gulf-alu.ae", source_url: "https://gulf-alu.ae/" }), "");   // not its own domain
   assert.equal(officialEmail({ email: "info@gulf-alu.ae", website: "gulf-alu.ae", source_url: "http://gulf-alu.ae/" }), "");  // the source must be https
   assert.equal(directoryContacts(DIR).length, 3);
-  assert.equal(directoryContacts().length, 0, "the shipped list is empty: nothing collected is invented");
+});
+
+test("the shipped list is generated from the directory data: each entry is that company's own published official mailbox", () => {
+  const s = readFileSync(new URL("../../data/factories.js", import.meta.url), "utf8");
+  const rows = JSON.parse(s.slice(s.indexOf("window.MIGFAC=") + 14, s.lastIndexOf(";"))).filter(Boolean);
+  const by = new Map(rows.filter(f => f.official_email).map(f => [f.official_email.toLowerCase(), f]));
+  assert.ok(DIRECTORY_CONTACTS.length > 0);
+  assert.equal(directoryContacts().length, DIRECTORY_CONTACTS.length, "every shipped address passes officialEmail()");
+  for (const x of DIRECTORY_CONTACTS) {
+    const f = by.get(x.email);
+    assert.ok(f, x.email + " is the official_email of a directory row (python3 -I tools/dir_contacts.py writes this list)");
+    assert.equal(x.name, f.name_en); assert.equal(x.source_url, f.official_email_src); assert.equal(x.emirate, f.region_code);
+  }
 });
 
 test("the teaser title keeps no number, contact or link; matching is by the product / sector words", () => {

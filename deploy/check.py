@@ -94,6 +94,39 @@ COUNT_ALLOW = [
     (r'^(home|index)\.html$', r'توطين إنتاج أكثر من 5000 منتج', 'the published target of the national localisation programme, not a platform count'),
 ]
 check_counts(out, [(f, open(os.path.join(out, f), encoding='utf-8', errors='replace').read()) for f in sorted(os.listdir(out)) if f.endswith('.html')], COUNT_ALLOW, errors)
+# ---- official contacts of the public-source directory companies (owner decision 2026-11-28): data/factories.js MIGFAC may carry
+# official_tel (a switchboard / landline / toll-free number, never a mobile) and official_email (a generic company mailbox on the
+# company's own website domain, never a person's address), each with the pages it comes from (sources). Anything else is refused.
+_GEN = set("info sales contact contactus contact-us enquiry enquiries inquiry inquiries office export exports marketing procurement purchasing business bd trade orders order customerservice customer.service customercare cs support hello mail admin reception general uae dubai abudhabi sharjah connect".split())
+def check_contacts(out, errors):
+    p = os.path.join(out, 'data', 'factories.js')
+    if not os.path.exists(p):
+        return
+    s = open(p, encoding='utf-8').read()
+    rows = _json.loads(s[s.index('window.MIGFAC=') + len('window.MIGFAC='):s.rindex(';')])
+    n = 0
+    for f in rows:
+        if not f:
+            continue
+        nm = f.get('name_en') or f.get('name_ar')
+        t, e = f.get('official_tel') or '', (f.get('official_email') or '').lower()
+        if (t or e) and not [u for u in (f.get('sources') or []) if str(u).startswith('http')]:
+            errors.append('contacts: %s has official contacts without the pages they come from (sources)' % nm)
+        if t:
+            n += 1
+            d = re.sub(r'\D', '', t)
+            if not re.match(r'^(971[234679]\d{7}|800\d{3,8}|971600\d{6})$', d):
+                errors.append('contacts: %s official_tel %r is not a UAE landline, switchboard or toll-free number (mobiles never)' % (nm, t))
+        if e:
+            n += 1
+            m = re.match(r'^([a-z0-9._-]+)@([a-z0-9.-]+\.[a-z]{2,})$', e)
+            site = re.sub(r'^www\d*\.', '', re.sub(r'^[a-z]+://', '', (f.get('website') or '').lower())).split('/')[0]
+            if not m or m.group(1) not in _GEN:
+                errors.append('contacts: %s official_email %r is not a generic company mailbox' % (nm, e))
+            elif not site or not (m.group(2) == site or m.group(2).endswith('.' + site) or site.endswith('.' + m.group(2))):
+                errors.append("contacts: %s official_email %r is not on the company's own website domain (%s)" % (nm, e, site or 'none'))
+    print('check: official contacts: %d values, all landline / generic company mailbox' % n if not [x for x in errors if x.startswith('contacts:')] else 'check: official contacts: REFUSED')
+check_contacts(out, errors)
 if n > LIMIT_FILES:
     errors.append('too many files: %d' % n)
 idx = os.path.join(out, 'index.html')

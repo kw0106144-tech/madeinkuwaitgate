@@ -1,4 +1,5 @@
-# Member company profile page: company.html#<index in MIGOLDFAC> (factories & suppliers registered on the platform)
+# Company profile page: company.html#<index in MIGOLDFAC> (members registered on the platform) and company.html#x-<slug> (the
+# public-source directory companies of data/factories.js MIGFAC, with their official contacts: owner decision 2026-11-28)
 PAGES['company'] = ('ملف المصنع – صنع في الإمارات', 'factories', COMMON_CSS + '''
 .cph .lgx { width: 112px; height: 112px; border-radius: 22px; background: #fff; box-shadow: 0 14px 30px -14px rgba(0,0,0,.6); display: grid; place-items: center; overflow: hidden; flex: none; border: 3px solid #fff; }
 .cph .lgx i { display: block; width: 100%; height: 100%; background-size: 1000% 1000%; background-repeat: no-repeat; }
@@ -43,7 +44,76 @@ function cover(s) { for (var i = 0; i < COVER.length; i++) if ((s || "").indexOf
 function pos(c) { return (c % 10) * 100 / 9 + "% " + Math.floor(c / 10) * 100 / 9 + "%"; }
 function lgStyle(x) { return x[5] >= 0 ? "background-image:url(img/old/lg" + x[5] + ".jpg);background-position:" + pos(x[6]) : ""; }
 function esc(t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-if (!o) { $("#cpD").innerHTML = '<div class="card2">لم يُعثر على المنشأة. <a href="factories.html">ارجع إلى دليل المصانع ←</a></div>'; }
+/* a public-source directory company (data/factories.js MIGFAC): company.html#x-<slug>. Its OFFICIAL contacts only (owner decision
+   2026-11-28): the switchboard phone, the generic company e-mail on its own domain and the website, as its own pages publish them,
+   with the pages they come from. Never a person's name, mobile or e-mail. */
+var XS = /^#x-/.test(location.hash || "") ? decodeURIComponent(location.hash.slice(3)) : "", XF = null;
+if (XS) (window.MIGFAC || []).forEach(function (f) { if (f && f.slug === XS) XF = f; });
+function XPROF(f) {
+  var EN = window.MIGLANG === "en";
+  function T(a, e) { return EN ? e : a; }
+  function TR(a) { var r = EN && window.MIGTR ? MIGTR(a) : null; return r == null ? a : r; }
+  var EMN_EN = { AUH: "Abu Dhabi", DXB: "Dubai", SHJ: "Sharjah", AJM: "Ajman", UAQ: "Umm Al Quwain", RAK: "Ras Al Khaimah", FUJ: "Fujairah" };
+  var CN = { "Kitemark": ["علامة كايت مارك من BSI", "BSI Kitemark"], "ICV": ["شهادة القيمة الوطنية المضافة (ICV)", "In-Country Value (ICV) certificate"], "Halal": ["شهادة حلال", "Halal certified"],
+    "GMP": ["ممارسات التصنيع الجيد (GMP)", "Good Manufacturing Practice (GMP)"], "Emirates Quality Mark": ["علامة الجودة الإماراتية", "Emirates Quality Mark"],
+    "DCL": ["شهادة مختبر دبي المركزي (DCL)", "Dubai Central Laboratory (DCL) certification"], "FM Approved": ["اعتماد FM", "FM Approved"], "CE": ["علامة CE", "CE marking"],
+    "Kosher": ["شهادة كوشر", "Kosher"], "ESMA": ["مطابقة مواصفات هيئة الإمارات للمواصفات (ESMA)", "ESMA conformity"], "ECAS": ["شهادة المطابقة الإماراتية ECAS (وزارة الصناعة)", "ECAS certificate of conformity (MoIAT)"],
+    "UL": ["مدرجة لدى UL", "UL listed"] };
+  function CL(c) { return CN[c] ? CN[c][EN ? 1 : 0] : c; }
+  var name = EN ? (f.name_en || f.name_ar) : f.name_ar, em = EN ? EMN_EN[f.region_code] : EMN[f.region_code];
+  var city = TR(f.city || ""), sector = TR(f.sector_ar || ""), desc = EN ? (f.description_en || TR(f.description_ar || "")) : (f.description_ar || "");
+  var addr = EN ? (f.address_en || "") : (f.address_ar || ""), mk = (EN ? f.export_markets_en : f.export_markets_ar) || [];
+  var web = f.website ? "https://" + String(f.website).replace(/^https?:\/\//, "") : "", webT = String(f.website || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
+  var tel = f.official_tel || "", mail = f.official_email || "";
+  document.title = name + T(" – دليل المصانع | صنع في الإمارات", " – Factory directory | Made in UAE Gate");
+  $("#cpT").textContent = name;
+  $("#cpBg").style.backgroundImage = "url(img/" + cover(f.sector_ar) + ".jpg)";
+  $("#cpLg").innerHTML = "<b>" + esc((EN && f.name_en ? f.name_en : f.name_ar.replace(/^(مصنع|شركة|الشركة|مؤسسة)\s+/, "")).charAt(0)) + "</b>";
+  $("#cpC").setAttribute("translate", "no");
+  $("#cpC").innerHTML = "<span>🏷️ " + esc(sector) + "</span><span>🏭 " + T("مصنع", "Factory") + "</span><span>📍 " + esc(em || city) + "</span><span>" + T("بيانات من مصادر عامة – غير مسجّل في المنصة", "Public-source data – not registered on the platform") + "</span>";
+  var prods = (f.main_products_ar || []).map(function (p) { return '<a class="chip chip-gray" href="market.html" data-q="' + esc(p) + '">' + esc(TR(p)) + "</a>"; }).join(" ");
+  var facts = "";
+  if (f.founded) facts += "<dt>" + T("سنة التأسيس", "Founded") + "</dt><dd>" + esc(f.founded) + "</dd>";
+  facts += "<dt>" + T("الموقع", "Location") + "</dt><dd>" + esc(city) + (em && city.indexOf(em) < 0 ? " · " + esc(em) : "") + "</dd>";
+  if (addr) facts += "<dt>" + T("العنوان", "Address") + "</dt><dd>" + esc(addr) + "</dd>";
+  if (f.certifications && f.certifications.length) facts += "<dt>" + T("الشهادات والاعتمادات", "Certifications") + "</dt><dd>" + f.certifications.map(function (c) { return esc(CL(c)); }).join(T("، ", ", ")) + "</dd>";
+  if (mk.length) facts += "<dt>" + T("أسواق التصدير", "Export markets") + "</dt><dd>" + mk.map(esc).join(T("، ", ", ")) + "</dd>";
+  var srcs = (f.sources && f.sources.length ? f.sources : [f.source_url]).filter(function (u) { return /^https?:\/\//.test(u || ""); });
+  var sHtml = '<ul style="margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;font-size:.84rem">' + srcs.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">' + esc(u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a></li>"; }).join("") + "</ul>";
+  var oc = "";
+  if (tel) oc += "<dt>" + T("الهاتف", "Phone") + '</dt><dd><a href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '" dir="ltr">' + esc(tel) + "</a></dd>";
+  if (mail) oc += "<dt>" + T("البريد", "E-mail") + '</dt><dd><a href="mailto:' + esc(mail) + '" dir="ltr">' + esc(mail) + "</a></dd>";
+  if (web) oc += "<dt>" + T("الموقع", "Website") + '</dt><dd><a href="' + esc(web) + '" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">' + esc(webT) + "</a></dd>";
+  var ocHtml = '<div class="card2" id="cpOfficial"><h2>' + T("بيانات التواصل الرسمية", "Official contact details") + "</h2>" + (oc ? '<dl class="cpf">' + oc + "</dl>" + '<p class="muted" style="font-size:.78rem;margin-top:8px">' + T("كما تنشرها الشركة على موقعها الرسمي (هاتف المقسم والبريد العام للشركة فقط).", "As the company publishes them on its official website (switchboard and general company e-mail only).") + "</p>" : '<p class="muted" style="font-size:.88rem">' + T("لم نجد بيانات تواصل رسمية منشورة نستطيع تأكيدها. تواصل عبر المنصة.", "No published official contact details could be confirmed. Contact through the platform.") + "</p>") + "</div>";
+  var sim = (window.MIGFAC || []).filter(function (x) { return x && x !== f && x.slug && x.sector_ar === f.sector_ar; }).slice(0, 8);
+  var simHtml = sim.length ? '<div class="sim">' + sim.map(function (x) { return '<a href="company.html#x-' + encodeURIComponent(x.slug) + '"><span class="l">' + esc((EN && x.name_en ? x.name_en : x.name_ar).charAt(0)) + '</span><span style="min-width:0"><b>' + esc(EN && x.name_en ? x.name_en : x.name_ar) + "</b><small>" + esc(EN ? EMN_EN[x.region_code] || "" : EMN[x.region_code] || x.city) + "</small></span></a>"; }).join("") + "</div>" : "";
+  $("#cpD").setAttribute("translate", "no");
+  $("#cpD").innerHTML = '<div class="cpg"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">'
+    + '<div class="card2"><h2>' + T("عن المنشأة", "About the company") + '</h2><p class="desc">' + esc(desc) + "</p></div>"
+    + '<div class="card2"><h2>' + T("المنتجات", "Products") + '</h2><div style="display:flex;flex-wrap:wrap;gap:6px">' + (prods || '<span class="muted">—</span>') + "</div></div>"
+    + '<div class="card2"><h2>' + T("معلومات المنشأة", "Company facts") + '</h2><dl class="cpf">' + facts + "</dl></div>"
+    + '<div class="card2"><h2>' + T("المصادر", "Sources") + '</h2><p class="muted" style="font-size:.82rem;margin-bottom:6px">' + T("كل معلومة في هذا الملف من هذه الصفحات العامة.", "Every item on this profile comes from these public pages.") + "</p>" + sHtml + "</div>"
+    + (simHtml ? '<div class="card2"><h2>' + T("منشآت في نفس القطاع", "Companies in the same sector") + "</h2>" + simHtml + "</div>" : "")
+    + '</div><aside style="display:flex;flex-direction:column;gap:14px">' + ocHtml
+    + '<div class="card2"><span class="vbadge" style="background:var(--sunken);color:var(--muted)">' + T("بيانات من مصادر عامة – غير مسجّل في المنصة", "Public-source data – not registered on the platform") + '</span><div class="cpa"><a class="btn btn-green" href="contact.html#rfq-form" id="cpRfq">📝 ' + T("اطلب عرض سعر عبر المنصة", "Request a quote through the platform") + '</a><button class="btn btn-line" type="button" id="cpShare">🔗 ' + T("نسخ رابط الملف", "Copy the profile link") + "</button></div></div>"
+    + '<div class="card2"><h2>' + T("هل هذه منشأتك؟", "Is this your company?") + '</h2><p class="muted" style="font-size:.88rem">' + T("سجّل في المنصة لتحديث البيانات وإضافة المنتجات والشهادات والصور.", "Register on the platform to update the data and add products, certificates and photos.") + '</p><a class="btn btn-gold" style="width:100%;justify-content:center;margin-top:8px" href="register.html">' + T("سجّل منشأتك", "Register your company") + "</a></div>"
+    + "</aside></div>";
+  $("#cpRfq").addEventListener("click", function () { try { sessionStorage.setItem("mig-rfq-to", f.name_ar); } catch (x) {} });
+  $("#cpShare").addEventListener("click", function () { var u = location.href; try { navigator.clipboard.writeText(u); } catch (x) {} this.textContent = T("✓ تم نسخ الرابط", "✓ Link copied"); });
+  document.addEventListener("click", function (e) { var a = e.target.closest(".chip[data-q]"); if (a) try { sessionStorage.setItem("mig-mq", a.dataset.q); } catch (x) {} });
+  var ld = { "@context": "https://schema.org", "@type": "Organization", name: f.name_en || f.name_ar, alternateName: f.name_ar, description: f.description_en || f.description_ar,
+    address: { "@type": "PostalAddress", addressLocality: TR(f.city || ""), addressRegion: EMN_EN[f.region_code] || "", addressCountry: "AE" } };
+  if (f.address_en) ld.address.streetAddress = f.address_en;
+  if (web) ld.url = web;
+  if (tel) ld.telephone = tel;
+  if (mail) ld.email = mail;
+  if (f.founded) ld.foundingDate = f.founded;
+  if (f.certifications && f.certifications.length) ld.hasCredential = f.certifications.map(function (c) { return { "@type": "EducationalOccupationalCredential", credentialCategory: "certification", name: CN[c] ? CN[c][1] : c }; });
+  if (f.main_products_ar && f.main_products_ar.length) ld.knowsAbout = f.main_products_ar.map(function (p) { var r = window.MIGTR ? MIGTR(p) : null; return r || p; });
+  window.__seoDone = 1; setTimeout(function () { if (window.MIGSEO) MIGSEO(document.title, desc.slice(0, 155), ld); }, 0);
+}
+if (XF) { XPROF(XF); }
+else if (!o) { $("#cpD").innerHTML = '<div class="card2">لم يُعثر على المنشأة. <a href="factories.html">ارجع إلى دليل المصانع ←</a></div>'; }
 else {
   var em = EMN[o[10]] || "", city = o[2] || "الإمارات العربية المتحدة";
   document.title = o[0] + " – دليل المصانع | صنع في الإمارات";
