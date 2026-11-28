@@ -1,7 +1,7 @@
 """Placeholder artwork of Made in Kuwait Gate, drawn from data only (no photo of another platform, no flag or logo of another
 country): the share picture, the hero and about posters, the call backdrop and one card per governorate (the outline of Kuwait from
-data/world.js, Natural Earth, with the governorate's seat marked). The logo is the owner's (tools/kw_owner_images.py). The owner can
-replace the posters with real photographs (docs/OWNER-TODO.md); the file names stay the same.
+data/world.js, Natural Earth, with the governorate's seat marked). The logo is the owner's (tools/kw_owner_images.py). Real photographs replaced
+the posters and cards (docs/PHOTO-CREDITS.md, 2026-11-28); a file listed there is never redrawn (real()).
 Usage (repo root): python3 -I tools/make_kw_images.py      (needs Pillow with raqm for the Arabic shaping; fonts in tools/assets)"""
 import json, math, os, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
