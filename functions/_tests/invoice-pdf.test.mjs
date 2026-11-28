@@ -71,7 +71,7 @@ test("Arabic shaping: contextual forms, lam-alef, right-to-left order with Latin
 });
 
 test("the PDF: one A4 page, the template's background, the values as text in the template's own font", () => {
-  const b = invoicePdf({ no: "INV-2026-000001", date: "2026/12/01", company: "شركة الاختبار ذ.م.م", total: "10,000.00 دينار كويتي", qty: "1" });
+  const b = invoicePdf({ no: "INV-2026-000001", date: "2026/12/01", company: "شركة الاختبار ذ.م.م", total: "1,000.000 دينار كويتي", qty: "1" });
   const s = latin1(b);
   assert.ok(s.startsWith("%PDF-1.7")); assert.ok(s.trimEnd().endsWith("%%EOF"));
   assert.match(s, /\/MediaBox \[0 0 595\.276 841\.89\]/); assert.equal((s.match(/\/Type \/Page /g) || []).length, 1);
@@ -85,29 +85,29 @@ test("the PDF: one A4 page, the template's background, the values as text in the
   assert.ok(t.includes("شركة الاختبار ذ.م.م"), "an Arabic value reads back in logical order: " + t.join(" | "));
 });
 
-test("the bank block: exactly the owner's document (the one English name the owner chose as the account name), the IBAN's checksum", () => {
-  assert.deepEqual({ ...SELLER.bank }, { account_name: "Amani Services Establishment", account_no: "0251-027493-001", bank: "Kuwait National Bank", bank_ar: "بنك الكويت الوطني",
-    iban: "QA36QNBA000000000251027493001", country: "Doha, Kuwait", country_ar: "الدوحة، الكويت" });
-  const ib = SELLER.bank.iban;
-  assert.equal(ib.length, 29, "a Kuwait IBAN has 29 characters");
+test("the bank block: exactly the owner's Kuwait invoice (account name, number, IBAN, SWIFT), the IBAN's checksum", () => {
+  assert.deepEqual({ ...SELLER.bank }, { account_name: "AMNNI FOR SECURITY SYSTEMS", account_no: "2023160647", bank: "National Bank of Kuwait", bank_ar: "بنك الكويت الوطني",
+    iban: "KW67 NBOK 0000 0000 0000 2023160647", swift: "NBOKKWKW", country: "Kuwait", country_ar: "الكويت" });
+  const ib = SELLER.bank.iban.replace(/ /g, "");
+  assert.equal(ib.length, 30, "a Kuwait IBAN has 30 characters");
   const n = (ib.slice(4) + ib.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));
   assert.equal(BigInt(n) % 97n, 1n, "ISO 13616 mod 97");
-  assert.equal(ibanOk(ib), true); assert.equal(ib.slice(4, 8), "QNBA", "Kuwait National Bank's code"); assert.ok(ib.endsWith(SELLER.bank.account_no.replace(/-/g, "")), "the account number is inside the IBAN");
-  for (const bad of ["QA37QNBA000000000251027493001", "QA36QNBA00000000025102749300", "QA36QNBA000000000251027493002", "SA6430400108095796350010"]) assert.equal(ibanOk(bad), false, bad);
+  assert.equal(ibanOk(ib), true); assert.equal(ib.slice(4, 8), "NBOK", "National Bank of Kuwait's code"); assert.ok(ib.endsWith(SELLER.bank.account_no.replace(/-/g, "")), "the account number is inside the IBAN");
+  for (const bad of ["KW68NBOK0000000000002023160647", "KW67NBOK000000000000202316064", "KW67NBOK0000000000002023160648", "SA6430400108095796350010"]) assert.equal(ibanOk(bad), false, bad);
   // the operator's English name is the same one name (owner 2026-11-28)
   assert.equal(SELLER.name_en, "Amani Services Establishment"); assert.equal(SELLER.name_ar, "مؤسسة أمني للخدمات");
   // one source: the server's copy and the payment page's copy are the invoice's
-  assert.deepEqual([BANK.account_name, BANK.account_no, BANK.iban, BANK.bank, BANK.country], [SELLER.bank.account_name, SELLER.bank.account_no, ib, SELLER.bank.bank, SELLER.bank.country]);
+  assert.deepEqual([BANK.account_name, BANK.account_no, BANK.iban, BANK.swift, BANK.bank, BANK.country], [SELLER.bank.account_name, SELLER.bank.account_no, SELLER.bank.iban, SELLER.bank.swift, SELLER.bank.bank, SELLER.bank.country]);
   const browser = read("data/bank.js"), mig = JSON.parse(browser.slice(browser.indexOf("window.MIGBANK = ") + 17, browser.lastIndexOf(";")));
-  assert.deepEqual(mig, { account_name: SELLER.bank.account_name, account_no: SELLER.bank.account_no, bank: SELLER.bank.bank, bank_ar: SELLER.bank.bank_ar, iban: ib,
+  assert.deepEqual(mig, { account_name: SELLER.bank.account_name, account_no: SELLER.bank.account_no, bank: SELLER.bank.bank, bank_ar: SELLER.bank.bank_ar, iban: SELLER.bank.iban, swift: SELLER.bank.swift,
     country: SELLER.bank.country, country_ar: SELLER.bank.country_ar, currency: "KWD" });
   assert.deepEqual(JSON.parse(read("tools/invoice/seller.json")).bank, { ...SELLER.bank }, "the generated assets are current");
   // on every invoice, as text
   const t = pdfTexts(invoicePdf({ no: "INV-2026-000002" }));
-  for (const v of ["Amani Services Establishment", "0251-027493-001", "Kuwait National Bank", "بنك الكويت الوطني", "QA36QNBA000000000251027493001", "Doha, Kuwait", "INV-2026-000002"])
+  for (const v of ["AMNNI FOR SECURITY SYSTEMS", "2023160647", "National Bank of Kuwait", "بنك الكويت الوطني", "KW67 NBOK 0000 0000 0000 2023160647", "NBOKKWKW", "INV-2026-000002"])
     assert.ok(has(t, v), v + " is on the invoice: " + t.join(" | "));
   const page = LAYOUT.texts.join("\n");
-  for (const v of ["بيانات الحساب البنكي", "اسم الحساب", "رقم الحساب", "اسم البنك", "الآيبان", "الدولة"]) assert.ok(page.includes(v), v);
+  for (const v of ["بيانات الحساب البنكي", "اسم الحساب", "رقم الحساب", "اسم البنك", "الآيبان", "رمز السويفت", "الدولة"]) assert.ok(page.includes(v), v);
 });
 
 test("the page: «فاتورة», the platform and its operator, the invoice data, the bank block, the approved contacts at the very end", () => {
@@ -146,13 +146,13 @@ test("no VAT anywhere on the invoice: no VAT line, no VAT number, no «ضريب�
 
 test("the customer block comes from the member's own registration; a field the member did not give is left out with its label", async () => {
   const env = envOf();
-  await signedUp(env, "premium", { company: "شركة تجربة للتصنيع", address: "المنطقة الصناعية", governorate: "RAY", pob: "", licence_no: "CR-TEST-0001",
+  await signedUp(env, "premium", { company: "شركة تجربة للتصنيع", address: "المنطقة الصناعية", governorate: "FAR", pob: "", licence_no: "CR-TEST-0001",
     tel: "+965 4000 0000", email: "billing@example.com" });
   markPaid(env);
   const v = await invoiceValues(env, env.DB.rows("SELECT * FROM invoices")[0]);
-  assert.deepEqual([v.company, v.address, v.cr, v.tel, v.email], ["شركة تجربة للتصنيع", "المنطقة الصناعية، الريان", "CR-TEST-0001", "+965 4000 0000", "billing@example.com"]);
+  assert.deepEqual([v.company, v.address, v.cr, v.tel, v.email], ["شركة تجربة للتصنيع", "المنطقة الصناعية، الفروانية", "CR-TEST-0001", "+965 4000 0000", "billing@example.com"]);
   let t = pdfTexts(invoicePdf(v));
-  for (const x of ["اسم الشركة :", "شركة تجربة للتصنيع", "العنوان :", "المنطقة الصناعية، الريان", "رقم السجل التجاري :", "CR-TEST-0001", "الهاتف :", "+965 4000 0000", "البريد الإلكتروني :", "billing@example.com"])
+  for (const x of ["اسم الشركة :", "شركة تجربة للتصنيع", "العنوان :", "المنطقة الصناعية، الفروانية", "رقم السجل التجاري :", "CR-TEST-0001", "الهاتف :", "+965 4000 0000", "البريد الإلكتروني :", "billing@example.com"])
     assert.ok(t.includes(x), x + ": " + t.join(" | "));
   // without a CR and an e-mail: their labels are gone and the rows close up
   const thin = { ...v, cr: "", email: " " }, boxes = customerBoxes(thin);
@@ -166,15 +166,15 @@ test("the customer block comes from the member's own registration; a field the m
 
 test("the line and the totals for all five plans: «الاشتراك في <الباقة> – منصة صنع في الكويت – سنة واحدة», quantity 1, total = subtotal in KWD", async () => {
   const want = { profile: "الاشتراك في باقة تسجيل بيانات الشركة فقط", basic: "الاشتراك في الباقة الأساسية", premium: "الاشتراك في الباقة المميزة", partner: "الاشتراك في باقة الشريك الأساسي", strategic: "الاشتراك في باقة الشريك الاستراتيجي" };
-  const fees = { profile: 4000, basic: 10000, premium: 25000, partner: 50000, strategic: 100000 };
+  const fees = { profile: 400, basic: 1000, premium: 2500, partner: 5000, strategic: 10000 };
   assert.deepEqual(Object.fromEntries(Object.entries(PLANS).map(([k, p]) => [k, p.fee])), fees, "the code's plans (KWD)");
   const plans = JSON.parse(read("config/plans.json")).plans;
   assert.deepEqual(Object.fromEntries(plans.map(p => [p.key, p.fee])), fees, "config/plans.json agrees");
-  const money = n => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = n => n.toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });   // KWD: 3 decimals (fils)
   for (const plan of Object.keys(PLANS)) {
     const env = envOf(); await signedUp(env, plan); markPaid(env);
     const inv = env.DB.rows("SELECT * FROM invoices")[0], v = await invoiceValues(env, inv), fee = fees[plan];
-    assert.deepEqual([inv.net_minor, inv.vat_minor, inv.total_minor, inv.currency], [fee * 100, 0, fee * 100, "KWD"], plan);
+    assert.deepEqual([inv.net_minor, inv.vat_minor, inv.total_minor, inv.currency], [fee * 1000, 0, fee * 1000, "KWD"], plan);
     assert.equal(v.line, want[plan] + " – منصة صنع في الكويت – سنة واحدة", plan);
     assert.deepEqual([v.qty, v.unit, v.amount, v.subtotal, v.total], ["1", money(fee), money(fee), money(fee) + " دينار كويتي", money(fee) + " دينار كويتي"], plan);
     assert.match(inv.no, /^INV-\d{4}-\d{6}$/); assert.equal(v.no, inv.no); assert.equal(v.date, "2026/12/01"); assert.equal(v.status, "مدفوعة");
@@ -184,10 +184,10 @@ test("the line and the totals for all five plans: «الاشتراك في <ال�
   assert.equal(lineOf({ plan_name_ar: "الباقة المميزة", period_days: 30 }).description, "منصة صنع في الكويت – 30 يوماً");
 });
 
-test("issued: the issuer is complete (a valid QA IBAN that carries the account number, no VAT); anything broken stops it", async () => {
+test("issued: the issuer is complete (a valid KW IBAN that carries the account number, no VAT); anything broken stops it", async () => {
   assert.equal(issuerReady(SELLER), true); assert.equal(TEMPLATE_READY, true);
-  assert.equal(issuerReady({ ...SELLER, bank: { ...SELLER.bank, iban: "QA37QNBA000000000251027493001" } }), false, "a broken checksum");
-  assert.equal(issuerReady({ ...SELLER, bank: { ...SELLER.bank, account_no: "0251-027493-002" } }), false, "an account number that is not the IBAN's");
+  assert.equal(issuerReady({ ...SELLER, bank: { ...SELLER.bank, iban: "KW68 NBOK 0000 0000 0000 2023160647" } }), false, "a broken checksum");
+  assert.equal(issuerReady({ ...SELLER, bank: { ...SELLER.bank, account_no: "2023160648" } }), false, "an account number that is not the IBAN's");
   assert.equal(issuerReady({ ...SELLER, name_en: "" }), false);
   assert.equal(issuerReady({ ...SELLER, vat_bp: 500 }), false, "the page has no VAT line");
   const env = envOf(); await signedUp(env, "basic"); markPaid(env);
@@ -207,7 +207,7 @@ test("bank transfer: 409 before the payment; the «تم تفعيل حسابك» 
     assert.equal(before.status, 409); assert.equal(before.data.code, "not_paid"); assert.doesNotMatch(before.data.error, /ضريبية|tax/i);
     rs.sent.length = 0;
     await call(pay, env, "/api/pay/proof", { method: "POST", body: { t: s.t, file: PNG, type: "image/png", name: "r.png" } });
-    assert.match(rs.sent[0].text, /Amani Services Establishment/, "the team checks the transfer against the account name");
+    assert.match(rs.sent[0].text, /AMNNI FOR SECURITY SYSTEMS/, "the team checks the transfer against the account name");
     rs.sent.length = 0;
     const a = await call(pay, env, "/api/pay/activate", { method: "POST", body: { i: s.id, k: s.k } });
     assert.equal(a.status, 200); assert.equal(a.data.mailed, true);
@@ -219,7 +219,7 @@ test("bank transfer: 409 before the payment; the «تم تفعيل حسابك» 
     assert.doesNotMatch(m.text, /ضريبية|tax invoice/i);
     assert.ok(m.text.includes("/api/pay/invoice-pdf?t=" + s.t + "&dl=1"), "the download link");
     const att = pdfTexts(Buffer.from(m.attachments[0].content, "base64"));
-    for (const x of [s.no, "مصنع الاختبار للصناعات", "الاشتراك في الباقة المميزة", "25,000.00 دينار كويتي", "QA36QNBA000000000251027493001"]) assert.ok(att.includes(x), x);
+    for (const x of [s.no, "مصنع الاختبار للصناعات", "الاشتراك في الباقة المميزة", "2,500.000 دينار كويتي", "KW67 NBOK 0000 0000 0000 2023160647"]) assert.ok(att.includes(x), x);
     const byToken = await call(pay, env, "/api/pay/invoice-pdf?t=" + s.t + "&dl=1");
     assert.equal(byToken.status, 200); assert.equal(byToken.headers.get("Content-Type"), "application/pdf");
     assert.match(byToken.headers.get("Content-Disposition"), /^attachment; filename="Invoice-INV-/); assert.match(byToken.headers.get("Cache-Control"), /no-store/);
@@ -258,7 +258,7 @@ test("N-Genius: a live payment activates the plan and the paid e-mail carries th
     const m = sent[0];
     assert.match(m.text, /بالدفع الإلكتروني/); assert.match(m.text, /الفاتورة مرفقة/); assert.equal(m.attachments[0].filename, `Invoice-${s.no}.pdf`);
     const t = pdfTexts(Buffer.from(m.attachments[0].content, "base64"));
-    for (const x of [s.no, "10,000.00 دينار كويتي", "الاشتراك في الباقة الأساسية"]) assert.ok(t.includes(x), x);
+    for (const x of [s.no, "1,000.000 دينار كويتي", "الاشتراك في الباقة الأساسية"]) assert.ok(t.includes(x), x);
     await call(pay, env, "/api/pay/webhook/ngenius", { method: "POST", body: { order: { reference: p.provider_ref } } });
     await call(pay, env, "/api/pay/invoice?t=" + s.t);
     assert.equal(sent.length, 1, "once");
@@ -285,8 +285,8 @@ test("N-Genius sandbox: no money moved, nothing activated, no paid e-mail", asyn
 });
 
 test("the bank details appear only on the invoice and the payment page: never in the e-mails, SEO pages, llms.txt or the assistants' texts", () => {
-  const VALUES = [SELLER.bank.iban, SELLER.bank.account_no, SELLER.bank.account_no.replace(/-/g, ""), "027493"];
-  assert.doesNotMatch(bankLines("ar") + bankLines("en"), /QA36|0251|027493|Kuwait National Bank|بنك الكويت الوطني/);
+  const VALUES = [SELLER.bank.iban, SELLER.bank.iban.replace(/ /g, ""), SELLER.bank.account_no, "NBOKKWKW"];
+  assert.doesNotMatch(bankLines("ar") + bankLines("en"), /KW67|2023160647|NBOKKWKW|National Bank of Kuwait|بنك الكويت الوطني/);
   for (const f of ["seo.part.py", "site.py", "pages.part.py", "about.part.py", "legal.part.py", "register.part.py", "data/bot.js", "config/assistants.mjs", "functions/_lib/inquiry-mail.js",
     "functions/_lib/mail.js", "functions/_lib/session.js", "docs/dana/system-prompt.md", "docs/dana/knowledge-base.md", "docs/mubarak/system-prompt.md", "docs/mubarak/knowledge-base.md", "docs/IDENTITY-APPROVED.md"])
     for (const v of VALUES) assert.ok(!read(f).includes(v), v + " in " + f);

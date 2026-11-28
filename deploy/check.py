@@ -182,6 +182,37 @@ def check_bank(out, errors):
     if hits: errors.append('bank: the bank account is outside the payment page and the invoice: ' + ', '.join(sorted(hits)[:10]))
     print('check: bank account: only data/bank.js (the payment page)' if not hits else 'check: bank account: REFUSED')
 check_bank(out, errors)
+
+# ---- Qatar leftovers (the platform is the Qatar one converted, 2026-11-28): no Qatar name, currency, bank, operator or domain may be
+# left on a page or in a data file. A Gulf list that names Qatar next to other GCC states (the Gulf market, the platforms of the «صنع في»
+# family, the official GCC references) is the one justified use; data/world.js is the world map's country list.
+_QA = [re.compile(r'(?<![ء-ي])(?:[وبلف])?(?:ال|لل)?قطر(?:ي|ية|يين|يون|يا|ياً)?(?![ء-ي])'),
+       re.compile(r'\bQatar(?:i|is)?\b'), re.compile(r'\bQAR\b'), re.compile(r'\bQNB\b'), re.compile(r'Alethadi', re.I),
+       re.compile(r'الاتحادي'), re.compile(r'madeinqatar', re.I)]
+_GCC = re.compile(r'السعودية|الإمارات|الامارات|عُمان|عمان|البحرين|Saudi|UAE|Emirates|Oman|Bahrain|madeinsaudigate|madeinbahraingate|madeinomangate|"sa"|"ae"|"om"|"bh"')
+_QA_SKIP = {os.path.join('data', 'world.js')}
+_QA_ALLOW = [  # (file, context, why): the official GCC references name each state's ministry (legal.part.py REFS 'gcc')
+    (r'^useful-links\.html$', r'قطر – وزارة التجارة والصناعة|في دولة قطر\.|سوق قطر', "the GCC official references (Qatar's ministry)"),
+    (r'^data/i18n-en\.js$', r'"قطر":"Qatar"|في دولة قطر\.":"|"قطر – وزارة التجارة والصناعة":"Qatar|State of Qatar\.|"Qatar – Ministry|"سوق قطر":"Qatar market"', 'the English of those GCC names'),
+]
+def check_leaks(out, errors):
+    hits, allowed = [], 0
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            if not f.endswith(('.html', '.js', '.json', '.txt', '.xml', '.css', '.webmanifest')): continue
+            rel = os.path.relpath(os.path.join(d, f), out)
+            if rel in _QA_SKIP: continue
+            t = open(os.path.join(d, f), encoding='utf-8', errors='replace').read()
+            for rx in _QA:
+                for m in rx.finditer(t):
+                    ctx = t[max(0, m.start() - 160):m.end() + 160]
+                    if len(set(x.group(0) for x in _GCC.finditer(ctx))) >= 2 or any(re.search(fr, rel) and re.search(cr, t[max(0, m.start() - 60):m.end() + 60]) for fr, cr, _ in _QA_ALLOW):
+                        allowed += 1; continue
+                    hits.append('%s: «%s»' % (rel, re.sub(r'\s+', ' ', t[max(0, m.start() - 40):m.end() + 40])))
+    if hits:
+        errors.append('leaks: Qatar leftovers on the site (%d): ' % len(hits) + ' | '.join(hits[:15]))
+    print('check: Qatar leftovers: none (%d in Gulf lists next to the other GCC states)' % allowed if not hits else 'check: Qatar leftovers: REFUSED (%d)' % len(hits))
+check_leaks(out, errors)
 if n > LIMIT_FILES:
     errors.append('too many files: %d' % n)
 idx = os.path.join(out, 'index.html')

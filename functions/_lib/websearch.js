@@ -226,7 +226,7 @@ export const WS_MARKETS = Object.freeze({
 });
 const MARKET_ALIAS = { gcc: "gulf", "الخليج": "gulf", "دول الخليج": "gulf", "الخليج العربي": "gulf", eu: "europe", "أوروبا": "europe", "اوروبا": "europe", "أفريقيا": "africa", "افريقيا": "africa",
   "آسيا": "asia", "اسيا": "asia", kuwait: "kw", "الكويت": "kw", "دولة الكويت": "kw", local: "kw", uae: "ae", emirates: "ae", "united arab emirates": "ae", "الإمارات": "ae", "الامارات": "ae", saudi: "sa", ksa: "sa", "saudi arabia": "sa", "السعودية": "sa", "مصر": "eg", egypt: "eg",
-  "قطر": "qa", qatar: "qa", "الدوحة": "qa", doha: "qa", "عمان": "om", "عُمان": "om", oman: "om", "البحرين": "bh", bahrain: "bh", "الأردن": "jo", "الاردن": "jo", jordan: "jo", "العراق": "iq", iraq: "iq",
+  "قطر": "qa", qatar: "qa", "عمان": "om", "عُمان": "om", oman: "om", "البحرين": "bh", bahrain: "bh", "الأردن": "jo", "الاردن": "jo", jordan: "jo", "العراق": "iq", iraq: "iq",
   "ليبيا": "ly", libya: "ly", "السودان": "sd", sudan: "sd", "المغرب": "ma", morocco: "ma", "الجزائر": "dz", algeria: "dz", "تونس": "tn", tunisia: "tn", "كينيا": "ke", kenya: "ke",
   "نيجيريا": "ng", nigeria: "ng", "إثيوبيا": "et", "اثيوبيا": "et", ethiopia: "et", "جنوب أفريقيا": "za", "جنوب افريقيا": "za", "south africa": "za", "الصين": "cn", china: "cn",
   "الهند": "in", india: "in", "باكستان": "pk", pakistan: "pk", "تركيا": "tr", turkey: "tr", "ألمانيا": "de", "المانيا": "de", germany: "de", "إيطاليا": "it", "ايطاليا": "it", italy: "it",

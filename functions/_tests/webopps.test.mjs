@@ -14,7 +14,7 @@ import { onRequest as oppsRoute } from "../api/opps/[[path]].js";
 const NOW = Date.UTC(2026, 10, 28, 9, 0, 0); // 2026-11-28, Kuwait 12:00
 const db = () => { const x = d1(); x._db.exec(readFileSync(ROOT + "schema/web-opps.sql", "utf8")); return x; };
 const env = (o = {}) => ({ ANAM_API_KEY: ANAM_KEY, WEBSEARCH_KEY: WS_KEY, DB: db(), ...o });
-const INDEX = { factories: [], products: [], tenders: [{ id: "t1", title: "توريد كابلات كهربائية لمحطة", buyer: "هيئة", sector: "كهرباء", place: "الدوحة", country: "", market: "kw", deadline: "2026-12-30", status: "open", url: "tenders.html" }], rfqs: [], projects: [], news: [], zones: [] };
+const INDEX = { factories: [], products: [], tenders: [{ id: "t1", title: "توريد كابلات كهربائية لمحطة", buyer: "هيئة", sector: "كهرباء", place: "العاصمة", country: "", market: "kw", deadline: "2026-12-30", status: "open", url: "tenders.html" }], rfqs: [], projects: [], news: [], zones: [] };
 setIndex(INDEX);
 const need = productNeed("مقاطع ألمنيوم", "aluminium extrusions");
 const R = (title, url, snippet = "") => ({ title, raw_title: title, url, snippet, date: "2026-11-25" });
@@ -44,7 +44,7 @@ test("publishable: an official tender with a future closing date; never an aggre
   assert.equal(O.publishable(noDate, classify(noDate, { need }), { nowMs: NOW }), null);
   const contact = R("Tender: supply of aluminium extrusions", "https://esupply.dubai.gov.ae/notice/79", "Closing date: 2026-12-20. Contact ahmed@example.qa or 0501234567");
   assert.equal(O.publishable(contact, classify(contact, { need }), { nowMs: NOW }), null);
-  const list = R("أكبر شركات الألمنيوم في الدوحة", "https://www.yellowpages.qa/search/aluminium");
+  const list = R("أكبر شركات الألمنيوم في العاصمة", "https://www.yellowpages.qa/search/aluminium");
   assert.equal(O.publishable(list, { type: "buyer_list", official: false }, { nowMs: NOW }), null);
   const news = R("Aluminium prices rise", "https://www.gulfnews.com/a");
   assert.equal(O.publishable(news, { type: "news", official: false }, { nowMs: NOW }), null);
@@ -193,7 +193,7 @@ test("news: published from an official source within the news window; never a ne
 
 test("buyers and news are stored once, a buyer the directory already lists is skipped, and the lookup gives a visitor the teaser only", async () => {
   O.forgetWebOpps();
-  setIndex({ ...INDEX, factories: [{ id: "x1", name: "الغرير للإنشاءات", en: "Al Ghurair Construction Aluminium L.L.C", sector: "مقاولات", place: "الدوحة", kind: "member", url: "/company.html#1" }], news: [{ title: "Kuwait aluminium extrusions exports grow", about: "", date: "2026-11-26", cat: "", url: "/news.html" }] });
+  setIndex({ ...INDEX, factories: [{ id: "x1", name: "الغرير للإنشاءات", en: "Al Ghurair Construction Aluminium L.L.C", sector: "مقاولات", place: "العاصمة", kind: "member", url: "/company.html#1" }], news: [{ title: "Kuwait aluminium extrusions exports grow", about: "", date: "2026-11-26", cat: "", url: "/news.html" }] });
   try {
     const e = env();
     const known = await (await import("../_lib/lookup.js")).knownTitles(e, "https://madeinkuwaitgate.pages.dev");
@@ -227,8 +227,8 @@ test("a hunt publishes an official buyer and official news; the buyer's name sta
   const m = mockFetch([{ match: /^https:\/\/api\.tavily\.com\/search$/, reply: (u, init) => {
     const q = JSON.parse(init.body).query;
     if (/^مصانع مقاولات/.test(q)) return tavily([
-      { title: "Arabian Construction Co | Home", url: "https://www.arabianconstructionco.com/", snippet: "شركة مقاولات في الدوحة", date: "" },
-      { title: "Arabian Construction Co - Kompass", url: "https://ae.kompass.com/c/arabian-construction/ae0099/", snippet: "شركة مقاولات في الدوحة", date: "" },
+      { title: "Arabian Construction Co | Home", url: "https://www.arabianconstructionco.com/", snippet: "شركة مقاولات في العاصمة", date: "" },
+      { title: "Arabian Construction Co - Kompass", url: "https://ae.kompass.com/c/arabian-construction/ae0099/", snippet: "شركة مقاولات في العاصمة", date: "" },
     ]);
     if (/^مناقصة توريد/.test(q)) return tavily([
       { title: "Doha Governorate: new standard for aluminium extrusions", url: "https://www.dm.gov.ae/news/aluminium-standard", snippet: "The standard for aluminium extrusions in facades.", date: today },

@@ -38,7 +38,8 @@ def main():
         here = [f for f in F if f['city'].startswith(pre)]
         sec = [k for k, _ in Counter(f['sector_ar'] for f in here).most_common(4)]
         note = ('منطقة وردت في مسح المنشآت الصناعية لعام 2016 للهيئة العامة للصناعة موقعاً لمنشآت صناعية، وأبرز قطاعاتها في الدليل: %s.' % '، '.join(sec)) if sec else ''
-        note_en = ('An area named in the Public Authority for Industry\'s 2016 survey of industrial establishments as the site of industrial establishments; its main sectors in the directory: %s.' % ', '.join(sec)) if sec else ''
+        SEN = json.load(open(B + 'tools/kw_data/factories-en.json', encoding='utf-8'))
+        note_en = ('An area named in the Public Authority for Industry\'s 2016 survey of industrial establishments as the site of industrial establishments; its main sectors in the directory: %s.' % ', '.join(SEN.get(x, x) for x in sec)) if sec else ''
         out.append({'id': zid, 'name_ar': ar, 'name_en': en, 'type': typ, 'region_code': gov, 'city': ar + '، ' + GOV[gov], 'lat': lat, 'lon': lon, 'approx': True,
                     'coord_source': OSM, 'area_km2': None, 'area_text': '', 'focus_sectors_ar': sec, 'operator_ar': '', 'website': '', 'status_ar': '',
                     'notes': note, 'source_url': SRC, 'factories': len(here)})

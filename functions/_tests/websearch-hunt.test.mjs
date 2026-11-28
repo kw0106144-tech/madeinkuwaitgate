@@ -31,16 +31,16 @@ test("relevance: the product must be named; plural / article forms match; two-wo
   assert.ok(!C.relevant({ title: "Tender: supply of steel pipes", url: "https://x.example.qa/a" }, { type: "tender" }, { need }));
   assert.ok(!C.relevant({ title: "Tender for road rollers", url: "https://x.example.qa/a" }, { type: "tender" }, { need: C.productNeed("rollers") }));
   const inds = C.industryNeed("مقاولات، أثاث");
-  assert.ok(C.relevant({ title: "أكبر شركات الأثاث في الدوحة", url: "https://x.example.qa/l" }, { type: "buyer_list" }, { need, inds }));
+  assert.ok(C.relevant({ title: "أكبر شركات الأثاث في العاصمة", url: "https://x.example.qa/l" }, { type: "buyer_list" }, { need, inds }));
 });
 
 test("the plan: Kuwait by default, Arabic first, ≤ 6 queries, the governorate, a service swaps توريد for صيانة", () => {
-  const h = H.parseHunt({ product: "مقاطع ألمنيوم", product_en: "aluminium extrusions", buyer_industries: "مقاولات، أثاث", governorate: "الدوحة" });
-  assert.equal(h.market.code, "kw"); assert.deepEqual(h.governorate, { ar: "الدوحة", en: "Doha" });
+  const h = H.parseHunt({ product: "مقاطع ألمنيوم", product_en: "aluminium extrusions", buyer_industries: "مقاولات، أثاث", governorate: "العاصمة" });
+  assert.equal(h.market.code, "kw"); assert.deepEqual(h.governorate, { ar: "العاصمة", en: "Capital" });
   const plan = H.planHunt(h, C.productNeed(h.product, h.product_en), C.industryNeed(h.industries), NOW);
   assert.ok(plan.length >= 3 && plan.length <= 6, String(plan.length));
   assert.equal(plan[0].q, "مناقصة توريد مقاطع ألمنيوم الكويت 2026");
-  assert.ok(plan.some(q => q.q === "مصانع مقاولات في الدوحة"), JSON.stringify(plan.map(q => q.q)));
+  assert.ok(plan.some(q => q.q === "مصانع مقاولات في العاصمة"), JSON.stringify(plan.map(q => q.q)));
   assert.ok(plan.some(q => q.lang === "en"));
   const s = H.parseHunt({ product: "مكيفات", service: true, market: "sa", intents: "tenders" });
   const ps = H.planHunt(s, C.productNeed(s.product, "", { service: true }), [], NOW);
@@ -57,7 +57,7 @@ test("a hunt: several queries in parallel, one reservation, opportunities only, 
     const q = JSON.parse(init.body).query; sent.push(q);
     if (/^مناقصة توريد/.test(q)) return tavily([
       { title: "مناقصة توريد مقاطع ألمنيوم لمبنى حكومي | Esupply", url: "https://esupply.dubai.gov.ae/tender/77", date: "2026-11-20" },
-      { title: "مصنع مقاطع ألمنيوم في الريان - اطلب عرض سعر", url: "https://alu.example.qa/" },
+      { title: "مصنع مقاطع ألمنيوم في الفروانية - اطلب عرض سعر", url: "https://alu.example.qa/" },
     ]);
     if (/^مطلوب توريد/.test(q)) return tavily([{ title: "مطلوب توريد مقاطع ألمنيوم لمشروع فلل - للتواصل 0501234567", url: "https://ads.example.qa/ad/5" }]);
     if (/^مصانع مقاولات/.test(q)) return tavily([{ title: "قائمة شركات المقاولات في الكويت", url: "https://www.yellowpages.qa/search/contracting" }]);

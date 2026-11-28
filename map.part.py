@@ -58,7 +58,7 @@ PAGES['map'] = ('خريطة الفرص – صنع في الكويت', 'cities', 
    name: [lon, lat, governorate code, aliases matched inside any city/address text]. Specific areas first, governorate cities last. */
 var GEO = {
   "الشويخ الصناعية": [47.936, 29.324, "CAP", ["الشويخ الصناعية", "Shuwaikh Industrial", "Shuwaik Industrial"]],
-  "ميناء الشويخ والمنطقة الحرة": [47.915, 29.350, "CAP", ["ميناء الشويخ", "Shuwaikh Port", "المنطقة الحرة", "Free Trade Zone"]],
+  "ميناء الشويخ": [47.915, 29.350, "CAP", ["ميناء الشويخ", "Shuwaikh Port"]],
   "الدوحة وميناء الدوحة": [47.793, 29.324, "CAP", ["الدوحة", "Doha"]],
   "صبحان الصناعية": [48.001, 29.234, "MUB", ["صبحان", "Sabhan", "Subhan"]],
   "الري الصناعية": [47.944, 29.309, "FAR", ["الري الصناعية", "منطقة الري", "Al-Rai", "Al Rai"]],

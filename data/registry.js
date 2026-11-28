@@ -18,6 +18,6 @@ if (window.REAL && REAL.awards && REAL.awards.length) {
     var i = REAL.awards.length - k, rg = window.MIGREG ? MIGREG.name(a.region_code) : "";
     REG.companies.unshift(["rc" + i, a.winner_ar, "مقاولات", rg, "—", "", a.source_url]);
     REG.agencies.unshift(["ra" + i, a.awarding_entity_ar, "جهة مُرسية", rg, "جهة"]);
-    REG.awards.unshift(["RW-" + i, a.title_ar, "ra" + i, "rc" + i, (a.value_kwd_million || a.value_million || 0) * 1e6, a.date, "مقاولات", "—", a.source_url]);
+    REG.awards.unshift(["RW-" + i, a.title_ar, "ra" + i, "rc" + i, (a.value_aed_million || a.value_million || 0) * 1e6, a.date, "مقاولات", "—", a.source_url]);
   });
 }

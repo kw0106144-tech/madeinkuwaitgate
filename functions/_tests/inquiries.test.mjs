@@ -7,8 +7,8 @@ import { D1, envOf, call, signupBody } from "./pay-helpers.mjs";
 
 const post = (env, body, opts = {}) => call(onRequest, env, "/api/inquiries", { method: "POST", body, ...opts });
 
-test("plan table: the five prices in KWD (dirhams, 1/100 KWD), no VAT in Kuwait today", () => {
-  assert.deepEqual(Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, v.fee])), { profile: 4000, basic: 10000, premium: 25000, partner: 50000, strategic: 100000 });
+test("plan table: the five prices in KWD (fils, 1/1000 KWD), no VAT in Kuwait today", () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, v.fee])), { profile: 400, basic: 1000, premium: 2500, partner: 5000, strategic: 10000 });
   assert.deepEqual([quote("profile").net_minor, quote("profile").vat_minor, quote("profile").total_minor], [400000, 0, 400000]);
   assert.equal(quote("basic").total_minor, 1000000);
   assert.equal(quote("premium").total_minor, 2500000);
@@ -29,12 +29,12 @@ test("signup → 201 with ref, invoice and pay link; fee from the server, never 
   assert.equal(r.status, 201);
   assert.match(r.data.ref, /^MKW-\d{4}-000001$/);
   assert.match(r.data.invoice.no, /^INV-\d{4}-000001$/);
-  assert.deepEqual([r.data.invoice.net, r.data.invoice.vat, r.data.invoice.total, r.data.invoice.currency], [50000, 0, 50000, "KWD"]);
+  assert.deepEqual([r.data.invoice.net, r.data.invoice.vat, r.data.invoice.total, r.data.invoice.currency], [5000, 0, 5000, "KWD"]);
   assert.match(r.data.invoice.pay_url, /^\/pay\.html#inv=[A-Za-z0-9_-]{32}$/);
   const [inv] = env.DB.rows("SELECT * FROM invoices");
   assert.equal(inv.total_minor, 5000000); assert.equal(inv.status, "open"); assert.equal(inv.email, "info@example.qa"); assert.equal(inv.inquiry_ref, r.data.ref);
   const [inq] = env.DB.rows("SELECT * FROM inquiries");
-  assert.equal(inq.kind, "signup"); assert.equal(inq.plan, "partner"); assert.equal(inq.governorate, "DOH");
+  assert.equal(inq.kind, "signup"); assert.equal(inq.plan, "partner"); assert.equal(inq.governorate, "CAP");
   assert.match(inq.ip_hash, /^[0-9a-f]{32}$/); assert.ok(!JSON.stringify(inq).includes("203.0.113.7"), "no raw IP stored");
   const p = JSON.parse(inq.payload_json); assert.deepEqual(p.categories, ["plastic"]); assert.equal(p.trn, "100123456700003");
 });
@@ -45,7 +45,7 @@ test("numbers run on: second request gets 000002", async () => {
   const r = await post(env, { kind: "contact", fields: { name: "Ali", email: "ali@example.com", message: "Hello" } });
   assert.equal(r.status, 201); assert.match(r.data.ref, /-000002$/); assert.equal(r.data.invoice, undefined);
   const r3 = await post(env, signupBody({ plan: "profile" }));
-  assert.match(r3.data.ref, /-000003$/); assert.match(r3.data.invoice.no, /-000002$/); assert.equal(r3.data.invoice.total, 4000);
+  assert.match(r3.data.ref, /-000003$/); assert.match(r3.data.invoice.no, /-000002$/); assert.equal(r3.data.invoice.total, 400);
 });
 
 test("same client key → the first answer again, no second invoice", async () => {

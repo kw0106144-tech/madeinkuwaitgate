@@ -1,59 +1,65 @@
-# دليل المطوّر — منصة صنع في الكويت · Made in Kuwait Gate (madeinkuwaitgate.com)
+# دليل المطوّر — منصة صنع في الكويت · Made in Kuwait Gate (www.madeinkuwaitgate.com)
 
-نسخة من منصة صنع في الإمارات بنفس كل شيء، محوّلة للكويت (صاحب المنصة 2026-11-28: «زي صنع في الإمارات بنفس كل حاجه»، «امسح القديم ده
-خالص واعمل الجديد»). محتوى الموقع القديم madeinkuwaitgate.com لم يُنقل؛ روابطه فقط تتحول 301 إلى أقرب قسم في الموقع الجديد.
+نسخة من منصة صنع في قطر بنفس كل شيء، محوّلة للكويت كما حُوّلت قطر من الإمارات (صاحب المنصة 2026-11-28: «زي صنع في الإمارات / قطر بنفس
+كل حاجه»). لم يكن هناك موقع كويتي سابق: لا محتوى منقول ولا تحويلات لروابط قديمة؛ العنوان المجرّد `madeinkuwaitgate.com` يتحول 301 إلى `www`.
 
 - نصوص التعريف والتواصل المعتمدة: `docs/IDENTITY-APPROVED.md`. لا يُكتب في الموقع شيء غيرها عن هوية المنصة.
-- الناقص عن قصد (سجل تجاري، مفاتيح بوابة الدفع، واتساب، حسابات تواصل، Anam …): `docs/OWNER-TODO.md`.
-- الفاتورة («فاتورة»، بدون ضريبة: صاحب المنصة 2026-11-28): `tools/invoice/` (`seller.json` المصدر الوحيد للمُصدر والحساب البنكي، `template.py`،
-  `build_assets.py` يولّد `functions/_lib/invoice-assets.js` و`data/bank.js`؛ لا يُعدّلان باليد) ← `functions/_lib/invoice-pdf.js` و`invoice-doc.js`.
-  تصدر لكل اشتراك مدفوع (N-Genius أو تحويل بنكي) وتُرفق بإيميل «تم تفعيل حسابك». بيانات البنك على الفاتورة وصفحة الدفع فقط (`deploy/check.py`).
+- الناقص عن قصد (السجل التجاري، مفاتيح بوابة الدفع، واتساب، حسابات تواصل، Anam …): `docs/OWNER-TODO.md`.
+- الفاتورة («فاتورة»، بدون ضريبة: صاحب المنصة 2026-11-28 «لا ضرائب»): `tools/invoice/` (`seller.json` المصدر الوحيد للمُصدر والحساب البنكي،
+  `template.py`، `build_assets.py` يولّد `functions/_lib/invoice-assets.js` و`data/bank.js`؛ لا يُعدّلان باليد) ← `functions/_lib/invoice-pdf.js`
+  و`invoice-doc.js`. تصدر لكل اشتراك مدفوع (N-Genius أو تحويل بنكي) وتُرفق بإيميل «تم تفعيل حسابك». بيانات البنك على الفاتورة وصفحة الدفع فقط
+  (`deploy/check.py`).
+- المبالغ بالفلس (1 دينار = 1,000 فلس): `functions/_lib/inquiries.js` (`MINOR = 1000`)، وN-Genius يستلم المبلغ بالفلس (الوحدة الصغرى الحقيقية
+  للدينار الكويتي، ثلاث خانات عشرية).
 - كود المتصفح ES5 فقط (`var`، `function`، بدون `let`/`const`/arrow/template literals). كود الخادم (`functions/`) ES modules حديث.
-- لا أرقام مخترعة ولا صفوف «تجريبية»: كل رقم في الصفحات محسوب من البيانات وقت البناء (`deploy/check.py` يرفض غير ذلك).
+- لا أرقام مخترعة ولا صفوف «تجريبية»: كل رقم في الصفحات محسوب من البيانات وقت البناء (`deploy/check.py` يرفض غير ذلك)، ولا بقايا قطرية
+  (`deploy/check.py` يرفض «قطر» و"Qatar" وQAR وQNB وAlethadi و«الاتحادي» وmadeinqatar، إلا في القوائم الخليجية التي تذكر قطر بين دول المجلس).
 
 ## 1) البنية
 | المسار | المحتوى |
 |---|---|
 | `site.py` + `*.part.py` + `*.part.html` | مولّد الموقع: كل ملف يسجّل صفحة أو أكثر في `PAGES`. `factory-profile.html` يُقرأ لأجل الـ CSS الأساسي فقط |
 | `seo.part.py` | الوصف والكلمات وJSON-LD لكل صفحة، وثوابت الهوية (`IDENTITY_*`، `ADDR_*`، `PHONE_*`، `HOURS_*`، `OPERATOR_*`) |
-| `data/` | ملفات المتصفح: البيانات (`window.*`) والسكربتات. `data/i18n-en.js` قاموس العربي ← الإنجليزي (يُعدّل بـ `tools/i18n_add.py`) |
-| `config/assistants.mjs` | اسما المساعدين «دانة» Dana و«مبارك» Mubarak ورقما شخصيتيهما في Anam (فارغان الآن). المكان الوحيد للأسماء |
+| `data/` | ملفات المتصفح: البيانات (`window.*`) والسكربتات. `data/i18n-en.js` قاموس العربي ← الإنجليزي (`tools/rebrand_kw_i18n.py` يبنيه من قاموس قطر + `tools/kw_data/*-en.json` و`pairs-kw.json`؛ إضافة لاحقة: `tools/i18n_add.py`) |
+| `config/assistants.mjs` | اسما المساعدين «دانة» Dana و«مبارك» Mubarak (معتمدان من صاحب المنصة) ورقما شخصيتيهما في Anam (فارغان الآن). المكان الوحيد للأسماء |
 | `config/plans.json` | الباقات الخمس (المصدر الوحيد للصفحات؛ الخادم في `functions/_lib/inquiries.js`) |
-| `functions/` | Cloudflare Pages Functions: `_middleware.js` (البوابة، تحويلات الروابط القديمة، رؤوس الأمان)، `api/*` (التسجيل والفواتير، الدخول، دانة ومبارك، البريد اليومي، الفرص للأعضاء)، `_lib/` المنطق، `_tests/` الاختبارات |
+| `functions/` | Cloudflare Pages Functions: `_middleware.js` (البوابة، www، رؤوس الأمان)، `api/*` (التسجيل والفواتير، الدخول، دانة ومبارك، البريد اليومي، الفرص للأعضاء)، `_lib/` المنطق، `_tests/` الاختبارات |
 | `schema/*.sql` | جداول D1 (`mkw-db`، الربط `DB`)، إضافية وقابلة لإعادة التشغيل فقط (`deploy/check_schema.py`) |
-| `deploy/` | `build.sh` (البناء + الفحص)، `check.py`، `bust.py`، `names.py`، `old_urls.py` + `legacy/madeinqatar-old-urls.txt`، `ci-deploy.sh`، `dns-switch.py`، `firewall.py` |
-| `tools/` | `make_qa_images.py` (الشعار النصي والصور البديلة)، `i18n_add.py`، `opps_split.mjs`، `build_index.mjs`، `dir_contacts.py`، `invoice/` (قالب الفاتورة، أعلاه)، و`rebrand_qa*.py` (سكربتات التحويل من الإمارات، شُغّلت مرة واحدة: لا تُشغّل ثانية) |
+| `deploy/` | `build.sh` (البناء + الفحص)، `check.py`، `bust.py`، `names.py`، `ci-deploy.sh`، `dns-switch.py`، `firewall.py` |
+| `tools/kw_data/` | بيانات الكويت من مصادرها الرسمية وسكربتاتها: `pai-2016-firms.json` → `build_factories.py` (data/factories.js) → `build_zones.py`، `build_registry.py`؛ `kpc-tenders-*.json` و`pai-news-2026.json` و`intl-tenders-*.json` → `build_real.py` (data/real.js) |
+| `tools/` | `kw_owner_images.py` (الشعار وصورتا المساعدين من ملفات صاحب المنصة)، `make_kw_images.py` (الصور البديلة وبطاقات المحافظات)، `i18n_add.py`، `opps_split.mjs`، `build_index.mjs`، `dir_contacts.py`، `invoice/`، و`rebrand_kw*.py` (التحويل من قطر، شُغّل مرة واحدة: لا يُشغّل ثانية؛ `rebrand_kw_i18n.py` وحده يُعاد تشغيله بأمان) |
 | `docs/dana/`، `docs/mubarak/`، `docs/assist/` | نصوص الشخصيتين وأدواتهما لـ Anam (لم تُطبّق في Anam؛ صاحب المنصة يطبّقها بعد الإطلاق) |
-| `.github/workflows/` | `deploy-site` (عند الدفع إلى `main`)، `member-daily`، `mubarak-daily`، `owner-report` (رسائل يومية بتوقيت الكويت)، `dns-switch` و`firewall` (يدوي) |
+| `.github/workflows/` | `deploy-site` (عند الدفع إلى `main` فقط)، `member-daily`، `mubarak-daily`، `owner-report` (رسائل يومية بتوقيت الكويت)، `dns-switch` و`firewall` (يدوي) |
 
 ## 2) المحافظات والرموز
-المحافظات الست (منذ 2014/2015)، ورموزها في كل البيانات والروابط (`region.html#DOH` …):
-`DOH` الدوحة · `RAY` الريان · `WAK` الوكرة · `KHO` الخور والذخيرة · `SHA` الشمال · `USL` أم صلال · `DAA` الضعاين · `SHH` الشحانية
-(`data/regions.js`). السوق المحلي في البحث والتقارير رمزه `qa`، والإمارات `ae` كدولة خليجية.
-التوقيت: Asia/Kuwait (UTC+3). العملة: الدينار الكويتي (KWD)، بدون ضريبة قيمة مضافة اليوم (`VAT_BP = 0`).
+المحافظات الست، ورموزها في كل البيانات والروابط (`region.html#CAP` …):
+`CAP` العاصمة · `HAW` حولي · `FAR` الفروانية · `AHM` الأحمدي · `JAH` الجهراء · `MUB` مبارك الكبير
+(`data/regions.js`). السوق المحلي في البحث والتقارير رمزه `kw`، وقطر `qa` كدولة خليجية.
+التوقيت: Asia/Kuwait (UTC+3). العملة: الدينار الكويتي (KWD، د.ك)، بدون ضريبة قيمة مضافة (`VAT_BP = 0`).
 
 ## 3) البيانات ومصادرها (2026-11-28)
 | الملف | المحتوى |
 |---|---|
-| `data/factories.js` | 19 شركة صناعية كويتية من مصادر عامة (مواقعها الرسمية أو ويكيبيديا)، برابط المصدر، وبيانات تواصل رسمية فقط حين تنشرها الشركة |
-| `data/zones.js` | 18 مدينة ومنطقة صناعية وحرة ولوجستية: رأس لفان، مسيعيد، دخان (الكويت للطاقة)، رأس بوفنطاس وأم الحول (هيئة المناطق الحرة)، 12 منطقة لـ«مناطق»، ميناء حمد؛ الإحداثيات من OpenStreetMap |
-| `data/regions.js` | المحافظات الست؛ السكان والمساحة (تعداد 2015) في `regions.part.py` |
-| `data/real.js` | 8 أخبار من وكالة الأنباء الكويتية (قنا) بروابطها، و64 مناقصة دولية مفتوحة (السوق الدولي) |
-| `data/registry.js` | الشركات أعلاه + 5 جهات شراء (المالية/مناقصات، أشغال، كهرماء، الكويت للطاقة، مؤسسة حمد الطبية) |
-| فارغ عن قصد | `oldfac.js`، `oldprod.js`، `oldtend.js`، `oldrfq.js`، `offers.js`، `videos.js`، المشاريع، المعارض، الترسيات: تُملأ من الأعضاء ومن المصادر الرسمية |
+| `data/factories.js` | 696 منشأة صناعية من مسح المنشآت الصناعية لعام 2016 (التقرير الإحصائي الصناعي للهيئة العامة للصناعة): المنطقة الصناعية والقطاع وعدد العاملين وعدد المنتجات المسجلة، في 14 قطاعاً و5 محافظات؛ ولسبع شركات كبرى موقعها الرسمي (`tools/kw_data/majors.json`). الاسم العربي ترجمتنا للاسم الإنجليزي المنشور، والمنتجات من كلمات الاسم المسجّل |
+| `data/zones.js` | 16 منطقة صناعية وميناء وردت في المسح؛ الإحداثيات من OpenStreetMap |
+| `data/regions.js` | المحافظات الست؛ السكان والمساحة في `regions.part.py` |
+| `data/real.js` | 10 إعلانات للهيئة العامة للصناعة، و60 مناقصة مفتوحة من بوابة K-Tendering لمؤسسة البترول الكويتية وشركاتها، و44 مناقصة دولية أُعيد التحقق منها في مصدرها الرسمي |
+| `data/registry.js` | الشركات أعلاه + 8 جهات شراء رسمية |
+| فارغ عن قصد | `oldfac.js`، `oldprod.js`، `oldtend.js`، `oldrfq.js`، `offers.js`، `videos.js`، المشاريع، المعارض، الترسيات: تُملأ من الأعضاء ومن المصادر الرسمية (`tools/daily_media/PLAYBOOK.md`) |
 
 ## 4) أوامر
 ```bash
 node --test functions/_tests/*.test.mjs          # اختبارات الخادم
 python3 deploy/check_schema.py schema            # جداول D1: إضافية فقط
-bash deploy/build.sh /dev/shm/q/site             # البناء + الفحص (يجب أن ينتهي بـ "check: OK")
-cd /dev/shm/q/site && python3 -m http.server 8080   # عرض محلي؛ الإنجليزية: ?lang=en
+bash deploy/build.sh /dev/shm/k/site             # البناء + الفحص (يجب أن ينتهي بـ "check: OK")
+cd /dev/shm/k/site && python3 -m http.server 8080   # عرض محلي؛ الإنجليزية: ?lang=en
 ```
 فحص ES5: `for f in data/*.js; do acorn --ecma5 --silent "$f" >/dev/null || echo "NOT ES5: $f"; done` (acorn 8.14.0).
+إعادة توليد البيانات: `python3 -I tools/kw_data/build_factories.py && python3 -I tools/kw_data/build_zones.py && python3 -I tools/kw_data/build_registry.py && python3 -I tools/kw_data/build_real.py && python3 -I tools/dir_contacts.py && python3 -I tools/rebrand_kw_i18n.py`.
 
 ## 5) النشر
-- لا نشر من جلسة تطوير. الـ workflow `deploy-site` ينشر عند الدفع إلى `main` بشرط وجود `CLOUDFLARE_API_TOKEN` في GitHub secrets:
-  يبني ويفحص، يجد قاعدة D1 `mkw-db` أو ينشئها ويطبّق `schema/*.sql`، يضع أسرار Pages، ثم يرفع إلى مشروع `madeinkuwaitgate`.
+- لا نشر من جلسة تطوير. الـ workflow `deploy-site` ينشر عند الدفع إلى `main` فقط (`refs/heads/main`) بشرط وجود `CLOUDFLARE_API_TOKEN` في GitHub
+  secrets: يبني ويفحص، يجد قاعدة D1 `mkw-db` أو ينشئها ويطبّق `schema/*.sql`، يضع أسرار Pages، ثم يرفع إلى مشروع `madeinkuwaitgate`.
 - لا يلمس النشر Anam إلا إذا كان متغير المستودع `ANAM_CONNECT=1` (بعد إنشاء الشخصيات).
 - العنوان المؤقت `madeinkuwaitgate.pages.dev` عليه `noindex`. الدومين يُحوّل بـ `dns-switch` يدوياً بكلمة صاحب المنصة.
-- الأسرار: الأسماء فقط في المستودع (`docs/OWNER-TODO.md` البند 14)، القيم عند صاحب المنصة.
+- الأسرار: الأسماء فقط في المستودع (`docs/OWNER-TODO.md`)، القيم عند صاحب المنصة.

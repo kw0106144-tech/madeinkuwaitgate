@@ -22,18 +22,18 @@ import { NAMES as N } from "../_lib/names.js";
 
 const INDEX = {
   tenders: [
-    { id: "T1", title: "توريد مقاطع ألمنيوم للواجهات", buyer: "محافظة الدوحة", market: "kw", place: "الدوحة", sector: "المعادن", published: "2026-11-29", deadline: "2099-12-20", status: "open", url: "/tenders.html#t1" },
+    { id: "T1", title: "توريد مقاطع ألمنيوم للواجهات", buyer: "محافظة العاصمة", market: "kw", place: "العاصمة", sector: "المعادن", published: "2026-11-29", deadline: "2099-12-20", status: "open", url: "/tenders.html#t1" },
     { id: "T2", title: "توريد ألمنيوم لمشروع في كينيا", buyer: "وزارة كينية", market: "africa", place: "نيروبي", sector: "المعادن", deadline: "2099-12-20", status: "open", url: "/tenders.html#t2" },
-    { id: "T3", title: "صيانة مكيفات", buyer: "جهة", market: "kw", place: "الدوحة", sector: "تكييف", deadline: "2099-12-20", status: "open", url: "/tenders.html#t3" },
+    { id: "T3", title: "صيانة مكيفات", buyer: "جهة", market: "kw", place: "العاصمة", sector: "تكييف", deadline: "2099-12-20", status: "open", url: "/tenders.html#t3" },
   ],
-  rfqs: [{ id: "Q1", title: "طلب سعر نوافذ ألمنيوم", about: "نوافذ ألمنيوم بمواصفات خاصة", place: "الريان", governorate: "الريان", sector: "المعادن", qty: "40 قطعة", posted: "2026-11-29", deadline: "2099-12-10", status: "open", url: "/rfqs.html#q1" }],
-  projects: [{ id: "r1", name: "مجمع سكني", place: "الوكرة", type: "سكني", owner: "مطور عقاري", materials: "ألمنيوم وزجاج", url: "/project.html#r1" }],
+  rfqs: [{ id: "Q1", title: "طلب سعر نوافذ ألمنيوم", about: "نوافذ ألمنيوم بمواصفات خاصة", place: "الفروانية", governorate: "الفروانية", sector: "المعادن", qty: "40 قطعة", posted: "2026-11-29", deadline: "2099-12-10", status: "open", url: "/rfqs.html#q1" }],
+  projects: [{ id: "r1", name: "مجمع سكني", place: "الأحمدي", type: "سكني", owner: "مطور عقاري", materials: "ألمنيوم وزجاج", url: "/project.html#r1" }],
   news: [{ title: "ترسية عقد توريد ألمنيوم", about: "تفاصيل الترسية", cat: "مشتريات", date: "2026-11-29" }, { title: "نمو صناعة الألمنيوم في الكويت", about: "ملخص عام", cat: "صناعة", date: "2026-11-29" }],
-  factories: [{ id: "x1", name: "مصنع قديم", sector: "المعادن", products: "ألمنيوم", place: "الدوحة" }], products: [], zones: [],
+  factories: [{ id: "x1", name: "مصنع قديم", sector: "المعادن", products: "ألمنيوم", place: "العاصمة" }], products: [], zones: [],
 };
 setIndex(INDEX); setOwnerIndex(INDEX);
-setOppsData({ v: "t", built: "2026-11-29", d: { aw: { "2026-11-29|ترسية مشروع واجهات ألمنيوم لبرج في الدوحة": { winner_ar: "شركة الواجهات", awarding_entity_ar: "مطور البرج" } } } });
-setAwards([{ key: "2026-11-29|ترسية مشروع واجهات ألمنيوم لبرج في الدوحة", title: "ترسية مشروع واجهات ألمنيوم لبرج في الدوحة", place: "الدوحة", date: "2026-11-29" }]);
+setOppsData({ v: "t", built: "2026-11-29", d: { aw: { "2026-11-29|ترسية مشروع واجهات ألمنيوم لبرج في العاصمة": { winner_ar: "شركة الواجهات", awarding_entity_ar: "مطور البرج" } } } });
+setAwards([{ key: "2026-11-29|ترسية مشروع واجهات ألمنيوم لبرج في العاصمة", title: "ترسية مشروع واجهات ألمنيوم لبرج في العاصمة", place: "العاصمة", date: "2026-11-29" }]);
 
 const D10 = Date.UTC(2026, 10, 29, 7, 30), D23 = Date.UTC(2026, 10, 29, 20, 40); // 10:30 and 23:40 Kuwait on 29 Nov 2026
 const YEAR = "2099-01-01T00:00:00.000Z";
@@ -49,7 +49,7 @@ const rq = (path, { method = "GET", token, ip = "203.0.113.7", body, headers = {
   headers: { "CF-Connecting-IP": ip, ...(token ? { Authorization: "Bearer " + token } : {}), ...(body !== undefined ? { "Content-Type": "application/json" } : {}), ...headers },
   body: body === undefined ? undefined : JSON.stringify(body) });
 /* a registered member: his registration (products, governorate) and his plan in force */
-async function member(env, email, plan, products, governorate = "DOH", company, cats = /عصائر|ألبان/.test(products) ? ["food"] : ["steel"]) {
+async function member(env, email, plan, products, governorate = "CAP", company, cats = /عصائر|ألبان/.test(products) ? ["food"] : ["steel"]) {
   await env.DB.prepare("INSERT INTO inquiries (id, ref, kind, name, company, email, email_key, governorate, plan, payload_json, created_at, updated_at) VALUES (?, ?, 'signup', 'أحمد', ?, ?, ?, ?, ?, ?, ?, ?)")
     .bind("s" + Math.random().toString(36).slice(2, 10), "MKW-2026-9" + String(Math.floor(Math.random() * 1e5)).padStart(5, "0"), company || "شركة " + email, email, email, governorate, plan,
       JSON.stringify({ products, activity: products, governorate, categories: cats, company: company || "شركة " + email }), "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z").run();
@@ -69,10 +69,10 @@ async function rfq(env, fields, kind = "rfq") {
   const j = await r.json(); await Promise.all(bg); return j;
 }
 const BUYER = { name: "سالم المشتري", email: "buyer@buyer-co.qa", phone: "+965 5512 3456", company: "شركة المشتري للتجارة", product: "توريد 500 قطعة مقاطع ألمنيوم للنوافذ",
-  quantity: "500 قطعة", city: "الدوحة", sector: "المعادن", deadline: "2099-12-15", message: "نحتاج مقاطع ألمنيوم مطلية بودرة، للتواصل 0501234567 أو buyer@buyer-co.qa" };
+  quantity: "500 قطعة", city: "العاصمة", sector: "المعادن", deadline: "2099-12-15", message: "نحتاج مقاطع ألمنيوم مطلية بودرة، للتواصل 0501234567 أو buyer@buyer-co.qa" };
 const DIR = [
-  { name: "مصنع الخليج للألمنيوم", email: "info@gulf-alu.qa", website: "gulf-alu.qa", source_url: "https://www.gulf-alu.qa/contact", sector: "المعادن", products: "مقاطع ألمنيوم، نوافذ", governorate: "RAY" },
-  { name: "مصنع الواحة للألمنيوم", email: "sales@oasis-alu.com", website: "www.oasis-alu.com", source_url: "https://oasis-alu.com/about", sector: "المعادن", products: "ألمنيوم", governorate: "KHO" },
+  { name: "مصنع الخليج للألمنيوم", email: "info@gulf-alu.qa", website: "gulf-alu.qa", source_url: "https://www.gulf-alu.qa/contact", sector: "المعادن", products: "مقاطع ألمنيوم، نوافذ", governorate: "FAR" },
+  { name: "مصنع الواحة للألمنيوم", email: "sales@oasis-alu.com", website: "www.oasis-alu.com", source_url: "https://oasis-alu.com/about", sector: "المعادن", products: "ألمنيوم", governorate: "JAH" },
   { name: "شخص", email: "ahmed.k@person-alu.qa", website: "person-alu.qa", source_url: "https://person-alu.qa/", products: "ألمنيوم" },   // a person's address: never
   { name: "بريد مجاني", email: "info@gmail.com", website: "gmail.com", source_url: "https://gmail.com/", products: "ألمنيوم" },          // free mail: never
   { name: "مصنع الأغذية", email: "info@food.qa", website: "food.qa", source_url: "https://food.qa/contact", products: "عصائر، ألبان" },     // does not match
@@ -104,9 +104,9 @@ test("the shipped list is generated from the directory data: each entry is that 
 test("the teaser title keeps no number, contact or link; matching is by the product / sector words", () => {
   assert.equal(teaserTitle("توريد 500 طن حديد تسليح 12 مم"), "توريد حديد تسليح");
   assert.doesNotMatch(teaserTitle("Supply 1,000 PVC pipes, call 0501234567 or a@b.qa http://x.qa"), /\d|@|http/);
-  const rt = rfqText({ product: "مقاطع ألمنيوم", sector: "المعادن", message: "", city: "الدوحة" });
-  assert.ok(matchScore(["ألمنيوم"], [], "DOH", rt) >= 3);
-  assert.equal(matchScore(["عصائر"], [], "DOH", rt), 0);
+  const rt = rfqText({ product: "مقاطع ألمنيوم", sector: "المعادن", message: "", city: "العاصمة" });
+  assert.ok(matchScore(["ألمنيوم"], [], "CAP", rt) >= 3);
+  assert.equal(matchScore(["عصائر"], [], "CAP", rt), 0);
 });
 
 test("a buyer request: matching members get the FULL request, the company-data plan and directory companies the teaser only; never twice", async () => {
@@ -129,7 +129,7 @@ test("a buyer request: matching members get the FULL request, the company-data p
       assert.match(m.text, new RegExp(ref)); assert.match(m.text, /الكمية: 500 قطعة/); assert.match(m.text, /مطلية بودرة/); assert.match(m.text, /شركة المشتري للتجارة/);
       assert.match(m.text, /خلال يوم عمل واحد/); assert.match(m.text, /within one business day/); assert.match(m.text, /dashboard\.html#myrfq/);
       assert.doesNotMatch(m.text, /buyer@buyer-co\.qa|0501234567|123 4567|سالم/);     // the buyer's contact and name stay with the platform
-      assert.match(m.headers["List-Unsubscribe"], /^<https:\/\/madeinkuwaitgate\.com\/api\/mail\/stop\?t=requests&e=[\w-]+&k=\w{24}>$/);
+      assert.match(m.headers["List-Unsubscribe"], /^<https:\/\/www\.madeinkuwaitgate\.com\/api\/mail\/stop\?t=requests&e=[\w-]+&k=\w{24}>$/);
       assert.equal(m.headers["List-Unsubscribe-Post"], "List-Unsubscribe=One-Click");
       assert.match(m.text, /api\/mail\/stop\?t=requests/); assert.match(m.html, /api\/mail\/stop\?t=requests/);
     }
@@ -165,7 +165,7 @@ test("directory companies: the teaser only, at their official address, one per r
     assert.equal(r.directory, 2);
     const t = n.to("info@gulf-alu.qa")[0];
     assert.ok(t); assert.equal(n.to("ahmed.k@person-alu.qa").length + n.to("info@gmail.com").length + n.to("info@food.qa").length, 0);
-    assert.match(t.text, /الطلب: توريد قطعة مقاطع ألمنيوم للنوافذ|الطلب: توريد مقاطع ألمنيوم للنوافذ/); assert.match(t.text, /القطاع: المعادن/); assert.match(t.text, /المحافظة: الدوحة/);
+    assert.match(t.text, /الطلب: توريد قطعة مقاطع ألمنيوم للنوافذ|الطلب: توريد مقاطع ألمنيوم للنوافذ/); assert.match(t.text, /القطاع: المعادن/); assert.match(t.text, /المحافظة: العاصمة/);
     assert.match(t.text, /آخر موعد: 2099-12-15/); assert.match(t.text, /register\.html#basic/); assert.match(t.text, /خلال يوم عمل واحد/); assert.match(t.text, /within one business day/);
     for (const x of [/500/, /مطلية/, /شركة المشتري/, /سالم/, /buyer@/, /0501234567/, new RegExp(a.ref)]) assert.doesNotMatch(t.text + t.html + t.subject, x);
     assert.match(t.headers["List-Unsubscribe"], /t=teaser/);
@@ -200,7 +200,7 @@ test("directory companies: the teaser only, at their official address, one per r
 test("a member who stops the request e-mails: no more of them, and an instant alert to info@ (company, e-mail, time)", async () => {
   const env = envOf({ RESEND_API_KEY: "re_test_dummy" }), n = net();
   try {
-    await member(env, "basic@alu-member.qa", "basic", "مقاطع ألمنيوم", "DOH", "مصنع الأعضاء للألمنيوم");
+    await member(env, "basic@alu-member.qa", "basic", "مقاطع ألمنيوم", "CAP", "مصنع الأعضاء للألمنيوم");
     const url = new URL(await stopUrl(env, "requests", "basic@alu-member.qa"));
     const res = await handleMail(new Request(ORIGIN + url.pathname + url.search, { method: "POST" }), env);   // a mail app's one-click
     assert.equal(res.status, 200); assert.match(await res.text(), /تم الإيقاف/);
@@ -231,12 +231,12 @@ test("the 10:00 member report: matching new items by plan, the members-only deta
     assert.equal(r.body.sent, 2); assert.equal(r.body.nothing_new, 1); assert.equal(r.body.stopped, 1);
     const b = n.to("basic@alu-member.qa").pop(), p = n.to("profile@alu-three.qa").pop();
     assert.equal(n.mail.length, sent0 + 2);
-    assert.match(b.text, /توريد مقاطع ألمنيوم للواجهات — محافظة الدوحة/); assert.match(b.text, /طلب سعر نوافذ ألمنيوم/); assert.match(b.text, /مجمع سكني — مطور عقاري/);
-    assert.match(b.text, /ترسية عقد توريد ألمنيوم/); assert.match(b.text, /ترسية مشروع واجهات ألمنيوم لبرج في الدوحة — الفائز: شركة الواجهات، الجهة: مطور البرج/);
+    assert.match(b.text, /توريد مقاطع ألمنيوم للواجهات — محافظة العاصمة/); assert.match(b.text, /طلب سعر نوافذ ألمنيوم/); assert.match(b.text, /مجمع سكني — مطور عقاري/);
+    assert.match(b.text, /ترسية عقد توريد ألمنيوم/); assert.match(b.text, /ترسية مشروع واجهات ألمنيوم لبرج في العاصمة — الفائز: شركة الواجهات، الجهة: مطور البرج/);
     assert.doesNotMatch(b.text, /كينيا/, "an Africa tender is not in the Basic plan's markets"); assert.doesNotMatch(b.text, /صيانة مكيفات/);
     assert.match(b.headers["List-Unsubscribe"], /t=daily/); assert.match(b.text, /api\/mail\/stop\?t=daily/);
     /* the company-data plan: teasers, no members-only details, the upgrade link */
-    assert.match(p.text, /توريد مقاطع ألمنيوم للواجهات/); assert.doesNotMatch(p.text, /محافظة الدوحة|مطور عقاري|شركة الواجهات/); assert.match(p.text, /🔒/); assert.match(p.text, /register\.html#basic/);
+    assert.match(p.text, /توريد مقاطع ألمنيوم للواجهات/); assert.doesNotMatch(p.text, /محافظة العاصمة|مطور عقاري|شركة الواجهات/); assert.match(p.text, /🔒/); assert.match(p.text, /register\.html#basic/);
     /* once a day; the same items never again */
     assert.equal((await memberDailyRun(env, ORIGIN, D10 + 3600e3)).body.members, 0);
     const next = await memberDailyRun(env, ORIGIN, D10 + 864e5);
@@ -272,9 +272,9 @@ test(("a partner member gets ONE daily e-mail: " + N.advisor.en + "'s 06:15 repo
     assert.equal(p.attachments.length, 1); assert.match(p.attachments[0].filename, /^Mubarak-daily-report-2026-11-29\.pdf$/);
     assert.match(Buffer.from(p.attachments[0].content, "base64").toString("latin1"), /^%PDF-1\.7[\s\S]*%%EOF\n$/);
     assert.match(p.subject, /^مبارك: \d+ فرصة جديدة لك اليوم \+ تقريرك اليومي · 2026-11-29$/);
-    assert.match(p.text, /توريد مقاطع ألمنيوم للواجهات — محافظة الدوحة/);                                         // Mubarak's part
+    assert.match(p.text, /توريد مقاطع ألمنيوم للواجهات — محافظة العاصمة/);                                         // Mubarak's part
     assert.match(p.text, /ومن التقرير اليومي للأعضاء/);
-    assert.match(p.text, /ترسية مشروع واجهات ألمنيوم لبرج في الدوحة — الفائز: شركة الواجهات، الجهة: مطور البرج/); // the members' report part (his plan's details)
+    assert.match(p.text, /ترسية مشروع واجهات ألمنيوم لبرج في العاصمة — الفائز: شركة الواجهات، الجهة: مطور البرج/); // the members' report part (his plan's details)
     assert.equal(p.text.match(/توريد مقاطع ألمنيوم للواجهات/g).length, 2, "an item is listed once (in each language), never twice");
     assert.match(p.headers["List-Unsubscribe"], /api\/mubarak\/daily-stop\?m=/); assert.match(p.text, /api\/mubarak\/daily-stop\?m=/); assert.match(p.text, /api\/mail\/stop\?t=daily/);
     /* stopped Mubarak's report: the 10:00 members' report as before (no PDF); stopped the members' report: Mubarak's report alone */
@@ -296,7 +296,7 @@ test(("a partner member gets ONE daily e-mail: " + N.advisor.en + "'s 06:15 repo
 test("the owner's daily report: what was published today and every e-mail of the day (company, address, what), once a day", async () => {
   const env = envOf({ RESEND_API_KEY: "re_test_dummy", ASSETS: { fetch: async () => new Response("", { status: 404 }) } }), n = net();
   try {
-    await member(env, "basic@alu-member.qa", "basic", "ألمنيوم", "DOH", "مصنع الأعضاء للألمنيوم");
+    await member(env, "basic@alu-member.qa", "basic", "ألمنيوم", "CAP", "مصنع الأعضاء للألمنيوم");
     await memberDailyRun(env, ORIGIN, D10);
     await env.DB.prepare("UPDATE mail_log SET day = '2026-11-29'").run();
     assert.equal((await ownerRun(env, ORIGIN, D10)).body.skipped, "before_11pm_qa");
@@ -311,7 +311,7 @@ test("the owner's daily report: what was published today and every e-mail of the
     assert.match(Buffer.from(o.attachments[0].content, "base64").toString("utf8"), /basic@alu-member\.qa/);
     assert.equal((await ownerRun(env, ORIGIN, D23 + 600e3)).body.skipped, "already_sent");
     /* the next day: only what is new since the snapshot */
-    INDEX.tenders.push({ id: "T9", title: "توريد زجاج جديد", buyer: "جهة", market: "kw", place: "الدوحة", deadline: "2099-12-20", status: "open", url: "/tenders.html#t9" });
+    INDEX.tenders.push({ id: "T9", title: "توريد زجاج جديد", buyer: "جهة", market: "kw", place: "العاصمة", deadline: "2099-12-20", status: "open", url: "/tenders.html#t9" });
     const r2 = await ownerRun(env, ORIGIN, D23 + 864e5);
     assert.equal(r2.body.baseline, false); assert.equal(r2.body.counts.tenders, 1); assert.equal(r2.body.counts.news, 0);
     assert.match(n.to("info@madeinkuwaitgate.com").pop().text, /Tenders: 1\n  - توريد زجاج جديد/);

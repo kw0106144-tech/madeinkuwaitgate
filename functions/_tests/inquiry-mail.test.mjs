@@ -2,20 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { messagesFor, teamMessage, mailInquiry } from "../_lib/inquiry-mail.js";
 
-const v = { kind: "signup", name: "Ali", company: "ACME Steel", email: "ali@example.com", phone: "", governorate: "DOH", subject: "", message: "", lang: "ar" };
+const v = { kind: "signup", name: "Ali", company: "ACME Steel", email: "ali@example.com", phone: "", governorate: "CAP", subject: "", message: "", lang: "ar" };
 const ans = { ref: "MKW-2026-000001", invoice: { no: "INV-2026-000001", plan: "basic", net: 10000, vat: 0, total: 10000, currency: "KWD", pay_url: "/pay.html#inv=abc" } };
 
 test("signup: the payer gets the invoice with the full payment link and the amounts", () => {
   const [m] = messagesFor("https://madeinkuwaitgate.pages.dev", v, ans);
   assert.equal(m.to, "ali@example.com");
   assert.match(m.text, /https:\/\/madeinkuwaitgate\.pages\.dev\/pay\.html#inv=abc/);
-  assert.match(m.text, /10,000\.00 KWD/); assert.doesNotMatch(m.text, /ضريبة القيمة المضافة|VAT/, "no VAT line in Kuwait");
+  assert.match(m.text, /1,000\.000 KWD/); assert.doesNotMatch(m.text, /ضريبة القيمة المضافة|VAT/, "no VAT line in Kuwait");
   assert.match(m.text, /الباقة الأساسية/);
   assert.match(m.text, /Basic package/);
   assert.match(m.subject, /INV-2026-000001/);
   // Kuwait: the bank details are only on the invoice page and the invoice (owner 2026-11-28): the e-mail links there, it never lists them
   for (const x of ["بيانات الحساب البنكي للتحويل في صفحة الفاتورة", "the bank account for a transfer, are on the invoice page", "INV-2026-000001"]) assert.ok(m.text.includes(x), x);
-  assert.doesNotMatch(m.text + m.html, /IBAN|QA36|0251|027493|Kuwait National Bank|بنك الكويت الوطني|Alethadi|ADCB|AE\d{6}|ادفع الآن|Pay now/);
+  assert.doesNotMatch(m.text + m.html, /IBAN|KW67|2023160647|NBOKKWKW|National Bank of Kuwait|بنك الكويت الوطني|AMNNI|ADCB|AE\d{6}|ادفع الآن|Pay now/);
 });
 
 test("rfq: the sender gets the reference, no invoice", () => {

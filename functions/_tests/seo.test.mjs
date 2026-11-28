@@ -35,8 +35,8 @@ const HEAD = '<!doctype html>\n<html lang="ar" dir="rtl"><head><meta charset="ut
 test("enHead: the English head of a page, the body left alone", () => {
   const h = enHead(HEAD, "/about", { t: "About – Made in Kuwait", d: 'The "platform" & more' });
   assert.match(h, /<html lang="en" dir="ltr">/);
-  assert.match(h, /<link rel="canonical" href="https:\/\/madeinkuwaitgate\.com\/about\?lang=en">/);
-  assert.match(h, /<meta property="og:url" content="https:\/\/madeinkuwaitgate\.com\/about\?lang=en">/);
+  assert.match(h, /<link rel="canonical" href="https:\/\/www\.madeinkuwaitgate\.com\/about\?lang=en">/);
+  assert.match(h, /<meta property="og:url" content="https:\/\/www\.madeinkuwaitgate\.com\/about\?lang=en">/);
   assert.match(h, /<meta property="og:locale" content="en_US">/);
   assert.match(h, /<meta property="og:locale:alternate" content="ar_KW">/);
   assert.match(h, /<title>About – Made in Kuwait<\/title>/);
@@ -45,9 +45,9 @@ test("enHead: the English head of a page, the body left alone", () => {
   assert.match(h, /<body><p>عن المنصة<\/p><\/body>/);
   const k = enHead(HEAD, "/about", null);  // no English text: the Arabic title stays (the browser translates it)
   assert.match(k, /<title>عن المنصة – صنع في الكويت<\/title>/);
-  assert.match(k, /hreflang|canonical" href="https:\/\/madeinkuwaitgate\.com\/about\?lang=en"/);
+  assert.match(k, /hreflang|canonical" href="https:\/\/www\.madeinkuwaitgate\.com\/about\?lang=en"/);
   assert.equal(pageKey("/"), "/"); assert.equal(pageKey("/index.html"), "/"); assert.equal(pageKey("/home"), "/"); assert.equal(pageKey("/about.html"), "/about");
-  assert.match(enHead(HEAD, "/", null), /canonical" href="https:\/\/madeinkuwaitgate\.com\/\?lang=en"/);
+  assert.match(enHead(HEAD, "/", null), /canonical" href="https:\/\/www\.madeinkuwaitgate\.com\/\?lang=en"/);
 });
 
 test("middleware: ?lang=en gets the English head; the Arabic page and the private pages are left alone", async () => {

@@ -36,7 +36,7 @@ export async function call(onRequest, env, path, opts) {
 }
 export function signupBody(over = {}, fields = {}) {
   return { kind: "signup", plan: "basic", lang: "ar", idem: "idem-" + Math.random().toString(36).slice(2, 14) + "xxxxxxxx",
-    fields: { company: "مصنع الاختبار للصناعات", manager: "أحمد علي", tel: "+965 2212 3456", pob: "12345", governorate: "DOH", address: "شارع 24، المنطقة الصناعية",
+    fields: { company: "مصنع الاختبار للصناعات", manager: "أحمد علي", tel: "+965 2212 3456", pob: "12345", governorate: "CAP", address: "شارع 24، المنطقة الصناعية",
       licence_no: "CN-1234567", industrial_licence: "", trn: "100123456700003", website: "www.example.qa", email: "Info@Example.qa", activity: "تصنيع أنابيب PVC",
       products: "أنابيب\nوصلات", categories: ["plastic"], officer_name: "سارة", officer_mobile: "+965 5512 3456", officer_email: "sara@example.qa", terms: true, signed: true, docs: ["cr", "vat", "logo"], ...fields }, ...over };
 }

@@ -14,14 +14,15 @@ import { activationState } from "./pay-activate.js";
 const MUNICIPALITY = { CAP: ["Capital", "العاصمة"], HAW: ["Hawalli", "حولي"], FAR: ["Farwaniya", "الفروانية"], AHM: ["Ahmadi", "الأحمدي"], JAH: ["Jahra", "الجهراء"], MUB: ["Mubarak Al-Kabeer", "مبارك الكبير"] };  // the 6 governorates of Kuwait
 const AR = /[؀-ۿ]/;
 const amt = m => (Math.round(Number(m) || 0) / 1000).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });  // fils → KWD (3 decimals)
-/* 2026/12/01, the day in Doha */
+/* 2026/12/01, the day in Kuwait */
 const day = d => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Kuwait" }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}/${p.month}/${p.day}`; } catch (e) { return ""; } };
 
-/* ISO 13616: a Kuwait IBAN is "KW" + 2 check digits + 4 letters (the bank) + 21 characters, and its mod-97 checksum is 1 */
-export const QA_IBAN_RX = /^QA\d{2}[A-Z]{4}[A-Z0-9]{21}$/;
+/* ISO 13616: a Kuwait IBAN is "KW" + 2 check digits + 4 letters (the bank) + 22 characters (30 in all; printed in groups of four with
+   spaces, as the bank writes it), and its mod-97 checksum is 1 */
+export const KW_IBAN_RX = /^KW\d{2}[A-Z]{4}[A-Z0-9]{22}$/;
 export function ibanOk(iban) {
-  const s = String(iban || "");
-  if (!QA_IBAN_RX.test(s)) return false;
+  const s = String(iban || "").replace(/ /g, "");
+  if (!KW_IBAN_RX.test(s)) return false;
   const n = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));
   return [...n].reduce((r, d) => (r * 10 + +d) % 97, 0) === 1;
 }
@@ -29,7 +30,7 @@ export function ibanOk(iban) {
    that carries the account number; anything broken keeps every invoice at 503 invoice_pending instead of issuing a wrong one */
 export const issuerReady = (s = SELLER) => {
   const b = (s && s.bank) || {};
-  return !!(s && s.name_ar && s.name_en && b.account_name && b.bank) && ibanOk(b.iban) && String(b.iban).endsWith(String(b.account_no || "x").replace(/-/g, "")) && Number(s.vat_bp) === 0;
+  return !!(s && s.name_ar && s.name_en && b.account_name && b.bank) && ibanOk(b.iban) && String(b.iban).replace(/ /g, "").endsWith(String(b.account_no || "x").replace(/[- ]/g, "")) && Number(s.vat_bp) === 0;
 };
 
 /* the invoice line, from the invoice record (its plan name and period are the plans' own, functions/_lib/inquiries.js PLANS):

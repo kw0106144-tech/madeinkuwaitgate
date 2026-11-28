@@ -1,7 +1,7 @@
 -- Made in Kuwait Gate — D1 database mkw-db (binding DB): registrations, requests, invoices and N-Genius payments.
 -- Applied by .github/workflows/deploy-site.yml on every deploy (wrangler d1 execute mkw-db --remote --file schema/<file>.sql),
 -- so every statement is additive and idempotent: CREATE … IF NOT EXISTS / INSERT OR IGNORE only. Never DROP, DELETE, UPDATE or ALTER here;
--- a column added later goes in its own new file. Amounts are integers in fils (1/1000 KWD) (1 KWD = 100 fils). No card data is ever stored.
+-- a column added later goes in its own new file. Amounts are integers in fils (1 KWD = 1,000 fils). No card data is ever stored.
 
 -- small shared helpers (prefixed so another schema file cannot collide with them)
 CREATE TABLE IF NOT EXISTS mkw_meta (          -- k = 'ip_salt': random salt for the network hashes when AUTH_SECRET is not set

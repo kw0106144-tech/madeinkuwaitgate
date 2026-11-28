@@ -82,8 +82,7 @@ COLORS = [  # Qatar maroon / gold → the logo's Kuwait green / red
 ]
 HEX = dict((a.upper(), b) for a, b in COLORS if a.startswith('#'))
 SKIP_DIRS = ('/.git/', '/img/', '/media/', '/fonts/', '/node_modules/', '/assets/')
-SKIP_FILES = {'rebrand_kw.py', 'rebrand_kw_geo.py', 'i18n-en.js', 'invoice-assets.js', 'world.js',
-              'rebrand_qa.py', 'rebrand_qa_geo.py', 'rebrand_qa_i18n.py', 'rebrand_qa_names.py'}
+SKIP_FILES = {"rebrand_kw.py", "rebrand_kw_geo.py", "rebrand_kw_i18n.py", "i18n-en.js", "invoice-assets.js", "world.js"}
 EXT = ('.py', '.html', '.js', '.mjs', '.json', '.md', '.sql', '.toml', '.yml', '.sh', '.txt', '.css')
 
 def convert(s):

@@ -29,23 +29,24 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
 2. Read what is there: the newest 30 `REAL.news`, the newest 15 `REAL.awards`, all `MIG.PROJECTS_REAL` names, all `REAL.events`
    (name_en + start_date), all `MIGVIDS` ids. Note today's Kuwait date.
 3. Research (WebSearch + open each page). Targets per day — fewer is fine, **zero is fine** when nothing new is real:
-   - **news** (up to 15): Kuwait manufacturing, industrial investment, the Ministry of Commerce and Industry, Industrial Bank of Kuwait /
-     Tasdeer, Manateq and the free zones, exports and non-oil trade, the energy industry, construction materials, food manufacturing;
-     published in the last 3 days. Sources: the Kuwait News Agency (qna.org.qa, it opened from the build machine on 2026-11-28), the
-     Government Communications Office (gco.gov.qa), the ministries' and companies' own news pages, Al Raya, Al Sharq, The Peninsula,
-     Gulf Times, zawya.com. Procurement / tender news can use category «مشتريات».
+   - **news** (up to 15): Kuwait manufacturing, industrial investment, the Public Authority for Industry, the Ministry of Commerce and
+     Industry, the Industrial Bank of Kuwait, exports and non-oil trade, the energy industry, construction materials, food manufacturing;
+     published in the last 3 days. Sources: the Public Authority for Industry's announcements (pai.gov.kw «قائمة الإعلانات», it opened
+     from the build machine on 2026-11-28), the Kuwait News Agency (kuna.net.kw: its pages are rendered by script — open them in a
+     browser), the ministries' and companies' own news pages, Al-Qabas, Al-Rai, Al-Jarida, Al-Anba, Arab Times, zawya.com.
+     Procurement / tender news can use category «مشتريات».
    - **procurement, every day** (tenders, RFQs and procurement requests, contract awards, procurement and project news — local,
      Gulf and international): section «Procurement» below, with its sources, targets and fields.
    - **projects** (up to 6): newly announced or newly awarded Kuwait projects (construction, infrastructure, industrial, energy,
      health, education, hospitality), last 7 days, each with one news line.
    - **events** (up to 5): Kuwait industrial exhibitions / conferences whose next edition's dates are now published on the official
-     site or venue calendar (the Doha Exhibition and Convention Center decc.qa, Kuwait National Convention Centre qncc.qa, Kuwait Chamber). Start date after today.
+     site or venue calendar (the Kuwait International Fair, the Kuwait Chamber of Commerce and Industry). Start date after today.
    - **videos** (up to 8): YouTube videos from official / reputable channels about Kuwait industry, last 14 days. Verify each with
      `curl -s "https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<ID>&format=json"` (must be 200), title and
      channel from oEmbed, upload date from the watch page.
 4. Write the verified items as JSON arrays in a NEW scratch directory (outside the repo), file names and fields exactly:
    - `new-news.json`: `title_ar, summary_ar, title_en, summary_en, source_name (Arabic outlet name as in the data, e.g.
-     «وكالة الأنباء الكويتية (قنا)», «الراية», «الشرق», «ذا بينينسولا», «جلف تايمز», «زاوية»), date (YYYY-MM-DD), category_ar
+     «الهيئة العامة للصناعة», «وكالة الأنباء الكويتية (كونا)», «القبس», «الراي», «الجريدة», «الأنباء», «زاوية»), date (YYYY-MM-DD), category_ar
      (استثمار|صناعة|صادرات|طاقة|معارض|شؤون حكومية|تقنية|اقتصاد|مشتريات|مشروعات), region_code (CAP HAW FAR AHM JAH MUB or ""), url,
      image_source_url`
    - `new-awards.json`, `new-tenders.json`, `new-tenders-intl.json`: section «Procurement» below.
@@ -90,20 +91,21 @@ on it (no item from a search snippet, a mirror alone, memory or an older list). 
 notice: open the official notice and take the reference number and the dates from it.
 
 **Sources, local (Kuwait, the six governorates)**
-- Government: Monaqasat, the government tenders and auctions platform of the Ministry of Finance (monaqasat.mof.gov.qa: tenders,
-  auctions and their award results), Ashghal (Public Works Authority) tenders, the Ministry of Governorate, Hamad Medical Corporation
-  and the ministries' own tender pages.
-- Semi-government: KuwaitEnergy (supplier registration and tenders), Kahramaa, Industrial Bank of Kuwait, Manateq, the Kuwait Free Zones
-  Authority, Mwani Kuwait, Kuwait Airways / Hamad International Airport, and the KuwaitEnergy affiliates (QAFCO, QAPCO, Kuwait Steel …).
+- Government: the Central Agency for Public Tenders (capt.gov.kw) and its notices in the official gazette «الكويت اليوم», the
+  ministries' own tender pages (Public Works, Electricity and Water and Renewable Energy, Health), the Public Authority for Industry's
+  «ممارسات» (pai.gov.kw announcements).
+- Semi-government: the KPC and subsidiaries K-Tendering portal — its public running-tenders reports
+  `https://ktendering.com.kw/esop/kuw-kpc-host/public/report/runningTenders.jsp?ipc=0` and `?ipc=1` (KNPC, KOC, KIPIC, PIC …; open the
+  portal's login page first in the same browser session, then the report); the Kuwait Ports Authority.
 - Private (`kind` private): RFQs / EOIs that developers, contractors and manufacturers publish on their own procurement pages.
-- Procurement news: the Kuwait News Agency (QNA, qna.org.qa), the Government Communications Office (gco.gov.qa), the outlets of «news»
+- Procurement news: the Public Authority for Industry's announcements, the Kuwait News Agency (kuna.net.kw), the outlets of «news»
   above. Never an item from a search snippet: open the notice itself.
-- 2026-11-28: Monaqasat, KuwaitEnergy and Ashghal did not open from the build machine, so no Kuwait tender is published yet
-  (docs/OWNER-TODO.md). The first run from a machine that reaches them starts the local list.
+- 2026-11-28: capt.gov.kw answered with a browser challenge from the build machine; the 60 open K-Tendering notices of that day
+  are in (tools/kw_data/kpc-tenders-2026-11-28.json → data/real.js).
 
 **Sources, Gulf** (official portals of the other GCC states; their national oil, power and water companies)
 - Saudi Arabia — Etimad (tenders.etimad.sa, also its award results «نتائج الترسية»), Saudi Aramco, SABIC, Ma'aden, NEOM, SEC, NWC
-- Qatar — the Central Agency for Public Tenders (capt.gov.kw) and its notices in the official gazette Qatar Al-Youm, KNPC / KOC / KIPIC tenders
+- Qatar — Monaqasat, the government tenders platform of the Ministry of Finance (monaqasat.mof.gov.qa), QatarEnergy, Ashghal, Kahramaa
 - United Arab Emirates — the federal Digital Procurement Platform (procurement.gov.ae), Abu Dhabi ADGPG, Dubai eSupply, ADNOC, DEWA
 - Oman — the Tender Board / Esnad (etendering.tenderboard.gov.om), OQ, Nama, Oman LNG
 - Bahrain — the Tender Board (tenderboard.gov.bh), Bapco Energies, EWA, Alba
@@ -116,8 +118,8 @@ industrial sectors), Islamic Development Bank (isdb.org project procurement), EB
 tenders / CSRN). Goods, equipment, materials, supply & installation and works that factories and suppliers can bid on; skip pure
 consultancy, staffing, cleaning and catering.
 
-**Awards**: the result pages of the same portals (Monaqasat award results, KuwaitEnergy / Ashghal / Kahramaa announcements; World Bank «Contract award», TED «Contract award notice»), the
-awarding entity's or the winner's own announcement, and reputable business press (MEED, Zawya Projects, QNA and the national news agencies).
+**Awards**: the result pages of the same portals (CAPT and K-Tendering bid results, the ministries' announcements; World Bank «Contract award», TED «Contract award notice»), the
+awarding entity's or the winner's own announcement, and reputable business press (MEED, Zawya Projects, KUNA and the national news agencies).
 An award names its winner and its awarding entity; the value only when the source publishes it (`value_million` + `currency`).
 
 **Fields** (the merge script refuses an item without its required fields, with a reason):
@@ -152,16 +154,16 @@ on two pages.
 ## Market prices (every day): `REAL.market` → home ticker and `/bourse/`
 Owner decision 2026-11-28: the prices on the site are REAL closes, refreshed every day; the browser never moves a price and never
 shows a typed fallback (no `REAL.market` closes → the ticker is hidden; `/bourse/` lists the names without a price). Exchanges:
-**Kuwait Stock Exchange (QSE)** — the QE General Index (GNRI) and the industrial stocks of `REAL.market` (IQCD, MPHC, QAMC, QNCD, QIMD,
-BLDN, WDAM, QEWS: `bourse.part.py`). `REAL.market` is empty on 2026-11-28: add the rows (symbol, exchange "QSE", source_url) once, from
-the exchange's own pages, before the first daily run.
+**Boursa Kuwait (BK)** — the All-Share Index and the industrial stocks of `bourse.part.py` (KCEM, PCEM, ACICO, CABLE, SHIP, KFOUC, BPCC,
+ALQURAIN, MEZZAN). `REAL.market` is empty on 2026-11-28: add the rows (symbol, exchange "BK", source_url) once, from the exchange's own
+pages (boursakuwait.com.kw), before the first daily run; check each symbol there first.
 1. List the rows: `symbol`, `exchange`, `as_of_date`, `source_url`, `cross_check_url` of every `REAL.market` row in `data/real.js`.
-2. Open each row's source page TODAY: the TradingView symbol page `https://www.tradingview.com/symbols/QSE-<symbol>/`, or
-   the exchange's official page (qe.com.qa) when it opens. Careful: the page's server-rendered `daily_bar` can be a day old
+2. Open each row's source page TODAY: the TradingView symbol page `https://www.tradingview.com/symbols/KSE-<symbol>/`, or
+   the exchange's official page (boursakuwait.com.kw) when it opens. Careful: the page's server-rendered `daily_bar` can be a day old
    while its «change» is already today's; read the page's own quote feed for the same symbol,
-   `https://scanner.tradingview.com/symbol?symbol=QSE:<symbol>&fields=close,change,time&no_404=true` (`close`, `change` = the
+   `https://scanner.tradingview.com/symbol?symbol=KSE:<symbol>&fields=close,change,time&no_404=true` (`close`, `change` = the
    day's %, `time` = the date of that daily bar), and check it against the row's `cross_check_url` when it has one (Yahoo chart
-   `…/v8/finance/chart/<symbol>.QA`: `close`, the day's change, the date).
+   `…/v8/finance/chart/<symbol>.KW`: `close`, the day's change, the date).
    A stock that did not trade keeps the date of its last trade (that is the date you write).
 3. Write `market.json` in the scratch directory: `[{"symbol", "close", "change_pct", "as_of_date" (YYYY-MM-DD of that close),
    "source_url" (https, the page you read)}]`; pass the row's `cross_check_url` again only when it agreed today (otherwise the

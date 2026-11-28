@@ -48,7 +48,7 @@ test("checkout without the gateway's keys → 410 bank_transfer_only, nothing se
   } finally { ng.restore(); }
 });
 
-test("checkout → N-Genius order in KWD dirhams, sandbox host, our return URL; then return → re-query → paid exactly once", async () => {
+test("checkout → N-Genius order in KWD fils, sandbox host, our return URL; then return → re-query → paid exactly once", async () => {
   const env = payEnv(), s = await signup(env, "partner"), ng = mockNgenius({ state: "PURCHASED" });
   try {
     const c = await checkout(env, s.t, "en");
