@@ -15,6 +15,7 @@ import { officialEmail, directoryContacts, DIRECTORY_CONTACTS } from "../_lib/di
 import { readFileSync } from "node:fs";
 import { registerTrouble, stopUrl, uaeDay } from "../_lib/mail-center.js";
 import { memberDailyRun, setAwards } from "../_lib/member-daily.js";
+import { dailyRun, dailyStop, stopSig as sultanStopSig } from "../_lib/sultan-daily.js";
 import { ownerRun, setOwnerIndex } from "../_lib/owner-report.js";
 import { toolSecret } from "../_lib/websearch.js";
 
@@ -245,6 +246,49 @@ test("the 10:00 member report: matching new items by plan, the members-only deta
     const act = await memberDailyRun(env, ORIGIN, later);
     assert.equal(act.body.sent, 1); assert.match(n.to("basic@alu-member.ae").pop().text, /طلبات تنتظر ردّكم: 1/);
     assert.equal((await handleMail(rq("/api/mail/daily-run"), env)).status, 405);
+  } finally { n.restore(); }
+});
+
+test("a partner member gets ONE daily e-mail: Sultan's 06:15 report with the PDF and the members' daily report inside it; each stop still stops its own part", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy", ASSETS: { fetch: async () => new Response("", { status: 404 }) } }), n = net();
+  try {
+    await member(env, "partner@alu-partner.ae", "partner", "ألمنيوم");
+    await member(env, "sultanstop@alu-partner2.ae", "strategic", "ألمنيوم");
+    await member(env, "dailystop@alu-partner3.ae", "partner", "ألمنيوم");
+    await member(env, "basic@alu-member.ae", "basic", "ألمنيوم");
+    const idOf = async e => (await env.DB.prepare("SELECT id FROM members WHERE email = ?").bind(e).first()).id, s2 = await idOf("sultanstop@alu-partner2.ae");
+    await dailyStop(env, new URL(ORIGIN + "/api/sultan/daily-stop?m=" + s2 + "&k=" + (await sultanStopSig(env, s2))));
+    const su = new URL(await stopUrl(env, "daily", "dailystop@alu-partner3.ae")); await handleMail(new Request(ORIGIN + su.pathname + su.search), env);
+    const sent0 = n.mail.length, D6 = Date.UTC(2026, 10, 29, 2, 30); // 06:30 UAE
+    const r = await dailyRun(env, ORIGIN, D6);
+    assert.equal(r.body.sent, 2); assert.equal(r.body.with_daily, 1); assert.equal(r.body.stopped, 1);
+    const r10 = await memberDailyRun(env, ORIGIN, D10);
+    assert.equal(r10.body.sent, 2, "the 10:00 run: the basic member and the partner who stopped Sultan's report only");
+    const day = n.mail.slice(sent0), of = a => day.filter(m => m.to[0] === a);
+    /* the partner: exactly one e-mail that day, with everything and the PDF */
+    assert.equal(of("partner@alu-partner.ae").length, 1, "one e-mail a day for a partner member");
+    const p = of("partner@alu-partner.ae")[0];
+    assert.equal(p.attachments.length, 1); assert.match(p.attachments[0].filename, /^Sultan-daily-report-2026-11-29\.pdf$/);
+    assert.match(Buffer.from(p.attachments[0].content, "base64").toString("latin1"), /^%PDF-1\.7[\s\S]*%%EOF\n$/);
+    assert.match(p.subject, /^سلطان: \d+ فرصة جديدة لك اليوم \+ تقريرك اليومي · 2026-11-29$/);
+    assert.match(p.text, /توريد مقاطع ألمنيوم للواجهات — بلدية دبي/);                                         // Sultan's part
+    assert.match(p.text, /ومن التقرير اليومي للأعضاء/);
+    assert.match(p.text, /ترسية مشروع واجهات ألمنيوم لبرج في دبي — الفائز: شركة الواجهات، الجهة: مطور البرج/); // the members' report part (his plan's details)
+    assert.equal(p.text.match(/توريد مقاطع ألمنيوم للواجهات/g).length, 2, "an item is listed once (in each language), never twice");
+    assert.match(p.headers["List-Unsubscribe"], /api\/sultan\/daily-stop\?m=/); assert.match(p.text, /api\/sultan\/daily-stop\?m=/); assert.match(p.text, /api\/mail\/stop\?t=daily/);
+    /* stopped Sultan's report: the 10:00 members' report as before (no PDF); stopped the members' report: Sultan's report alone */
+    const s = of("sultanstop@alu-partner2.ae");
+    assert.equal(s.length, 1); assert.match(s[0].subject, /^تقريركم اليومي/); assert.equal(s[0].attachments, undefined); assert.match(s[0].headers["List-Unsubscribe"], /t=daily/);
+    const d = of("dailystop@alu-partner3.ae");
+    assert.equal(d.length, 1); assert.equal(d[0].attachments.length, 1); assert.doesNotMatch(d[0].text, /ومن التقرير اليومي للأعضاء|t=daily|شركة الواجهات/);
+    /* a non-partner member: unchanged, the 10:00 report only */
+    assert.equal(of("basic@alu-member.ae").length, 1); assert.match(of("basic@alu-member.ae")[0].subject, /^تقريركم اليومي/);
+    /* never twice a day, and the same items never again */
+    assert.equal((await dailyRun(env, ORIGIN, D6 + 3600e3)).body.sent, 0);
+    const next = await dailyRun(env, ORIGIN, D6 + 864e5);
+    assert.equal(next.body.sent, 0); assert.equal(next.body.daily_only, 0); assert.equal(next.body.nothing_new, 2);
+    assert.equal((await memberDailyRun(env, ORIGIN, D10 + 864e5)).body.sent, 0);
+    assert.equal(n.mail.slice(sent0).filter(m => /alu-partner/.test(m.to[0])).length, 3);
   } finally { n.restore(); }
 });
 

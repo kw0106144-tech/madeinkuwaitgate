@@ -6,6 +6,11 @@
                                      claimed in D1 BEFORE the mail goes out), only to members of the two partner plans in force, only when
                                      there is something NEW for them, and never to a member who pressed «إيقاف».
      GET  /api/sultan/daily-stop?m=ID&k=SIG — the member's own stop link (SIG = keyHash of the member id; nothing else is accepted).
+   ONE e-mail a day for a partner member (owner decision 2026-11-28, «ادمج الإيميلين»): his members' daily report (member-daily.js) goes
+   inside this e-mail, under its own rules (its own «إيقاف» link, once a day, only items not sent before, the details of his plan); an
+   item already listed by Sultan is not listed twice, and the PDF holds both. Nothing new from Sultan but something in the members'
+   report → the members' report alone at this time, as it always was. The 10:00 run leaves out every member this run serves (a partner
+   plan in force who has not stopped Sultan's report); one who stopped it still gets the members' report at 10:00.
    Keywords: the products in the member's company profile (what he told Sultan), else the products / activity of his registration.
    Only the platform's own data (functions/_lib/lookup.js); links go to the platform's pages, never to a source. No e-mail address,
    subject or body is ever logged. */
@@ -16,6 +21,7 @@ import { tokens, norm } from "./text.js";
 import { SULTAN_PLANS, firstName } from "./sultan.js";
 import { reportPdf, toBase64 } from "./report-pdf.js";
 import { alertOwner, uaeTime } from "./mail-center.js";
+import { memberDailyPart, memberDailyDone, memberDailyLines, composeMemberDaily } from "./member-daily.js";
 
 export const SITE = "https://madeinuaegate.ae";
 export const DAILY = Object.freeze({ hourUae: 6, maxMembers: 200, perSection: { tenders: 5, rfqs: 3, projects: 3, news: 3 }, maxKeywords: 6 });
@@ -71,7 +77,8 @@ export async function memberMatches(env, origin, m, words, nowMs) {
 
 export async function stopSig(env, id) { return (await keyHash(env, "sultan-daily-stop|" + id)).slice(0, 24); }
 
-export function composeDaily(m, picked, stopUrl, day) {
+/* more = the members' daily report inside the same e-mail ({n, ar, en, stop}: member-daily.js memberDailyLines + its own stop link) */
+export function composeDaily(m, picked, stopUrl, day, more) {
   const fn = firstName(m.name), A = [], E = [];
   A.push(`صباح الخير${fn ? " يا " + fn : ""}، معك سلطان، مستشارك لتطوير الأعمال في منصة صنع في الإمارات.`);
   E.push(`Good morning${fn ? " " + fn : ""}, this is Sultan, your business advisor at Made in UAE Gate.`);
@@ -88,13 +95,18 @@ export function composeDaily(m, picked, stopUrl, day) {
       E.push(`• ${t}${who ? " — " + who : ""}${it.deadline ? " · deadline " + it.deadline : ""}${leftEn} · ${g.en}\n  ${url}`);
     }
   }
+  if (more) {
+    A.push("\nومن التقرير اليومي للأعضاء، فرص وأخبار أخرى تطابق نشاط شركتك:"); E.push("\nAnd from the members' daily report, other opportunities and news that match your company's activity:");
+    A.push(...more.ar); E.push(...more.en);
+  }
   A.push("\n📎 التقرير الكامل بكل التفاصيل مرفق بهذا الإيميل (PDF).");
   E.push("\n📎 The full report with every detail is attached to this e-mail (PDF).");
   A.push("\nتبي أحلل لك أي وحدة منها أو أكتب لك إيميل للجهة؟ افتح «مستشارك سلطان» من حسابك وكلمني.");
   E.push("\nWant me to analyse one of them or draft an e-mail to the buyer? Open «Sultan» from your account and talk to me.");
-  A.push(`لإيقاف هذا التقرير اليومي: ${stopUrl}`); E.push(`To stop this daily report: ${stopUrl}`);
-  const mail = bilingual({ lang: "ar", ar: A.join("\n"), en: E.join("\n"), footAr: "منصة صنع في الإمارات — تقرير سلطان اليومي لأعضاء باقتي الشريك", footEn: "Made in UAE Gate — Sultan's daily report for partner members", button: { url: SITE + "/advisor.html", ar: "كلّم سلطان", en: "Talk to Sultan" } });
-  return { n, subject: `سلطان: ${n} فرصة جديدة لك اليوم · ${day}`, ...mail };
+  A.push(`لإيقاف تقرير سلطان اليومي: ${stopUrl}`); E.push(`To stop Sultan's daily report: ${stopUrl}`);
+  const mail = bilingual({ lang: "ar", ar: A.join("\n"), en: E.join("\n"), footAr: "منصة صنع في الإمارات — تقرير سلطان اليومي لأعضاء باقتي الشريك" + (more ? "، ومعه التقرير اليومي للأعضاء" : ""),
+    footEn: "Made in UAE Gate — Sultan's daily report for partner members" + (more ? ", with the members' daily report" : ""), button: { url: SITE + "/advisor.html", ar: "كلّم سلطان", en: "Talk to Sultan" }, stop: more && more.stop });
+  return { n: n + (more ? more.n : 0), subject: `سلطان: ${n} فرصة جديدة لك اليوم${more ? " + تقريرك اليومي" : ""} · ${day}`, ...mail };
 }
 
 /* the morning run */
@@ -104,7 +116,7 @@ export async function dailyRun(env, origin, nowMs = Date.now()) {
   if (!mailOn(env)) return { status: 200, body: { ok: true, skipped: "mail_off" } };
   const day = uaeDay(nowMs), stamp = now();
   const ms = await env.DB.prepare("SELECT id, email, name, company, plan, plan_until FROM members WHERE plan IN (" + SULTAN_PLANS.map(() => "?").join(",") + ") AND plan_until > ? LIMIT " + DAILY.maxMembers).bind(...SULTAN_PLANS, stamp).all();
-  const out = { ok: true, day, members: 0, sent: 0, nothing_new: 0, no_products: 0, stopped: 0, already: 0, failed: 0 };
+  const out = { ok: true, day, members: 0, sent: 0, with_daily: 0, daily_only: 0, nothing_new: 0, no_products: 0, stopped: 0, already: 0, failed: 0 };
   for (const m of ms.results || []) {
     out.members++;
     const st = await env.DB.prepare("SELECT stopped FROM sultan_daily_prefs WHERE member_id = ?").bind(m.id).first();
@@ -112,24 +124,42 @@ export async function dailyRun(env, origin, nowMs = Date.now()) {
     const claim = await env.DB.prepare("INSERT OR IGNORE INTO sultan_daily (member_id, day, status, items, created_at) VALUES (?, ?, 'claimed', 0, ?)").bind(m.id, day, stamp).run();
     if (!claim.meta || !claim.meta.changes) { out.already++; continue; }
     const fin = (status, items, mailId) => env.DB.prepare("UPDATE sultan_daily SET status = ?, items = ?, mail_id = ? WHERE member_id = ? AND day = ?").bind(status, items, mailId || "", m.id, day).run();
+    let part = null;
     try {
       const words = await memberKeywords(env, m);
-      if (!words.length) { out.no_products++; await fin("no_products", 0); continue; }
-      const picked = await memberMatches(env, origin, m, words, nowMs);
+      const picked = words.length ? await memberMatches(env, origin, m, words, nowMs) : {};
       const all = Object.values(picked).flat();
-      if (!all.length) { out.nothing_new++; await fin("nothing_new", 0); continue; }
+      /* his members' daily report goes INSIDE this e-mail (owner decision 2026-11-28: one e-mail a day for a partner member); the 10:00 run
+         leaves him out (member-daily.js). Its own rules stay: its «إيقاف», once a day, only new items, the details of his plan. */
+      part = await memberDailyPart(env, origin, m.id, nowMs, day, stamp);
+      const more = part ? memberDailyLines(part.m, part.picked, part.act, new Set(all.map(x => x.it.title || x.it.name))) : null;
+      const hasMore = !!(more && (more.n || part.act.fresh || part.act.pending.length));
+      if (!all.length && !hasMore) {
+        if (words.length) out.nothing_new++; else out.no_products++;
+        await fin(words.length ? "nothing_new" : "no_products", 0); if (part) await memberDailyDone(env, part, true, "", stamp); continue;
+      }
+      if (!all.length) {
+        /* nothing new from Sultan today: the members' daily report alone, as it always was (its own stop link, no PDF) */
+        const c = composeMemberDaily(part.m, part.picked, part.act, part.stop.stop, day);
+        const r = await sendMail(env, { to: part.m.email, id: "mdaily-" + m.id + "-" + day, subject: c.subject, text: c.text, html: c.html, headers: part.stop.headers,
+          log: { kind: "member_daily", company: m.company, what: c.subject } });
+        await memberDailyDone(env, part, r.sent, r.id, stamp);
+        if (!r.sent) { out.failed++; await fin("failed", 0); continue; }
+        out.daily_only++; await fin("nothing_new", 0, r.id); continue;
+      }
       const stopUrl = `${SITE}/api/sultan/daily-stop?m=${encodeURIComponent(m.id)}&k=${await stopSig(env, m.id)}`;
-      const c = composeDaily(m, picked, stopUrl, day);
+      const c = composeDaily(m, picked, stopUrl, day, hasMore ? { ...more, stop: part.stop.stop } : null);
       let att = [];
-      try { att = [{ filename: `Sultan-daily-report-${day}.pdf`, content: toBase64(reportPdf(await pdfContent(env, origin, m, picked, day, nowMs))) }]; }
+      try { att = [{ filename: `Sultan-daily-report-${day}.pdf`, content: toBase64(reportPdf(await pdfContent(env, origin, m, picked, day, nowMs, hasMore ? more.groups : []))) }]; }
       catch (e) { console.warn("sultan daily: pdf failed", String(e && e.name)); }
       const r = await sendMail(env, { to: m.email, subject: c.subject, text: c.text, html: c.html, id: "sultan-daily-" + m.id + "-" + day, attachments: att,
         headers: { "List-Unsubscribe": `<${stopUrl}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
         log: { kind: "sultan_daily", company: m.company, what: c.subject + (att.length ? " + PDF" : "") } });
+      if (part) await memberDailyDone(env, part, r.sent, r.id, stamp);
       if (!r.sent) { out.failed++; await fin("failed", 0); continue; }
       for (const x of all) await env.DB.prepare("INSERT OR IGNORE INTO sultan_daily_items (member_id, item_key, sent_at) VALUES (?, ?, ?)").bind(m.id, x.k, stamp).run();
-      out.sent++; await fin("sent", all.length, r.id);
-    } catch (e) { out.failed++; try { await fin("failed", 0); } catch (e2) { /* ignore */ } console.warn("sultan daily: member failed", String(e && e.name)); }
+      out.sent++; if (hasMore) out.with_daily++; await fin("sent", all.length, r.id);
+    } catch (e) { out.failed++; try { await fin("failed", 0); if (part) await part.fin("failed", 0); } catch (e2) { /* ignore */ } console.warn("sultan daily: member failed", String(e && e.name)); }
   }
   return { status: 200, body: out };
 }
@@ -156,17 +186,19 @@ export async function dailyStop(env, url) {
 /* the PDF of the partner's daily report: every new match with its full details, the buyer requests routed to him in the last 7 days,
    and the open opportunities per market today (counted from the platform's data). Only the platform's own data. */
 const MKT = [["ae", "الإمارات", "UAE"], ["gcc", "الخليج", "GCC"], ["africa", "أفريقيا", "Africa"], ["asia", "آسيا", "Asia"], ["europe", "أوروبا", "Europe"]];
-export async function pdfContent(env, origin, m, picked, day, nowMs = Date.now()) {
+/* extra = the members' daily report rows of the same e-mail ([{label: [ar, en], rows}]), so the PDF holds everything the e-mail lists */
+export async function pdfContent(env, origin, m, picked, day, nowMs = Date.now(), extra = []) {
   const blocks = [], co = line(m.company, 160) || line(m.name, 120);
   blocks.push({ p: `هذا تقريرك اليومي من سلطان، مستشار تطوير الأعمال في منصة صنع في الإمارات، بكل الفرص الجديدة اللي تطابق منتجات ${co || "شركتك"}.` });
   blocks.push({ p: "Your daily report from Sultan, the business advisor of Made in UAE Gate: every new opportunity that matches your company's products." });
-  for (const s of Object.keys(DAILY.perSection)) {
-    const rows = picked[s] || []; if (!rows.length) continue;
-    blocks.push({ h: `${LBL[s][0]} (${rows.length})` }, { small: LBL[s][1] });
+  const groups = Object.keys(DAILY.perSection).map(s => ({ label: LBL[s], rows: picked[s] || [] })).concat(extra || []);
+  for (const { label, rows } of groups) {
+    if (!rows.length) continue;
+    blocks.push({ h: `${label[0]} (${rows.length})` }, { small: label[1] });
     for (const { it, g, d } of rows) {
       blocks.push({ li: it.title || it.name || "" });
       /* one language per line (the PDF orders a line right to left or left to right as a whole) */
-      const det = [it.buyer && "الجهة: " + it.buyer, it.owner && "المالك: " + it.owner, it.place && "الموقع: " + it.place, it.sector && "القطاع: " + it.sector,
+      const det = [it.buyer && "الجهة: " + it.buyer, it.owner && "المالك: " + it.owner, it.winner && "الفائز: " + it.winner, it.entity && "الجهة المرسية: " + it.entity, it.place && "الموقع: " + it.place, it.sector && "القطاع: " + it.sector,
         it.type && "النوع: " + it.type, it.quantity && "الكمية: " + it.quantity, it.deadline && "آخر موعد: " + it.deadline + (d === null ? "" : d === 0 ? "، آخر يوم اليوم" : "، باقي " + d + " يوم"),
         it.status && "الحالة: " + it.status, it.materials && "المواد: " + it.materials, it.date && "التاريخ: " + it.date, g && "المطابقة: " + g.ar].filter(Boolean);
       for (const x of det) blocks.push({ small: x });

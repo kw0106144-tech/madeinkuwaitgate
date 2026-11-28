@@ -4,6 +4,8 @@
    the last day, requests still waiting for his answer). Members-only details go only to a plan that includes them (functions/_lib/opps.js:
    the Basic plan or above; an international tender only in a market of his plan); the «company data only» plan gets the teaser of each
    opportunity (title, emirate, deadline) with the upgrade link. Nothing to report → no e-mail. A one-click stop link («daily») in each.
+   A partner member (Core / Strategic Partner in force) gets this report INSIDE Sultan's 06:15 morning e-mail with its PDF (sultan-daily.js,
+   owner decision 2026-11-28: one daily e-mail), not at 10:00 — unless he stopped Sultan's report: then here, as before.
      POST /api/mail/daily-run[?limit=N] — public on purpose (.github/workflows/member-daily.yml calls it at 10:00 UAE and again until it
        answers more:false): it never sends before 10:00 UAE, never twice to a member on one UAE day (the day row is claimed in D1 BEFORE the
        e-mail goes out), only NEW items, and never to an address that pressed «إيقاف». A call handles at most N members (default 25).
@@ -15,7 +17,7 @@ import { grade, daysLeft } from "./sultan-daily.js";
 import { PLAN_LV, PLAN_MARKETS, oppsData, NEED } from "./opps.js";
 import { registeredMembers } from "./rfq-route.js";
 import { SITE, uaeDay, uaeHour, isStopped, stopParts } from "./mail-center.js";
-import { firstName } from "./sultan.js";
+import { firstName, SULTAN_PLANS } from "./sultan.js";
 
 export const MDAILY = Object.freeze({ hourUae: 10, batch: 25, maxBatch: 60, perSection: { tenders: 5, rfqs: 3, projects: 3, procurement: 3, awards: 3, news: 3 }, maxKeywords: 8 });
 export const SECTIONS = { tenders: ["مناقصات جديدة تطابق نشاطك", "New tenders that match your activity"], rfqs: ["طلبات عروض أسعار", "Requests for quotation"],
@@ -81,13 +83,14 @@ export async function memberActivity(env, m, nowMs) {
   } catch (e) { return { fresh: 0, pending: [] }; }
 }
 
-export function composeMemberDaily(m, picked, act, stop, day) {
-  const fn = firstName(m.name), lv = PLAN_LV[m.plan] || 0, full = lv >= PLAN_LV[NEED], A = [], E = [];
-  A.push(`صباح الخير${fn ? " " + fn : ""}، هذا تقريركم اليومي من منصة صنع في الإمارات لشركة ${line(m.company, 160) || "شركتكم"} (${day}).`);
-  E.push(`Good morning${fn ? " " + fn : ""}, here is your daily report from Made in UAE Gate for ${line(m.company, 160) || "your company"} (${day}).`);
+/* the report's sections and the member's activity, as lines ({n, ar, en, groups}: groups = the rows listed, per section); `hide` = titles already listed in the same e-mail (Sultan's
+   part of a partner's one morning e-mail, sultan-daily.js), so an item is never shown twice */
+export function memberDailyLines(m, picked, act, hide) {
+  const lv = PLAN_LV[m.plan] || 0, full = lv >= PLAN_LV[NEED], A = [], E = [], groups = [];
   let n = 0;
   for (const s of Object.keys(SECTIONS)) {
-    const rows = picked[s] || []; if (!rows.length) continue;
+    const rows = (picked[s] || []).filter(x => !(hide && hide.has(x.it.title || x.it.name))); if (!rows.length) continue;
+    groups.push({ label: SECTIONS[s], rows });
     A.push("\n" + SECTIONS[s][0] + ":"); E.push("\n" + SECTIONS[s][1] + ":");
     for (const { it, g, d } of rows) {
       n++;
@@ -109,10 +112,45 @@ export function composeMemberDaily(m, picked, act, stop, day) {
     }
   }
   if (!full && n) { A.push("\nتفاصيل الفرص (الجهة الطارحة والمستندات والقيمة) لمشتركي الباقة الأساسية فأعلى: " + SITE + "/register.html#basic"); E.push("\nThe details of the opportunities (issuing entity, documents, value) are for the Basic plan or above: " + SITE + "/register.html#basic"); }
+  return { n, ar: A, en: E, groups };
+}
+
+export function composeMemberDaily(m, picked, act, stop, day) {
+  const fn = firstName(m.name), A = [], E = [];
+  A.push(`صباح الخير${fn ? " " + fn : ""}، هذا تقريركم اليومي من منصة صنع في الإمارات لشركة ${line(m.company, 160) || "شركتكم"} (${day}).`);
+  E.push(`Good morning${fn ? " " + fn : ""}, here is your daily report from Made in UAE Gate for ${line(m.company, 160) || "your company"} (${day}).`);
+  const b = memberDailyLines(m, picked, act), n = b.n;
+  A.push(...b.ar); E.push(...b.en);
   const subject = n ? `تقريركم اليومي: ${n} جديد يطابق نشاطكم · ${day}` : `تقريركم اليومي: نشاطكم على المنصة · ${day}`;
   return { n, subject, ...bilingual({ lang: "ar", ar: A.join("\n"), en: E.join("\n"), stop,
     footAr: "منصة صنع في الإمارات — التقرير اليومي لأعضاء المنصة المسجّلين.", footEn: "Made in UAE Gate — the daily report of the platform's registered members.",
     button: { url: SITE + "/dashboard.html", ar: "افتح لوحة المصنع", en: "Open your dashboard" } }) };
+}
+
+/* the members the morning report serves (sultan-daily.js dailyRun: a partner plan in force, his «إيقاف» of Sultan's report not pressed) */
+const morningSql = () => " AND NOT (m.plan IN (" + SULTAN_PLANS.map(() => "?").join(",") + ") AND m.plan_until > ? AND m.id NOT IN (SELECT member_id FROM sultan_daily_prefs WHERE stopped = 1))";
+
+/* this report's part of a partner member's one morning e-mail (sultan-daily.js), under this report's own rules: his address has not
+   stopped it (kind "daily"), once a day (the member_daily row is claimed here, before the e-mail goes out), only items not sent before
+   (member_daily_items), the details of his plan. → null (stopped / not registered / already today) | {m, picked, all, act, stop, fin} */
+export async function memberDailyPart(env, origin, id, nowMs, day, stamp) {
+  const rows = await registeredMembers(env, nowMs, " AND m.id = ?", [id], 1), m = rows[0];
+  if (!m || !m.email || (await isStopped(env, m.email, "daily"))) return null;
+  const claim = await env.DB.prepare("INSERT OR IGNORE INTO member_daily (member_id, day, status, items, created_at) VALUES (?, ?, 'claimed', 0, ?)").bind(m.id, day, stamp).run();
+  if (!claim.meta || !claim.meta.changes) return null;
+  const fin = (status, items, mid) => env.DB.prepare("UPDATE member_daily SET status = ?, items = ?, mail_id = ? WHERE member_id = ? AND day = ?").bind(status, items, mid || "", m.id, day).run();
+  try {
+    const seen = new Set();
+    try { for (const r of (await env.DB.prepare("SELECT item_key FROM member_daily_items WHERE member_id = ?").bind(m.id).all()).results || []) seen.add(r.item_key); } catch (e) { /* first run */ }
+    const picked = m.words.length ? await memberPicks(env, origin, m, nowMs, seen) : {};
+    return { m, picked, all: Object.values(picked).flat(), act: await memberActivity(env, m, nowMs), stop: await stopParts(env, "daily", m.email), fin };
+  } catch (e) { await fin("failed", 0).catch(() => null); throw e; }
+}
+/* after the morning e-mail went out (or not): the items are never sent again, the day row says what happened */
+export async function memberDailyDone(env, part, sent, mailId, stamp) {
+  if (!sent) return part.fin("failed", 0);
+  for (const x of part.all) await env.DB.prepare("INSERT OR IGNORE INTO member_daily_items (member_id, item_key, sent_at) VALUES (?, ?, ?)").bind(part.m.id, x.k, stamp).run();
+  return part.fin(part.all.length || part.act.fresh || part.act.pending.length ? "sent" : "nothing_new", part.all.length, mailId);
 }
 
 export async function memberDailyRun(env, origin, nowMs = Date.now(), opts = {}) {
@@ -121,7 +159,8 @@ export async function memberDailyRun(env, origin, nowMs = Date.now(), opts = {})
   if (!mailOn(env)) return { status: 200, body: { ok: true, skipped: "mail_off", more: false } };
   const day = uaeDay(nowMs), stamp = now(), lim = Math.min(MDAILY.maxBatch, Math.max(1, opts.limit | 0 || MDAILY.batch));
   let ms;
-  try { ms = await registeredMembers(env, nowMs, " AND m.id NOT IN (SELECT member_id FROM member_daily WHERE day = ?)", [day], lim); }
+  /* a partner member whose morning report is on gets this report inside it (one e-mail a day: sultan-daily.js), never a second one here */
+  try { ms = await registeredMembers(env, nowMs, " AND m.id NOT IN (SELECT member_id FROM member_daily WHERE day = ?)" + morningSql(), [day, ...SULTAN_PLANS, new Date(nowMs).toISOString()], lim); }
   catch (e) { if (/no such table/i.test(String(e && e.message))) return { status: 503, body: { error: "store_off", code: "store_off" } }; throw e; }
   const out = { ok: true, day, members: 0, sent: 0, nothing_new: 0, stopped: 0, already: 0, failed: 0, more: ms.length >= lim };
   for (const m of ms) {

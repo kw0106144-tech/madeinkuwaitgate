@@ -4,6 +4,7 @@ name: member-daily
 # whose plan is in force the NEW opportunities and news that match his activity, and his own activity on the platform (nothing new → no
 # e-mail). The endpoint is public and idempotent (never before 10:00 UAE, never twice a day to a member, only new items, never to an address
 # that pressed «إيقاف»); it handles up to 25 members a call and answers more:true while some are left, so this job calls it until done.
+# A partner member gets this report inside Sultan's 06:15 e-mail instead (sultan-daily.yml): one daily e-mail for him.
 # No secret is needed here.
 on:
   schedule:
