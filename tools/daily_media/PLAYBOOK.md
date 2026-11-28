@@ -1,7 +1,7 @@
 # «التحديث اليومي» — the daily content update of madeinuaegate.ae
 
 Every day a scheduled Claude session adds the NEW real items of the last days to the site, then pushes to `main`
-(`deploy-site` publishes it). Seven kinds of content:
+(`deploy-site` publishes it). Seven kinds of content, plus the daily market closes (section «Market prices» below):
 
 | Kind | File the merge script writes | Shown on |
 |---|---|---|
@@ -22,7 +22,7 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
 4. Arabic is Modern Standard Arabic; every Arabic text gets a faithful English twin (`*_en` fields). The script writes the English
    into `data/i18n-en.js` (numbers become `{n}`).
 5. Nothing political or unrelated to industry, trade, energy, construction, procurement and the industrial economy of the UAE.
-6. Never touch anything else (legal text, prices, plans, Sheikha / Sultan, the site code).
+6. Never touch anything else (legal text, plan prices, plans, Sheikha / Sultan, the site code).
 
 ## Steps
 1. `cd` to the repository root (`kw0106144-tech/madeinuaegate`), `git pull --ff-only origin main`.
@@ -81,3 +81,29 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
    page shows no Arabic line except the «العربية» button. If an English line shows Arabic, add its pair to `data/i18n-en.js`
    (load / dump the JSON after `window.I18N_EN=`) and push again.
 9. Final report: what was added (counts + titles) and what was dropped.
+
+## Market prices (every day): `REAL.market` → home ticker and `/bourse/`
+Owner decision 2026-11-28: the prices on the site are REAL closes, refreshed every day; the browser never moves a price and never
+shows a typed fallback (no `REAL.market` closes → the ticker is hidden; `/bourse/` lists the names without a price). Exchanges:
+**Abu Dhabi Securities Exchange (ADX)** and **Dubai Financial Market (DFM)** — the indices FADGI / DFMGI and the stocks of `REAL.market`.
+1. List the rows: `symbol`, `exchange`, `as_of_date`, `source_url`, `cross_check_url` of every `REAL.market` row in `data/real.js`.
+2. Open each row's source page TODAY: the TradingView symbol page `https://www.tradingview.com/symbols/<ADX|DFM>-<symbol>/`, or
+   the exchange's official page (adx.ae, dfm.ae) when it opens. Careful: the page's server-rendered `daily_bar` can be a day old
+   while its «change» is already today's; read the page's own quote feed for the same symbol,
+   `https://scanner.tradingview.com/symbol?symbol=<ADX|DFM>:<symbol>&fields=close,change,time&no_404=true` (`close`, `change` = the
+   day's %, `time` = the date of that daily bar), and check it against the row's `cross_check_url` when it has one (Yahoo chart
+   for DFM names `…/v8/finance/chart/<symbol>.AE`, Euroland price feed for ADX names: `Last`, `ChangePercent`, `Date`).
+   A stock that did not trade keeps the date of its last trade (that is the date you write).
+3. Write `market.json` in the scratch directory: `[{"symbol", "close", "change_pct", "as_of_date" (YYYY-MM-DD of that close),
+   "source_url" (https, the page you read)}]`; pass the row's `cross_check_url` again only when it agreed today (otherwise the
+   script clears it).
+4. Rules: only numbers read on a page opened today. A page that does not open, does not show the number, disagrees with its
+   cross-check, or shows a date older than the stored one → leave that symbol out (it stays as it is, with its own date): never
+   estimate, never copy another day. On Saturdays, Sundays and holidays there is no new close: the date simply stays the last
+   trading day (re-running is harmless).
+5. `python3 -I tools/daily_media/merge.py . <scratch dir>` (with or without `new-*.json`). It updates only `close`, `change_pct`,
+   `as_of_date`, `source_url` (and `cross_check_url`) of rows that exist, never adds or removes a row, keeps the names, and refuses
+   an unknown symbol, a close that is not a positive number, a change outside −30…30 %, a date in the future or older than the
+   stored one, a non-https source. It prints and writes `<scratch dir>/market-report.txt` (OK / DROP / SAME per symbol).
+6. Commit `data/real.js` with the rest of the daily update («Daily update: … N market closes (as of YYYY-MM-DD)»); the checks of
+   step 6 above apply. After the deploy, look at the home ticker and `/bourse/` (and `?lang=en`): the date shown is the new one.

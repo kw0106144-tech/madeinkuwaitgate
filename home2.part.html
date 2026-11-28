@@ -821,23 +821,28 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
 
   /* Tickers */
   var NEWS = ["«عنبتاوي للصناعات الغذائية» تفتتح مصنعاً للآيس كريم بقيمة 150 مليون درهم في مدينة دبي الصناعية", "التجارة الخارجية غير النفطية للإمارات تقترب من 3 تريليونات درهم في تسعة أشهر", "فتح باب التقديم على تمويل «الصندوق الوطني للمرونة الصناعية» بقيمة مليار درهم", "وزارة الصناعة والتكنولوجيا المتقدمة تستعرض في «أديبك 2026» فرص توطين صناعات الطاقة", "الإمارات تستهدف توطين إنتاج أكثر من 5000 منتج خلال العقد المقبل", "إطلاق «مصانع الغد الإماراتية» منصةً موحدة لتسريع التحول التكنولوجي في المصانع", "اتحاد الصناعات لدول مجلس التعاون الخليجي: شراكات صناعية خليجية أوسع"];
-  /* ADX / DFM industrial names shown without a price until the live market feed (REAL.market) is loaded */
-  var PRICES = [["مؤشر فوتسي سوق أبوظبي العام", null, 0, "FADGI", "ADX"], ["مؤشر سوق دبي المالي العام", null, 0, "DFMGI", "DFM"], ["بروج (BOROUGE)", null, 0, "BOROUGE", "ADX"], ["فيرتيغلوب (FERTIGLB)", null, 0, "FERTIGLB", "ADX"], ["الخليج للصناعات الدوائية – جلفار (JULPHAR)", null, 0, "JULPHAR", "ADX"], ["سيراميك رأس الخيمة (RAKCEC)", null, 0, "RAKCEC", "ADX"], ["أغذية (AGTHIA)", null, 0, "AGTHIA", "ADX"], ["دبي للاستثمار (DIC)", null, 0, "DIC", "DFM"], ["الأسمنت الوطنية (NCC)", null, 0, "NCC", "DFM"]];
   if (window.REAL && REAL.news.length) NEWS = REAL.news.slice(0, 12).map(function (n) { return n.title_ar; });
-  /* only UAE instruments (ADX / DFM) and commodity references are shown */
-  var RMK = window.REAL && REAL.market && REAL.market.length ? REAL.market.filter(function (m) { var src = (m.source_url || "") + " " + (m.exchange || "") + " " + (m.unit || "") + " " + m.symbol; return !/TADAWUL|TASI|\bSAR\b|-SA\b|\.sa\//i.test(src) && !/السعود/.test(m.name_ar || ""); }) : null;
-  if (RMK && !RMK.some(function (m) { return /ADX|DFM|adx\.ae|dfm\.ae/i.test((m.exchange || "") + " " + (m.source_url || "")); })) RMK = null;
-  if (RMK && !RMK.length) RMK = null;
-  function isIdx(m) { return /^(FADGI|FADX15|ADI|ADX|DFMGI|DFM|DFMI)$/i.test(m.symbol) || /^مؤشر/.test(m.name_ar || ""); }
-  if (RMK) PRICES = RMK.map(function (m) { var al = /LME/.test(m.symbol), rb = /REBAR/.test(m.symbol), ix = isIdx(m), nm = ix ? (m.name_ar || m.symbol).replace(/ \(.*\)$/, "") : rb ? "حديد التسليح 12مم (طن)" : al ? "الألومنيوم LME ($/طن)" : (m.name_ar || m.symbol).replace(/ \(.*\)$/, "").replace(/ «.*$/, "") + " (" + m.symbol + ")"; return [nm, m.close, m.change_pct || 0, m.symbol, m.exchange || "", ix]; });
   $("#newsRun").innerHTML = (function (h) { return h + h; })(NEWS.map(function (x) { return '<a class="nw" href="media-center.html#news">' + x + '</a><span class="sep">● صنع في الإمارات ●</span>'; }).join(""));
+  /* Market ticker: only the real last closes of data/real.js REAL.market (UAE instruments of ADX / DFM and commodity references,
+     updated every day by tools/daily_media/merge.py from each row's source page), with their date. Never a typed or simulated
+     price: without real closes the ticker is hidden. */
+  var EN_ = window.MIGLANG === "en";
+  var RMK = window.REAL && REAL.market && REAL.market.length ? REAL.market.filter(function (m) { var src = (m.source_url || "") + " " + (m.exchange || "") + " " + (m.unit || "") + " " + m.symbol; return m && typeof m.close === "number" && isFinite(m.close) && m.close > 0 && /^\d{4}-\d{2}-\d{2}$/.test(m.as_of_date || "") && !/TADAWUL|TASI|\bSAR\b|-SA\b|\.sa\//i.test(src) && !/السعود/.test(m.name_ar || ""); }) : [];
+  if (!RMK.some(function (m) { return /ADX|DFM|adx\.ae|dfm\.ae/i.test((m.exchange || "") + " " + (m.source_url || "")); })) RMK = [];
+  function isIdx(m) { return /^(FADGI|FADX15|ADI|ADX|DFMGI|DFM|DFMI)$/i.test(m.symbol) || m.type === "index" || /^مؤشر/.test(m.name_ar || ""); }
+  var MDAY = ""; RMK.forEach(function (m) { if (!/LME|REBAR/.test(m.symbol) && m.as_of_date > MDAY) MDAY = m.as_of_date; });
+  var PRICES = RMK.map(function (m) { var al = /LME/.test(m.symbol), rb = /REBAR/.test(m.symbol), ix = isIdx(m), nm = ix ? (m.name_ar || m.symbol).replace(/ \(.*\)$/, "") : rb ? "حديد التسليح 12مم (طن)" : al ? "الألومنيوم LME ($/طن)" : (m.name_ar || m.symbol).replace(/ \(.*\)$/, "").replace(/ «.*$/, "") + " (" + m.symbol + ")"; return [nm, m.close, typeof m.change_pct === "number" && isFinite(m.change_pct) ? m.change_pct : null, m.symbol, m.as_of_date, ix ? " نقطة" : al ? " $" : " د.إ"]; });
+  function pct2(v) { return (v > 0 ? "▲ +" : v < 0 ? "▼ " : "● ") + (v === 0 ? (EN_ ? "unchanged" : "دون تغيير") : v.toFixed(2) + "%"); }
   function renderPrices() {
+    var run = $("#priceRun"), box = run && run.closest(".ticker");
+    if (!PRICES.length) { if (box) box.style.display = "none"; return; }
     var PID = PRICES.map(function (p) { return /REBAR/.test(p[3]) ? "rebar" : /LME/.test(p[3]) ? "aluminum" : "s-" + p[3]; });
-    var h = PRICES.map(function (x, pi) { if (x[1] == null) return '<a class="pr" href="bourse.html#' + PID[pi] + '">' + x[0] + ' <span class="pill st">' + x[4] + '</span></a>'; var c = x[2] > 0 ? "up" : x[2] < 0 ? "dn" : "st", unit = x[5] ? " نقطة" : /\$/.test(x[0]) ? " $" : " د.إ", v = x[1] > 1000 ? fmt.format(Math.round(x[1])) : x[1].toFixed(2); return '<a class="pr" href="bourse.html#' + PID[pi] + '">' + x[0].replace(/ \(\$\/طن\)/, " ($/طن)") + ': <b class="num">' + v + unit + '</b><span class="pill ' + c + '">' + (x[2] > 0 ? "▲ +" + x[2].toFixed(1) + "%" : x[2] < 0 ? "▼ " + x[2].toFixed(1) + "%" : "● مستقر") + '</span></a>'; }).join("");
-    $("#priceRun").innerHTML = h + h;
+    var h = PRICES.map(function (x, pi) { var c = x[2] > 0 ? "up" : x[2] < 0 ? "dn" : "st", v = x[1] > 1000 ? fmt.format(Math.round(x[1] * 100) / 100) : x[1] < 1 ? x[1].toFixed(3) : x[1].toFixed(2); return '<a class="pr" href="bourse.html#' + PID[pi] + '">' + x[0] + ': <b class="num">' + v + x[5] + '</b>' + (x[2] == null ? "" : '<span class="pill ' + c + '">' + pct2(x[2]) + '</span>') + (x[4] !== MDAY ? '<small class="muted num" translate="no">' + (EN_ ? "as of " : "بتاريخ ") + x[4] + '</small>' : "") + '</a>'; }).join("");
+    h = '<span class="pr" translate="no">📅 ' + (EN_ ? "Last close " + MDAY + " · Abu Dhabi Securities Exchange (ADX) and Dubai Financial Market (DFM)" : "آخر إغلاق " + MDAY + " · سوق أبوظبي للأوراق المالية (ADX) وسوق دبي المالي (DFM)") + '</span>' + h;
+    run.innerHTML = h + h;
   }
   renderPrices();
-  if (!reduced && !RMK && PRICES[0][1] != null) setInterval(function () { PRICES.forEach(function (p) { if (Math.random() < .35) { var d = (Math.random() - .5) * .4; p[2] = Math.round((p[2] + d) * 10) / 10; p[1] = p[1] * (1 + d / 100); } }); renderPrices(); }, 6000);
+  /* prices change only when data/real.js is refreshed from the sources; never simulated in the browser */
 
   /* Live counts from the data files (factories directory, industrial & free zones) */
   $$('[data-k="zones"]').forEach(function (el) { if (window.MIGZONES && MIGZONES.length) { el.dataset.count = MIGZONES.length; el.textContent = MIGZONES.length; } });
