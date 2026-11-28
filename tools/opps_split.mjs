@@ -3,7 +3,7 @@
 //   node tools/opps_split.mjs <built dir> [<functions/_gen dir>]
 // The repository's data/*.js keep the FULL records (tools/daily_media/merge.py writes them as before); this script
 //   1. rewrites <built dir>/data/{oldtend,oldrfq,real,projects}.js with the TEASER of every item only (id, title ar/en, sector,
-//      municipality / country / city, publish and closing date, kind, status, stage): the locked fields keep their type but are empty
+//      governorate / country / city, publish and closing date, kind, status, stage): the locked fields keep their type but are empty
 //      ("" / null / []), so every page still runs; each file then calls MIGOPP.merge (data/opps.js), which puts back the details a
 //      signed-in member's plan includes (fetched from /api/opps, kept in his own browser);
 //   2. writes the locked fields to functions/_gen/opps.js (an ES module bundled into the Pages Functions: never served as a file),

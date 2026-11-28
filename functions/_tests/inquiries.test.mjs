@@ -7,19 +7,19 @@ import { D1, envOf, call, signupBody } from "./pay-helpers.mjs";
 
 const post = (env, body, opts = {}) => call(onRequest, env, "/api/inquiries", { method: "POST", body, ...opts });
 
-test("plan table: the five prices in QAR (dirhams, 1/100 QAR), no VAT in Qatar today", () => {
+test("plan table: the five prices in KWD (dirhams, 1/100 KWD), no VAT in Kuwait today", () => {
   assert.deepEqual(Object.fromEntries(Object.entries(PLANS).map(([k, v]) => [k, v.fee])), { profile: 4000, basic: 10000, premium: 25000, partner: 50000, strategic: 100000 });
   assert.deepEqual([quote("profile").net_minor, quote("profile").vat_minor, quote("profile").total_minor], [400000, 0, 400000]);
   assert.equal(quote("basic").total_minor, 1000000);
   assert.equal(quote("premium").total_minor, 2500000);
   assert.equal(quote("partner").total_minor, 5000000);
   assert.equal(quote("strategic").total_minor, 10000000);
-  for (const p of Object.keys(PLANS)) { const q = quote(p); assert.ok(Number.isInteger(q.vat_minor) && q.currency === "QAR" && q.vat_bp === 0); }
+  for (const p of Object.keys(PLANS)) { const q = quote(p); assert.ok(Number.isInteger(q.vat_minor) && q.currency === "KWD" && q.vat_bp === 0); }
   assert.throws(() => quote("gold"), { code: "bad_plan" });
 });
 
 test("numbering format", () => {
-  assert.equal(refFor(2026, 1), "MQA-2026-000001");
+  assert.equal(refFor(2026, 1), "MKW-2026-000001");
   assert.equal(invoiceNoFor(2026, 42), "INV-2026-000042");
 });
 
@@ -27,14 +27,14 @@ test("signup → 201 with ref, invoice and pay link; fee from the server, never 
   const env = envOf();
   const r = await post(env, signupBody({ plan: "partner", fee: 1, total: 1, price: 1 }, { total: 1 }));
   assert.equal(r.status, 201);
-  assert.match(r.data.ref, /^MQA-\d{4}-000001$/);
+  assert.match(r.data.ref, /^MKW-\d{4}-000001$/);
   assert.match(r.data.invoice.no, /^INV-\d{4}-000001$/);
-  assert.deepEqual([r.data.invoice.net, r.data.invoice.vat, r.data.invoice.total, r.data.invoice.currency], [50000, 0, 50000, "QAR"]);
+  assert.deepEqual([r.data.invoice.net, r.data.invoice.vat, r.data.invoice.total, r.data.invoice.currency], [50000, 0, 50000, "KWD"]);
   assert.match(r.data.invoice.pay_url, /^\/pay\.html#inv=[A-Za-z0-9_-]{32}$/);
   const [inv] = env.DB.rows("SELECT * FROM invoices");
   assert.equal(inv.total_minor, 5000000); assert.equal(inv.status, "open"); assert.equal(inv.email, "info@example.qa"); assert.equal(inv.inquiry_ref, r.data.ref);
   const [inq] = env.DB.rows("SELECT * FROM inquiries");
-  assert.equal(inq.kind, "signup"); assert.equal(inq.plan, "partner"); assert.equal(inq.municipality, "DOH");
+  assert.equal(inq.kind, "signup"); assert.equal(inq.plan, "partner"); assert.equal(inq.governorate, "DOH");
   assert.match(inq.ip_hash, /^[0-9a-f]{32}$/); assert.ok(!JSON.stringify(inq).includes("203.0.113.7"), "no raw IP stored");
   const p = JSON.parse(inq.payload_json); assert.deepEqual(p.categories, ["plastic"]); assert.equal(p.trn, "100123456700003");
 });
@@ -60,7 +60,7 @@ test("same client key → the first answer again, no second invoice", async () =
 test("validation: every field bounded and checked", async () => {
   const env = envOf();
   const cases = [
-    [{ plan: "gold" }, {}, "plan"], [{}, { trn: "12a45" }, "trn"], [{}, { email: "not-an-email" }, "email"], [{}, { municipality: "XX" }, "municipality"],
+    [{ plan: "gold" }, {}, "plan"], [{}, { trn: "12a45" }, "trn"], [{}, { email: "not-an-email" }, "email"], [{}, { governorate: "XX" }, "governorate"],
     [{}, { company: "" }, "company"], [{}, { company: "x".repeat(161) }, "company"], [{}, { tel: "abc" }, "tel"], [{}, { categories: [] }, "categories"],
     [{}, { categories: ["steel", "nuclear"] }, "categories"], [{}, { terms: false }, "terms"], [{}, { company: { a: 1 } }, "company"], [{}, { pob: "12a" }, "pob"],
     [{}, { website: "javascript:alert(1)" }, "website"],
@@ -102,7 +102,7 @@ test("rate limit per network (hashed), not per request id", async () => {
   assert.equal(last.status, 429); assert.equal(last.data.code, "rate_limited");
   const other = await post(env, { kind: "contact", fields: { name: "A", email: "z@b.co", message: "hi" } }, { ip: "198.51.100.9" });
   assert.equal(other.status, 201);
-  assert.ok(env.DB.rows("SELECT k FROM mqa_rl").every(r => !r.k.includes("203.0.113")), "no raw IP in the counters");
+  assert.ok(env.DB.rows("SELECT k FROM mkw_rl").every(r => !r.k.includes("203.0.113")), "no raw IP in the counters");
 });
 
 test("fail soft: no binding or no schema → 503 db_off", async () => {

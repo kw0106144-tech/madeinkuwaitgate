@@ -2,7 +2,7 @@
    - record(): POST /api/ev/guard {t, p} from data/guard.js — the kind of attempt and the page path, counted in D1 guard_hits per day,
      browser family and keyed daily visitor hash (no IP stored); 30 reports / network / hour.
    - blocked(): what functions/_middleware.js turns away (site-copying programs, exploit scanners) is counted the same way.
-   - the owner (TEAM_EMAIL, default info@madeinqatar.qa) gets one summary e-mail at most once an hour while attempts come in. */
+   - the owner (TEAM_EMAIL, default info@madeinkuwaitgate.com) gets one summary e-mail at most once an hour while attempts come in. */
 import { now, line, ipHash, rateOk } from "./db.js";
 import { sendMail, bilingual, mailOn } from "./mail.js";
 import { NAMES as N } from "./names.js";
@@ -38,31 +38,31 @@ async function store(env, request, kind, page) {
 /* one summary e-mail an hour at most, of what came in since the last one */
 export async function maybeMail(env, nowMs = Date.now()) {
   if (!env || !env.DB || !mailOn(env)) return { sent: false, why: "off" };
-  let last = 0; try { const r = await env.DB.prepare("SELECT v FROM mqa_meta WHERE k = 'guard_mail_at'").first("v"); last = Date.parse(r || "") || 0; } catch (e) { return { sent: false, why: "db" }; }
+  let last = 0; try { const r = await env.DB.prepare("SELECT v FROM mkw_meta WHERE k = 'guard_mail_at'").first("v"); last = Date.parse(r || "") || 0; } catch (e) { return { sent: false, why: "db" }; }
   if (nowMs - last < MAIL_EVERY_MS) return { sent: false, why: "wait" };
   const since = new Date(last || nowMs - 23 * 3600000).toISOString();
   const rows = (await env.DB.prepare("SELECT kind, page, ua, vis, n FROM guard_hits WHERE last_at > ? ORDER BY last_at DESC LIMIT 500").bind(since).all()).results || [];
   if (!rows.length) return { sent: false, why: "none" };
   /* claim the hour first, so two requests at once do not both send */
-  const claim = await env.DB.prepare("INSERT INTO mqa_meta (k, v) VALUES ('guard_mail_at', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v WHERE mqa_meta.v = ?")
+  const claim = await env.DB.prepare("INSERT INTO mkw_meta (k, v) VALUES ('guard_mail_at', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v WHERE mkw_meta.v = ?")
     .bind(new Date(nowMs).toISOString(), last ? new Date(last).toISOString() : "").run().catch(() => null);
   if (!(claim && claim.meta && claim.meta.changes === 1)) return { sent: false, why: "raced" };
   const byKind = {}, pages = {}, visitors = new Set(), tools = {};
   for (const r of rows) { byKind[r.kind] = (byKind[r.kind] || 0) + r.n; pages[r.page] = (pages[r.page] || 0) + r.n; visitors.add(r.vis); if (r.kind === "copier" || r.kind === "probe") tools[r.ua] = (tools[r.ua] || 0) + r.n; }
   const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const ar = "تنبيه حماية الموقع — منصة صنع في قطر\n\nمن آخر تنبيه حصلت المحاولات دي (" + visitors.size + " زائر مختلف تقريباً):\n"
+  const ar = "تنبيه حماية الموقع — منصة صنع في الكويت\n\nمن آخر تنبيه حصلت المحاولات دي (" + visitors.size + " زائر مختلف تقريباً):\n"
     + top(byKind).map(([k, n]) => "• " + (KIND_AR[k] || k) + ": " + n).join("\n")
     + "\n\nأكتر الصفحات:\n" + top(pages).map(([p, n]) => "• " + p + ": " + n).join("\n")
     + (Object.keys(tools).length ? "\n\nالبرامج اللي اتمنعت:\n" + top(tools).map(([u, n]) => "• " + u + ": " + n).join("\n") : "")
     + "\n\nالحفظ وعرض الكود وأدوات المطوّر اتقفلوا في الصفحة، وبرامج النسخ وأدوات الاختراق اترفضت قبل ما توصل للموقع. ما بنسجلش عناوين IP.";
-  const en = "Site protection alert — Made in Qatar Gate\n\nSince the last alert (about " + visitors.size + " different visitors):\n"
+  const en = "Site protection alert — Made in Kuwait Gate\n\nSince the last alert (about " + visitors.size + " different visitors):\n"
     + top(byKind).map(([k, n]) => "• " + (KIND_EN[k] || k) + ": " + n).join("\n")
     + "\n\nTop pages:\n" + top(pages).map(([p, n]) => "• " + p + ": " + n).join("\n")
     + (Object.keys(tools).length ? "\n\nBlocked programs:\n" + top(tools).map(([u, n]) => "• " + u + ": " + n).join("\n") : "")
     + "\n\nSaving, view-source and developer tools were stopped on the page; copying programs and exploit scanners were refused before reaching the site. No IP addresses are stored.";
-  const to = String(env.TEAM_EMAIL || "info@madeinqatar.qa").trim();
-  const r = await sendMail(env, { to, id: "guard-" + new Date(nowMs).toISOString().slice(0, 13), subject: "تنبيه حماية الموقع / Site protection alert — Made in Qatar Gate",
-    ...bilingual({ lang: "ar", ar, en, footAr: "منصة صنع في قطر · حماية الموقع", footEn: "Made in Qatar Gate · site protection" }) });
+  const to = String(env.TEAM_EMAIL || "info@madeinkuwaitgate.com").trim();
+  const r = await sendMail(env, { to, id: "guard-" + new Date(nowMs).toISOString().slice(0, 13), subject: "تنبيه حماية الموقع / Site protection alert — Made in Kuwait Gate",
+    ...bilingual({ lang: "ar", ar, en, footAr: "منصة صنع في الكويت · حماية الموقع", footEn: "Made in Kuwait Gate · site protection" }) });
   return { sent: !!r.sent, why: r.sent ? "" : r.error };
 }
 

@@ -89,14 +89,14 @@ def check_counts(out, pages, allow, errors):
 # approved figures and words that are not platform counts (page regex, text regex, why); a stale entry is reported, never silently kept
 COUNT_ALLOW = [
     (r'^(home|index|register)\.html$', r'(?:حتى |["«] *)\d+ منتج', 'plan limits of the plan cards (data/plan.js), not a count'),
-    (r'^(cities|region)\.html$', r'(?:أكثر من|نحو|تستضيف أكثر من|عبر) [\d,]+(?: ألف)? (?:شركة|مصنع)', "a zone's or a municipality's own published figure, not a platform count"),
+    (r'^(cities|region)\.html$', r'(?:أكثر من|نحو|تستضيف أكثر من|عبر) [\d,]+(?: ألف)? (?:شركة|مصنع)', "a zone's or a governorate's own published figure, not a platform count"),
     (r'^company-[a-z0-9-]+\.html$', r'.', "a company's own figure in its profile (data/factories.js, data/oldfac.js: its description and products), not a platform count"),
 ]
 check_counts(out, [(f, open(os.path.join(out, f), encoding='utf-8', errors='replace').read()) for f in sorted(os.listdir(out)) if f.endswith('.html')], COUNT_ALLOW, errors)
 # ---- official contacts of the public-source directory companies (owner decision 2026-11-28): data/factories.js MIGFAC may carry
 # official_tel (a switchboard / landline / toll-free number, never a mobile) and official_email (a generic company mailbox on the
 # company's own website domain, never a person's address), each with the pages it comes from (sources). Anything else is refused.
-_GEN = set("info sales contact contactus contact-us enquiry enquiries inquiry inquiries office export exports marketing procurement purchasing business bd trade orders order customerservice customer.service customercare cs support hello mail admin reception general qatar doha connect".split())
+_GEN = set("info sales contact contactus contact-us enquiry enquiries inquiry inquiries office export exports marketing procurement purchasing business bd trade orders order customerservice customer.service customercare cs support hello mail admin reception general kuwait q8 connect".split())
 def check_contacts(out, errors):
     p = os.path.join(out, 'data', 'factories.js')
     if not os.path.exists(p):
@@ -115,7 +115,7 @@ def check_contacts(out, errors):
             n += 1
             d = re.sub(r'\D', '', t)
             if not re.match(r'^(9744\d{7}|800\d{4,8})$', d):
-                errors.append('contacts: %s official_tel %r is not a Qatar landline (+974 4…), switchboard or toll-free number (mobiles never)' % (nm, t))
+                errors.append('contacts: %s official_tel %r is not a Kuwait landline (+965 4…), switchboard or toll-free number (mobiles never)' % (nm, t))
         if e:
             n += 1
             m = re.match(r'^([a-z0-9._-]+)@([a-z0-9.-]+\.[a-z]{2,})$', e)
@@ -150,7 +150,7 @@ def check_seo(out, errors):
     if not locs: errors.append('seo: the sitemap is missing or empty')
     if len(locs) != len(set(locs)): errors.append('seo: the sitemap lists an address twice')
     for u in locs:
-        k = re.sub(r'^https://madeinqatar\.qa/', '', u) or 'home'
+        k = re.sub(r'^https://www\.madeinkuwaitgate\.com/', '', u) or 'home'
         if k.endswith('.html') or '#' in u or '?' in u: errors.append('seo: sitemap address that redirects or carries a fragment: ' + u); continue
         h = built.get(k)
         if h is None: errors.append('seo: sitemap address without a page: ' + u); continue
@@ -158,7 +158,7 @@ def check_seo(out, errors):
         c = re.search(r'<link rel="canonical" href="([^"]+)"', h)
         if not c or c.group(1) != u: errors.append('seo: %s: canonical %s is not its sitemap address' % (k, c.group(1) if c else 'missing'))
     rb = os.path.join(out, 'robots.txt')
-    if not os.path.exists(rb) or 'Sitemap: https://madeinqatar.qa/sitemap.xml' not in open(rb, encoding='utf-8').read(): errors.append('seo: robots.txt without the sitemap line')
+    if not os.path.exists(rb) or 'Sitemap: https://www.madeinkuwaitgate.com/sitemap.xml' not in open(rb, encoding='utf-8').read(): errors.append('seo: robots.txt without the sitemap line')
     if not os.path.exists(os.path.join(out, 'llms.txt')): errors.append('seo: llms.txt is missing')
     print('check: seo: %d sitemap addresses, %d pages with JSON-LD' % (len(locs), sum(1 for h in built.values() if 'application/ld+json' in h)) if not [e for e in errors if e.startswith('seo:')] else 'check: seo: REFUSED')
 check_seo(out, errors)

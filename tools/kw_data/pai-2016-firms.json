@@ -1,0 +1,7676 @@
+{
+ "_source": "Public Authority for Industry (الهيئة العامة للصناعة), Kuwait: Industrial Statistical Report, the tables «Distribution of Industrial Establishments Surveyed … by Number of Products / by Industrial Areas / by Labour Force for the Year 2016», https://www.pai.gov.kw/documents/d/guest/industerial_statistical_report (read 2026-11-28). name_en, areas, products_n (the number of products the survey recorded) and workers (total labour force) are the report's; obvious misspellings of the English names are corrected. name_ar is our Arabic rendering of the English name (the report's Arabic column is in a legacy font that does not extract as text).",
+ "firms": [
+  {
+   "n": 0,
+   "pai_sector": "food",
+   "name_en": "Kuwait Food Company (Americana)",
+   "name_ar": "شركة الكويت للأغذية (أمريكانا)",
+   "areas": [
+    "Shuwaik Industrial-3"
+   ],
+   "products_n": 2,
+   "workers": 545
+  },
+  {
+   "n": 1,
+   "pai_sector": "food",
+   "name_en": "Livestock Transport & Trading Company K.S.C",
+   "name_ar": "شركة نقل وتجارة المواشي (ش.م.ك)",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 3,
+   "workers": 116
+  },
+  {
+   "n": 2,
+   "pai_sector": "food",
+   "name_en": "Kuwait United Poultry Company",
+   "name_ar": "الشركة الكويتية المتحدة للدواجن",
+   "areas": [
+    "Shegaya"
+   ],
+   "products_n": 4,
+   "workers": 790
+  },
+  {
+   "n": 3,
+   "pai_sector": "food",
+   "name_en": "Petra Food & Manufacturing Company",
+   "name_ar": "شركة بترا للأغذية والصناعات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 14,
+   "workers": 328
+  },
+  {
+   "n": 4,
+   "pai_sector": "food",
+   "name_en": "The Kuwaiti Danish Dairy company",
+   "name_ar": "شركة الألبان الكويتية الدنماركية",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 293
+  },
+  {
+   "n": 5,
+   "pai_sector": "food",
+   "name_en": "Al-Seedawi Sweets Factory Company",
+   "name_ar": "مصنع حلويات الصيداوي",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 6,
+   "workers": 1245
+  },
+  {
+   "n": 6,
+   "pai_sector": "food",
+   "name_en": "Jamal confectionery & Catering company",
+   "name_ar": "شركة جمال للحلويات والتجهيزات الغذائية",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 2,
+   "workers": 38
+  },
+  {
+   "n": 7,
+   "pai_sector": "food",
+   "name_en": "Kuwait Biscuit & Food Product Manufacturing Co.",
+   "name_ar": "شركة الكويت لصناعة البسكويت والمواد الغذائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 473
+  },
+  {
+   "n": 8,
+   "pai_sector": "food",
+   "name_en": "Al-Nasr International Group Company for Food Stuff",
+   "name_ar": "مجموعة النصر العالمية للمواد الغذائية",
+   "areas": [
+    "Shuwaik Industrial-3"
+   ],
+   "products_n": 5,
+   "workers": 61
+  },
+  {
+   "n": 9,
+   "pai_sector": "food",
+   "name_en": "Al-Halwaji Factories",
+   "name_ar": "مصانع الحلواجي",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 5,
+   "workers": 76
+  },
+  {
+   "n": 10,
+   "pai_sector": "food",
+   "name_en": "Al-Watan Sweets Company",
+   "name_ar": "شركة حلويات الوطن",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 3,
+   "workers": 50
+  },
+  {
+   "n": 11,
+   "pai_sector": "food",
+   "name_en": "Al-Mijahed Factory for Pastry",
+   "name_ar": "مصنع المجاهد للمعجنات",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 5,
+   "workers": 31
+  },
+  {
+   "n": 12,
+   "pai_sector": "food",
+   "name_en": "Kuwait Food Company (Americana - Samadi Sweets)",
+   "name_ar": "شركة الكويت للأغذية (أمريكانا – حلويات الصمدي)",
+   "areas": [
+    "Shuwaik Industrial-3",
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 15
+  },
+  {
+   "n": 13,
+   "pai_sector": "food",
+   "name_en": "Kuwait Flour Mills & Bakeries Company",
+   "name_ar": "شركة مطاحن الدقيق والمخابز الكويتية",
+   "areas": [
+    "Sabhan",
+    "Shuwaikh Industrial-1",
+    "Shuwaikh Port"
+   ],
+   "products_n": 6,
+   "workers": 4322
+  },
+  {
+   "n": 14,
+   "pai_sector": "food",
+   "name_en": "Canary Factory",
+   "name_ar": "مصنع كناري",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 18
+  },
+  {
+   "n": 15,
+   "pai_sector": "food",
+   "name_en": "Food Industries Company (FICO)",
+   "name_ar": "شركة الصناعات الغذائية (فيكو)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 440
+  },
+  {
+   "n": 16,
+   "pai_sector": "food",
+   "name_en": "United Beverage Factory",
+   "name_ar": "مصنع المشروبات المتحدة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 1684
+  },
+  {
+   "n": 17,
+   "pai_sector": "food",
+   "name_en": "Arabian Beverage company (ABC)",
+   "name_ar": "الشركة العربية للمشروبات (ABC)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 843
+  },
+  {
+   "n": 18,
+   "pai_sector": "food",
+   "name_en": "Khazan Meat Factory",
+   "name_ar": "مصنع خزان للحوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 206
+  },
+  {
+   "n": 19,
+   "pai_sector": "food",
+   "name_en": "Ahmad Hassan boland & Sons & Partners company",
+   "name_ar": "شركة أحمد حسن بولند وأولاده وشركاه",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 30
+  },
+  {
+   "n": 20,
+   "pai_sector": "food",
+   "name_en": "Hashim Biscuits Factory",
+   "name_ar": "مصنع هاشم للبسكويت",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 4,
+   "workers": 34
+  },
+  {
+   "n": 21,
+   "pai_sector": "food",
+   "name_en": "Al-Rawadatain Water Bottling Company",
+   "name_ar": "شركة الروضتين لتعبئة المياه",
+   "areas": [
+    "Al-rawdatain"
+   ],
+   "products_n": 4,
+   "workers": 174
+  },
+  {
+   "n": 22,
+   "pai_sector": "food",
+   "name_en": "Al-Jassar Refrigeration Ice Factory",
+   "name_ar": "مصنع الجسار للتبريد والثلج",
+   "areas": [
+    "Shuwaik Industrial-3"
+   ],
+   "products_n": 2,
+   "workers": 131
+  },
+  {
+   "n": 23,
+   "pai_sector": "food",
+   "name_en": "Kuwait Protein & Fat Production Company",
+   "name_ar": "الشركة الكويتية لإنتاج البروتين والدهون",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 2,
+   "workers": 14
+  },
+  {
+   "n": 24,
+   "pai_sector": "food",
+   "name_en": "Kuwaiti Company for Agricultural Engineering & Fodder Industry",
+   "name_ar": "الشركة الكويتية للهندسة الزراعية وصناعة الأعلاف",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 2,
+   "workers": 22
+  },
+  {
+   "n": 25,
+   "pai_sector": "food",
+   "name_en": "Kuwait United Fisheries Company",
+   "name_ar": "الشركة الكويتية المتحدة للأسماك",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 7,
+   "workers": 117
+  },
+  {
+   "n": 26,
+   "pai_sector": "food",
+   "name_en": "Al-Sayer Soft Drinks Factory",
+   "name_ar": "مصنع الساير للمشروبات الغازية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 129
+  },
+  {
+   "n": 27,
+   "pai_sector": "food",
+   "name_en": "Alwaseet Fruit Juice Factory",
+   "name_ar": "مصنع الوسيط لعصير الفواكه",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 41
+  },
+  {
+   "n": 28,
+   "pai_sector": "food",
+   "name_en": "Gulf Pastries Manufacturing Company (Saracake)",
+   "name_ar": "شركة الخليج لصناعة المعجنات (ساراكيك)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 194
+  },
+  {
+   "n": 29,
+   "pai_sector": "food",
+   "name_en": "Al-shamali Confectionary Factories Company",
+   "name_ar": "شركة مصانع حلويات الشمالي",
+   "areas": [
+    "Shuwaik Industrial-3"
+   ],
+   "products_n": 3,
+   "workers": 106
+  },
+  {
+   "n": 30,
+   "pai_sector": "food",
+   "name_en": "Burgan Mills",
+   "name_ar": "مطاحن برقان",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 4,
+   "workers": 13
+  },
+  {
+   "n": 31,
+   "pai_sector": "food",
+   "name_en": "Aljazeera Ice Factory",
+   "name_ar": "مصنع الجزيرة للثلج",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": null
+  },
+  {
+   "n": 32,
+   "pai_sector": "food",
+   "name_en": "Kuwait Indian Trading Company",
+   "name_ar": "الشركة الكويتية الهندية التجارية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 290
+  },
+  {
+   "n": 33,
+   "pai_sector": "food",
+   "name_en": "Ice House Factory for Ice Production",
+   "name_ar": "مصنع آيس هاوس لإنتاج الثلج",
+   "areas": [
+    "Shuwaik Industrial-3"
+   ],
+   "products_n": 2,
+   "workers": 91
+  },
+  {
+   "n": 34,
+   "pai_sector": "food",
+   "name_en": "Al-adwani Ice Factory",
+   "name_ar": "مصنع العدواني للثلج",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 21
+  },
+  {
+   "n": 35,
+   "pai_sector": "food",
+   "name_en": "Shafi Ali Al-Dabbus for Ice Production",
+   "name_ar": "شافي علي الدبوس لإنتاج الثلج",
+   "areas": [
+    "East Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 33
+  },
+  {
+   "n": 36,
+   "pai_sector": "food",
+   "name_en": "Kuwait Animal Feed Factory",
+   "name_ar": "مصنع الكويت للأعلاف الحيوانية",
+   "areas": [
+    "AL-Rai"
+   ],
+   "products_n": 1,
+   "workers": 11
+  },
+  {
+   "n": 37,
+   "pai_sector": "food",
+   "name_en": "Al-Saidawi Ice Factory",
+   "name_ar": "مصنع الصيداوي للثلج",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 32
+  },
+  {
+   "n": 38,
+   "pai_sector": "food",
+   "name_en": "National Canned Food Prod. & Trading Co. (Daniah)",
+   "name_ar": "الشركة الوطنية لإنتاج وتجارة المواد الغذائية المعلبة (دانية)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 281
+  },
+  {
+   "n": 39,
+   "pai_sector": "food",
+   "name_en": "Altawa sweets Factory",
+   "name_ar": "مصنع حلويات التوى",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 2,
+   "workers": 93
+  },
+  {
+   "n": 40,
+   "pai_sector": "food",
+   "name_en": "Bohsali Sweets Factory",
+   "name_ar": "مصنع حلويات البحصلي",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 76
+  },
+  {
+   "n": 41,
+   "pai_sector": "food",
+   "name_en": "National Factory for Packaging Fish & Shrimp",
+   "name_ar": "المصنع الوطني لتعبئة الأسماك والروبيان",
+   "areas": [
+    "Doha Port"
+   ],
+   "products_n": 3,
+   "workers": 21
+  },
+  {
+   "n": 42,
+   "pai_sector": "food",
+   "name_en": "Naif Poultry Factory",
+   "name_ar": "مصنع نايف للدواجن",
+   "areas": [
+    "South Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 78
+  },
+  {
+   "n": 43,
+   "pai_sector": "food",
+   "name_en": "cake N bake factory",
+   "name_ar": "مصنع كيك آند بيك",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 164
+  },
+  {
+   "n": 44,
+   "pai_sector": "food",
+   "name_en": "Tameem Factory for Food Supplies",
+   "name_ar": "مصنع تميم للتجهيزات الغذائية",
+   "areas": [
+    "Al-Andalus"
+   ],
+   "products_n": 4,
+   "workers": 66
+  },
+  {
+   "n": 45,
+   "pai_sector": "food",
+   "name_en": "Mickey Chips Factory",
+   "name_ar": "مصنع ميكي شيبس",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 92
+  },
+  {
+   "n": 46,
+   "pai_sector": "food",
+   "name_en": "Al-Mejhem General Trading for cake, chocolate & meals",
+   "name_ar": "المجحم للتجارة العامة للكيك والشوكولاتة والوجبات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 268
+  },
+  {
+   "n": 47,
+   "pai_sector": "food",
+   "name_en": "Ranya Food Stuff Factory",
+   "name_ar": "مصنع رانيا للمواد الغذائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 80
+  },
+  {
+   "n": 48,
+   "pai_sector": "food",
+   "name_en": "Alhumaidhi Food Stuff Company",
+   "name_ar": "شركة الحميضي للمواد الغذائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 130
+  },
+  {
+   "n": 49,
+   "pai_sector": "food",
+   "name_en": "Alfaisal Industrial Group",
+   "name_ar": "مجموعة الفيصل الصناعية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 495
+  },
+  {
+   "n": 50,
+   "pai_sector": "food",
+   "name_en": "United Food Stuff Industries Group Company",
+   "name_ar": "شركة مجموعة الصناعات المتحدة للمواد الغذائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 633
+  },
+  {
+   "n": 51,
+   "pai_sector": "food",
+   "name_en": "Kuwait Dairy Company (KDC)",
+   "name_ar": "شركة الكويت للألبان (KDC)",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 11,
+   "workers": 742
+  },
+  {
+   "n": 52,
+   "pai_sector": "food",
+   "name_en": "Almanea Sweets and Chocolate Factory",
+   "name_ar": "مصنع المانع للحلويات والشوكولاتة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 82
+  },
+  {
+   "n": 53,
+   "pai_sector": "food",
+   "name_en": "Breadz Factory",
+   "name_ar": "مصنع بريدز",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 227
+  },
+  {
+   "n": 54,
+   "pai_sector": "food",
+   "name_en": "Layali Al-Sharq Sweets Company",
+   "name_ar": "شركة حلويات ليالي الشرق",
+   "areas": [
+    "Al-Jahra"
+   ],
+   "products_n": 3,
+   "workers": 97
+  },
+  {
+   "n": 55,
+   "pai_sector": "food",
+   "name_en": "Safat Dairy Factory",
+   "name_ar": "مصنع ألبان الصفاة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 3,
+   "workers": 179
+  },
+  {
+   "n": 56,
+   "pai_sector": "food",
+   "name_en": "Gulf Resources Meat Production company",
+   "name_ar": "شركة موارد الخليج لإنتاج اللحوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 70
+  },
+  {
+   "n": 57,
+   "pai_sector": "food",
+   "name_en": "United Fisheries of Kuwait",
+   "name_ar": "شركة الأسماك المتحدة الكويتية",
+   "areas": [
+    "Doha Port"
+   ],
+   "products_n": 7,
+   "workers": 132
+  },
+  {
+   "n": 58,
+   "pai_sector": "food",
+   "name_en": "Alrawdtain for Egg Production",
+   "name_ar": "الروضتين لإنتاج البيض",
+   "areas": [
+    "Abdali"
+   ],
+   "products_n": 1,
+   "workers": 96
+  },
+  {
+   "n": 59,
+   "pai_sector": "food",
+   "name_en": "Abraaj Water",
+   "name_ar": "أبراج للمياه",
+   "areas": [
+    "Shuwaikh Port"
+   ],
+   "products_n": 1,
+   "workers": 435
+  },
+  {
+   "n": 60,
+   "pai_sector": "food",
+   "name_en": "The Kuwaiti Company for Food Industries",
+   "name_ar": "الشركة الكويتية للصناعات الغذائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 8,
+   "workers": 83
+  },
+  {
+   "n": 61,
+   "pai_sector": "food",
+   "name_en": "Anjali Factory",
+   "name_ar": "مصنع أنجلي",
+   "areas": [
+    "Sulaibiyah"
+   ],
+   "products_n": 1,
+   "workers": 122
+  },
+  {
+   "n": 62,
+   "pai_sector": "food",
+   "name_en": "Alyasra Mills",
+   "name_ar": "مطاحن اليسرة",
+   "areas": [
+    "Sulaibiya Industrial-"
+   ],
+   "products_n": 18,
+   "workers": 65
+  },
+  {
+   "n": 63,
+   "pai_sector": "food",
+   "name_en": "Kuwait Dawn Co. for Egg Production",
+   "name_ar": "شركة فجر الكويت لإنتاج البيض",
+   "areas": [
+    "Wafra"
+   ],
+   "products_n": 1,
+   "workers": 29
+  },
+  {
+   "n": 64,
+   "pai_sector": "food",
+   "name_en": "Kuwait Factory for Filling & Packing Food",
+   "name_ar": "مصنع الكويت لتعبئة وتغليف المواد الغذائية",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 7,
+   "workers": 23
+  },
+  {
+   "n": 65,
+   "pai_sector": "food",
+   "name_en": "Alhashmia Dates Factory",
+   "name_ar": "مصنع الهاشمية للتمور",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 10
+  },
+  {
+   "n": 66,
+   "pai_sector": "food",
+   "name_en": "Alshuaiba Animal Food Factory",
+   "name_ar": "مصنع الشعيبة للأعلاف الحيوانية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 22
+  },
+  {
+   "n": 67,
+   "pai_sector": "food",
+   "name_en": "Alwhaib Co. for Egg Production",
+   "name_ar": "شركة الوهيب لإنتاج البيض",
+   "areas": [
+    "Wafra"
+   ],
+   "products_n": 1,
+   "workers": 79
+  },
+  {
+   "n": 68,
+   "pai_sector": "food",
+   "name_en": "Alsadu Factory for Filling and Packaging Food",
+   "name_ar": "مصنع السدو لتعبئة وتغليف المواد الغذائية",
+   "areas": [
+    "Wafra"
+   ],
+   "products_n": 3,
+   "workers": 16
+  },
+  {
+   "n": 69,
+   "pai_sector": "textile",
+   "name_en": "Kuwaitiya Cotton Products Company",
+   "name_ar": "شركة المنتجات القطنية الكويتية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 103
+  },
+  {
+   "n": 70,
+   "pai_sector": "textile",
+   "name_en": "National Textile Company",
+   "name_ar": "الشركة الوطنية للمنسوجات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 73
+  },
+  {
+   "n": 71,
+   "pai_sector": "textile",
+   "name_en": "Alsabah Tents Factory",
+   "name_ar": "مصنع الصباح للخيام",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 188
+  },
+  {
+   "n": 72,
+   "pai_sector": "textile",
+   "name_en": "Burgan Footwear Factory",
+   "name_ar": "مصنع برقان للأحذية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 52
+  },
+  {
+   "n": 73,
+   "pai_sector": "textile",
+   "name_en": "Carpets Industry Co.",
+   "name_ar": "شركة صناعة السجاد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 103
+  },
+  {
+   "n": 74,
+   "pai_sector": "textile",
+   "name_en": "Gulf Leather Industries",
+   "name_ar": "صناعات الخليج للجلود",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 4,
+   "workers": 91
+  },
+  {
+   "n": 75,
+   "pai_sector": "textile",
+   "name_en": "National Leather Company",
+   "name_ar": "الشركة الوطنية للجلود",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 132
+  },
+  {
+   "n": 76,
+   "pai_sector": "textile",
+   "name_en": "Kuwait International Garment Factory Co.",
+   "name_ar": "شركة مصنع الكويت الدولي للملابس",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 21
+  },
+  {
+   "n": 77,
+   "pai_sector": "textile",
+   "name_en": "Al-Ahlia for Livestock Production",
+   "name_ar": "الأهلية للإنتاج الحيواني",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 2,
+   "workers": 52
+  },
+  {
+   "n": 78,
+   "pai_sector": "textile",
+   "name_en": "Gulftex Industries Company",
+   "name_ar": "شركة صناعات جلفتكس",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 11
+  },
+  {
+   "n": 79,
+   "pai_sector": "textile",
+   "name_en": "Peerless Factory",
+   "name_ar": "مصنع بيرلس",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 5,
+   "workers": 203
+  },
+  {
+   "n": 80,
+   "pai_sector": "textile",
+   "name_en": "Bait AlSamaha Factory for Furniture & Upholstery",
+   "name_ar": "مصنع بيت السماحة للأثاث والتنجيد",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 5,
+   "workers": 24
+  },
+  {
+   "n": 81,
+   "pai_sector": "textile",
+   "name_en": "Alaradah Factory For Bags and Shoes, Leather Quilts & Pillows",
+   "name_ar": "مصنع العرضة للحقائب والأحذية واللحف الجلدية والوسائد",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 4,
+   "workers": 31
+  },
+  {
+   "n": 82,
+   "pai_sector": "wood",
+   "name_en": "Bnaider Carpentry Works And Steel Factory",
+   "name_ar": "مصنع بنيدر للأعمال الخشبية والحديد",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 3,
+   "workers": 122
+  },
+  {
+   "n": 83,
+   "pai_sector": "wood",
+   "name_en": "Almashaan Carpentry Works Factory",
+   "name_ar": "مصنع المشعان للأعمال الخشبية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 15
+  },
+  {
+   "n": 84,
+   "pai_sector": "wood",
+   "name_en": "Arabian Gulf Pearl for Shipbuilding",
+   "name_ar": "لؤلؤة الخليج العربي لبناء السفن",
+   "areas": [
+    "Industrial Doha"
+   ],
+   "products_n": 2,
+   "workers": 31
+  },
+  {
+   "n": 85,
+   "pai_sector": "wood",
+   "name_en": "Alqatami Factory",
+   "name_ar": "مصنع القطامي",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 9
+  },
+  {
+   "n": 86,
+   "pai_sector": "wood",
+   "name_en": "Modern Gulf Carpentry",
+   "name_ar": "نجارة الخليج الحديثة",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 17
+  },
+  {
+   "n": 87,
+   "pai_sector": "wood",
+   "name_en": "Kuwait Wood Industries Company",
+   "name_ar": "شركة الكويت للصناعات الخشبية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 27
+  },
+  {
+   "n": 88,
+   "pai_sector": "wood",
+   "name_en": "Hala Industrial Company",
+   "name_ar": "شركة هلا الصناعية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 145
+  },
+  {
+   "n": 89,
+   "pai_sector": "wood",
+   "name_en": "Al Qatami Furniture Factory",
+   "name_ar": "مصنع القطامي للأثاث",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 17
+  },
+  {
+   "n": 90,
+   "pai_sector": "wood",
+   "name_en": "Kamal Carpentry",
+   "name_ar": "نجارة كمال",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 18
+  },
+  {
+   "n": 91,
+   "pai_sector": "wood",
+   "name_en": "Domain Carpentry Works Factory",
+   "name_ar": "مصنع دومين للأعمال الخشبية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 196
+  },
+  {
+   "n": 92,
+   "pai_sector": "wood",
+   "name_en": "Al Wafra Carpentry",
+   "name_ar": "نجارة الوفرة",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 2,
+   "workers": 33
+  },
+  {
+   "n": 93,
+   "pai_sector": "wood",
+   "name_en": "Smart Wood Carpentry",
+   "name_ar": "نجارة سمارت وود",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 41
+  },
+  {
+   "n": 94,
+   "pai_sector": "wood",
+   "name_en": "Mohammed Abdelmohsen Al Kharafy & Sons Carpentry",
+   "name_ar": "نجارة محمد عبدالمحسن الخرافي وأولاده",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 21
+  },
+  {
+   "n": 95,
+   "pai_sector": "wood",
+   "name_en": "Ahmed Al-Mourad Carpentry",
+   "name_ar": "نجارة أحمد المراد",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 4,
+   "workers": 40
+  },
+  {
+   "n": 96,
+   "pai_sector": "wood",
+   "name_en": "Anwar Al Watan Carpentry",
+   "name_ar": "نجارة أنوار الوطن",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 12
+  },
+  {
+   "n": 97,
+   "pai_sector": "wood",
+   "name_en": "Ali Mousa AlSahaf Carpentry",
+   "name_ar": "نجارة علي موسى الصحاف",
+   "areas": [
+    "Alrai"
+   ],
+   "products_n": 1,
+   "workers": 11
+  },
+  {
+   "n": 98,
+   "pai_sector": "wood",
+   "name_en": "Al Mutawa Carpentry",
+   "name_ar": "نجارة المطوع",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 7,
+   "workers": 68
+  },
+  {
+   "n": 99,
+   "pai_sector": "wood",
+   "name_en": "Nijara Craft Furniture & carpentry",
+   "name_ar": "نجارة للأثاث والأعمال الخشبية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 108
+  },
+  {
+   "n": 100,
+   "pai_sector": "wood",
+   "name_en": "Alkateeb Industrial Co.",
+   "name_ar": "شركة الخطيب الصناعية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 208
+  },
+  {
+   "n": 101,
+   "pai_sector": "wood",
+   "name_en": "Arablink Gen. Cot. Building",
+   "name_ar": "آرابلينك للتجارة العامة والمقاولات والبناء",
+   "areas": [
+    "Industrial Doha"
+   ],
+   "products_n": 1,
+   "workers": 61
+  },
+  {
+   "n": 102,
+   "pai_sector": "wood",
+   "name_en": "United Mattresses Factory for Metal Furniture",
+   "name_ar": "مصنع المراتب المتحدة للأثاث المعدني",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 77
+  },
+  {
+   "n": 103,
+   "pai_sector": "wood",
+   "name_en": "Aljeraiwi Furniture Factory",
+   "name_ar": "مصنع الجريوي للأثاث",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 139
+  },
+  {
+   "n": 104,
+   "pai_sector": "wood",
+   "name_en": "Kuwait Carpentry Factories (Mobilor Furniture)",
+   "name_ar": "مصانع النجارة الكويتية (موبيلور للأثاث)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 42
+  },
+  {
+   "n": 105,
+   "pai_sector": "wood",
+   "name_en": "Kufuma Carpentry",
+   "name_ar": "نجارة كوفوما",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 116
+  },
+  {
+   "n": 106,
+   "pai_sector": "wood",
+   "name_en": "Aljassar Carpentry Works Factory",
+   "name_ar": "مصنع الجسار للأعمال الخشبية",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 5,
+   "workers": 33
+  },
+  {
+   "n": 107,
+   "pai_sector": "wood",
+   "name_en": "Alghazeer Carpentry Co.",
+   "name_ar": "شركة الغزير للنجارة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 32
+  },
+  {
+   "n": 108,
+   "pai_sector": "wood",
+   "name_en": "Al Murgab Carpentry & Decoration Works Factory",
+   "name_ar": "مصنع المرقاب للنجارة وأعمال الديكور",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 17
+  },
+  {
+   "n": 109,
+   "pai_sector": "wood",
+   "name_en": "Al Sabah Furniture Factory",
+   "name_ar": "مصنع الصباح للأثاث",
+   "areas": [
+    "Sulaibiya Industrial"
+   ],
+   "products_n": 1,
+   "workers": 20
+  },
+  {
+   "n": 110,
+   "pai_sector": "wood",
+   "name_en": "Al Ras Furniture & Decoration",
+   "name_ar": "الراس للأثاث والديكور",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 16
+  },
+  {
+   "n": 111,
+   "pai_sector": "wood",
+   "name_en": "Al Manazel Carpentry Works Factory",
+   "name_ar": "مصنع المنازل للأعمال الخشبية",
+   "areas": [
+    "Sulaibiya Industrial"
+   ],
+   "products_n": 1,
+   "workers": 51
+  },
+  {
+   "n": 112,
+   "pai_sector": "wood",
+   "name_en": "Engineering Carpentry Factory",
+   "name_ar": "مصنع النجارة الهندسية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 1,
+   "workers": 438
+  },
+  {
+   "n": 113,
+   "pai_sector": "wood",
+   "name_en": "Al-Roomi Carpentry",
+   "name_ar": "نجارة الرومي",
+   "areas": [
+    "Shuwaikh Industrial-3"
+   ],
+   "products_n": 4,
+   "workers": 34
+  },
+  {
+   "n": 114,
+   "pai_sector": "wood",
+   "name_en": "Alraya Carpentry Works Co.",
+   "name_ar": "شركة الراية للأعمال الخشبية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 1,
+   "workers": 40
+  },
+  {
+   "n": 115,
+   "pai_sector": "wood",
+   "name_en": "Swiss House Factory for Carpentry works",
+   "name_ar": "مصنع البيت السويسري للأعمال الخشبية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 4,
+   "workers": 78
+  },
+  {
+   "n": 116,
+   "pai_sector": "wood",
+   "name_en": "Eitahad Building Materials Industry",
+   "name_ar": "الاتحاد لصناعة مواد البناء",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 40
+  },
+  {
+   "n": 117,
+   "pai_sector": "wood",
+   "name_en": "AlBaqi Factory for Carpentry Works",
+   "name_ar": "مصنع الباقي للأعمال الخشبية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 52
+  },
+  {
+   "n": 118,
+   "pai_sector": "wood",
+   "name_en": "Hassan Abul Factory for Carpentry Works",
+   "name_ar": "مصنع حسن عبل للأعمال الخشبية",
+   "areas": [
+    "Industrial Doha"
+   ],
+   "products_n": 1,
+   "workers": 280
+  },
+  {
+   "n": 119,
+   "pai_sector": "wood",
+   "name_en": "Al yahya Carpenters Group",
+   "name_ar": "مجموعة اليحيى للنجارة",
+   "areas": [
+    "amghara"
+   ],
+   "products_n": 6,
+   "workers": 128
+  },
+  {
+   "n": 120,
+   "pai_sector": "wood",
+   "name_en": "Kuwait International Factory for the Production of compressed wood",
+   "name_ar": "مصنع الكويت الدولي لإنتاج الخشب المضغوط",
+   "areas": [
+    "amghara"
+   ],
+   "products_n": 1,
+   "workers": 42
+  },
+  {
+   "n": 121,
+   "pai_sector": "wood",
+   "name_en": "Amghara Carpentry Center",
+   "name_ar": "مركز أمغرة للنجارة",
+   "areas": [
+    "amghara"
+   ],
+   "products_n": 1,
+   "workers": 42
+  },
+  {
+   "n": 122,
+   "pai_sector": "wood",
+   "name_en": "Ali Ghanim Al Daboos Sons Trading Co.",
+   "name_ar": "شركة أولاد علي غانم الدبوس التجارية",
+   "areas": [
+    "amghara"
+   ],
+   "products_n": 1,
+   "workers": 37
+  },
+  {
+   "n": 123,
+   "pai_sector": "wood",
+   "name_en": "Final Touches for Furniture",
+   "name_ar": "اللمسات الأخيرة للأثاث",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 107
+  },
+  {
+   "n": 124,
+   "pai_sector": "wood",
+   "name_en": "Amghara for Furniture",
+   "name_ar": "أمغرة للأثاث",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 1,
+   "workers": 31
+  },
+  {
+   "n": 125,
+   "pai_sector": "wood",
+   "name_en": "Venus Center for Carpentry Works",
+   "name_ar": "مركز فينوس للأعمال الخشبية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 1,
+   "workers": 32
+  },
+  {
+   "n": 126,
+   "pai_sector": "wood",
+   "name_en": "Suma Industrial Factory For Carpentry Works",
+   "name_ar": "مصنع سوما الصناعي للأعمال الخشبية",
+   "areas": [
+    "Aljahra"
+   ],
+   "products_n": 3,
+   "workers": 121
+  },
+  {
+   "n": 127,
+   "pai_sector": "wood",
+   "name_en": "Piano Corner Factory for the production Of Wooden furniture",
+   "name_ar": "مصنع ركن البيانو لإنتاج الأثاث الخشبي",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 1,
+   "workers": 79
+  },
+  {
+   "n": 128,
+   "pai_sector": "wood",
+   "name_en": "Alshaiji Factory for Carpentry Works",
+   "name_ar": "مصنع الشايجي للأعمال الخشبية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 6,
+   "workers": 79
+  },
+  {
+   "n": 129,
+   "pai_sector": "wood",
+   "name_en": "Alsendeyan alfedhi Factory for Carpentry Works",
+   "name_ar": "مصنع السنديان الفضي للأعمال الخشبية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 8,
+   "workers": 164
+  },
+  {
+   "n": 130,
+   "pai_sector": "wood",
+   "name_en": "Rayan Design Factory for Carpentry Works",
+   "name_ar": "مصنع ريان ديزاين للأعمال الخشبية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 2,
+   "workers": 14
+  },
+  {
+   "n": 131,
+   "pai_sector": "wood",
+   "name_en": "Perfect House Factory for Carpentry Works",
+   "name_ar": "مصنع البيت المثالي للأعمال الخشبية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 1,
+   "workers": 46
+  },
+  {
+   "n": 132,
+   "pai_sector": "wood",
+   "name_en": "Sahara Carpentry Factory",
+   "name_ar": "مصنع صحارى للنجارة",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 1,
+   "workers": 51
+  },
+  {
+   "n": 133,
+   "pai_sector": "wood",
+   "name_en": "Alyahya Carpentry",
+   "name_ar": "نجارة اليحيى",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 3,
+   "workers": 71
+  },
+  {
+   "n": 134,
+   "pai_sector": "wood",
+   "name_en": "Alyahya United Carpentry",
+   "name_ar": "نجارة اليحيى المتحدة",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 4,
+   "workers": 80
+  },
+  {
+   "n": 135,
+   "pai_sector": "wood",
+   "name_en": "Wooden House Co. for Carpentry Works",
+   "name_ar": "شركة البيت الخشبي للأعمال الخشبية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 195
+  },
+  {
+   "n": 136,
+   "pai_sector": "wood",
+   "name_en": "Architectural Factory for Carpentry Works",
+   "name_ar": "المصنع المعماري للأعمال الخشبية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 51
+  },
+  {
+   "n": 137,
+   "pai_sector": "wood",
+   "name_en": "Alboom Factory for wooden Pallets",
+   "name_ar": "مصنع البوم للمنصات الخشبية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 53
+  },
+  {
+   "n": 138,
+   "pai_sector": "wood",
+   "name_en": "International Safi Carpentry",
+   "name_ar": "نجارة صافي الدولية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 3,
+   "workers": 7
+  },
+  {
+   "n": 139,
+   "pai_sector": "wood",
+   "name_en": "Asyaf Marine Industrial Company",
+   "name_ar": "شركة أسياف البحرية الصناعية",
+   "areas": [
+    "Industrial Doha"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 140,
+   "pai_sector": "wood",
+   "name_en": "Bnaider United Factory for Carpentry Works",
+   "name_ar": "مصنع بنيدر المتحد للأعمال الخشبية",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 2,
+   "workers": 87
+  },
+  {
+   "n": 141,
+   "pai_sector": "wood",
+   "name_en": "Topaz Gulf Company for Carpentry Works",
+   "name_ar": "شركة توباز الخليج للأعمال الخشبية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 142,
+   "pai_sector": "wood",
+   "name_en": "Tareq Al-Jassim Factory",
+   "name_ar": "مصنع طارق الجاسم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 25
+  },
+  {
+   "n": 143,
+   "pai_sector": "paper",
+   "name_en": "Arwa Universal For Works",
+   "name_ar": "أروى العالمية للأعمال",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 126
+  },
+  {
+   "n": 144,
+   "pai_sector": "paper",
+   "name_en": "Visual for Publicity & Media",
+   "name_ar": "المرئية للدعاية والإعلام",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 15
+  },
+  {
+   "n": 145,
+   "pai_sector": "paper",
+   "name_en": "Dar Al-Balag Press",
+   "name_ar": "مطبعة دار البلاغ",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 4,
+   "workers": 24
+  },
+  {
+   "n": 146,
+   "pai_sector": "paper",
+   "name_en": "Al Anwar Printing Press",
+   "name_ar": "مطبعة الأنوار",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": 26
+  },
+  {
+   "n": 147,
+   "pai_sector": "paper",
+   "name_en": "Fahaheel Press",
+   "name_ar": "مطبعة الفحيحيل",
+   "areas": [
+    "Fahaheel"
+   ],
+   "products_n": 5,
+   "workers": 44
+  },
+  {
+   "n": 148,
+   "pai_sector": "paper",
+   "name_en": "Fahad Al-Marzouk Printing & Publishing est.",
+   "name_ar": "مؤسسة فهد المرزوق للطباعة والنشر",
+   "areas": [
+    "Shuwaikh Industrial-3"
+   ],
+   "products_n": 2,
+   "workers": null
+  },
+  {
+   "n": 149,
+   "pai_sector": "paper",
+   "name_en": "Carton Industries Company",
+   "name_ar": "شركة صناعات الكرتون",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 132
+  },
+  {
+   "n": 150,
+   "pai_sector": "paper",
+   "name_en": "Kuwait Plant for Envelopes & Files",
+   "name_ar": "مصنع الكويت للأظرف والملفات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 34
+  },
+  {
+   "n": 151,
+   "pai_sector": "paper",
+   "name_en": "Bab AL Kuwait Press (Al-Anba)",
+   "name_ar": "مطبعة باب الكويت (الأنباء)",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 171
+  },
+  {
+   "n": 152,
+   "pai_sector": "paper",
+   "name_en": "Al-Assriya Printing Press Publishing & Distribution Company",
+   "name_ar": "شركة مطبعة العصرية للطباعة والنشر والتوزيع",
+   "areas": [
+    "Mirgab"
+   ],
+   "products_n": 3,
+   "workers": 179
+  },
+  {
+   "n": 153,
+   "pai_sector": "paper",
+   "name_en": "Maharat General Trading & Cont. Company",
+   "name_ar": "شركة مهارات للتجارة العامة والمقاولات",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": 44
+  },
+  {
+   "n": 154,
+   "pai_sector": "paper",
+   "name_en": "Dar Al Seyassah Est. for Journalism Printing & Publishing Company",
+   "name_ar": "مؤسسة دار السياسة للصحافة والطباعة والنشر",
+   "areas": [
+    "Shuwaik Industrial-1"
+   ],
+   "products_n": 1,
+   "workers": null
+  },
+  {
+   "n": 155,
+   "pai_sector": "paper",
+   "name_en": "Al-Nazaer Group",
+   "name_ar": "مجموعة النظائر",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 223
+  },
+  {
+   "n": 156,
+   "pai_sector": "paper",
+   "name_en": "Gulf Paper Industry",
+   "name_ar": "صناعات الخليج للورق",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 344
+  },
+  {
+   "n": 157,
+   "pai_sector": "paper",
+   "name_en": "Shuaiba Industrial Company",
+   "name_ar": "شركة الشعيبة الصناعية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 308
+  },
+  {
+   "n": 158,
+   "pai_sector": "paper",
+   "name_en": "Al Jeleeb Press",
+   "name_ar": "مطبعة الجليب",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 9,
+   "workers": 44
+  },
+  {
+   "n": 159,
+   "pai_sector": "paper",
+   "name_en": "Gulf Business Forms Company",
+   "name_ar": "شركة الخليج للنماذج التجارية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 23
+  },
+  {
+   "n": 160,
+   "pai_sector": "paper",
+   "name_en": "Al-Rawdah Paper & Nilon Products Plant",
+   "name_ar": "مصنع الروضة للمنتجات الورقية والنايلون",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 66
+  },
+  {
+   "n": 161,
+   "pai_sector": "paper",
+   "name_en": "International Paper Products Manufacturing (ipack)",
+   "name_ar": "المصنع الدولي لصناعة المنتجات الورقية (آي باك)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 154
+  },
+  {
+   "n": 162,
+   "pai_sector": "paper",
+   "name_en": "Dar Al-Qabas Press, Printing & Publishing",
+   "name_ar": "دار القبس للطباعة والنشر",
+   "areas": [
+    "Shuwaikh Industrial-2",
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 24
+  },
+  {
+   "n": 163,
+   "pai_sector": "paper",
+   "name_en": "Al-Taleaa Publishing & Printing Company",
+   "name_ar": "شركة الطليعة للطباعة والنشر",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 39
+  },
+  {
+   "n": 164,
+   "pai_sector": "paper",
+   "name_en": "Al Nassar Press",
+   "name_ar": "مطبعة النصار",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 47
+  },
+  {
+   "n": 165,
+   "pai_sector": "paper",
+   "name_en": "Al Ahram Press",
+   "name_ar": "مطبعة الأهرام",
+   "areas": [
+    "Shuwaikh Industrial-3"
+   ],
+   "products_n": 5,
+   "workers": 74
+  },
+  {
+   "n": 166,
+   "pai_sector": "paper",
+   "name_en": "Dar Al Rai Printing & Publishing Press",
+   "name_ar": "دار الرأي للطباعة والنشر",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 37
+  },
+  {
+   "n": 167,
+   "pai_sector": "paper",
+   "name_en": "Al-AlFain For Paper Industry",
+   "name_ar": "الألفين لصناعة الورق",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 7,
+   "workers": 175
+  },
+  {
+   "n": 168,
+   "pai_sector": "paper",
+   "name_en": "Al Ahlia Paper & Derivatives Factory",
+   "name_ar": "مصنع الأهلية للورق ومشتقاته",
+   "areas": [
+    "Shuwaikh Industrial-3"
+   ],
+   "products_n": 1,
+   "workers": 119
+  },
+  {
+   "n": 169,
+   "pai_sector": "paper",
+   "name_en": "Kuwait Times For Printing & Publishing",
+   "name_ar": "كويت تايمز للطباعة والنشر",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 137
+  },
+  {
+   "n": 170,
+   "pai_sector": "paper",
+   "name_en": "Al Kat Press Co.",
+   "name_ar": "شركة مطبعة القط",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 3,
+   "workers": 286
+  },
+  {
+   "n": 171,
+   "pai_sector": "paper",
+   "name_en": "Al-Kharafi Paper & Printing Press Equipment",
+   "name_ar": "الخرافي للورق ومعدات الطباعة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 192
+  },
+  {
+   "n": 172,
+   "pai_sector": "paper",
+   "name_en": "Al Jothoor for Paper Tissues",
+   "name_ar": "الجذور للمناديل الورقية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 101
+  },
+  {
+   "n": 173,
+   "pai_sector": "paper",
+   "name_en": "Al Jothoor Press",
+   "name_ar": "مطبعة الجذور",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 2,
+   "workers": 21
+  },
+  {
+   "n": 174,
+   "pai_sector": "paper",
+   "name_en": "Al Manar Press",
+   "name_ar": "مطبعة المنار",
+   "areas": [
+    "Amgara"
+   ],
+   "products_n": 1,
+   "workers": 76
+  },
+  {
+   "n": 175,
+   "pai_sector": "paper",
+   "name_en": "British Industries for Printing & Packing Co.",
+   "name_ar": "شركة الصناعات البريطانية للطباعة والتغليف",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 142
+  },
+  {
+   "n": 176,
+   "pai_sector": "paper",
+   "name_en": "Al Subahiya Press",
+   "name_ar": "مطبعة الصباحية",
+   "areas": [
+    "Fahaheel"
+   ],
+   "products_n": 1,
+   "workers": 17
+  },
+  {
+   "n": 177,
+   "pai_sector": "paper",
+   "name_en": "Middle East Paper Products Co.",
+   "name_ar": "شركة الشرق الأوسط للمنتجات الورقية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 73
+  },
+  {
+   "n": 178,
+   "pai_sector": "paper",
+   "name_en": "Dar Alhadaf Press Co.",
+   "name_ar": "شركة مطبعة دار الهدف",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 1,
+   "workers": 120
+  },
+  {
+   "n": 179,
+   "pai_sector": "paper",
+   "name_en": "United Paper Industries co.",
+   "name_ar": "شركة صناعات الورق المتحدة",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 133
+  },
+  {
+   "n": 180,
+   "pai_sector": "paper",
+   "name_en": "Ali Alsarraf International Factory for The Production And Manufacture Of Carbonated Paper",
+   "name_ar": "مصنع علي الصراف الدولي لإنتاج وتصنيع الورق الكربوني",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 120
+  },
+  {
+   "n": 181,
+   "pai_sector": "paper",
+   "name_en": "Mezzan Industrial Co. for Corrugated Cardboard Boxes",
+   "name_ar": "شركة ميزان الصناعية لصناديق الكرتون المضلع",
+   "areas": [
+    "Amgara"
+   ],
+   "products_n": 1,
+   "workers": 31
+  },
+  {
+   "n": 182,
+   "pai_sector": "paper",
+   "name_en": "Al-Khat Packaging",
+   "name_ar": "الخط للتغليف",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 322
+  },
+  {
+   "n": 183,
+   "pai_sector": "paper",
+   "name_en": "Al Tawasel Press Industry",
+   "name_ar": "مطبعة التواصل",
+   "areas": [
+    "Amgara"
+   ],
+   "products_n": 1,
+   "workers": 37
+  },
+  {
+   "n": 184,
+   "pai_sector": "paper",
+   "name_en": "Kuwait Boxes Company",
+   "name_ar": "شركة الكويت للعلب الكرتونية",
+   "areas": [
+    "Amgara"
+   ],
+   "products_n": 1,
+   "workers": 233
+  },
+  {
+   "n": 185,
+   "pai_sector": "paper",
+   "name_en": "Al-Baraka Carton Plates Co.",
+   "name_ar": "شركة البركة للأطباق الكرتونية",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 19
+  },
+  {
+   "n": 186,
+   "pai_sector": "paper",
+   "name_en": "Gulf Resicel Factory for Cardboard and paper Press",
+   "name_ar": "مصنع الخليج ريسيسل للكرتون والمطبوعات الورقية",
+   "areas": [
+    "Amgara"
+   ],
+   "products_n": 1,
+   "workers": 93
+  },
+  {
+   "n": 187,
+   "pai_sector": "paper",
+   "name_en": "B W British Company",
+   "name_ar": "الشركة البريطانية بي دبليو",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 42
+  },
+  {
+   "n": 188,
+   "pai_sector": "paper",
+   "name_en": "Al Wataniya Paper Products Factory",
+   "name_ar": "مصنع الوطنية للمنتجات الورقية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 119
+  },
+  {
+   "n": 189,
+   "pai_sector": "chem",
+   "name_en": "Sulaiman Al Qudibi Plastic Pipes (Poliglass)",
+   "name_ar": "سليمان القديبي لأنابيب البلاستيك (بوليغلاس)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 49
+  },
+  {
+   "n": 190,
+   "pai_sector": "chem",
+   "name_en": "Al Qatamy Factory for Insulating Materials",
+   "name_ar": "مصنع القطامي لمواد العزل",
+   "areas": [
+    "Shuwaikh industrial-2"
+   ],
+   "products_n": 1,
+   "workers": null
+  },
+  {
+   "n": 191,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Industrial Center",
+   "name_ar": "المركز الصناعي الكويتي",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 137
+  },
+  {
+   "n": 192,
+   "pai_sector": "chem",
+   "name_en": "Bottling Plant Gas Cylinders Factory",
+   "name_ar": "مصنع تعبئة اسطوانات الغاز",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 146
+  },
+  {
+   "n": 193,
+   "pai_sector": "chem",
+   "name_en": "Manufacturer of heat-insulating and Refrigeration materials",
+   "name_ar": "مصنع مواد العزل الحراري ومواد التبريد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 102
+  },
+  {
+   "n": 194,
+   "pai_sector": "chem",
+   "name_en": "National Fiberglass Factory Co.",
+   "name_ar": "شركة المصنع الوطني للألياف الزجاجية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 499
+  },
+  {
+   "n": 195,
+   "pai_sector": "chem",
+   "name_en": "Refrigeration & Oxygen Company ltd",
+   "name_ar": "شركة التبريد والأكسجين المحدودة",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 8,
+   "workers": 272
+  },
+  {
+   "n": 196,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Perfumes Factory",
+   "name_ar": "مصنع الكويت للعطور",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 8,
+   "workers": 65
+  },
+  {
+   "n": 197,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Company the Manufacture of Inventory and Plastic Products",
+   "name_ar": "الشركة الكويتية لصناعة المخزون والمنتجات البلاستيكية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 189
+  },
+  {
+   "n": 198,
+   "pai_sector": "chem",
+   "name_en": "Gazi Al-Sarraj Group for Industrial Wood",
+   "name_ar": "مجموعة غازي السراج للأخشاب الصناعية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 16
+  },
+  {
+   "n": 200,
+   "pai_sector": "chem",
+   "name_en": "The Industrial Company For Medical Products",
+   "name_ar": "الشركة الصناعية للمنتجات الطبية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 376
+  },
+  {
+   "n": 201,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Co. For Packaging Materials",
+   "name_ar": "شركة الكويت لمواد التغليف",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 153
+  },
+  {
+   "n": 202,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Oxygen Company",
+   "name_ar": "شركة الأكسجين الكويتية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 169
+  },
+  {
+   "n": 203,
+   "pai_sector": "chem",
+   "name_en": "Al-kout Factory for Salt & Chlorine Production",
+   "name_ar": "مصنع الكوت لإنتاج الملح والكلور",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 87
+  },
+  {
+   "n": 204,
+   "pai_sector": "chem",
+   "name_en": "Al-Ahlia Chemicals Company",
+   "name_ar": "شركة الأهلية للكيماويات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 136
+  },
+  {
+   "n": 205,
+   "pai_sector": "chem",
+   "name_en": "United Industries Gases Company",
+   "name_ar": "شركة الغازات الصناعية المتحدة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 16
+  },
+  {
+   "n": 206,
+   "pai_sector": "chem",
+   "name_en": "Arizona National Factory",
+   "name_ar": "مصنع أريزونا الوطني",
+   "areas": [
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 207,
+   "pai_sector": "chem",
+   "name_en": "United Gulf Factory for Asphalt Production",
+   "name_ar": "مصنع الخليج المتحد لإنتاج الأسفلت",
+   "areas": [
+    "Amgarah",
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 25
+  },
+  {
+   "n": 208,
+   "pai_sector": "chem",
+   "name_en": "Aljahra Asphalt Factory",
+   "name_ar": "مصنع الجهراء للأسفلت",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 209
+  },
+  {
+   "n": 209,
+   "pai_sector": "chem",
+   "name_en": "Barco Roads and Construction Company",
+   "name_ar": "شركة باركو للطرق والإنشاءات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 34
+  },
+  {
+   "n": 210,
+   "pai_sector": "chem",
+   "name_en": "Al-Sanea Chemical Products",
+   "name_ar": "الصانع للمنتجات الكيماوية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 200
+  },
+  {
+   "n": 211,
+   "pai_sector": "chem",
+   "name_en": "Kuwait saudi Pharmaceutical Industries Co.",
+   "name_ar": "الشركة الكويتية السعودية للصناعات الدوائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 396
+  },
+  {
+   "n": 212,
+   "pai_sector": "chem",
+   "name_en": "Gulf Insulating Materials Manufacturing & Trading Co.",
+   "name_ar": "شركة الخليج لصناعة وتجارة مواد العزل",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 72
+  },
+  {
+   "n": 213,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Plastic Products company",
+   "name_ar": "شركة الكويت للمنتجات البلاستيكية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 67
+  },
+  {
+   "n": 214,
+   "pai_sector": "chem",
+   "name_en": "Packing company and Plastic Industries",
+   "name_ar": "شركة التعبئة والصناعات البلاستيكية",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 174
+  },
+  {
+   "n": 215,
+   "pai_sector": "chem",
+   "name_en": "Ahlia Chemicals Factory",
+   "name_ar": "مصنع الأهلية للكيماويات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 53
+  },
+  {
+   "n": 216,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Burg Factory for Plastic Bags",
+   "name_ar": "مصنع برج الكويت للأكياس البلاستيكية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 69
+  },
+  {
+   "n": 217,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Sponge Industries Company",
+   "name_ar": "شركة الكويت لصناعة الإسفنج",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 75
+  },
+  {
+   "n": 218,
+   "pai_sector": "chem",
+   "name_en": "Al-Roudan Fiberglass Factory",
+   "name_ar": "مصنع الرودان للألياف الزجاجية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 33
+  },
+  {
+   "n": 219,
+   "pai_sector": "chem",
+   "name_en": "Kuwait National Petroleum Company",
+   "name_ar": "شركة البترول الوطنية الكويتية",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 7086
+  },
+  {
+   "n": 220,
+   "pai_sector": "chem",
+   "name_en": "Sulaiman Al-Gudeibi Company For The Production of Plastic Reinforced Glass Fiber",
+   "name_ar": "شركة سليمان القديبي لإنتاج البلاستيك المقوى بالألياف الزجاجية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 360
+  },
+  {
+   "n": 221,
+   "pai_sector": "chem",
+   "name_en": "Al-Baghli United for Sponge Industries",
+   "name_ar": "البغلي المتحدة لصناعات الإسفنج",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 10,
+   "workers": 323
+  },
+  {
+   "n": 222,
+   "pai_sector": "chem",
+   "name_en": "Al-Jerawy Sponge Industries",
+   "name_ar": "الجيراوي لصناعات الإسفنج",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 250
+  },
+  {
+   "n": 223,
+   "pai_sector": "chem",
+   "name_en": "Abbas Ali Al-Hazeem & Partners Company",
+   "name_ar": "شركة عباس علي الهزيم وشركاه",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 112
+  },
+  {
+   "n": 224,
+   "pai_sector": "chem",
+   "name_en": "G.T.S Adhesives Factory",
+   "name_ar": "مصنع جي تي إس للمواد اللاصقة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 35
+  },
+  {
+   "n": 225,
+   "pai_sector": "chem",
+   "name_en": "Al-Fares Industries",
+   "name_ar": "صناعات الفارس",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 18
+  },
+  {
+   "n": 226,
+   "pai_sector": "chem",
+   "name_en": "Gulf for Manufacturing & Trading Insulating Materials",
+   "name_ar": "الخليج لصناعة وتجارة مواد العزل",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 72
+  },
+  {
+   "n": 227,
+   "pai_sector": "chem",
+   "name_en": "Specialties Construction Chemical Factory",
+   "name_ar": "مصنع الكيماويات الإنشائية المتخصصة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 4,
+   "workers": 91
+  },
+  {
+   "n": 228,
+   "pai_sector": "chem",
+   "name_en": "National Company for Chemical & Petroleum Industries",
+   "name_ar": "الشركة الوطنية للصناعات الكيماوية والبترولية",
+   "areas": [
+    "Sabhan",
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 243
+  },
+  {
+   "n": 229,
+   "pai_sector": "chem",
+   "name_en": "Al-arabi Plastic Factory",
+   "name_ar": "مصنع العربي للبلاستيك",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 197
+  },
+  {
+   "n": 230,
+   "pai_sector": "chem",
+   "name_en": "Aerosol Factory",
+   "name_ar": "مصنع الأيروسول",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 14,
+   "workers": 241
+  },
+  {
+   "n": 231,
+   "pai_sector": "chem",
+   "name_en": "Al-Yosufi Fiberglass Factory",
+   "name_ar": "مصنع اليوسفي للألياف الزجاجية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 40
+  },
+  {
+   "n": 232,
+   "pai_sector": "chem",
+   "name_en": "International Warba Company for Paints",
+   "name_ar": "شركة وربة الدولية للدهانات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 14
+  },
+  {
+   "n": 233,
+   "pai_sector": "chem",
+   "name_en": "Hempel Marine Paints Factory (Kuwait)",
+   "name_ar": "مصنع همبل للدهانات البحرية (الكويت)",
+   "areas": [
+    "Shuwaikh industrial-3"
+   ],
+   "products_n": 1,
+   "workers": 119
+  },
+  {
+   "n": 234,
+   "pai_sector": "chem",
+   "name_en": "Al-Bahar Industries Company",
+   "name_ar": "شركة البحر للصناعات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 70
+  },
+  {
+   "n": 235,
+   "pai_sector": "chem",
+   "name_en": "Yousef Khaled Al-Adasani Establishment / Plastic Pipes Factory & Supplies",
+   "name_ar": "مؤسسة يوسف خالد العدساني – مصنع ومستلزمات الأنابيب البلاستيكية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 391
+  },
+  {
+   "n": 236,
+   "pai_sector": "chem",
+   "name_en": "National Industries Factory",
+   "name_ar": "مصنع الصناعات الوطنية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 36
+  },
+  {
+   "n": 237,
+   "pai_sector": "chem",
+   "name_en": "al Kharafi Plastic Industries Factory",
+   "name_ar": "مصنع الخرافي للصناعات البلاستيكية",
+   "areas": [
+    "Al-Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 46
+  },
+  {
+   "n": 238,
+   "pai_sector": "chem",
+   "name_en": "Plastic Industries Co",
+   "name_ar": "شركة الصناعات البلاستيكية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 239
+  },
+  {
+   "n": 239,
+   "pai_sector": "chem",
+   "name_en": "Al-Muntaser Shampoo Factory",
+   "name_ar": "مصنع المنتصر للشامبو",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 24
+  },
+  {
+   "n": 240,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Lubricant Oil Company",
+   "name_ar": "شركة الكويت لزيوت التشحيم",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 4,
+   "workers": 276
+  },
+  {
+   "n": 241,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Paints Company",
+   "name_ar": "شركة الكويت للدهانات",
+   "areas": [
+    "Shuwaikh industrial-2"
+   ],
+   "products_n": 21,
+   "workers": 94
+  },
+  {
+   "n": 242,
+   "pai_sector": "chem",
+   "name_en": "Arab Western Industries company",
+   "name_ar": "شركة الصناعات الغربية العربية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 7
+  },
+  {
+   "n": 243,
+   "pai_sector": "chem",
+   "name_en": "United Oil Projects Company",
+   "name_ar": "شركة المشاريع النفطية المتحدة",
+   "areas": [
+    "Abdullah port"
+   ],
+   "products_n": 2,
+   "workers": 54
+  },
+  {
+   "n": 244,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Insulating Materials Manufacturing Co.",
+   "name_ar": "شركة الكويت لصناعة مواد العزل",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 412
+  },
+  {
+   "n": 245,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Mattresses Company for the Production of Ruffia Rolled Insulation",
+   "name_ar": "شركة الكويت للمراتب لإنتاج العزل الملفوف (روفيا)",
+   "areas": [
+    "Sabhan",
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 30
+  },
+  {
+   "n": 246,
+   "pai_sector": "chem",
+   "name_en": "G.T.C Paint Company Limited",
+   "name_ar": "شركة جي تي سي للدهانات المحدودة",
+   "areas": [
+    "Shuwaikh industrial-3",
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 4
+  },
+  {
+   "n": 247,
+   "pai_sector": "chem",
+   "name_en": "Petrochemical Industries Company",
+   "name_ar": "شركة صناعة الكيماويات البترولية",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 517
+  },
+  {
+   "n": 248,
+   "pai_sector": "chem",
+   "name_en": "Middle East Chemical Manufacturing Factory",
+   "name_ar": "مصنع الشرق الأوسط لصناعة الكيماويات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 35
+  },
+  {
+   "n": 249,
+   "pai_sector": "chem",
+   "name_en": "Subhan Factory for Shampoo, Creams & Detergents",
+   "name_ar": "مصنع صبحان للشامبو والكريمات والمنظفات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 32
+  },
+  {
+   "n": 250,
+   "pai_sector": "chem",
+   "name_en": "Wataniya Fiberglass Reinforced Plastic Factory Co.",
+   "name_ar": "شركة مصنع الوطنية للبلاستيك المقوى بالألياف الزجاجية",
+   "areas": [
+    "Sulaibia"
+   ],
+   "products_n": 4,
+   "workers": 101
+  },
+  {
+   "n": 251,
+   "pai_sector": "chem",
+   "name_en": "United Fiberglass Factory",
+   "name_ar": "مصنع الألياف الزجاجية المتحدة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 42
+  },
+  {
+   "n": 252,
+   "pai_sector": "chem",
+   "name_en": "Baitna Waste Treatment Company",
+   "name_ar": "شركة بيتنا لمعالجة النفايات",
+   "areas": [
+    "South Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 202
+  },
+  {
+   "n": 253,
+   "pai_sector": "chem",
+   "name_en": "Al-Sanea International for Plastic Product",
+   "name_ar": "الصانع الدولية للمنتجات البلاستيكية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 12
+  },
+  {
+   "n": 254,
+   "pai_sector": "chem",
+   "name_en": "Equate Petrochemical Company",
+   "name_ar": "شركة إيكويت للبتروكيماويات",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 1183
+  },
+  {
+   "n": 255,
+   "pai_sector": "chem",
+   "name_en": "Kalinger Warbah for The Manufacture Of Leakage Barriers",
+   "name_ar": "كالينجر وربة لصناعة عوازل التسرب",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 84
+  },
+  {
+   "n": 256,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Plastic Factory",
+   "name_ar": "مصنع الكويت للبلاستيك",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 25
+  },
+  {
+   "n": 257,
+   "pai_sector": "chem",
+   "name_en": "Al-Ghanim Detergent & Aerosol Industry",
+   "name_ar": "الغانم لصناعة المنظفات والأيروسول",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 50
+  },
+  {
+   "n": 258,
+   "pai_sector": "chem",
+   "name_en": "Al-sanea for Plastic Pipes & Supplies",
+   "name_ar": "الصانع لأنابيب ومستلزمات البلاستيك",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 42
+  },
+  {
+   "n": 259,
+   "pai_sector": "chem",
+   "name_en": "AL-Ahlea Metals Factory for Metal Containers Production",
+   "name_ar": "مصنع الأهلية للمعادن لإنتاج الحاويات المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 22
+  },
+  {
+   "n": 260,
+   "pai_sector": "chem",
+   "name_en": "National Petroleum Service Company",
+   "name_ar": "شركة الخدمات البترولية الوطنية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 1535
+  },
+  {
+   "n": 261,
+   "pai_sector": "chem",
+   "name_en": "Sadeer Industries for Gypsum and Cement Fiberglass",
+   "name_ar": "صناعات سدير للجبس والأسمنت المقوى بالألياف الزجاجية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 385
+  },
+  {
+   "n": 262,
+   "pai_sector": "chem",
+   "name_en": "Nawras Plastic Bags Co.",
+   "name_ar": "شركة نورس للأكياس البلاستيكية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 386
+  },
+  {
+   "n": 263,
+   "pai_sector": "chem",
+   "name_en": "Qaroh Bat Products Co.",
+   "name_ar": "شركة قاروه لمنتجات المظلات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 6,
+   "workers": 33
+  },
+  {
+   "n": 264,
+   "pai_sector": "chem",
+   "name_en": "Al-Ghanim Electrolyte Manufacturer",
+   "name_ar": "الغانم لصناعة سوائل البطاريات",
+   "areas": [
+    "Industrial Doha"
+   ],
+   "products_n": 1,
+   "workers": 50
+  },
+  {
+   "n": 265,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Dana Company for Oils",
+   "name_ar": "شركة دانة الكويت للزيوت",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 52
+  },
+  {
+   "n": 266,
+   "pai_sector": "chem",
+   "name_en": "Galfar Engineering & Contracting Co.",
+   "name_ar": "شركة جلفار للهندسة والمقاولات",
+   "areas": [
+    "Amgarah",
+    "Abdullah Port"
+   ],
+   "products_n": 1,
+   "workers": 41
+  },
+  {
+   "n": 267,
+   "pai_sector": "chem",
+   "name_en": "Nasser Mohammed Alsayer Asphalt Production",
+   "name_ar": "ناصر محمد الساير لإنتاج الأسفلت",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 33
+  },
+  {
+   "n": 268,
+   "pai_sector": "chem",
+   "name_en": "Sulaiman Ahmed Al-Gudaibi Plastic Production Co.",
+   "name_ar": "شركة سليمان أحمد القديبي لإنتاج البلاستيك",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 45
+  },
+  {
+   "n": 269,
+   "pai_sector": "chem",
+   "name_en": "Combined group Company for Asphalt & Asphalt Emulsions Production",
+   "name_ar": "شركة المجموعة المشتركة لإنتاج الأسفلت ومستحلبات الأسفلت",
+   "areas": [
+    "Sulabia (kabd)"
+   ],
+   "products_n": 2,
+   "workers": 165
+  },
+  {
+   "n": 270,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Catalyst Company",
+   "name_ar": "شركة الكويت للعوامل الحفازة",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 70
+  },
+  {
+   "n": 271,
+   "pai_sector": "chem",
+   "name_en": "Boubyan Plastic Industries Factory",
+   "name_ar": "مصنع بوبيان للصناعات البلاستيكية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 51
+  },
+  {
+   "n": 272,
+   "pai_sector": "chem",
+   "name_en": "Shorouk Pack for Packing & Printing",
+   "name_ar": "الشروق باك للتعبئة والطباعة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 21
+  },
+  {
+   "n": 273,
+   "pai_sector": "chem",
+   "name_en": "Kuwait International factory for Developed Industries",
+   "name_ar": "مصنع الكويت الدولي للصناعات المتطورة",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 85
+  },
+  {
+   "n": 274,
+   "pai_sector": "chem",
+   "name_en": "Al-Ayash Sponge & Polyester Factory",
+   "name_ar": "مصنع العياش للإسفنج والبوليستر",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 83
+  },
+  {
+   "n": 275,
+   "pai_sector": "chem",
+   "name_en": "Metal & Manufacturing Company",
+   "name_ar": "شركة المعادن والصناعات",
+   "areas": [
+    "South Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 158
+  },
+  {
+   "n": 276,
+   "pai_sector": "chem",
+   "name_en": "Industrial Company For Environmental Protection",
+   "name_ar": "الشركة الصناعية لحماية البيئة",
+   "areas": [
+    "Al-Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 131
+  },
+  {
+   "n": 277,
+   "pai_sector": "chem",
+   "name_en": "Al-Shaya Perfumes Factory",
+   "name_ar": "مصنع الشايع للعطور",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 11
+  },
+  {
+   "n": 278,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Waste Collection & Recycling Co.",
+   "name_ar": "شركة الكويت لجمع وإعادة تدوير النفايات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 238
+  },
+  {
+   "n": 279,
+   "pai_sector": "chem",
+   "name_en": "Falcon Universal Used Tires Industry",
+   "name_ar": "فالكون العالمية لصناعة الإطارات المستعملة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 8
+  },
+  {
+   "n": 280,
+   "pai_sector": "chem",
+   "name_en": "Al-Ghanim for Perfumes & Cosmetics",
+   "name_ar": "الغانم للعطور ومستحضرات التجميل",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 50
+  },
+  {
+   "n": 281,
+   "pai_sector": "chem",
+   "name_en": "chemikuwait for chemical Industries",
+   "name_ar": "كيميكويت للصناعات الكيماوية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 69
+  },
+  {
+   "n": 282,
+   "pai_sector": "chem",
+   "name_en": "High Fence General Trading and Contracting Factory",
+   "name_ar": "مصنع هاي فنس للتجارة العامة والمقاولات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 51
+  },
+  {
+   "n": 283,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Company for Process Plant Construction & Contracting",
+   "name_ar": "الشركة الكويتية لإنشاء المصانع والمقاولات",
+   "areas": [
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 93
+  },
+  {
+   "n": 284,
+   "pai_sector": "chem",
+   "name_en": "Consolidated Contractors Company",
+   "name_ar": "شركة اتحاد المقاولين",
+   "areas": [
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 11
+  },
+  {
+   "n": 285,
+   "pai_sector": "chem",
+   "name_en": "Sitex Factory for Polystyrene Product",
+   "name_ar": "مصنع سايتكس لمنتجات البوليسترين",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 200
+  },
+  {
+   "n": 286,
+   "pai_sector": "chem",
+   "name_en": "AlAhmadi Factory for the Maintenance And Renovation Of oil Pipelines",
+   "name_ar": "مصنع الأحمدي لصيانة وتجديد أنابيب النفط",
+   "areas": [
+    "Al-Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 39
+  },
+  {
+   "n": 287,
+   "pai_sector": "chem",
+   "name_en": "Kuwait International Factory for the Manufacture of Air Filters",
+   "name_ar": "مصنع الكويت الدولي لصناعة فلاتر الهواء",
+   "areas": [
+    "Sulaibia"
+   ],
+   "products_n": 2,
+   "workers": 39
+  },
+  {
+   "n": 288,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Polyurethane Company",
+   "name_ar": "شركة الكويت للبولي يوريثين",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 86
+  },
+  {
+   "n": 290,
+   "pai_sector": "chem",
+   "name_en": "Almassela asphalt Factory",
+   "name_ar": "مصنع المسيلة للأسفلت",
+   "areas": [
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 9
+  },
+  {
+   "n": 291,
+   "pai_sector": "chem",
+   "name_en": "Bisha Asphalt Factory",
+   "name_ar": "مصنع بيشة للأسفلت",
+   "areas": [
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 15
+  },
+  {
+   "n": 292,
+   "pai_sector": "chem",
+   "name_en": "Al-Baghli for Artificial sponge & Spring Mattresses",
+   "name_ar": "البغلي للإسفنج الصناعي والمراتب الزنبركية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 226
+  },
+  {
+   "n": 293,
+   "pai_sector": "chem",
+   "name_en": "Kuwait National Lubricating Oils Company",
+   "name_ar": "شركة الكويت الوطنية لزيوت التشحيم",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 52
+  },
+  {
+   "n": 294,
+   "pai_sector": "chem",
+   "name_en": "Genoa Plastic Industries",
+   "name_ar": "جنوة للصناعات البلاستيكية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 138
+  },
+  {
+   "n": 295,
+   "pai_sector": "chem",
+   "name_en": "International Powder coating company",
+   "name_ar": "الشركة الدولية لطلاء البودرة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 296,
+   "pai_sector": "chem",
+   "name_en": "Green Ripper Recycling Used Tires Factory",
+   "name_ar": "مصنع جرين ريبر لإعادة تدوير الإطارات المستعملة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 26
+  },
+  {
+   "n": 297,
+   "pai_sector": "chem",
+   "name_en": "Kuwait National Factory for Calcined Coal Production",
+   "name_ar": "المصنع الوطني الكويتي لإنتاج فحم الكوك المكلس",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 140
+  },
+  {
+   "n": 298,
+   "pai_sector": "chem",
+   "name_en": "Kefan Optics",
+   "name_ar": "كيفان للبصريات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 45
+  },
+  {
+   "n": 299,
+   "pai_sector": "chem",
+   "name_en": "Medco General Trading and Contracting Company",
+   "name_ar": "شركة ميدكو للتجارة العامة والمقاولات",
+   "areas": [
+    "Sulabia (kabd)",
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 95
+  },
+  {
+   "n": 300,
+   "pai_sector": "chem",
+   "name_en": "Taroof Trading Company",
+   "name_ar": "شركة طروف التجارية",
+   "areas": [
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 16
+  },
+  {
+   "n": 301,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Factory for Recycling Used Batteries",
+   "name_ar": "مصنع الكويت لإعادة تدوير البطاريات المستعملة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 49
+  },
+  {
+   "n": 302,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Paraxylene Production Company",
+   "name_ar": "الشركة الكويتية لإنتاج البارازايلين",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 4,
+   "workers": 104
+  },
+  {
+   "n": 303,
+   "pai_sector": "chem",
+   "name_en": "Al-Shuaiba Oxygen",
+   "name_ar": "أكسجين الشعيبة",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 21
+  },
+  {
+   "n": 304,
+   "pai_sector": "chem",
+   "name_en": "Al-Hajri Fiberglass factory",
+   "name_ar": "مصنع الهاجري للألياف الزجاجية",
+   "areas": [
+    "Abdullah port"
+   ],
+   "products_n": 5,
+   "workers": 65
+  },
+  {
+   "n": 305,
+   "pai_sector": "chem",
+   "name_en": "Betogulf Insulation Company",
+   "name_ar": "شركة بيتوجلف للعوازل",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 47
+  },
+  {
+   "n": 306,
+   "pai_sector": "chem",
+   "name_en": "Bubyan Packing Materials Industry",
+   "name_ar": "بوبيان لصناعة مواد التغليف",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 150
+  },
+  {
+   "n": 307,
+   "pai_sector": "chem",
+   "name_en": "Zima General Trading Company",
+   "name_ar": "شركة زيما للتجارة العامة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 26
+  },
+  {
+   "n": 308,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Olefines Company",
+   "name_ar": "الشركة الكويتية للأوليفينات",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 88
+  },
+  {
+   "n": 309,
+   "pai_sector": "chem",
+   "name_en": "Ebo Gulf Specialities K.S.C.C",
+   "name_ar": "إيبو الخليج للمنتجات المتخصصة (ش.م.ك.م)",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 38
+  },
+  {
+   "n": 310,
+   "pai_sector": "chem",
+   "name_en": "Kuwaitina Factory",
+   "name_ar": "مصنع كويتينا",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 137
+  },
+  {
+   "n": 311,
+   "pai_sector": "chem",
+   "name_en": "Sea Hawk Paints Factory",
+   "name_ar": "مصنع سي هوك للدهانات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 26
+  },
+  {
+   "n": 312,
+   "pai_sector": "chem",
+   "name_en": "Samadco Factory for Chemical Fertilizer Plant",
+   "name_ar": "مصنع سمادكو للأسمدة الكيماوية",
+   "areas": [
+    "Abdali"
+   ],
+   "products_n": 1,
+   "workers": 11
+  },
+  {
+   "n": 313,
+   "pai_sector": "chem",
+   "name_en": "Dasman Plastic Bags Factory",
+   "name_ar": "مصنع دسمان للأكياس البلاستيكية",
+   "areas": [
+    "Extension in Jahra"
+   ],
+   "products_n": 1,
+   "workers": 33
+  },
+  {
+   "n": 314,
+   "pai_sector": "chem",
+   "name_en": "AL Mannai Plastic Factory",
+   "name_ar": "مصنع المناعي للبلاستيك",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 25
+  },
+  {
+   "n": 315,
+   "pai_sector": "chem",
+   "name_en": "Amal Al-Kuwait Factory for Soap Production",
+   "name_ar": "مصنع أمل الكويت لإنتاج الصابون",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 65
+  },
+  {
+   "n": 316,
+   "pai_sector": "chem",
+   "name_en": "Sea Hawk Marine boat Production",
+   "name_ar": "سي هوك لإنتاج القوارب البحرية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 3
+  },
+  {
+   "n": 317,
+   "pai_sector": "chem",
+   "name_en": "Al-sharar Factory for Reinforced Glass with Fiberglass",
+   "name_ar": "مصنع الشرار للزجاج المقوى بالألياف الزجاجية",
+   "areas": [
+    "Al-Naayem"
+   ],
+   "products_n": 1,
+   "workers": 84
+  },
+  {
+   "n": 318,
+   "pai_sector": "chem",
+   "name_en": "International Plastic Production Corporation",
+   "name_ar": "المؤسسة الدولية لإنتاج البلاستيك",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 97
+  },
+  {
+   "n": 319,
+   "pai_sector": "chem",
+   "name_en": "Al-Barrak for Plastic Bags",
+   "name_ar": "البراك للأكياس البلاستيكية",
+   "areas": [
+    "Sulaibia"
+   ],
+   "products_n": 1,
+   "workers": 23
+  },
+  {
+   "n": 320,
+   "pai_sector": "chem",
+   "name_en": "National Plastic Granules",
+   "name_ar": "الحبيبات البلاستيكية الوطنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 34
+  },
+  {
+   "n": 321,
+   "pai_sector": "chem",
+   "name_en": "World Gulf for Detergents Production",
+   "name_ar": "عالم الخليج لإنتاج المنظفات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 7
+  },
+  {
+   "n": 322,
+   "pai_sector": "chem",
+   "name_en": "Wataniya Sponge Company",
+   "name_ar": "شركة الوطنية للإسفنج",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 138
+  },
+  {
+   "n": 323,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Polymer Factory for Polystyrene Boxes",
+   "name_ar": "مصنع الكويت للبوليمر لعلب البوليسترين",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 58
+  },
+  {
+   "n": 324,
+   "pai_sector": "chem",
+   "name_en": "Al-Shuaiba Plastic Pigments Products Factory",
+   "name_ar": "مصنع الشعيبة لمنتجات أصباغ البلاستيك",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 135
+  },
+  {
+   "n": 325,
+   "pai_sector": "chem",
+   "name_en": "Essa Hussain Alyousifi for the Maintenance of pipes, cutting and dyeing",
+   "name_ar": "عيسى حسين اليوسفي لصيانة الأنابيب وقصها وصبغها",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 226
+  },
+  {
+   "n": 326,
+   "pai_sector": "chem",
+   "name_en": "Al-Ghanim for Lubricants & Silicon Industry",
+   "name_ar": "الغانم لصناعة زيوت التشحيم والسيليكون",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 50
+  },
+  {
+   "n": 327,
+   "pai_sector": "chem",
+   "name_en": "Al-Mabrouk Perfumes Factory",
+   "name_ar": "مصنع المبروك للعطور",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 5,
+   "workers": 16
+  },
+  {
+   "n": 328,
+   "pai_sector": "chem",
+   "name_en": "Cladding Styles Factory for G.R.C",
+   "name_ar": "مصنع كلادينغ ستايلز للخرسانة المقواة بالألياف الزجاجية (GRC)",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 16
+  },
+  {
+   "n": 329,
+   "pai_sector": "chem",
+   "name_en": "United National for Oils and Grease",
+   "name_ar": "الوطنية المتحدة للزيوت والشحوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 30
+  },
+  {
+   "n": 330,
+   "pai_sector": "chem",
+   "name_en": "S.O.S for Detergents, Disinfectants and Cosmetics Production",
+   "name_ar": "إس أو إس لإنتاج المنظفات والمطهرات ومستحضرات التجميل",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 6,
+   "workers": 25
+  },
+  {
+   "n": 331,
+   "pai_sector": "chem",
+   "name_en": "Clic National for Manufacturing General Trading & Contracting",
+   "name_ar": "كليك الوطنية للصناعة والتجارة العامة والمقاولات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 6
+  },
+  {
+   "n": 332,
+   "pai_sector": "chem",
+   "name_en": "Green Plastic Factory for Plastic Bags",
+   "name_ar": "مصنع البلاستيك الأخضر للأكياس البلاستيكية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 62
+  },
+  {
+   "n": 333,
+   "pai_sector": "chem",
+   "name_en": "Al-Sharkeya Factory for Plastic Production",
+   "name_ar": "مصنع الشرقية لإنتاج البلاستيك",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 23
+  },
+  {
+   "n": 334,
+   "pai_sector": "chem",
+   "name_en": "World of Plastics Factory",
+   "name_ar": "مصنع عالم البلاستيك",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 45
+  },
+  {
+   "n": 335,
+   "pai_sector": "chem",
+   "name_en": "Larosh General Trading & Contracting Co.",
+   "name_ar": "شركة لاروش للتجارة العامة والمقاولات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 75
+  },
+  {
+   "n": 336,
+   "pai_sector": "chem",
+   "name_en": "Tech Gas For Industrial Gases Production Factory",
+   "name_ar": "مصنع تك غاز لإنتاج الغازات الصناعية",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 40
+  },
+  {
+   "n": 337,
+   "pai_sector": "chem",
+   "name_en": "Kuwait Light Form Factory",
+   "name_ar": "مصنع الكويت للفوم الخفيف",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 32
+  },
+  {
+   "n": 338,
+   "pai_sector": "chem",
+   "name_en": "Grey Lines for Asphalt Production Factory",
+   "name_ar": "مصنع الخطوط الرمادية لإنتاج الأسفلت",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 11
+  },
+  {
+   "n": 339,
+   "pai_sector": "chem",
+   "name_en": "S.Y.Dan Petrochemical Company",
+   "name_ar": "شركة إس واي دان للبتروكيماويات",
+   "areas": [
+    "Amghara"
+   ],
+   "products_n": 14,
+   "workers": 19
+  },
+  {
+   "n": 340,
+   "pai_sector": "nonmetal",
+   "name_en": "Burgan Cement Brick Factory",
+   "name_ar": "مصنع برقان للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 21
+  },
+  {
+   "n": 341,
+   "pai_sector": "nonmetal",
+   "name_en": "ACICO Industrial Company for Building & Construction Buildings",
+   "name_ar": "شركة أسيكو الصناعية للبناء والإنشاءات",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 553
+  },
+  {
+   "n": 342,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Saed Tiles Factory",
+   "name_ar": "مصنع السعد للبلاط",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 57
+  },
+  {
+   "n": 343,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Shamlan & Raeesi Company",
+   "name_ar": "شركة الشملان والرئيسي",
+   "areas": [
+    "Fahaheel"
+   ],
+   "products_n": 1,
+   "workers": 24
+  },
+  {
+   "n": 344,
+   "pai_sector": "nonmetal",
+   "name_en": "ALharbi for Decorate & Gypsum Factory",
+   "name_ar": "مصنع الحربي للديكور والجبس",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 10
+  },
+  {
+   "n": 345,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Duaij and Al Sidairawi & Partners",
+   "name_ar": "الدعيج والسديراوي وشركاهم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 61
+  },
+  {
+   "n": 346,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Refai Glass Factory",
+   "name_ar": "مصنع الرفاعي للزجاج",
+   "areas": [
+    "East Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 188
+  },
+  {
+   "n": 347,
+   "pai_sector": "nonmetal",
+   "name_en": "Gulf Glass Manufacturing Company",
+   "name_ar": "شركة الخليج لصناعة الزجاج",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 435
+  },
+  {
+   "n": 348,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Cement Company",
+   "name_ar": "شركة أسمنت الكويت",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 4,
+   "workers": 940
+  },
+  {
+   "n": 349,
+   "pai_sector": "nonmetal",
+   "name_en": "The National Industries Co.",
+   "name_ar": "شركة الصناعات الوطنية",
+   "areas": [
+    "Sulaibiya",
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 929
+  },
+  {
+   "n": 350,
+   "pai_sector": "nonmetal",
+   "name_en": "Hamed Saleh Al-Hamed Marble Factory",
+   "name_ar": "مصنع حامد صالح الحامد للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 5,
+   "workers": 23
+  },
+  {
+   "n": 351,
+   "pai_sector": "nonmetal",
+   "name_en": "Arabian Marble company",
+   "name_ar": "الشركة العربية للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 62
+  },
+  {
+   "n": 352,
+   "pai_sector": "nonmetal",
+   "name_en": "Hayat Marble Factory",
+   "name_ar": "مصنع حياة للرخام",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": 3,
+   "workers": 194
+  },
+  {
+   "n": 353,
+   "pai_sector": "nonmetal",
+   "name_en": "Hassan Abul Marble Factory",
+   "name_ar": "مصنع حسن عبل للرخام",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 3,
+   "workers": 239
+  },
+  {
+   "n": 354,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Wafra Cement Blocks Factory",
+   "name_ar": "مصنع الوفرة للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 20
+  },
+  {
+   "n": 355,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Madeenah Cement Bricks Factory",
+   "name_ar": "مصنع المدينة للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 25
+  },
+  {
+   "n": 356,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Jabri Cement Industries Company",
+   "name_ar": "شركة الجابري للصناعات الأسمنتية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 40
+  },
+  {
+   "n": 357,
+   "pai_sector": "nonmetal",
+   "name_en": "alsarraj Factory for Cement Bricks",
+   "name_ar": "مصنع السراج للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 31
+  },
+  {
+   "n": 358,
+   "pai_sector": "nonmetal",
+   "name_en": "The Beach Company for Maintenance and Contracting",
+   "name_ar": "شركة الشاطئ للصيانة والمقاولات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 35
+  },
+  {
+   "n": 359,
+   "pai_sector": "nonmetal",
+   "name_en": "Amlak Gulf Factory for Cement Bricks",
+   "name_ar": "مصنع أملاك الخليج للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 360,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Ayoub Construction Materials Company",
+   "name_ar": "شركة الأيوب لمواد البناء",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 361,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Towers Factory",
+   "name_ar": "مصنع أبراج الكويت",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 96
+  },
+  {
+   "n": 362,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Gypsum Manufacturing & Trading Co.",
+   "name_ar": "شركة الكويت لصناعة وتجارة الجبس",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 118
+  },
+  {
+   "n": 363,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Sadeq Factory for Cement Bricks",
+   "name_ar": "مصنع الصادق للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 24
+  },
+  {
+   "n": 364,
+   "pai_sector": "nonmetal",
+   "name_en": "Dasman Cement Bricks Factory",
+   "name_ar": "مصنع دسمان للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 36
+  },
+  {
+   "n": 365,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Saleh Factory for Automatic Cement Bricks",
+   "name_ar": "مصنع الصالح للطابوق الأسمنتي الآلي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 18
+  },
+  {
+   "n": 366,
+   "pai_sector": "nonmetal",
+   "name_en": "Construction & Real Estate Manufacturing Company",
+   "name_ar": "شركة الإنشاءات والصناعات العقارية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 477
+  },
+  {
+   "n": 367,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Industrial Stone Company",
+   "name_ar": "شركة الكويت للحجر الصناعي",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 31
+  },
+  {
+   "n": 368,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Sharq Cement Bricks Factory",
+   "name_ar": "مصنع الشرق للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 24
+  },
+  {
+   "n": 369,
+   "pai_sector": "nonmetal",
+   "name_en": "Warba & Bobyan for Cement Bricks",
+   "name_ar": "وربة وبوبيان للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 78
+  },
+  {
+   "n": 370,
+   "pai_sector": "nonmetal",
+   "name_en": "Hashim AL-Shakhs for Cement Bricks Factory",
+   "name_ar": "مصنع هاشم الشخص للطابوق الأسمنتي",
+   "areas": [
+    "Est Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 13
+  },
+  {
+   "n": 371,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Refai Est.for Tiles Production",
+   "name_ar": "مؤسسة الرفاعي لإنتاج البلاط",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 18
+  },
+  {
+   "n": 372,
+   "pai_sector": "nonmetal",
+   "name_en": "Helal Al-Roomi Tiles Factory",
+   "name_ar": "مصنع هلال الرومي للبلاط",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 32
+  },
+  {
+   "n": 373,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Masila Bricks & Tiles Production",
+   "name_ar": "المسيلة لإنتاج الطابوق والبلاط",
+   "areas": [
+    "East Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 137
+  },
+  {
+   "n": 374,
+   "pai_sector": "nonmetal",
+   "name_en": "Bayan Cement Bricks Factory",
+   "name_ar": "مصنع بيان للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 37
+  },
+  {
+   "n": 375,
+   "pai_sector": "nonmetal",
+   "name_en": "Aleemar Factory for Bricks",
+   "name_ar": "مصنع الإعمار للطابوق",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 16
+  },
+  {
+   "n": 376,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Sahel Tiles Factory",
+   "name_ar": "مصنع الساحل للبلاط",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 18
+  },
+  {
+   "n": 377,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Roumi Tiles Factory",
+   "name_ar": "مصنع الرومي للبلاط",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 26
+  },
+  {
+   "n": 378,
+   "pai_sector": "nonmetal",
+   "name_en": "Qurtuba Cement Bricks Factory",
+   "name_ar": "مصنع قرطبة للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 103
+  },
+  {
+   "n": 379,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Co. for Manufacturing of Bldg. Materials",
+   "name_ar": "الشركة الكويتية لصناعة مواد البناء",
+   "areas": [
+    "Sulaibia"
+   ],
+   "products_n": 1,
+   "workers": 96
+  },
+  {
+   "n": 380,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Messila Bricks & Tiles Production Company",
+   "name_ar": "شركة المسيلة لإنتاج الطابوق والبلاط",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 47
+  },
+  {
+   "n": 381,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Shareef Cement Bricks Factory",
+   "name_ar": "مصنع الشريف للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 21
+  },
+  {
+   "n": 382,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Jahra Factory for Cement Bricks",
+   "name_ar": "مصنع الجهراء للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 101
+  },
+  {
+   "n": 383,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Surrah Cement Bricks Factory",
+   "name_ar": "مصنع السرة للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 13
+  },
+  {
+   "n": 384,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Ateeqi Industries",
+   "name_ar": "صناعات العتيقي",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 51
+  },
+  {
+   "n": 385,
+   "pai_sector": "nonmetal",
+   "name_en": "ACICO Construction Factory",
+   "name_ar": "مصنع أسيكو للإنشاءات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 871
+  },
+  {
+   "n": 386,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Fajer Factory for Cement Bricks",
+   "name_ar": "مصنع الفجر للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 25
+  },
+  {
+   "n": 387,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Jabria Bricks Factory",
+   "name_ar": "مصنع الجابرية للطابوق",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 47
+  },
+  {
+   "n": 388,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Andalus Cement Bricks Co.",
+   "name_ar": "شركة الأندلس للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 27
+  },
+  {
+   "n": 389,
+   "pai_sector": "nonmetal",
+   "name_en": "I.Stones Cement Bricks Factory",
+   "name_ar": "مصنع آي ستونز للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 32
+  },
+  {
+   "n": 390,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Alamiah United Factory for Cement Bricks",
+   "name_ar": "مصنع العالمية المتحد للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 67
+  },
+  {
+   "n": 391,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait & Jazeera Factory for Tiles Industry",
+   "name_ar": "مصنع الكويت والجزيرة لصناعة البلاط",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 16
+  },
+  {
+   "n": 392,
+   "pai_sector": "nonmetal",
+   "name_en": "Sager Al-Resheedi Mosaic & Tiles Factory",
+   "name_ar": "مصنع صقر الرشيدي للموزاييك والبلاط",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": 86
+  },
+  {
+   "n": 393,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Nami Cement Bricks Factory",
+   "name_ar": "مصنع النامي للطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 63
+  },
+  {
+   "n": 394,
+   "pai_sector": "nonmetal",
+   "name_en": "Aljabri Marble Factory",
+   "name_ar": "مصنع الجابري للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 10
+  },
+  {
+   "n": 395,
+   "pai_sector": "nonmetal",
+   "name_en": "Top Industries For the production of Building Materials",
+   "name_ar": "توب للصناعات لإنتاج مواد البناء",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 5,
+   "workers": 37
+  },
+  {
+   "n": 396,
+   "pai_sector": "nonmetal",
+   "name_en": "Naseem Al Kuwait Factory for the Manufacture of Working Glass And Mirrors",
+   "name_ar": "مصنع نسيم الكويت لتصنيع الزجاج المشغول والمرايا",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 176
+  },
+  {
+   "n": 397,
+   "pai_sector": "nonmetal",
+   "name_en": "International Factory Prefabricated Elements for Building",
+   "name_ar": "المصنع الدولي للعناصر الجاهزة للبناء",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 4,
+   "workers": 694
+  },
+  {
+   "n": 398,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Grand Tiles & Mosaics Factory",
+   "name_ar": "مصنع الكويت الكبير للبلاط والموزاييك",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 77
+  },
+  {
+   "n": 399,
+   "pai_sector": "nonmetal",
+   "name_en": "Aziz Bricks Factory",
+   "name_ar": "مصنع عزيز للطابوق",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 112
+  },
+  {
+   "n": 400,
+   "pai_sector": "nonmetal",
+   "name_en": "Gulf Shores Company (Aquasan)",
+   "name_ar": "شركة شواطئ الخليج (أكواسان)",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 138
+  },
+  {
+   "n": 401,
+   "pai_sector": "nonmetal",
+   "name_en": "United Glass Factory",
+   "name_ar": "مصنع الزجاج المتحد",
+   "areas": [
+    "East Ahmadi"
+   ],
+   "products_n": 4,
+   "workers": 36
+  },
+  {
+   "n": 402,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-badr for Bricks Factory",
+   "name_ar": "مصنع البدر للطابوق",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 21
+  },
+  {
+   "n": 403,
+   "pai_sector": "nonmetal",
+   "name_en": "Acico Company Industries",
+   "name_ar": "شركة صناعات أسيكو",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 319
+  },
+  {
+   "n": 404,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Omran Group for Cement Bricks Production",
+   "name_ar": "مجموعة العمران لإنتاج الطابوق الأسمنتي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 40
+  },
+  {
+   "n": 405,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Gypsum Ceilings Factory",
+   "name_ar": "مصنع الكويت للأسقف الجبسية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 11,
+   "workers": 217
+  },
+  {
+   "n": 406,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait German Ready - Mix Company Factory",
+   "name_ar": "مصنع الشركة الكويتية الألمانية للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 49
+  },
+  {
+   "n": 407,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait British Company for ready Mix Concrete",
+   "name_ar": "الشركة الكويتية البريطانية للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 236
+  },
+  {
+   "n": 408,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Cement Company for Ready Mix Concrete",
+   "name_ar": "شركة أسمنت الكويت للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 110
+  },
+  {
+   "n": 409,
+   "pai_sector": "nonmetal",
+   "name_en": "Aleemar For the production of Concrete Mixing Ready",
+   "name_ar": "الإعمار لإنتاج الخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 339
+  },
+  {
+   "n": 410,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Ahmadiah Contracting & Trading Company",
+   "name_ar": "شركة الأحمدية للمقاولات والتجارة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 104
+  },
+  {
+   "n": 411,
+   "pai_sector": "nonmetal",
+   "name_en": "Lafarge factory for Ready-Mix Concrete",
+   "name_ar": "مصنع لافارج للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 227
+  },
+  {
+   "n": 412,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Essa for Ready Mix Concrete",
+   "name_ar": "العيسى للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 129
+  },
+  {
+   "n": 413,
+   "pai_sector": "nonmetal",
+   "name_en": "International Asian Marble Factory",
+   "name_ar": "مصنع الآسيوية الدولية للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 20
+  },
+  {
+   "n": 414,
+   "pai_sector": "nonmetal",
+   "name_en": "Future Group for Ready Mix Concrete",
+   "name_ar": "مجموعة المستقبل للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 217
+  },
+  {
+   "n": 415,
+   "pai_sector": "nonmetal",
+   "name_en": "Al nemsa for Ready Mix Concrete",
+   "name_ar": "النمسا للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 35
+  },
+  {
+   "n": 416,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Qatami for Ready - Mix Concrete Company",
+   "name_ar": "شركة القطامي للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 143
+  },
+  {
+   "n": 417,
+   "pai_sector": "nonmetal",
+   "name_en": "Roma International General Trading Co.",
+   "name_ar": "شركة روما الدولية للتجارة العامة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 103
+  },
+  {
+   "n": 418,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Deera Tiles & Marble Factory",
+   "name_ar": "مصنع الديرة للبلاط والرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 4,
+   "workers": 88
+  },
+  {
+   "n": 419,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Group Co. for Manufacturing Cement Products",
+   "name_ar": "شركة مجموعة الكويت لصناعة المنتجات الأسمنتية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 43
+  },
+  {
+   "n": 420,
+   "pai_sector": "nonmetal",
+   "name_en": "Alsuhail Marble Factory",
+   "name_ar": "مصنع السهيل للرخام",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 24
+  },
+  {
+   "n": 421,
+   "pai_sector": "nonmetal",
+   "name_en": "National Ready Mixed Concrete Company",
+   "name_ar": "الشركة الوطنية للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 214
+  },
+  {
+   "n": 422,
+   "pai_sector": "nonmetal",
+   "name_en": "Contractors Ready - Mix Concrete Factory",
+   "name_ar": "مصنع المقاولين للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 107
+  },
+  {
+   "n": 423,
+   "pai_sector": "nonmetal",
+   "name_en": "Combined Group Company for Contracting",
+   "name_ar": "شركة المجموعة المشتركة للمقاولات",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 180
+  },
+  {
+   "n": 425,
+   "pai_sector": "nonmetal",
+   "name_en": "Alasyawiyah Marble Factory",
+   "name_ar": "مصنع الآسيوية للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 14
+  },
+  {
+   "n": 426,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Wafi Ready - Mixed Concrete Factory",
+   "name_ar": "مصنع الوافي للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 105
+  },
+  {
+   "n": 427,
+   "pai_sector": "nonmetal",
+   "name_en": "Burgan United Ready Mix Concrete Factory",
+   "name_ar": "مصنع برقان المتحد للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 117
+  },
+  {
+   "n": 428,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Alamiah Manufacturers for Tempered Glass",
+   "name_ar": "العالمية لتصنيع الزجاج المقسّى",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 97
+  },
+  {
+   "n": 429,
+   "pai_sector": "nonmetal",
+   "name_en": "Naser Al Sayer Ready Mixed Concrete Co.",
+   "name_ar": "شركة ناصر الساير للخرسانة الجاهزة",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 49
+  },
+  {
+   "n": 430,
+   "pai_sector": "nonmetal",
+   "name_en": "Union Company for Building Materials",
+   "name_ar": "شركة الاتحاد لمواد البناء",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 4,
+   "workers": 154
+  },
+  {
+   "n": 431,
+   "pai_sector": "nonmetal",
+   "name_en": "National Construction Factory for Ready Mix Concrete",
+   "name_ar": "المصنع الوطني للإنشاءات للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 86
+  },
+  {
+   "n": 432,
+   "pai_sector": "nonmetal",
+   "name_en": "Bonyan United Company",
+   "name_ar": "شركة بنيان المتحدة",
+   "areas": [
+    "Western Shuaiba Industrial"
+   ],
+   "products_n": 1,
+   "workers": 68
+  },
+  {
+   "n": 433,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Ready Mix",
+   "name_ar": "الكويت للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 26
+  },
+  {
+   "n": 434,
+   "pai_sector": "nonmetal",
+   "name_en": "Grand International Company",
+   "name_ar": "الشركة الدولية الكبرى",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 59
+  },
+  {
+   "n": 435,
+   "pai_sector": "nonmetal",
+   "name_en": "FPCO For Ready Mix Concrete",
+   "name_ar": "إف بي كو للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 47
+  },
+  {
+   "n": 436,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Ghanaem Industrial Company",
+   "name_ar": "شركة الغنائم الصناعية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 137
+  },
+  {
+   "n": 437,
+   "pai_sector": "nonmetal",
+   "name_en": "Shuaiba Cement Factory",
+   "name_ar": "مصنع أسمنت الشعيبة",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 63
+  },
+  {
+   "n": 438,
+   "pai_sector": "nonmetal",
+   "name_en": "Index Trading Company",
+   "name_ar": "شركة إندكس التجارية",
+   "areas": [
+    "Western Shuaiba Industrial"
+   ],
+   "products_n": 1,
+   "workers": 296
+  },
+  {
+   "n": 439,
+   "pai_sector": "nonmetal",
+   "name_en": "Hamel Factory",
+   "name_ar": "مصنع حامل",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 74
+  },
+  {
+   "n": 440,
+   "pai_sector": "nonmetal",
+   "name_en": "Gulf Construction Company",
+   "name_ar": "شركة الخليج للإنشاءات",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 31
+  },
+  {
+   "n": 441,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Company for Building Factories and Contracting",
+   "name_ar": "الشركة الكويتية لبناء المصانع والمقاولات",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 84
+  },
+  {
+   "n": 442,
+   "pai_sector": "nonmetal",
+   "name_en": "Budastoor Marble and Natural Stone Factory",
+   "name_ar": "مصنع بودستور للرخام والحجر الطبيعي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 18
+  },
+  {
+   "n": 443,
+   "pai_sector": "nonmetal",
+   "name_en": "Bobyan Ready Mix Concrete Company",
+   "name_ar": "شركة بوبيان للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 116
+  },
+  {
+   "n": 444,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Aqsa Tiles Factory",
+   "name_ar": "مصنع الأقصى للبلاط",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 41
+  },
+  {
+   "n": 445,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Canadian Ready Mix Concrete Company",
+   "name_ar": "الشركة الكويتية الكندية للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 252
+  },
+  {
+   "n": 446,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Badah Factory for Ready Mixed Concrete",
+   "name_ar": "مصنع البادية للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya(kabd)"
+   ],
+   "products_n": 1,
+   "workers": 123
+  },
+  {
+   "n": 447,
+   "pai_sector": "nonmetal",
+   "name_en": "Hassan Abel Ceramic Factory",
+   "name_ar": "مصنع حسن عبل للسيراميك",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 137
+  },
+  {
+   "n": 448,
+   "pai_sector": "nonmetal",
+   "name_en": "United Eastern Cement Products",
+   "name_ar": "الشرقية المتحدة للمنتجات الأسمنتية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 42
+  },
+  {
+   "n": 449,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Portland Cement Company",
+   "name_ar": "شركة الكويت لأسمنت البورتلاند",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 468
+  },
+  {
+   "n": 450,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Kaleej Ready-Mix Concrete Factory",
+   "name_ar": "مصنع الخليج للخرسانة الجاهزة",
+   "areas": [
+    "Abdullah Port"
+   ],
+   "products_n": 1,
+   "workers": 94
+  },
+  {
+   "n": 451,
+   "pai_sector": "nonmetal",
+   "name_en": "Italia Gypsum Ceiling Factory",
+   "name_ar": "مصنع إيطاليا للأسقف الجبسية",
+   "areas": [
+    "Western Shuaiba Industrial"
+   ],
+   "products_n": 1,
+   "workers": 264
+  },
+  {
+   "n": 452,
+   "pai_sector": "nonmetal",
+   "name_en": "National Gypsum Manufacturing & Trading Co.",
+   "name_ar": "الشركة الوطنية لصناعة وتجارة الجبس",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 63
+  },
+  {
+   "n": 453,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Awalia Ready Mix Concrete Factory",
+   "name_ar": "مصنع الأوائل للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 37
+  },
+  {
+   "n": 454,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Glass Factory For Glass And Aluminum Parts",
+   "name_ar": "مصنع الكويت للزجاج وقطع الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 60
+  },
+  {
+   "n": 456,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Systems Factory for Ready - Mixed Concrete",
+   "name_ar": "مصنع أنظمة الكويت للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)",
+    "Sulabia (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 30
+  },
+  {
+   "n": 457,
+   "pai_sector": "nonmetal",
+   "name_en": "National Industries for Building Materials",
+   "name_ar": "الصناعات الوطنية لمواد البناء",
+   "areas": [
+    "Western Shuaiba",
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 330
+  },
+  {
+   "n": 458,
+   "pai_sector": "nonmetal",
+   "name_en": "Alhajraf Asphalt Factory",
+   "name_ar": "مصنع الحجرف للأسفلت",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 98
+  },
+  {
+   "n": 459,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwait Director Ready-Mixed Concrete Factory",
+   "name_ar": "مصنع الكويت دايركتور للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 101
+  },
+  {
+   "n": 460,
+   "pai_sector": "nonmetal",
+   "name_en": "Akmam Marble Factory",
+   "name_ar": "مصنع أكمام للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 23
+  },
+  {
+   "n": 461,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwaiti Center for Tempered Glass",
+   "name_ar": "المركز الكويتي للزجاج المقسّى",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 104
+  },
+  {
+   "n": 462,
+   "pai_sector": "nonmetal",
+   "name_en": "KCPC Marble Factory",
+   "name_ar": "مصنع كي سي بي سي للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 41
+  },
+  {
+   "n": 463,
+   "pai_sector": "nonmetal",
+   "name_en": "Union Factory for White light bricks",
+   "name_ar": "مصنع الاتحاد للطابوق الأبيض الخفيف",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 166
+  },
+  {
+   "n": 464,
+   "pai_sector": "nonmetal",
+   "name_en": "Najah Kuwait Factory For Gypsum Decoration and Marble Cutting Works",
+   "name_ar": "مصنع نجاح الكويت لديكورات الجبس وأعمال قص الرخام",
+   "areas": [
+    "Expansion of craft area, Jahra"
+   ],
+   "products_n": 4,
+   "workers": null
+  },
+  {
+   "n": 465,
+   "pai_sector": "nonmetal",
+   "name_en": "alyakeen for Gypsum Decoration Works",
+   "name_ar": "اليقين لأعمال ديكورات الجبس",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 51
+  },
+  {
+   "n": 466,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Sabiel Factory for Decoration Works",
+   "name_ar": "مصنع السبيل لأعمال الديكور",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 53
+  },
+  {
+   "n": 467,
+   "pai_sector": "nonmetal",
+   "name_en": "High Slant for Steel Production Plant",
+   "name_ar": "هاي سلانت لإنتاج الصلب",
+   "areas": [
+    "Western Shuaiba Industrial"
+   ],
+   "products_n": 1,
+   "workers": 64
+  },
+  {
+   "n": 468,
+   "pai_sector": "nonmetal",
+   "name_en": "High Slant Precast Factory",
+   "name_ar": "مصنع هاي سلانت للخرسانة مسبقة الصب",
+   "areas": [
+    "Western Shuaiba Industrial"
+   ],
+   "products_n": 1,
+   "workers": 77
+  },
+  {
+   "n": 469,
+   "pai_sector": "nonmetal",
+   "name_en": "International Group Co.",
+   "name_ar": "شركة المجموعة الدولية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 91
+  },
+  {
+   "n": 470,
+   "pai_sector": "nonmetal",
+   "name_en": "Anwar Al-Khaleej for Gypsum Decoration Works",
+   "name_ar": "أنوار الخليج لأعمال ديكورات الجبس",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 76
+  },
+  {
+   "n": 471,
+   "pai_sector": "nonmetal",
+   "name_en": "Architecture Factory for Gypsum Decoration Works",
+   "name_ar": "المصنع المعماري لأعمال ديكورات الجبس",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 52
+  },
+  {
+   "n": 472,
+   "pai_sector": "nonmetal",
+   "name_en": "Bar & Bahar Marble Factory",
+   "name_ar": "مصنع بر وبحر للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 20
+  },
+  {
+   "n": 473,
+   "pai_sector": "nonmetal",
+   "name_en": "Al Aqsa Factory for Gypsum Decoration Works",
+   "name_ar": "مصنع الأقصى لأعمال ديكورات الجبس",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 89
+  },
+  {
+   "n": 474,
+   "pai_sector": "nonmetal",
+   "name_en": "High slant Factory -For reinforced concrete with Fiberglass",
+   "name_ar": "مصنع هاي سلانت للخرسانة المقواة بالألياف الزجاجية",
+   "areas": [
+    "Western Shuaiba Industrial"
+   ],
+   "products_n": 1,
+   "workers": 82
+  },
+  {
+   "n": 475,
+   "pai_sector": "nonmetal",
+   "name_en": "Mecca Factory for Tile and Marble",
+   "name_ar": "مصنع مكة للبلاط والرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 7,
+   "workers": 94
+  },
+  {
+   "n": 476,
+   "pai_sector": "nonmetal",
+   "name_en": "Indian International Factory for Gypsum Decoration",
+   "name_ar": "المصنع الهندي الدولي لديكورات الجبس",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 41
+  },
+  {
+   "n": 477,
+   "pai_sector": "nonmetal",
+   "name_en": "Kuwaiti American Company for Decoration Materials",
+   "name_ar": "الشركة الكويتية الأمريكية لمواد الديكور",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 74
+  },
+  {
+   "n": 478,
+   "pai_sector": "nonmetal",
+   "name_en": "Alsubaihia Marble Factory",
+   "name_ar": "مصنع الصبيحية للرخام",
+   "areas": [
+    "Western Shuaiba Industrial"
+   ],
+   "products_n": 1,
+   "workers": 24
+  },
+  {
+   "n": 479,
+   "pai_sector": "nonmetal",
+   "name_en": "World Quality Factory For Building Materials",
+   "name_ar": "مصنع الجودة العالمية لمواد البناء",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 13
+  },
+  {
+   "n": 480,
+   "pai_sector": "nonmetal",
+   "name_en": "Integrated Gypsum & Decoration Industries",
+   "name_ar": "الصناعات المتكاملة للجبس والديكور",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 29
+  },
+  {
+   "n": 481,
+   "pai_sector": "nonmetal",
+   "name_en": "United Gulf Construction Company",
+   "name_ar": "شركة الخليج المتحدة للإنشاءات",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 32
+  },
+  {
+   "n": 482,
+   "pai_sector": "nonmetal",
+   "name_en": "United Asian for Ready Mix Concrete Factory",
+   "name_ar": "مصنع الآسيوية المتحدة للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 78
+  },
+  {
+   "n": 483,
+   "pai_sector": "nonmetal",
+   "name_en": "Copri Construction Enterprises Co.",
+   "name_ar": "شركة كوبري للمشاريع الإنشائية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 88
+  },
+  {
+   "n": 484,
+   "pai_sector": "nonmetal",
+   "name_en": "Sadeem Marble Factory",
+   "name_ar": "مصنع سديم للرخام",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 85
+  },
+  {
+   "n": 485,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Manar Factory for Production & Packing Black and White Cement",
+   "name_ar": "مصنع المنار لإنتاج وتعبئة الأسمنت الأسود والأبيض",
+   "areas": [
+    "Western Shuiba"
+   ],
+   "products_n": 2,
+   "workers": 39
+  },
+  {
+   "n": 486,
+   "pai_sector": "nonmetal",
+   "name_en": "Al-Enmaa Real Estate Company",
+   "name_ar": "شركة الإنماء العقارية",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 82
+  },
+  {
+   "n": 487,
+   "pai_sector": "metal",
+   "name_en": "Steel & Metal Construction Factory",
+   "name_ar": "مصنع الإنشاءات الحديدية والمعدنية",
+   "areas": [
+    "Industrial Doha"
+   ],
+   "products_n": 1,
+   "workers": 420
+  },
+  {
+   "n": 488,
+   "pai_sector": "metal",
+   "name_en": "Al-Asria AL-Oula Factory For Metal",
+   "name_ar": "مصنع العصرية الأولى للمعادن",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 23
+  },
+  {
+   "n": 489,
+   "pai_sector": "metal",
+   "name_en": "Al-Qatami Steel Factory",
+   "name_ar": "مصنع القطامي للحديد",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 2,
+   "workers": 30
+  },
+  {
+   "n": 490,
+   "pai_sector": "metal",
+   "name_en": "Al-asousi Steel Works Factory",
+   "name_ar": "مصنع العصوصي للأعمال الحديدية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 3,
+   "workers": 66
+  },
+  {
+   "n": 491,
+   "pai_sector": "metal",
+   "name_en": "Abbas Qabazard & Sons General Trading & Cont. Co.",
+   "name_ar": "شركة عباس قبازرد وأولاده للتجارة العامة والمقاولات",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 3,
+   "workers": null
+  },
+  {
+   "n": 492,
+   "pai_sector": "metal",
+   "name_en": "Jawharat Al-Shwaikh Factory for Metal Works",
+   "name_ar": "مصنع جوهرة الشويخ للأعمال المعدنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 5,
+   "workers": 110
+  },
+  {
+   "n": 493,
+   "pai_sector": "metal",
+   "name_en": "Al-Qassar Establishment for Metal Works",
+   "name_ar": "مؤسسة القصار للأعمال المعدنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 1,
+   "workers": 25
+  },
+  {
+   "n": 494,
+   "pai_sector": "metal",
+   "name_en": "Lebanese Center for Decoration & Minerals",
+   "name_ar": "المركز اللبناني للديكور والمعادن",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 1,
+   "workers": null
+  },
+  {
+   "n": 495,
+   "pai_sector": "metal",
+   "name_en": "Al-Najma Factory for Metal Works",
+   "name_ar": "مصنع النجمة للأعمال المعدنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 2,
+   "workers": 18
+  },
+  {
+   "n": 496,
+   "pai_sector": "metal",
+   "name_en": "First Gulf Factory for Metal",
+   "name_ar": "مصنع الخليج الأول للمعادن",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 24
+  },
+  {
+   "n": 497,
+   "pai_sector": "metal",
+   "name_en": "Sofan International Establishment for Metal Works",
+   "name_ar": "مؤسسة سوفان الدولية للأعمال المعدنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 5,
+   "workers": null
+  },
+  {
+   "n": 498,
+   "pai_sector": "metal",
+   "name_en": "Mahmoud Hashim Al-Borno Company",
+   "name_ar": "شركة محمود هاشم البرنو",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 70
+  },
+  {
+   "n": 499,
+   "pai_sector": "metal",
+   "name_en": "Hayakel Steel Industries",
+   "name_ar": "صناعات هياكل للحديد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 54
+  },
+  {
+   "n": 500,
+   "pai_sector": "metal",
+   "name_en": "Al-Hasawi Factories for Water Heaters Industry",
+   "name_ar": "مصانع الحساوي لصناعة سخانات المياه",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": 89
+  },
+  {
+   "n": 501,
+   "pai_sector": "metal",
+   "name_en": "Dakhil Al-Jassar Company for Electrical Industries",
+   "name_ar": "شركة داخل الجسار للصناعات الكهربائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 6,
+   "workers": 183
+  },
+  {
+   "n": 502,
+   "pai_sector": "metal",
+   "name_en": "Second Gulf Factory for Metal",
+   "name_ar": "مصنع الخليج الثاني للمعادن",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 13
+  },
+  {
+   "n": 503,
+   "pai_sector": "metal",
+   "name_en": "Sasco Factory for Aluminium",
+   "name_ar": "مصنع ساسكو للألمنيوم",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 1,
+   "workers": 71
+  },
+  {
+   "n": 504,
+   "pai_sector": "metal",
+   "name_en": "International Factory for Electrical Panel Manufacturing",
+   "name_ar": "المصنع الدولي لتصنيع اللوحات الكهربائية",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 9,
+   "workers": 76
+  },
+  {
+   "n": 505,
+   "pai_sector": "metal",
+   "name_en": "Al-Riyadh Aluminium",
+   "name_ar": "ألمنيوم الرياض",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 24
+  },
+  {
+   "n": 506,
+   "pai_sector": "metal",
+   "name_en": "Al-Sroor Factory for Metal",
+   "name_ar": "مصنع السرور للمعادن",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 1,
+   "workers": 6
+  },
+  {
+   "n": 507,
+   "pai_sector": "metal",
+   "name_en": "Al-Refai Factory for Metal Works",
+   "name_ar": "مصنع الرفاعي للأعمال المعدنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 1,
+   "workers": 63
+  },
+  {
+   "n": 508,
+   "pai_sector": "metal",
+   "name_en": "Al-Sayegh Factory for Metal",
+   "name_ar": "مصنع الصايغ للمعادن",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 3,
+   "workers": 4
+  },
+  {
+   "n": 509,
+   "pai_sector": "metal",
+   "name_en": "Central Industries for Air Conditioning Works Co.",
+   "name_ar": "شركة الصناعات المركزية لأعمال التكييف",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 83
+  },
+  {
+   "n": 510,
+   "pai_sector": "metal",
+   "name_en": "Electrical Boards Manufacturing Company",
+   "name_ar": "شركة تصنيع اللوحات الكهربائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 9,
+   "workers": 221
+  },
+  {
+   "n": 511,
+   "pai_sector": "metal",
+   "name_en": "Rama Establishment for Aluminium Works",
+   "name_ar": "مؤسسة راما لأعمال الألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 27
+  },
+  {
+   "n": 512,
+   "pai_sector": "metal",
+   "name_en": "Gulf Aluminium",
+   "name_ar": "ألمنيوم الخليج",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 96
+  },
+  {
+   "n": 513,
+   "pai_sector": "metal",
+   "name_en": "Aluminium Industries",
+   "name_ar": "صناعات الألمنيوم",
+   "areas": [
+    "Industrial Shuwaik-1"
+   ],
+   "products_n": 1,
+   "workers": 116
+  },
+  {
+   "n": 514,
+   "pai_sector": "metal",
+   "name_en": "Al-Thuraya Factory for Aluminium Industries",
+   "name_ar": "مصنع الثريا لصناعات الألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 47
+  },
+  {
+   "n": 515,
+   "pai_sector": "metal",
+   "name_en": "Fuji Factory for the Production of Elevators",
+   "name_ar": "مصنع فوجي لإنتاج المصاعد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 111
+  },
+  {
+   "n": 516,
+   "pai_sector": "metal",
+   "name_en": "Al-Agami Aluminium Factory",
+   "name_ar": "مصنع العجمي للألمنيوم",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": 44
+  },
+  {
+   "n": 517,
+   "pai_sector": "metal",
+   "name_en": "Al-Khalid Aluminium",
+   "name_ar": "ألمنيوم الخالد",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 1,
+   "workers": 450
+  },
+  {
+   "n": 518,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Aluminium & Brass Industries Company",
+   "name_ar": "شركة الكويت لصناعات الألمنيوم والنحاس",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 94
+  },
+  {
+   "n": 519,
+   "pai_sector": "metal",
+   "name_en": "United Factory for Two-Pieces Tin Cans Production",
+   "name_ar": "المصنع المتحد لإنتاج العلب المعدنية ثنائية القطعة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 176
+  },
+  {
+   "n": 521,
+   "pai_sector": "metal",
+   "name_en": "Profex Company for Metal Profiles",
+   "name_ar": "شركة بروفكس للمقاطع المعدنية",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 2,
+   "workers": 17
+  },
+  {
+   "n": 522,
+   "pai_sector": "metal",
+   "name_en": "Factory of Electrical Projects to Produce Power Supply Boxes",
+   "name_ar": "مصنع المشاريع الكهربائية لإنتاج صناديق التغذية الكهربائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 238
+  },
+  {
+   "n": 523,
+   "pai_sector": "metal",
+   "name_en": "Al-Zahem Factory",
+   "name_ar": "مصنع الزاحم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 250
+  },
+  {
+   "n": 524,
+   "pai_sector": "metal",
+   "name_en": "Al-Azeema for Aluminium",
+   "name_ar": "العظيمة للألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 29
+  },
+  {
+   "n": 525,
+   "pai_sector": "metal",
+   "name_en": "Air Conditioning Engineering & Maintenance Co. (DASCO)",
+   "name_ar": "شركة هندسة وصيانة التكييف (داسكو)",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 594
+  },
+  {
+   "n": 526,
+   "pai_sector": "metal",
+   "name_en": "Gulf Cable Co.",
+   "name_ar": "شركة الخليج للكابلات",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 2,
+   "workers": 681
+  },
+  {
+   "n": 527,
+   "pai_sector": "metal",
+   "name_en": "Gulf Factory for Lighting Fixtures",
+   "name_ar": "مصنع الخليج لوحدات الإنارة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 165
+  },
+  {
+   "n": 528,
+   "pai_sector": "metal",
+   "name_en": "Al-Jadeed Factory for Producing Water Heaters",
+   "name_ar": "مصنع الجديد لإنتاج سخانات المياه",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 2,
+   "workers": 24
+  },
+  {
+   "n": 529,
+   "pai_sector": "metal",
+   "name_en": "Kebilk Factory",
+   "name_ar": "مصنع كيبلك",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 7,
+   "workers": 179
+  },
+  {
+   "n": 530,
+   "pai_sector": "metal",
+   "name_en": "Al-Muhalab Metal Factory",
+   "name_ar": "مصنع المهلب للمعادن",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 33
+  },
+  {
+   "n": 531,
+   "pai_sector": "metal",
+   "name_en": "Al-Hasawi Refrigerators & Water Cooler Factory",
+   "name_ar": "مصنع الحساوي للثلاجات وبرادات المياه",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 363
+  },
+  {
+   "n": 532,
+   "pai_sector": "metal",
+   "name_en": "Al-Farsy Aluminium Works Factory",
+   "name_ar": "مصنع الفارسي لأعمال الألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 78
+  },
+  {
+   "n": 533,
+   "pai_sector": "metal",
+   "name_en": "Batek Factory For The Production of Car Stores",
+   "name_ar": "مصنع باتك لإنتاج مخازن السيارات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 6,
+   "workers": 78
+  },
+  {
+   "n": 534,
+   "pai_sector": "metal",
+   "name_en": "Al Qatami Cooling Rooms Factory",
+   "name_ar": "مصنع القطامي لغرف التبريد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 220
+  },
+  {
+   "n": 535,
+   "pai_sector": "metal",
+   "name_en": "Al-Ahlia Kuwait Factory for Aluminium Industry",
+   "name_ar": "مصنع الأهلية الكويتي لصناعة الألمنيوم",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 2,
+   "workers": 199
+  },
+  {
+   "n": 536,
+   "pai_sector": "metal",
+   "name_en": "Al-Mashaan Steel Company",
+   "name_ar": "شركة المشعان للحديد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 118
+  },
+  {
+   "n": 537,
+   "pai_sector": "metal",
+   "name_en": "Al-Ras Aluminium",
+   "name_ar": "ألمنيوم الراس",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 6
+  },
+  {
+   "n": 538,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Kirby Building Systems Company",
+   "name_ar": "شركة الكويت كيربي لأنظمة المباني",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 754
+  },
+  {
+   "n": 539,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Aluminium Extrusion Company",
+   "name_ar": "شركة الكويت لبثق الألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 180
+  },
+  {
+   "n": 540,
+   "pai_sector": "metal",
+   "name_en": "Al-Ghanim Fencing Industries Company",
+   "name_ar": "شركة الغانم لصناعة الأسوار",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 216
+  },
+  {
+   "n": 541,
+   "pai_sector": "metal",
+   "name_en": "Clic National Industries General Trading & Contracting",
+   "name_ar": "كليك الوطنية للصناعات والتجارة العامة والمقاولات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 4,
+   "workers": 87
+  },
+  {
+   "n": 542,
+   "pai_sector": "metal",
+   "name_en": "Hamad Al Mutawa Factory for the Production of Electrical & Control Panels",
+   "name_ar": "مصنع حمد المطوع لإنتاج اللوحات الكهربائية ولوحات التحكم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 80
+  },
+  {
+   "n": 543,
+   "pai_sector": "metal",
+   "name_en": "Metal Products Company",
+   "name_ar": "شركة المنتجات المعدنية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 72
+  },
+  {
+   "n": 544,
+   "pai_sector": "metal",
+   "name_en": "Industrial Metal Center Company",
+   "name_ar": "شركة المركز الصناعي للمعادن",
+   "areas": [
+    "Sabhan",
+    "Amgarah"
+   ],
+   "products_n": 5,
+   "workers": 76
+  },
+  {
+   "n": 545,
+   "pai_sector": "metal",
+   "name_en": "Ahleia Company for Electrical Panels",
+   "name_ar": "الشركة الأهلية للوحات الكهربائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 5,
+   "workers": 2588
+  },
+  {
+   "n": 546,
+   "pai_sector": "metal",
+   "name_en": "Al-Muhalab Contracting & Trading Co.",
+   "name_ar": "شركة المهلب للمقاولات والتجارة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 113
+  },
+  {
+   "n": 547,
+   "pai_sector": "metal",
+   "name_en": "Al Hasawi Factory for Manufacturing Transport Vehicles",
+   "name_ar": "مصنع الحساوي لتصنيع وسائل النقل",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 79
+  },
+  {
+   "n": 548,
+   "pai_sector": "metal",
+   "name_en": "Refrigeration Industries (RIC)",
+   "name_ar": "صناعات التبريد (RIC)",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 1810
+  },
+  {
+   "n": 549,
+   "pai_sector": "metal",
+   "name_en": "Al-Qahtani & Partners for Steel Furniture Co.",
+   "name_ar": "شركة القحطاني وشركاه للأثاث المعدني",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 3,
+   "workers": 12
+  },
+  {
+   "n": 550,
+   "pai_sector": "metal",
+   "name_en": "Anwar Al-Kuwait Factory for Metal Works",
+   "name_ar": "مصنع أنوار الكويت للأعمال المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 35
+  },
+  {
+   "n": 551,
+   "pai_sector": "metal",
+   "name_en": "Al-Othman K-Span",
+   "name_ar": "العثمان كيه سبان",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 398
+  },
+  {
+   "n": 552,
+   "pai_sector": "metal",
+   "name_en": "Gulf Stainless Steel Factory",
+   "name_ar": "مصنع الخليج للفولاذ المقاوم للصدأ",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 150
+  },
+  {
+   "n": 553,
+   "pai_sector": "metal",
+   "name_en": "Alnazaer Cassette Tapes Factory",
+   "name_ar": "مصنع النظائر لأشرطة الكاسيت",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 146
+  },
+  {
+   "n": 554,
+   "pai_sector": "metal",
+   "name_en": "Mtilix Factory for Metal & Aluminum Works",
+   "name_ar": "مصنع متيلكس للأعمال المعدنية والألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 44
+  },
+  {
+   "n": 555,
+   "pai_sector": "metal",
+   "name_en": "United for Iron Industry",
+   "name_ar": "المتحدة لصناعة الحديد",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 933
+  },
+  {
+   "n": 556,
+   "pai_sector": "metal",
+   "name_en": "Onaizi International Steel Industry",
+   "name_ar": "العنيزي الدولية لصناعة الحديد",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 18
+  },
+  {
+   "n": 557,
+   "pai_sector": "metal",
+   "name_en": "Integrated Services Co. For Mechanical Contracting & Precision Machinery",
+   "name_ar": "شركة الخدمات المتكاملة للمقاولات الميكانيكية والمعدات الدقيقة",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 269
+  },
+  {
+   "n": 558,
+   "pai_sector": "metal",
+   "name_en": "Al-Meer Factory for Control Units",
+   "name_ar": "مصنع المير لوحدات التحكم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 283
+  },
+  {
+   "n": 559,
+   "pai_sector": "metal",
+   "name_en": "Hi-Tech for Metal Furniture & Aluminium",
+   "name_ar": "هاي تك للأثاث المعدني والألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 6
+  },
+  {
+   "n": 560,
+   "pai_sector": "metal",
+   "name_en": "Al-Hasawi for Cooling & Heating Industry",
+   "name_ar": "الحساوي لصناعة أجهزة التبريد والتدفئة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 120
+  },
+  {
+   "n": 561,
+   "pai_sector": "metal",
+   "name_en": "Al Mahaliya Ready Mix concrete",
+   "name_ar": "المحلية للخرسانة الجاهزة",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 132
+  },
+  {
+   "n": 562,
+   "pai_sector": "metal",
+   "name_en": "Mondiyal Factory for Aluminium Works",
+   "name_ar": "مصنع مونديال لأعمال الألمنيوم",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 72
+  },
+  {
+   "n": 563,
+   "pai_sector": "metal",
+   "name_en": "Noor Glass Factory for Glass & Ceramic Boarding",
+   "name_ar": "مصنع نور الزجاج للزجاج وألواح السيراميك",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 123
+  },
+  {
+   "n": 564,
+   "pai_sector": "metal",
+   "name_en": "Al-Mulla for Air Ducts",
+   "name_ar": "الملا لمجاري الهواء",
+   "areas": [
+    "Industrial Shuwaik-1"
+   ],
+   "products_n": 2,
+   "workers": 242
+  },
+  {
+   "n": 565,
+   "pai_sector": "metal",
+   "name_en": "Aziz Al-Jazeera Company for Advertising Banners",
+   "name_ar": "شركة عزيز الجزيرة للوحات الإعلانية",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 566,
+   "pai_sector": "metal",
+   "name_en": "Al-Ruwad Factory for Aluminium",
+   "name_ar": "مصنع الرواد للألمنيوم",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 3,
+   "workers": 72
+  },
+  {
+   "n": 567,
+   "pai_sector": "metal",
+   "name_en": "Al Takamul For Manufacturing Refrigerators",
+   "name_ar": "التكامل لتصنيع الثلاجات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 67
+  },
+  {
+   "n": 568,
+   "pai_sector": "metal",
+   "name_en": "Al-Rawdatain Metal Works Factory",
+   "name_ar": "مصنع الروضتين للأعمال المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 7,
+   "workers": 190
+  },
+  {
+   "n": 569,
+   "pai_sector": "metal",
+   "name_en": "International Contractors For Aluminium Works Factory",
+   "name_ar": "مصنع المقاولون الدوليون لأعمال الألمنيوم",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 7
+  },
+  {
+   "n": 570,
+   "pai_sector": "metal",
+   "name_en": "Al-Baloul Factory for Steel, Containers & Household Utensils",
+   "name_ar": "مصنع البلول للحديد والحاويات والأدوات المنزلية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 10
+  },
+  {
+   "n": 571,
+   "pai_sector": "metal",
+   "name_en": "Al-Theyab Iron & Steel Works Center",
+   "name_ar": "مركز الذياب لأعمال الحديد والصلب",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 24
+  },
+  {
+   "n": 572,
+   "pai_sector": "metal",
+   "name_en": "Heavy Engineering Industries & Shipbuilding Co. (HEISCO)",
+   "name_ar": "شركة الصناعات الهندسية الثقيلة وبناء السفن (هيسكو)",
+   "areas": [
+    "Western Shuaiba",
+    "Shuwaik Port"
+   ],
+   "products_n": 4,
+   "workers": 371
+  },
+  {
+   "n": 573,
+   "pai_sector": "metal",
+   "name_en": "B & A Kitchen Metal Furniture",
+   "name_ar": "بي آند إيه للمطابخ والأثاث المعدني",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 44
+  },
+  {
+   "n": 574,
+   "pai_sector": "metal",
+   "name_en": "Arabi Energy & Technology Company",
+   "name_ar": "شركة عربي للطاقة والتكنولوجيا",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 7293
+  },
+  {
+   "n": 575,
+   "pai_sector": "metal",
+   "name_en": "Gulf European Industries Corporation for the production of metal and wooden furniture",
+   "name_ar": "مؤسسة الصناعات الخليجية الأوروبية لإنتاج الأثاث المعدني والخشبي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 206
+  },
+  {
+   "n": 576,
+   "pai_sector": "metal",
+   "name_en": "Al-Jerawy Aluminium Household Utensils Company",
+   "name_ar": "شركة الجيراوي للأدوات المنزلية الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 86
+  },
+  {
+   "n": 577,
+   "pai_sector": "metal",
+   "name_en": "United Steel Manufacturing Company",
+   "name_ar": "الشركة المتحدة لصناعة الحديد",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 933
+  },
+  {
+   "n": 578,
+   "pai_sector": "metal",
+   "name_en": "Julai'a Petroleum Services Company LLC",
+   "name_ar": "شركة جليعة للخدمات البترولية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 19,
+   "workers": 107
+  },
+  {
+   "n": 579,
+   "pai_sector": "metal",
+   "name_en": "Super Stairs for Aluminium Ladders Production",
+   "name_ar": "سوبر ستيرز لإنتاج السلالم الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 76
+  },
+  {
+   "n": 580,
+   "pai_sector": "metal",
+   "name_en": "Gulf Aluminium Extrusion Company",
+   "name_ar": "شركة الخليج لبثق الألمنيوم",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 42
+  },
+  {
+   "n": 581,
+   "pai_sector": "metal",
+   "name_en": "Al-Rakeb Company for Oil, Electricity & Construction Services",
+   "name_ar": "شركة الراكب لخدمات النفط والكهرباء والإنشاءات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 5,
+   "workers": 82
+  },
+  {
+   "n": 582,
+   "pai_sector": "metal",
+   "name_en": "Smith & Kuwaiti Center For Oil Well Drilling",
+   "name_ar": "مركز سميث والكويتية لحفر آبار النفط",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 88
+  },
+  {
+   "n": 583,
+   "pai_sector": "metal",
+   "name_en": "Mahdi Habib Factory for Metal and Wooden Furniture",
+   "name_ar": "مصنع مهدي حبيب للأثاث المعدني والخشبي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 7,
+   "workers": 115
+  },
+  {
+   "n": 584,
+   "pai_sector": "metal",
+   "name_en": "Crystal Aluminium Factory",
+   "name_ar": "مصنع كريستال للألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 80
+  },
+  {
+   "n": 585,
+   "pai_sector": "metal",
+   "name_en": "Steel Panel Industrial Center Company",
+   "name_ar": "شركة مركز ستيل بانل الصناعي",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 6,
+   "workers": 30
+  },
+  {
+   "n": 586,
+   "pai_sector": "metal",
+   "name_en": "Meredian for Iron Industries",
+   "name_ar": "ميريديان لصناعات الحديد",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 6,
+   "workers": 103
+  },
+  {
+   "n": 587,
+   "pai_sector": "metal",
+   "name_en": "Ali Al-Mohana Factory for Metal",
+   "name_ar": "مصنع علي المهنا للمعادن",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 63
+  },
+  {
+   "n": 588,
+   "pai_sector": "metal",
+   "name_en": "Al-Oula for Aluminium",
+   "name_ar": "الأولى للألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 108
+  },
+  {
+   "n": 589,
+   "pai_sector": "metal",
+   "name_en": "Essa Husain Al-Yousifi for Metal Works & Iron Industry",
+   "name_ar": "عيسى حسين اليوسفي للأعمال المعدنية وصناعة الحديد",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 226
+  },
+  {
+   "n": 590,
+   "pai_sector": "metal",
+   "name_en": "Medmac Kuwait Factory for Metal Works",
+   "name_ar": "مصنع ميدماك الكويت للأعمال المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 31
+  },
+  {
+   "n": 591,
+   "pai_sector": "metal",
+   "name_en": "Al-Yahya National Factory for Aluminium Works",
+   "name_ar": "مصنع اليحيى الوطني لأعمال الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 57
+  },
+  {
+   "n": 592,
+   "pai_sector": "metal",
+   "name_en": "Arcada for Aluminium Industry",
+   "name_ar": "أركادا لصناعة الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 40
+  },
+  {
+   "n": 593,
+   "pai_sector": "metal",
+   "name_en": "Al Zahem Group",
+   "name_ar": "مجموعة الزاحم",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 65
+  },
+  {
+   "n": 594,
+   "pai_sector": "metal",
+   "name_en": "Glasstec International Factory for Aluminium Works",
+   "name_ar": "مصنع جلاستك الدولي لأعمال الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 27
+  },
+  {
+   "n": 595,
+   "pai_sector": "metal",
+   "name_en": "Masco Steel for Stainless Steel Works",
+   "name_ar": "ماسكو ستيل لأعمال الفولاذ المقاوم للصدأ",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 59
+  },
+  {
+   "n": 596,
+   "pai_sector": "metal",
+   "name_en": "Alhudaibiya Engineering Co",
+   "name_ar": "شركة الحديبية الهندسية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 5,
+   "workers": 129
+  },
+  {
+   "n": 597,
+   "pai_sector": "metal",
+   "name_en": "Al-Hudaibiya Engineering Factory for stainless steel Production",
+   "name_ar": "مصنع الحديبية الهندسي لإنتاج الفولاذ المقاوم للصدأ",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 49
+  },
+  {
+   "n": 598,
+   "pai_sector": "metal",
+   "name_en": "Al-Alam Industries Company",
+   "name_ar": "شركة العلم للصناعات",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 11,
+   "workers": 268
+  },
+  {
+   "n": 599,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Pipe Industries & Oil Services Company",
+   "name_ar": "شركة الكويت لصناعة الأنابيب والخدمات النفطية",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 1,
+   "workers": 926
+  },
+  {
+   "n": 600,
+   "pai_sector": "metal",
+   "name_en": "Al-Atraf International Co. for General Trading & Contracting",
+   "name_ar": "شركة الأطراف الدولية للتجارة العامة والمقاولات",
+   "areas": [
+    "Industrial shuwaik-3"
+   ],
+   "products_n": 5,
+   "workers": 57
+  },
+  {
+   "n": 601,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Foundry",
+   "name_ar": "مسبك الكويت",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": 127
+  },
+  {
+   "n": 602,
+   "pai_sector": "metal",
+   "name_en": "National Lathe",
+   "name_ar": "المخرطة الوطنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 5,
+   "workers": 9
+  },
+  {
+   "n": 603,
+   "pai_sector": "metal",
+   "name_en": "Al-Sanea Quick Span Industry",
+   "name_ar": "الصانع لصناعة كويك سبان",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 37
+  },
+  {
+   "n": 604,
+   "pai_sector": "metal",
+   "name_en": "Arabian Light Metals Company",
+   "name_ar": "الشركة العربية للمعادن الخفيفة",
+   "areas": [
+    "East Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 137
+  },
+  {
+   "n": 605,
+   "pai_sector": "metal",
+   "name_en": "Electrical Panel Manufacturing Company",
+   "name_ar": "شركة صناعة اللوحات الكهربائية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 9,
+   "workers": 64
+  },
+  {
+   "n": 606,
+   "pai_sector": "metal",
+   "name_en": "Nahas International General Trading Co.",
+   "name_ar": "شركة نحاس الدولية للتجارة العامة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 40
+  },
+  {
+   "n": 607,
+   "pai_sector": "metal",
+   "name_en": "Al-Essa for Air Ducts for Air Conditioning",
+   "name_ar": "العيسى لمجاري هواء التكييف",
+   "areas": [
+    "Industrial shuwaik-3"
+   ],
+   "products_n": 2,
+   "workers": null
+  },
+  {
+   "n": 608,
+   "pai_sector": "metal",
+   "name_en": "Al Nisf Factory to Assemble Distribution Boards",
+   "name_ar": "مصنع النصف لتجميع لوحات التوزيع الكهربائية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 355
+  },
+  {
+   "n": 609,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Metals Establishment",
+   "name_ar": "مؤسسة الكويت للمعادن",
+   "areas": [
+    "East Ahmadi"
+   ],
+   "products_n": 5,
+   "workers": 21
+  },
+  {
+   "n": 610,
+   "pai_sector": "metal",
+   "name_en": "Al-Ghanim & Al-Faham Aluminium Factory",
+   "name_ar": "مصنع الغانم والفحام للألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 2,
+   "workers": 123
+  },
+  {
+   "n": 611,
+   "pai_sector": "metal",
+   "name_en": "Al-Shaab Aluminium",
+   "name_ar": "ألمنيوم الشعب",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 154
+  },
+  {
+   "n": 612,
+   "pai_sector": "metal",
+   "name_en": "Special for Aluminium",
+   "name_ar": "سبيشال للألمنيوم",
+   "areas": [
+    "East Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 18
+  },
+  {
+   "n": 613,
+   "pai_sector": "metal",
+   "name_en": "Al-Waleed Kitchen",
+   "name_ar": "مطابخ الوليد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 128
+  },
+  {
+   "n": 614,
+   "pai_sector": "metal",
+   "name_en": "Al-Wazzan International Factory for Elevators & Escalators",
+   "name_ar": "مصنع الوزان الدولي للمصاعد والسلالم المتحركة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 96
+  },
+  {
+   "n": 615,
+   "pai_sector": "metal",
+   "name_en": "Al-Habashi Establishment for Metal Works",
+   "name_ar": "مؤسسة الحبشي للأعمال المعدنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 1,
+   "workers": 92
+  },
+  {
+   "n": 616,
+   "pai_sector": "metal",
+   "name_en": "Al-Jassar Factory for Metal Works",
+   "name_ar": "مصنع الجسار للأعمال المعدنية",
+   "areas": [
+    "Industrial Shuwaik-2"
+   ],
+   "products_n": 3,
+   "workers": 34
+  },
+  {
+   "n": 617,
+   "pai_sector": "metal",
+   "name_en": "Integrated United Extrusion Company",
+   "name_ar": "الشركة المتكاملة المتحدة للبثق",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 3,
+   "workers": 193
+  },
+  {
+   "n": 618,
+   "pai_sector": "metal",
+   "name_en": "Rawabi Al Sham General Contracting and Building Materials Trading Company",
+   "name_ar": "شركة روابي الشام للمقاولات العامة وتجارة مواد البناء",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 172
+  },
+  {
+   "n": 619,
+   "pai_sector": "metal",
+   "name_en": "Mullah Group (For Cooling Transport)",
+   "name_ar": "مجموعة الملا (للنقل المبرد)",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 93
+  },
+  {
+   "n": 620,
+   "pai_sector": "metal",
+   "name_en": "Khalid Ali Al-Kharafi & Brothers Company",
+   "name_ar": "شركة خالد علي الخرافي وإخوانه",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 454
+  },
+  {
+   "n": 621,
+   "pai_sector": "metal",
+   "name_en": "Specialist Oilfield Services Co.",
+   "name_ar": "شركة الخدمات المتخصصة لحقول النفط",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 10,
+   "workers": 124
+  },
+  {
+   "n": 622,
+   "pai_sector": "metal",
+   "name_en": "Specialties Expanded Metal Factory - Comex",
+   "name_ar": "مصنع المعادن الممددة المتخصصة – كوميكس",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 53
+  },
+  {
+   "n": 623,
+   "pai_sector": "metal",
+   "name_en": "Alico Kuwait for Light Industries & Aluminium Company",
+   "name_ar": "أليكو الكويت للصناعات الخفيفة والألمنيوم",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 644
+  },
+  {
+   "n": 624,
+   "pai_sector": "metal",
+   "name_en": "Gulf Electrical Services Est. Factory",
+   "name_ar": "مصنع مؤسسة الخليج للخدمات الكهربائية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 54
+  },
+  {
+   "n": 625,
+   "pai_sector": "metal",
+   "name_en": "Oula Steel Company",
+   "name_ar": "شركة أولى ستيل",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 351
+  },
+  {
+   "n": 626,
+   "pai_sector": "metal",
+   "name_en": "AlKubra International Company",
+   "name_ar": "شركة الكبرى الدولية",
+   "areas": [
+    "Abdullah Port"
+   ],
+   "products_n": 1,
+   "workers": 117
+  },
+  {
+   "n": 627,
+   "pai_sector": "metal",
+   "name_en": "United Elevators Factory",
+   "name_ar": "مصنع المصاعد المتحدة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 204
+  },
+  {
+   "n": 628,
+   "pai_sector": "metal",
+   "name_en": "Atlas Commercial Company",
+   "name_ar": "شركة أطلس التجارية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 57
+  },
+  {
+   "n": 629,
+   "pai_sector": "metal",
+   "name_en": "Shamlan & Raeesi for Structural Materials Co.",
+   "name_ar": "شركة الشملان والرئيسي للمواد الإنشائية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 115
+  },
+  {
+   "n": 630,
+   "pai_sector": "metal",
+   "name_en": "United Kuwait Chemical Industries Co",
+   "name_ar": "الشركة الكويتية المتحدة للصناعات الكيماوية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 95
+  },
+  {
+   "n": 631,
+   "pai_sector": "metal",
+   "name_en": "Al Badah Factory",
+   "name_ar": "مصنع البادية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 195
+  },
+  {
+   "n": 632,
+   "pai_sector": "metal",
+   "name_en": "Gulf Safety And Fire Protection Services",
+   "name_ar": "الخليج لخدمات السلامة والحماية من الحريق",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 4,
+   "workers": 8
+  },
+  {
+   "n": 633,
+   "pai_sector": "metal",
+   "name_en": "Al-Bassam for Aluminium Household Utensils Industry",
+   "name_ar": "البسام لصناعة الأدوات المنزلية الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 17
+  },
+  {
+   "n": 634,
+   "pai_sector": "metal",
+   "name_en": "European company for the production of ready-mix concrete and its contracting",
+   "name_ar": "الشركة الأوروبية لإنتاج الخرسانة الجاهزة ومقاولاتها",
+   "areas": [
+    "Sulaibiya (kabd)"
+   ],
+   "products_n": 1,
+   "workers": 46
+  },
+  {
+   "n": 635,
+   "pai_sector": "metal",
+   "name_en": "General Control Group for Trading & Contracting",
+   "name_ar": "مجموعة التحكم العام للتجارة والمقاولات",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 151
+  },
+  {
+   "n": 636,
+   "pai_sector": "metal",
+   "name_en": "A.B.J. Company for Engineering & Contracting",
+   "name_ar": "شركة إيه بي جيه للهندسة والمقاولات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 5,
+   "workers": 1431
+  },
+  {
+   "n": 637,
+   "pai_sector": "metal",
+   "name_en": "British Link Kuwait Company for Refrigeration Services",
+   "name_ar": "شركة بريتش لينك الكويت لخدمات التبريد",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 347
+  },
+  {
+   "n": 638,
+   "pai_sector": "metal",
+   "name_en": "Al-Dosary Aluminium & Iron Industries",
+   "name_ar": "الدوسري لصناعات الألمنيوم والحديد",
+   "areas": [
+    "Al-Rai"
+   ],
+   "products_n": 1,
+   "workers": 226
+  },
+  {
+   "n": 639,
+   "pai_sector": "metal",
+   "name_en": "Alaa Al-Jazeera for General Trading & General Contracting Co.",
+   "name_ar": "شركة علاء الجزيرة للتجارة العامة والمقاولات العامة",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 130
+  },
+  {
+   "n": 640,
+   "pai_sector": "metal",
+   "name_en": "Sayed Hamid Behbehani & Sons Company",
+   "name_ar": "شركة السيد حامد بهبهاني وأولاده",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 4,
+   "workers": 662
+  },
+  {
+   "n": 641,
+   "pai_sector": "metal",
+   "name_en": "Hassan Abul Aluminium Factory",
+   "name_ar": "مصنع حسن عبل للألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 101
+  },
+  {
+   "n": 642,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Ferroalloys for Iron Crome & Silicon Production",
+   "name_ar": "الكويت للسبائك الحديدية لإنتاج الحديد والكروم والسيليكون",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 241
+  },
+  {
+   "n": 643,
+   "pai_sector": "metal",
+   "name_en": "Safco Aluminium Factory",
+   "name_ar": "مصنع سافكو للألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 118
+  },
+  {
+   "n": 644,
+   "pai_sector": "metal",
+   "name_en": "Al-Mulla Steel for Tanks & Metal Structures",
+   "name_ar": "الملا ستيل للخزانات والهياكل المعدنية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 328
+  },
+  {
+   "n": 645,
+   "pai_sector": "metal",
+   "name_en": "Industrial Electrical Projects Co.",
+   "name_ar": "شركة المشاريع الكهربائية الصناعية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 272
+  },
+  {
+   "n": 646,
+   "pai_sector": "metal",
+   "name_en": "Sofan Steel Factory",
+   "name_ar": "مصنع سوفان للحديد",
+   "areas": [
+    "Sulaibiya"
+   ],
+   "products_n": 12,
+   "workers": 63
+  },
+  {
+   "n": 647,
+   "pai_sector": "metal",
+   "name_en": "CJK Container Refrigeration Factory",
+   "name_ar": "مصنع سي جي كيه لتبريد الحاويات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 12
+  },
+  {
+   "n": 648,
+   "pai_sector": "metal",
+   "name_en": "The Technical Company for Commercial Kitchen and Laundry Equipments",
+   "name_ar": "الشركة الفنية لمعدات المطابخ والمغاسل التجارية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 70
+  },
+  {
+   "n": 649,
+   "pai_sector": "metal",
+   "name_en": "Ideal Iron Works Factory",
+   "name_ar": "مصنع آيديال للأعمال الحديدية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 4,
+   "workers": 14
+  },
+  {
+   "n": 650,
+   "pai_sector": "metal",
+   "name_en": "National Aluminium Factory",
+   "name_ar": "المصنع الوطني للألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 74
+  },
+  {
+   "n": 651,
+   "pai_sector": "metal",
+   "name_en": "Sarafco Factory",
+   "name_ar": "مصنع سرافكو",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 44
+  },
+  {
+   "n": 652,
+   "pai_sector": "metal",
+   "name_en": "Tramco Factory For The Manufacture of Transport Equipment",
+   "name_ar": "مصنع ترامكو لتصنيع معدات النقل",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 64
+  },
+  {
+   "n": 653,
+   "pai_sector": "metal",
+   "name_en": "Lajin Metal Factory",
+   "name_ar": "مصنع لاجين للمعادن",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 101
+  },
+  {
+   "n": 654,
+   "pai_sector": "metal",
+   "name_en": "AL KHADDA Metal Products Factory",
+   "name_ar": "مصنع الخضاء للمنتجات المعدنية",
+   "areas": [
+    "Abdullah Port"
+   ],
+   "products_n": 1,
+   "workers": 134
+  },
+  {
+   "n": 655,
+   "pai_sector": "metal",
+   "name_en": "Golden Sun Metal Industries Factory",
+   "name_ar": "مصنع الشمس الذهبية للصناعات المعدنية",
+   "areas": [
+    "Extension in Jahra"
+   ],
+   "products_n": 3,
+   "workers": 117
+  },
+  {
+   "n": 656,
+   "pai_sector": "metal",
+   "name_en": "Zukhrof Metals for Metal Works",
+   "name_ar": "زخرف المعادن للأعمال المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 78
+  },
+  {
+   "n": 657,
+   "pai_sector": "metal",
+   "name_en": "Ahel Al-Kuwait Carpenters",
+   "name_ar": "نجارة أهل الكويت",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 28
+  },
+  {
+   "n": 658,
+   "pai_sector": "metal",
+   "name_en": "Mabrook Factory for Metal Works & Aluminium",
+   "name_ar": "مصنع مبروك للأعمال المعدنية والألمنيوم",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 115
+  },
+  {
+   "n": 659,
+   "pai_sector": "metal",
+   "name_en": "Al-Mukhtar Factory for Iron Construction",
+   "name_ar": "مصنع المختار للإنشاءات الحديدية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 6,
+   "workers": 24
+  },
+  {
+   "n": 660,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Industrial Center Company",
+   "name_ar": "شركة المركز الصناعي الكويتي",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 15
+  },
+  {
+   "n": 661,
+   "pai_sector": "metal",
+   "name_en": "Aswan International Co. General Trading & Contracting W.L.L",
+   "name_ar": "شركة أسوان الدولية للتجارة العامة والمقاولات (ذ.م.م)",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 88
+  },
+  {
+   "n": 662,
+   "pai_sector": "metal",
+   "name_en": "Al-Fouz International Factory for Aluminium",
+   "name_ar": "مصنع الفوز الدولي للألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 61
+  },
+  {
+   "n": 663,
+   "pai_sector": "metal",
+   "name_en": "Metalex Metal Industries",
+   "name_ar": "ميتالكس للصناعات المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 41
+  },
+  {
+   "n": 664,
+   "pai_sector": "metal",
+   "name_en": "Ahmad Al-Medaaj for Metal Works",
+   "name_ar": "أحمد المدعج للأعمال المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 18
+  },
+  {
+   "n": 665,
+   "pai_sector": "metal",
+   "name_en": "Manazel Factory for Aluminium Works",
+   "name_ar": "مصنع منازل لأعمال الألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 42
+  },
+  {
+   "n": 666,
+   "pai_sector": "metal",
+   "name_en": "Gulf Sail Factory Company for Fiberglass and Polyethylene",
+   "name_ar": "شركة مصنع شراع الخليج للألياف الزجاجية والبولي إيثيلين",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 59
+  },
+  {
+   "n": 667,
+   "pai_sector": "metal",
+   "name_en": "Al-Kandoor Factory for Metal Works, Bedrooms & Metal Sitting Rooms",
+   "name_ar": "مصنع القندور للأعمال المعدنية وغرف النوم والجلسات المعدنية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 71
+  },
+  {
+   "n": 668,
+   "pai_sector": "metal",
+   "name_en": "K-Fab Factory for Metal & Aluminium",
+   "name_ar": "مصنع كيه فاب للمعادن والألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 91
+  },
+  {
+   "n": 669,
+   "pai_sector": "metal",
+   "name_en": "Q8 Valves",
+   "name_ar": "صمامات الكويت (Q8 Valves)",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 35
+  },
+  {
+   "n": 670,
+   "pai_sector": "metal",
+   "name_en": "Kuwait Engineering Factory for Metal",
+   "name_ar": "مصنع الكويت الهندسي للمعادن",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 57
+  },
+  {
+   "n": 671,
+   "pai_sector": "metal",
+   "name_en": "American Manufacturer of Electrical Panels and Electrical Control Panels",
+   "name_ar": "المصنع الأمريكي للوحات الكهربائية ولوحات التحكم الكهربائية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 15
+  },
+  {
+   "n": 672,
+   "pai_sector": "metal",
+   "name_en": "Abdulrahman Al-Farsi Factory for Metal & Aluminium Works",
+   "name_ar": "مصنع عبدالرحمن الفارسي لأعمال المعادن والألمنيوم",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 78
+  },
+  {
+   "n": 673,
+   "pai_sector": "metal",
+   "name_en": "Al-Shamali & Waris Trading & Electrical Tools & Contracting Co.",
+   "name_ar": "شركة الشمالي ووارس للتجارة والعدد الكهربائية والمقاولات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 38
+  },
+  {
+   "n": 674,
+   "pai_sector": "metal",
+   "name_en": "Metal Systems Factory For Metal Works",
+   "name_ar": "مصنع أنظمة المعادن للأعمال المعدنية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 66
+  },
+  {
+   "n": 675,
+   "pai_sector": "metal",
+   "name_en": "Anwar Timaa General Trading & Contracting Co.",
+   "name_ar": "شركة أنوار تيماء للتجارة العامة والمقاولات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 2,
+   "workers": 22
+  },
+  {
+   "n": 676,
+   "pai_sector": "metal",
+   "name_en": "Al-Nuwayer Factory for Metal Works & Aluminium",
+   "name_ar": "مصنع النوير للأعمال المعدنية والألمنيوم",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 5,
+   "workers": 36
+  },
+  {
+   "n": 677,
+   "pai_sector": "metal",
+   "name_en": "Khalid Al-Kharafi & Bros. for Structures",
+   "name_ar": "خالد الخرافي وإخوانه للإنشاءات المعدنية",
+   "areas": [
+    "Industrial Doha"
+   ],
+   "products_n": 1,
+   "workers": 73
+  },
+  {
+   "n": 678,
+   "pai_sector": "metal",
+   "name_en": "United for Aluminium & Metal Coating Company",
+   "name_ar": "المتحدة للألمنيوم وطلاء المعادن",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 3,
+   "workers": 365
+  },
+  {
+   "n": 679,
+   "pai_sector": "metal",
+   "name_en": "Reham General Trading & Contracting Co.",
+   "name_ar": "شركة رهام للتجارة العامة والمقاولات",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 63
+  },
+  {
+   "n": 680,
+   "pai_sector": "metal",
+   "name_en": "Jawad Al-Saffar Heirs Factory for Metal Works",
+   "name_ar": "مصنع ورثة جواد الصفار للأعمال المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 75
+  },
+  {
+   "n": 681,
+   "pai_sector": "metal",
+   "name_en": "Abdullatif Al-Mutawa Factory",
+   "name_ar": "مصنع عبداللطيف المطوع",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 11
+  },
+  {
+   "n": 682,
+   "pai_sector": "metal",
+   "name_en": "Al-Mashareea Center for Metal Works",
+   "name_ar": "مركز المشاريع للأعمال المعدنية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 37
+  },
+  {
+   "n": 683,
+   "pai_sector": "metal",
+   "name_en": "Gulf Spic Factory for Metal Works",
+   "name_ar": "مصنع الخليج سبيك للأعمال المعدنية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 2,
+   "workers": 168
+  },
+  {
+   "n": 684,
+   "pai_sector": "metal",
+   "name_en": "Trust Fabrications",
+   "name_ar": "تراست للتصنيع المعدني",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 134
+  },
+  {
+   "n": 685,
+   "pai_sector": "other",
+   "name_en": "Kuwait Drilling Fluids & Oil Service Company",
+   "name_ar": "شركة الكويت لسوائل الحفر والخدمات النفطية",
+   "areas": [
+    "Eastern Shuaiba"
+   ],
+   "products_n": 3,
+   "workers": 249
+  },
+  {
+   "n": 686,
+   "pai_sector": "other",
+   "name_en": "Saad Murshed Gen.Trad & Cont. Est.",
+   "name_ar": "مؤسسة سعد مرشد للتجارة العامة والمقاولات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 75
+  },
+  {
+   "n": 687,
+   "pai_sector": "other",
+   "name_en": "Kuwait International Factory for Production of White spirit",
+   "name_ar": "مصنع الكويت الدولي لإنتاج الوايت سبيريت",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 15
+  },
+  {
+   "n": 688,
+   "pai_sector": "other",
+   "name_en": "Ansar Al Khaleej Intl. Group Co.",
+   "name_ar": "مجموعة أنصار الخليج الدولية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": 1,
+   "workers": 114
+  },
+  {
+   "n": 689,
+   "pai_sector": "other",
+   "name_en": "Evolving Gulf Environmental Systems Co.",
+   "name_ar": "شركة إيفولفنج الخليج للأنظمة البيئية",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": 1,
+   "workers": 44
+  },
+  {
+   "n": 690,
+   "pai_sector": "other",
+   "name_en": "Arab International Company for Industrial Projects",
+   "name_ar": "الشركة العربية الدولية للمشاريع الصناعية",
+   "areas": [
+    "Ahmadi"
+   ],
+   "products_n": 1,
+   "workers": 89
+  },
+  {
+   "n": 691,
+   "pai_sector": "other",
+   "name_en": "AlWazzan United Company for Wood Recycling",
+   "name_ar": "الوزان المتحدة لإعادة تدوير الأخشاب",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 21
+  },
+  {
+   "n": 692,
+   "pai_sector": "other",
+   "name_en": "Autad Factory For The Recycling Waste Tires And Plastics",
+   "name_ar": "مصنع أوتاد لإعادة تدوير الإطارات والبلاستيك",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": 1,
+   "workers": 35
+  },
+  {
+   "n": 693,
+   "pai_sector": "food",
+   "name_en": "Refreshment Trading Company (Coca Cola)",
+   "name_ar": "شركة المرطبات التجارية (كوكاكولا)",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": null,
+   "workers": 689
+  },
+  {
+   "n": 694,
+   "pai_sector": "textile",
+   "name_en": "Harayer Factory for the Production of woven labels & embroidery of logos & Inscriptions",
+   "name_ar": "مصنع حرائر لإنتاج الملصقات المنسوجة وتطريز الشعارات والكتابات",
+   "areas": [
+    "Western Shuaiba"
+   ],
+   "products_n": null,
+   "workers": null
+  },
+  {
+   "n": 695,
+   "pai_sector": "wood",
+   "name_en": "Engineering Technology Factory for the production of wooden Furniture",
+   "name_ar": "مصنع التقنية الهندسية لإنتاج الأثاث الخشبي",
+   "areas": [
+    "amghara"
+   ],
+   "products_n": null,
+   "workers": 44
+  },
+  {
+   "n": 697,
+   "pai_sector": "paper",
+   "name_en": "Professional Media for Paper Models Related to Computer Hardware, Paper and Related Forms, and Commercial Printing",
+   "name_ar": "بروفيشنال ميديا للنماذج الورقية لأجهزة الحاسب والورق والطباعة التجارية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": null,
+   "workers": 118
+  },
+  {
+   "n": 699,
+   "pai_sector": "paper",
+   "name_en": "Al-Resala Printing Press, Publishing & Distribution Co. (Marzouq Jassem Al-Jasem & Partners)",
+   "name_ar": "شركة مطبعة الرسالة للطباعة والنشر والتوزيع (مرزوق جاسم الجاسم وشركاه)",
+   "areas": [
+    "Shuwaikh Industrial-2"
+   ],
+   "products_n": null,
+   "workers": 117
+  },
+  {
+   "n": 701,
+   "pai_sector": "metal",
+   "name_en": "Sulaiman Ahmed Al-Qudaibi Company for the Production of Profiles of Black and Galvanized Steel",
+   "name_ar": "شركة سليمان أحمد القديبي لإنتاج مقاطع الحديد الأسود والمجلفن",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": null,
+   "workers": 73
+  },
+  {
+   "n": 703,
+   "pai_sector": "metal",
+   "name_en": "Mohammed Abdulmohsen Al Kharafi & Sons Co. for General Trading, General Contracting & Industrial Est",
+   "name_ar": "شركة محمد عبدالمحسن الخرافي وأولاده للتجارة العامة والمقاولات العامة والمنشآت الصناعية",
+   "areas": [
+    "Sabhan"
+   ],
+   "products_n": null,
+   "workers": 41
+  },
+  {
+   "n": 705,
+   "pai_sector": "metal",
+   "name_en": "MTC Multipack Factory for the Production of Plastic Spoons, Forks and Knives (MTC Multipack Home Appliances and Aluminum Company)",
+   "name_ar": "مصنع إم تي سي ملتي باك لإنتاج الملاعق والشوك والسكاكين البلاستيكية",
+   "areas": [
+    "Amgarah"
+   ],
+   "products_n": null,
+   "workers": 140
+  }
+ ]
+}

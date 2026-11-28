@@ -1,6 +1,6 @@
-/* The customer's INVOICE («فاتورة», PDF) once the invoice is paid. Qatar (owner 2026-11-28): «مفيش ضريبه», so a plain invoice: no VAT
+/* The customer's INVOICE («فاتورة», PDF) once the invoice is paid. Kuwait (owner 2026-11-28): «مفيش ضريبه», so a plain invoice: no VAT
    line, no VAT number, no tax QR. The values come only from the invoice row and the company's own registration form
-   (inquiries.payload_json: company, address, municipality, P.O. box, CR, phone; the invoice's e-mail); a field the member did not give
+   (inquiries.payload_json: company, address, governorate, P.O. box, CR, phone; the invoice's e-mail); a field the member did not give
    stays empty and its row is left out. The seller and its bank account are SELLER (tools/invoice/seller.json); functions/_lib/invoice-pdf.js
    draws them on the invoice page.
    - invoiceDocument(env, inv) -> {filename, bytes} | null (null while the invoice is not paid, carries a VAT the page cannot show, or
@@ -11,13 +11,13 @@ import { invoicePdf, toBase64 } from "./invoice-pdf.js";
 import { SELLER } from "./invoice-assets.js";
 import { activationState } from "./pay-activate.js";
 
-const MUNICIPALITY = { DOH: ["Doha", "الدوحة"], RAY: ["Al Rayyan", "الريان"], WAK: ["Al Wakrah", "الوكرة"], KHO: ["Al Khor and Al Thakhira", "الخور والذخيرة"], SHA: ["Al Shamal", "الشمال"], USL: ["Umm Salal", "أم صلال"], DAA: ["Al Daayen", "الضعاين"], SHH: ["Al Shahaniya", "الشحانية"] };  // the 8 municipalities of Qatar
+const MUNICIPALITY = { CAP: ["Capital", "العاصمة"], HAW: ["Hawalli", "حولي"], FAR: ["Farwaniya", "الفروانية"], AHM: ["Ahmadi", "الأحمدي"], JAH: ["Jahra", "الجهراء"], MUB: ["Mubarak Al-Kabeer", "مبارك الكبير"] };  // the 6 governorates of Kuwait
 const AR = /[؀-ۿ]/;
-const amt = m => (Math.round(Number(m) || 0) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const amt = m => (Math.round(Number(m) || 0) / 1000).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 });  // fils → KWD (3 decimals)
 /* 2026/12/01, the day in Doha */
-const day = d => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Qatar" }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}/${p.month}/${p.day}`; } catch (e) { return ""; } };
+const day = d => { try { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Kuwait" }).formatToParts(d).map(x => [x.type, x.value])); return `${p.year}/${p.month}/${p.day}`; } catch (e) { return ""; } };
 
-/* ISO 13616: a Qatar IBAN is "QA" + 2 check digits + 4 letters (the bank) + 21 characters, and its mod-97 checksum is 1 */
+/* ISO 13616: a Kuwait IBAN is "KW" + 2 check digits + 4 letters (the bank) + 21 characters, and its mod-97 checksum is 1 */
 export const QA_IBAN_RX = /^QA\d{2}[A-Z]{4}[A-Z0-9]{21}$/;
 export function ibanOk(iban) {
   const s = String(iban || "");
@@ -25,7 +25,7 @@ export function ibanOk(iban) {
   const n = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55));
   return [...n].reduce((r, d) => (r * 10 + +d) % 97, 0) === 1;
 }
-/* the invoice is issued only with the issuer's complete data: the operator's names, an account name and number, and a valid Qatar IBAN
+/* the invoice is issued only with the issuer's complete data: the operator's names, an account name and number, and a valid Kuwait IBAN
    that carries the account number; anything broken keeps every invoice at 503 invoice_pending instead of issuing a wrong one */
 export const issuerReady = (s = SELLER) => {
   const b = (s && s.bank) || {};
@@ -33,7 +33,7 @@ export const issuerReady = (s = SELLER) => {
 };
 
 /* the invoice line, from the invoice record (its plan name and period are the plans' own, functions/_lib/inquiries.js PLANS):
-   «الاشتراك في الباقة المميزة» / «منصة صنع في قطر – سنة واحدة»; together the line «الاشتراك في <الباقة> – منصة صنع في قطر – سنة واحدة» */
+   «الاشتراك في الباقة المميزة» / «منصة صنع في الكويت – سنة واحدة»; together the line «الاشتراك في <الباقة> – منصة صنع في الكويت – سنة واحدة» */
 export function lineOf(inv) {
   const name = String(inv.plan_name_ar || inv.plan_name_en || inv.plan || "").trim(), days = Number(inv.period_days) || 365;
   const pkg = /^(ال)?باقة /.test(name) ? "الاشتراك في " + name : "الاشتراك في باقة " + name;
@@ -43,9 +43,9 @@ export function lineOf(inv) {
 
 export async function invoiceValues(env, inv) {
   if (!inv || inv.status !== "paid") return null;
-  let q = null; try { q = inv.inquiry_ref ? await env.DB.prepare("SELECT company, email, phone, municipality, payload_json FROM inquiries WHERE ref = ?").bind(inv.inquiry_ref).first() : null; } catch (e) { q = null; }
+  let q = null; try { q = inv.inquiry_ref ? await env.DB.prepare("SELECT company, email, phone, governorate, payload_json FROM inquiries WHERE ref = ?").bind(inv.inquiry_ref).first() : null; } catch (e) { q = null; }
   let p = {}; try { p = JSON.parse((q && q.payload_json) || "{}") || {}; } catch (e) { p = {}; }
-  const ar = AR.test(String(p.address || "")) || !p.address, mu = MUNICIPALITY[String(p.municipality || (q && q.municipality) || "").toUpperCase()];
+  const ar = AR.test(String(p.address || "")) || !p.address, mu = MUNICIPALITY[String(p.governorate || (q && q.governorate) || "").toUpperCase()];
   const address = [p.address, mu ? mu[ar ? 1 : 0] : "", p.pob ? (ar ? "ص.ب " : "P.O. Box ") + p.pob : ""].filter(Boolean).join(ar ? "، " : ", ");
   const paid = new Date(inv.paid_at || inv.updated_at || Date.now());
   const st = await activationState(env, inv).catch(() => null);
@@ -56,7 +56,7 @@ export async function invoiceValues(env, inv) {
   } else {
     period = `مدة الاشتراك: ${Number(inv.period_days) || 365} يوماً من تاريخ التفعيل`;
   }
-  const cur = SELLER.currency_ar || "ريال قطري";
+  const cur = SELLER.currency_ar || "دينار كويتي";
   return {
     no: inv.no, date: day(paid), status: "مدفوعة",
     company: p.company || inv.company || (q && q.company) || "", address, cr: p.licence_no || "", tel: p.tel || (q && q.phone) || "", email: inv.email || p.email || "",

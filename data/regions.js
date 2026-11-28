@@ -1,16 +1,15 @@
-/* The 8 municipalities of Qatar (since 2014/2015: Doha, Al Rayyan, Al Wakrah, Al Khor and Al Thakhira, Al Shamal, Umm Salal, Al Daayen,
-   Al Shahaniya), shared by every page for the geographic split. code, name, short profile, places in it (used to map any city text to
-   its municipality; the places were checked on OpenStreetMap, 2026-11-28). */
+/* The 6 governorates of Kuwait (Capital, Hawalli, Farwaniya, Ahmadi, Jahra, Mubarak Al-Kabeer; https://en.wikipedia.org/wiki/Governorates_of_Kuwait
+   and its Areas of Kuwait page), shared by every page for the geographic split. code, name, short profile, places in it (used to map any
+   city text to its governorate; the industrial areas are the ones of the Public Authority for Industry's survey, placed on OpenStreetMap,
+   2026-11-28). */
 (function () {
   var L = [
-    ["DOH", "الدوحة", "العاصمة ومركز الأعمال والخدمات، وفيها المقار الرئيسية للشركات والجهات الحكومية ومطار حمد الدولي.", ["الدوحة", "الدوحه", "Doha", "الخليج الغربي", "West Bay", "مشيرب", "Msheireb", "السد", "Al Sadd", "مطار حمد", "Hamad International Airport", "Industrial Area", "المنطقة الصناعية بالدوحة"]],
-    ["RAY", "الريان", "ثانية البلديات من حيث عدد السكان غرب الدوحة، وتضم المدينة التعليمية وواحة العلوم والتكنولوجيا والمنطقة الصناعية الجديدة.", ["الريان", "Rayyan", "المدينة التعليمية", "Education City", "واحة العلوم", "QSTP", "معيذر", "Muaither", "المنطقة الصناعية الجديدة", "New Industrial Area"]],
-    ["WAK", "الوكرة", "قاعدة الصناعات الثقيلة والموانئ جنوب الدوحة: مدينة مسيعيد الصناعية وميناء حمد والمنطقتان الحرتان رأس بوفنطاس وأم الحول ومناطق «مناطق» اللوجستية.", ["الوكرة", "الوكره", "Wakrah", "Wakra", "مسيعيد", "Mesaieed", "ميناء حمد", "Hamad Port", "أم الحول", "Umm Alhoul", "رأس بوفنطاس", "Ras Bufontas", "الوكير", "Wukair", "بركة العوامر", "Birkat Al Awamer", "بوصلبة", "Bu Sulba", "أبا الصليل", "Aba Saleel"]],
-    ["KHO", "الخور والذخيرة", "الساحل الشمالي الشرقي، وفيها مدينة رأس لفان الصناعية، مركز إنتاج الغاز الطبيعي المسال وتصديره.", ["الخور", "Al Khor", "الذخيرة", "Thakhira", "رأس لفان", "راس لفان", "Ras Laffan"]],
-    ["SHA", "الشمال", "أقصى شمال البلاد، ومركزها مدينة الشمال.", ["الشمال", "Al Shamal", "Madinat ash Shamal", "مدينة الشمال", "الرويس", "Al Ruwais"]],
-    ["USL", "أم صلال", "شمال الدوحة، وتضم المناطق اللوجستية في جري السمر وأم شهرين وبو فسيلة.", ["أم صلال", "ام صلال", "Umm Salal", "جري السمر", "Jery Al Samur", "أم شهرين", "Umm Shaharaine", "بو فسيلة", "Bu Fesseela"]],
-    ["DAA", "الضعاين", "شمال الدوحة على الساحل الشرقي، وتضم مدينة لوسيل.", ["الضعاين", "Daayen", "لوسيل", "Lusail", "أم قرن", "Umm Qarn", "سميسمة", "Simaisma"]],
-    ["SHH", "الشحانية", "أكبر البلديات مساحة غرب البلاد، وتضم منطقة امتياز دخان وأم باب.", ["الشحانية", "Shahaniya", "دخان", "Dukhan", "أم باب", "Umm Bab"]]
+    ["CAP", "العاصمة", "مدينة الكويت ومركز الأعمال والحكومة، وفيها الشويخ الصناعية وميناء الشويخ والمنطقة الحرة والدوحة وميناؤها.", ["العاصمة", "مدينة الكويت", "Kuwait City", "Capital", "الشويخ", "Shuwaikh", "Shuwaik", "المنطقة الحرة", "Free Trade Zone", "الدوحة", "Doha", "المرقاب", "Mirgab", "الصالحية"]],
+    ["HAW", "حولي", "أصغر المحافظات مساحة وأكثرها كثافة سكانية، وفيها حولي والسالمية.", ["حولي", "Hawalli", "السالمية", "Salmiya", "الجابرية", "Jabriya", "الرميثية", "بيان", "مشرف"]],
+    ["FAR", "الفروانية", "أكثر المحافظات سكاناً، وفيها منطقة الري والعارضية الحرفية والصليبية الصناعية.", ["الفروانية", "Farwaniya", "الري الصناعية", "منطقة الري", "Al-Rai", "Al Rai", "Alrai", "العارضية", "Ardiya", "الصليبية الصناعية", "Sulaibiya Industrial", "جليب الشيوخ", "Jleeb", "الأندلس", "Andalus", "خيطان", "Khaitan", "الشدادية"]],
+    ["AHM", "الأحمدي", "جنوب البلاد على الساحل، وفيها الشعيبة الصناعية وميناء عبدالله والفحيحيل والوفرة ومصافي النفط.", ["الأحمدي", "Ahmadi", "الشعيبة", "Shuaiba", "ميناء عبدالله", "Mina Abdullah", "Abdullah Port", "الفحيحيل", "Fahaheel", "الوفرة", "Wafra", "المنقف", "الصباحية", "ميناء الأحمدي", "Mina Al Ahmadi", "الزور", "الخيران"]],
+    ["JAH", "الجهراء", "أكبر المحافظات مساحة في غرب البلاد وشمالها، وفيها أمغرة الصناعية وكبد والعبدلي والمنطقة الزراعية.", ["الجهراء", "Jahra", "أمغرة", "Amghara", "Amgarah", "Amgara", "كبد", "Kabd", "العبدلي", "Abdali", "الصليبية", "Sulaibiya", "Sulaibia", "Sulabia", "الشقايا", "Shegaya", "الروضتين", "Rawdatain", "Raudhatain", "الصبية", "Subiya"]],
+    ["MUB", "مبارك الكبير", "أحدث المحافظات (1999)، وفيها منطقة صبحان الصناعية.", ["مبارك الكبير", "Mubarak Al-Kabeer", "صبحان", "Sabhan", "Subhan", "القرين", "العدان", "القصور", "صباح السالم"]]
   ];
   var BY = {}; L.forEach(function (r) { BY[r[0]] = r; });
   function of(t) {
@@ -20,12 +19,12 @@
     for (i = 0; i < L.length; i++) { for (var j = 0; j < L[i][3].length; j++) if (t.indexOf(L[i][3][j]) > -1) return L[i][0]; }
     return "";
   }
-  /* the municipality of a seller from its address (or its name, e.g. «… – الوكرة»); unknown stays unknown ("") — never guessed */
+  /* the governorate of a seller from its address (or its name, e.g. «… – الأحمدي»); unknown stays unknown ("") — never guessed */
   function seller(name, city) {
     return of(city) || of(name) || "";
   }
-  function opts(sel, all) { return '<option value="">' + (all || "كل البلديات") + '</option>' + L.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === sel ? " selected" : "") + '>' + r[1] + '</option>'; }).join(""); }
-  var IMG = {"DOH": ["img/rg-DOH.jpg", ""], "RAY": ["img/rg-RAY.jpg", ""], "WAK": ["img/rg-WAK.jpg", ""], "KHO": ["img/rg-KHO.jpg", ""], "SHA": ["img/rg-SHA.jpg", ""], "USL": ["img/rg-USL.jpg", ""], "DAA": ["img/rg-DAA.jpg", ""], "SHH": ["img/rg-SHH.jpg", ""]};
+  function opts(sel, all) { return '<option value="">' + (all || "كل المحافظات") + '</option>' + L.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === sel ? " selected" : "") + '>' + r[1] + '</option>'; }).join(""); }
+  var IMG = {"CAP": ["img/rg-CAP.jpg", ""], "HAW": ["img/rg-HAW.jpg", ""], "FAR": ["img/rg-FAR.jpg", ""], "AHM": ["img/rg-AHM.jpg", ""], "JAH": ["img/rg-JAH.jpg", ""], "MUB": ["img/rg-MUB.jpg", ""]};
   window.MIGREG = {
     list: L, by: BY, of: of, seller: seller, opts: opts,
     img: function (c) { return (IMG[c] || ["img/hero.jpg", ""])[0]; }, credit: function (c) { return (IMG[c] || ["", ""])[1]; },

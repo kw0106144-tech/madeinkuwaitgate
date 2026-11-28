@@ -1,0 +1,21 @@
+{"_source": "Official websites of large manufacturers of the survey, read 2026-11-28 (each value as the site states it). Used by tools/kw_data/build_factories.py.",
+ "companies": [
+  {"pai_name_en": "Kuwait National Petroleum Company", "website": "knpc.com", "source_url": "https://www.knpc.com/",
+   "about_ar": "شركة تكرير كويتية تدير مصفاتي ميناء عبدالله وميناء الأحمدي، ولديها مرافق لإسالة الغاز.", "about_en": "A Kuwaiti refiner operating the Mina Abdullah and Mina Al-Ahmadi refineries, with gas liquefaction facilities.",
+   "products_ar": ["المشتقات النفطية المكررة", "الغاز المسال"], "products_en": ["Refined petroleum products", "Liquefied gas"]},
+  {"pai_name_en": "Equate Petrochemical Company", "website": "equate.com", "source_url": "https://www.equate.com/",
+   "products_ar": ["البولي إيثيلين", "الإيثيلين جلايكول", "مونومر الستايرين", "البارازايلين"], "products_en": ["Polyethylene", "Ethylene glycol", "Styrene monomer", "Paraxylene"]},
+  {"pai_name_en": "Petrochemical Industries Company", "website": "pic.com.kw", "source_url": "https://www.pic.com.kw/",
+   "products_ar": ["البوليمرات", "العطريات", "الأسمدة"], "products_en": ["Polymers", "Aromatics", "Fertilisers"]},
+  {"pai_name_en": "Kuwait Cement Company", "website": "kuwaitcement.com", "source_url": "https://www.kuwaitcement.com/",
+   "products_ar": ["الأسمنت البورتلاندي العادي", "الأسمنت عالي القوة", "الخرسانة الجاهزة"], "products_en": ["Ordinary Portland cement", "High-strength cement", "Ready-mix concrete"]},
+  {"pai_name_en": "Heavy Engineering Industries & Shipbuilding Co. (HEISCO)", "website": "heisco.com", "source_url": "https://www.heisco.com/",
+   "about_ar": "تأسست عام 1974 باسم شركة بناء وإصلاح السفن الكويتية، وتحمل اسمها الحالي منذ 2003، وتعمل في بناء السفن وأعمال الهندسة والتوريد والإنشاء لقطاع النفط والغاز.",
+   "about_en": "Founded in 1974 as Kuwait Shipbuilding & Repair Yard Co. and renamed in 2003, it works in shipbuilding and in engineering, procurement and construction for oil and gas.",
+   "products_ar": ["بناء السفن وإصلاحها", "الإنشاءات المعدنية لقطاع النفط والغاز", "الجلفنة"], "products_en": ["Shipbuilding and repair", "Steel construction for oil and gas", "Galvanizing"]},
+  {"pai_name_en": "Gulf Cable Co.", "website": "gulfcable.com", "source_url": "https://www.gulfcable.com/", "official_email": "info@gulfcable.com", "official_email_src": "https://www.gulfcable.com/",
+   "about_ar": "شركة مجموعة الخليج للكابلات والصناعات الكهربائية (ش.م.ك.ع).", "about_en": "Gulf Cables & Electrical Industries Group Co. (K.S.C.P.).",
+   "products_ar": ["الكابلات الكهربائية"], "products_en": ["Electric cables"]},
+  {"pai_name_en": "Kuwait Kirby Building Systems Company", "website": "kirbybuildingsystems.com", "source_url": "https://www.kirbybuildingsystems.com/",
+   "products_ar": ["المباني المعدنية الجاهزة"], "products_en": ["Pre-engineered metal buildings"]}
+ ]}
