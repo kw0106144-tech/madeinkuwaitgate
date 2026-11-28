@@ -25,3 +25,24 @@ not listed. To replace a picture: put the new file under the same name and updat
 
 Licence texts: CC BY 2.0 / 3.0 / 4.0, CC BY-SA 2.0 / 2.5 / 3.0 / 4.0 at creativecommons.org; CC0 = no rights reserved;
 public domain = released without copyright by the author (as stated on the file page).
+
+## Logos
+
+The home page strip «شركاء المنصة» (`home2.part.html`) shows, until member companies with logos register, the logos of companies of the
+factory directory (`data/factories.js`; the caption under the title says «شركات من دليل المصانع» / "Companies in the factory directory"),
+each linking to its profile page (owner 2026-11-29). Each logo is the company's own official logo, taken from the logo file its own
+official website serves (2026-11-29); nothing in it was redrawn. **The logo is the company's trademark, shown to identify the company in the
+directory.** Changes: the margins trimmed and the file resized (at most 160 px tall); SVG files rasterized to PNG.
+
+| File | Company | Logo source page | Logo file |
+|---|---|---|---|
+| `img/plogos/kuwait-national-petroleum-company.png` | شركة البترول الوطنية الكويتية / KNPC | https://www.knpc.com/en | https://www.knpc.com/en-us/assets/images/logo-color.svg |
+| `img/plogos/equate-petrochemical-company.png` | إيكويت للبتروكيماويات / EQUATE | https://www.equate.com/ | https://www.equate.com/wp-content/uploads/2018/07/equate-logo-black.png |
+| `img/plogos/kuwait-cement-company.png` | شركة أسمنت الكويت / Kuwait Cement Company | https://kuwaitcement.com/ | https://kuwaitcement.com/wp-content/uploads/2024/11/kcc-logo.jpg |
+| `img/plogos/gulf-cable-co.png` | شركة الخليج للكابلات / Gulf Cable | https://www.gulfcable.com/ | https://www.gulfcable.com/images/gulfcable-logo.png |
+| `img/plogos/kuwait-flour-mills-bakeries-company.png` | مطاحن الدقيق والمخابز الكويتية / Kuwait Flour Mills & Bakeries | https://www.kuwaitflourmills.com/Home | https://www.kuwaitflourmills.com/Frontend/KFMBC_New/images/logo.svg |
+| `img/plogos/the-kuwaiti-danish-dairy-company.png` | الألبان الكويتية الدنماركية / KDD | https://kddc.com/ | https://kddc.com/wp-content/uploads/2023/09/KDD-Logo.png |
+| `img/plogos/kuwait-food-company-americana.png` | شركة الكويت للأغذية (أمريكانا) / Americana Foods | https://www.americanafoods.com/ | https://www.americanafoods.com/wp-content/uploads/2024/05/newlogo.svg |
+| `img/plogos/kuwait-saudi-pharmaceutical-industries-co.png` | الكويتية السعودية للصناعات الدوائية / KSPICO | https://kspico.com/ | https://kspico.com/images/kspic-logo.svg |
+| `img/plogos/kuwait-kirby-building-systems-company.png` | الكويت كيربي لأنظمة المباني / Kirby Building Systems | https://www.kirbyinternational.com/en | https://www.kirbyinternational.com/en-us/assets/common/images/logo.svg |
+| `img/plogos/national-petroleum-service-company.png` | الخدمات البترولية الوطنية / NAPESCO | https://www.napesco.com/ | https://www.napesco.com/website/assets/image-modfied/logo.png |
