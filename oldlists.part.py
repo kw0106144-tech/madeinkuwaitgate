@@ -111,7 +111,9 @@ $("#olRg").addEventListener("click", function (e) { var b = e.target.closest("[d
 ["#olS", "#olO"].concat(KIND === "t" ? ["#olSec"] : ["#olSt"]).forEach(function (i) { $(i).addEventListener("change", function () { PAGE = 1; render(); }); });
 var h = location.hash.slice(1); if (h) { var hb = document.querySelector('#olRg [data-rg="' + h + '"]'); if (hb) hb.click();
   /* #no-<number>: one tender / request opens (dashboard links; the old site's /tenders/<slug>/ URLs land here) */
-  else if (/^no-/i.test(h) && window.MIGOPPKEY) { var hk = MIGOPPKEY(h.slice(3)), hx = D.filter(function (x) { return MIGOPPKEY(x[0]) === hk; })[0]; if (hx) setTimeout(function () { detail(hx); }, 300); } }
+  else if (/^no-/i.test(h) && window.MIGOPPKEY) { var hk = MIGOPPKEY(h.slice(3)), hx = D.filter(function (x) { return MIGOPPKEY(x[0]) === hk; })[0];
+    /* a removed duplicate tender (data/oldtend.js MIGTEND_ALIAS): its #no-<ref> opens the copy that was kept */
+    if (!hx && KIND === "t" && window.MIGTEND_ALIAS && MIGTEND_ALIAS[hk]) { hk = MIGOPPKEY(MIGTEND_ALIAS[hk]); hx = D.filter(function (x) { return MIGOPPKEY(x[0]) === hk; })[0]; } if (hx) setTimeout(function () { detail(hx); }, 300); } }
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var o = document.querySelector(".pdov"); if (o) o.remove(); } });
 render();
 '''

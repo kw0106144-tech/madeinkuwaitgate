@@ -33,7 +33,10 @@ PAGES['company'] = ('ملف المصنع – صنع في الإمارات', 'fac
 </div></section>
 <main class="wrap pbody2" id="top"><div id="cpD"></div></main>
 ''', r'''
-var F = window.MIGOLDFAC || [], id = parseInt((location.hash || "").slice(1), 10), o = F[id];
+var F = window.MIGOLDFAC || [], id = parseInt((location.hash || "").slice(1), 10), TO_ = window.MIGOLDFAC_TO || {};
+/* a removed duplicate listing (data/oldfac.js MIGOLDFAC_TO): its old company#N opens the record that was kept */
+if (!F[id] && TO_[id] != null) { id = TO_[id]; try { history.replaceState(null, "", "#" + id); } catch (e) {} }
+var o = F[id];
 var EMN = { AUH: "أبوظبي", DXB: "دبي", SHJ: "الشارقة", AJM: "عجمان", UAQ: "أم القيوين", RAK: "رأس الخيمة", FUJ: "الفجيرة" };
 var COVER = [["الغذائية", "m2"], ["الأغذية", "m2"], ["مواد البناء", "m3"], ["الأسمنت", "m3"], ["الحديد", "m4"], ["الألمنيوم", "m4"], ["المعادن", "m4"], ["البتروكيماويات", "m1"], ["الكيماويات", "m1"], ["النفط", "m1"], ["الأدوية", "e1"], ["الطبية", "e1"], ["الكهرباء", "e2"], ["التكييف", "e2"], ["الإلكترونيات", "e2"], ["البلاستيك", "m3"], ["الأثاث", "m0"], ["الزجاج", "m0"]];
 function cover(s) { for (var i = 0; i < COVER.length; i++) if ((s || "").indexOf(COVER[i][0]) > -1) return COVER[i][1]; return "e3"; }

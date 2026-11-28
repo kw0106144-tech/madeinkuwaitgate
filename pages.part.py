@@ -102,7 +102,10 @@ function dAr(x) { return new Intl.DateTimeFormat("ar-AE-u-ca-gregory-nu-latn", {
 var cdT;
 function show() {
   /* the hash is decoded and compared case-insensitively in the URL-safe form of MIGOPPID (old links: #ETabc, #etrfi%20/%20doc1 …) */
-  var hk = (location.hash || "").slice(1), id = window.MIGOPPKEY ? MIGOPPKEY(hk) : hk.toLowerCase(), t = OPPS.filter(function (o) { return (window.MIGOPPKEY ? MIGOPPKEY(o[0]) : o[0].toLowerCase()) === id; })[0];
+  var hk = (location.hash || "").slice(1), id = window.MIGOPPKEY ? MIGOPPKEY(hk) : hk.toLowerCase();
+  /* a removed duplicate (data/real.js REAL_OPPALIAS): its old id opens the record that was kept */
+  if (window.REAL_OPPALIAS && REAL_OPPALIAS[id]) id = REAL_OPPALIAS[id];
+  var t = OPPS.filter(function (o) { return (window.MIGOPPKEY ? MIGOPPKEY(o[0]) : o[0].toLowerCase()) === id; })[0];
   if (!t) {
     $("#ohero").innerHTML = HERO("m3.jpg", '<a href="dashboard.html#tenders">الفرص</a>', "كل الفرص المفتوحة", "اختر فرصة لعرض تفاصيلها والتقديم عليها.");
     $("#odet").innerHTML = '<div class="card2" style="grid-column:1/-1">' + OPPS.map(function (o) { return '<a class="sim" href="#' + o[0].toLowerCase() + '" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--fg)"><span><b>' + o[2] + '</b><br><small class="muted">' + o[3] + ' · ' + o[5] + '</small></span><span class="chip ' + (o[1] === "gov" ? "chip-green" : "chip-gold") + '">' + (o[1] === "gov" ? "مناقصة حكومية" : "طلب عرض سعر") + '</span></div></a>'; }).join("") + '</div>';

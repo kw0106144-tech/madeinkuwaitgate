@@ -50,7 +50,12 @@ def add(u, to):
 
 FAC = load('oldfac.js', 'MIGOLDFAC')
 for i, f in enumerate(FAC):
-    add(f[7] if len(f) > 7 else '', '/company#%d' % i)
+    if f:  # an emptied slot = a removed duplicate listing (its URL is in MIGOLDFAC_URLMAP)
+        add(f[7] if len(f) > 7 else '', '/company#%d' % i)
+_FI = {f[7]: i for i, f in enumerate(FAC) if f and len(f) > 7}
+for u, keep in (load('oldfac.js', 'MIGOLDFAC_URLMAP') or {}).items():  # removed duplicate listing → the company kept
+    if keep in _FI:
+        add(u, '/company#%d' % _FI[keep])
 for u in load('oldprod.js', 'MIGP2F'):
     add(u, '/factories')  # a seller page the directory does not list
 for i, p in enumerate(load('oldprod.js', 'MIGOLDP')):
@@ -59,6 +64,8 @@ for r in load('oldrfq.js', 'MIGRFQ'):
     add(r[8] if len(r) > 8 else '', '/rfqs#no-' + key(r[0]))
 for t in load('oldtend.js', 'MIGTEND'):
     add(t[11] if len(t) > 11 else '', '/tenders#no-' + key(t[0]))
+for u, ref in (load('oldtend.js', 'MIGTEND_URLMAP') or {}).items():  # a removed duplicate tender → the copy kept
+    add(u, '/tenders#no-' + key(ref))
 for s in load('oldsup.js', 'MIGSUP'):
     add(s[4] if len(s) > 4 else '', '/suppliers')
 REAL = load('real.js', 'REAL') or {}
