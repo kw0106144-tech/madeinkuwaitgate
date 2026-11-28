@@ -5,6 +5,10 @@
    MODE=apply : replaces ONLY the A / AAAA / CNAME records named madeinuaegate.ae and www.madeinuaegate.ae by one proxied CNAME each to
                 madeinuaegate.pages.dev (the old records are printed first, so they can be put back). MX, TXT (SPF / DKIM / Resend) and every
                 other record are never touched. Workers routes are only listed, unless ROUTE_IDS names the ones to remove.
+   MODE=drop-v-redirect : deletes ONLY the zone rule(s) that add the "_v" cache-busting query (owner approval 2026-11-28: «امسحها في
+                الاتنين»): a rewrite whose ONLY change is a query expression containing "_v=", or a redirect whose target contains "_v=". Each rule
+                is printed in full before it is deleted and its ruleset is printed after; every other rule (robots.txt rewrite, firewall, rate
+                limit, managed) is refused and stays.
    Token: CLOUDFLARE_API_TOKEN (GitHub secret, never printed)."""
 import json, os, sys, urllib.request, urllib.error
 
@@ -40,6 +44,55 @@ def errs(j):
     return "; ".join("%s %s" % (x.get("code"), x.get("message")) for x in (j.get("errors") or [])) or "?"
 
 
+def v_rule(x):
+    """True only for a rule whose whole job is to add the `_v` query (rewrite of the query alone, or a redirect to a `_v` target)."""
+    ap = x.get("action_parameters") or {}
+    if x.get("action") == "rewrite":
+        uri = ap.get("uri") or {}
+        q = uri.get("query") or {}
+        txt = (q.get("expression") or "") + (q.get("value") or "")
+        return set(ap.keys()) == {"uri"} and set(uri.keys()) == {"query"} and "_v=" in txt
+    if x.get("action") == "redirect":
+        t = (ap.get("from_value") or {}).get("target_url") or {}
+        return "_v=" in (t.get("expression") or "") + (t.get("value") or "")
+    return False
+
+
+def drop_v(zid):
+    say("")
+    say("#### drop-v-redirect")
+    rs = cf("GET", "/zones/%s/rulesets" % zid)
+    if not rs.get("success"):
+        say("- rulesets: cannot read (%s)" % errs(rs))
+        return 2
+    found = 0
+    for r in rs.get("result") or []:
+        if r.get("kind") != "zone" or r.get("phase") not in ("http_request_transform", "http_request_dynamic_redirect"):
+            continue
+        d = cf("GET", "/zones/%s/rulesets/%s" % (zid, r["id"]))
+        for x in (d.get("result") or {}).get("rules") or []:
+            if not v_rule(x):
+                if "_v" in json.dumps(x.get("action_parameters") or {}):
+                    say("- REFUSED (mentions _v but does more than add it, left untouched): %s" % json.dumps(x))
+                continue
+            found += 1
+            say("- rule to delete (ruleset `%s` phase %s id=%s):" % (r.get("name"), r.get("phase"), r["id"]))
+            say("  `%s`" % json.dumps(x, ensure_ascii=False))
+            dl = cf("DELETE", "/zones/%s/rulesets/%s/rules/%s" % (zid, r["id"], x["id"]))
+            if not dl.get("success"):
+                say("- delete rule %s: FAILED %s" % (x["id"], errs(dl)))
+                return 1
+            say("- delete rule %s: ok" % x["id"])
+            a = cf("GET", "/zones/%s/rulesets/%s" % (zid, r["id"]))
+            say("- ruleset `%s` after (%d rule(s)):" % (r.get("name"), len((a.get("result") or {}).get("rules") or [])))
+            for y in (a.get("result") or {}).get("rules") or []:
+                say("  - %s %s enabled=%s id=%s expr=`%s` params=`%s`" % (y.get("action"), y.get("description") or "", y.get("enabled"), y.get("id"),
+                    (y.get("expression") or "")[:300], json.dumps(y.get("action_parameters") or {})[:300]))
+    if not found:
+        say("- no rule adds `_v` (nothing deleted)")
+    return 0
+
+
 def main():
     if not TOKEN:
         say("no CLOUDFLARE_API_TOKEN (main branch only)")
@@ -70,6 +123,33 @@ def main():
             say("- (none)")
     else:
         say("- cannot read (%s)" % errs(j))
+    # read only: zone rules that can change a URL before it reaches Pages
+    say("#### zone rules (read only)")
+    rs = cf("GET", "/zones/%s/rulesets" % zid)
+    if rs.get("success"):
+        for r in rs.get("result") or []:
+            if r.get("kind") != "zone":
+                continue
+            d = cf("GET", "/zones/%s/rulesets/%s" % (zid, r["id"]))
+            rules = (d.get("result") or {}).get("rules") or []
+            say("- ruleset `%s` phase %s id=%s: %d rule(s)" % (r.get("name"), r.get("phase"), r["id"], len(rules)))
+            for x in rules:
+                say("  - %s %s enabled=%s id=%s expr=`%s` params=`%s`" % (x.get("action"), x.get("description") or "", x.get("enabled"), x.get("id"),
+                    (x.get("expression") or "")[:300], json.dumps(x.get("action_parameters") or {})[:300]))
+    else:
+        say("- rulesets: cannot read (%s)" % errs(rs))
+    pr = cf("GET", "/zones/%s/pagerules" % zid)
+    if pr.get("success"):
+        for x in pr.get("result") or []:
+            say("- page rule %s status=%s targets=`%s` actions=`%s`" % (x.get("id"), x.get("status"), json.dumps(x.get("targets"))[:200], json.dumps(x.get("actions"))[:300]))
+        if not pr.get("result"):
+            say("- page rules: (none)")
+    else:
+        say("- page rules: cannot read (%s)" % errs(pr))
+    bm = cf("GET", "/zones/%s/bot_management" % zid)
+    say("- bot management: %s" % (json.dumps(bm.get("result"))[:400] if bm.get("success") else "cannot read (%s)" % errs(bm)))
+    if MODE == "drop-v-redirect":
+        return drop_v(zid)
     if MODE != "apply":
         say("")
         say("(check only: nothing was changed)")
