@@ -25,7 +25,7 @@ OL_CSS = COMMON_CSS + '''
 .oldv dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; } .oldv dt { color: var(--muted); } .oldv dd { margin: 0; }
 .oldv .lock { background: #FCECEC; border: 1px solid #F2C4C4; border-radius: 12px; padding: 12px; font-size: .9rem; }
 @media (max-width: 760px) { .ol-top { grid-template-columns: repeat(2, 1fr); } .ol-it { grid-template-columns: 1fr; } .ol-it .s { grid-row: auto; grid-column: 1; flex-direction: row; justify-content: flex-start; } }
-@media (max-width: 760px) { .ol-f input[type=search] { flex: 1 1 100%; min-width: 0; } .ol-f select { flex: 1 1 calc(50% - 8px); min-width: 0; max-width: none; } }
+@media (max-width: 760px) { .ol-f input[type=search] { flex: 1 1 100%; min-width: 0; max-width: none; } .ol-f select { flex: 1 1 calc(50% - 8px); min-width: 0; max-width: none; } }
 '''
 
 def _ol_body(kind):
