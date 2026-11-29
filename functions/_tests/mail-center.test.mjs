@@ -91,7 +91,9 @@ test("only an official generic company address on the company's own domain can r
 test("the shipped list is generated from the directory data: each entry is that company's own published official mailbox", () => {
   const s = readFileSync(new URL("../../data/factories.js", import.meta.url), "utf8");
   const rows = JSON.parse(s.slice(s.indexOf("window.MIGFAC=") + 14, s.lastIndexOf(";"))).filter(Boolean);
-  const by = new Map(rows.filter(f => f.official_email).map(f => [f.official_email.toLowerCase(), f]));
+  // several establishments of one group can publish the same general mailbox: the list keeps the first row of each address (tools/dir_contacts.py)
+  const by = new Map();
+  for (const f of rows) if (f.official_email && !by.has(f.official_email.toLowerCase())) by.set(f.official_email.toLowerCase(), f);
   assert.ok(DIRECTORY_CONTACTS.length > 0);
   assert.equal(directoryContacts().length, DIRECTORY_CONTACTS.length, "every shipped address passes officialEmail()");
   for (const x of DIRECTORY_CONTACTS) {
