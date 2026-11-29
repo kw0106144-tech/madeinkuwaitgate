@@ -33,7 +33,7 @@ import { isEmail } from "./inquiries.js";
 import { SITE, kwDay, isStopped, stopParts, teamTo } from "./mail-center.js";
 import { EM, ROUTE, teaserTitle, teaserMessage, teaserCap, teasersOn, registeredMembers, routeRequest, requestOf, requestFromRow, REQUEST_COLS,
   directorySentToday, sentToAddressOn, matchScore, rfqText } from "./rfq-route.js";
-import { directoryContacts } from "./dir-contacts.js";
+import { directoryUnits } from "./dir-contacts.js";
 import { dirIndex } from "./lookup.js";
 import { ordersRemind } from "./orders.js";
 
@@ -97,7 +97,7 @@ export function closestFactories(idx, q, max = FOLLOW.candidates) {
 /* a profile's official address (dir-contacts.js), matched by its exact name (English or Arabic) */
 export function contactsByName(list) {
   const m = new Map();
-  for (const c of directoryContacts(list)) for (const n of [c.name, c.name_ar]) { const k = norm(n || ""); if (k && !m.has(k)) m.set(k, c); }
+  for (const c of directoryUnits(list)) for (const n of [c.name, c.name_ar]) { const k = norm(n || ""); if (k && !m.has(k)) m.set(k, c); }
   return m;
 }
 export const contactOf = (c, by) => by.get(norm(c.en || "")) || by.get(norm(c.name || "")) || null;

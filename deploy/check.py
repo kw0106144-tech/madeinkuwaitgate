@@ -94,16 +94,27 @@ COUNT_ALLOW = [
 ]
 check_counts(out, [(f, open(os.path.join(out, f), encoding='utf-8', errors='replace').read()) for f in sorted(os.listdir(out)) if f.endswith('.html')], COUNT_ALLOW, errors)
 # ---- official contacts of the public-source directory companies (owner decision 2026-11-28): data/factories.js MIGFAC may carry
-# official_tel (a switchboard / landline / toll-free number, never a mobile) and official_email (a generic company mailbox on the
-# company's own website domain, never a person's address), each with the pages it comes from (sources). Anything else is refused.
+# official_tel (a Kuwait landline / switchboard, a company hotline or a toll-free number, never a mobile) and official_email (a generic
+# company mailbox, never a person's address or a free-mail / internet-provider mailbox) with official_email_src, the https page it was
+# read on: a page of the company's own website (the mailbox is on that website's domain), or an official government source
+# (_OFFICIAL_SOURCES: the Public Authority for Industry's Industrial Directory 2023, owner decision 2026-11-29: the mailbox the directory
+# prints for the establishment, on the domain of its website when the row has one). Each with the pages it comes from (sources).
+# Anything else is refused. The same rules as tools/dir_contacts.py and officialEmail() in functions/_lib/dir-contacts.js.
+# _GEN: the SAME list as GEN in tools/dir_contacts.py and GENERIC_MAILBOXES in functions/_lib/dir-contacts.js (a test compares the three)
 _GEN = set("info sales contact contactus contact-us enquiry enquiries inquiry inquiries office export exports marketing procurement purchasing business bd trade orders order customerservice customer.service customercare cs support hello mail admin reception general kuwait q8 connect".split())
+_FREE = re.compile(r'(^|\.)(gmail|googlemail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|gmx|mail|yandex|zoho|qualitynet|kems|fasttelco|zajil|governorates\.net)\.[a-z.]+$', re.I)
+_OFFICIAL_SOURCES = ('pai.gov.kw',)
+# Kuwait numbers (+965): a landline is 8 digits starting with 2; a company hotline is 7 digits starting with 18; toll-free 800…; mobiles (5, 6, 9) never
+_TEL = re.compile(r'^(?:(?:00)?965)?(?:2\d{7}|18\d{5}|800\d{4,8})$')
+def _dom(u):
+    return re.sub(r'^www\d*\.', '', re.sub(r'^[a-z]+://', '', str(u or '').strip().lower())).split('/')[0].split('?')[0].split('#')[0].split(':')[0]
 def check_contacts(out, errors):
     p = os.path.join(out, 'data', 'factories.js')
     if not os.path.exists(p):
         return
     s = open(p, encoding='utf-8').read()
     rows = _json.loads(s[s.index('window.MIGFAC=') + len('window.MIGFAC='):s.rindex(';')])
-    n = 0
+    n = gov_n = 0
     for f in rows:
         if not f:
             continue
@@ -113,18 +124,25 @@ def check_contacts(out, errors):
             errors.append('contacts: %s has official contacts without the pages they come from (sources)' % nm)
         if t:
             n += 1
-            d = re.sub(r'\D', '', t)
-            if not re.match(r'^(9744\d{7}|800\d{4,8})$', d):
-                errors.append('contacts: %s official_tel %r is not a Kuwait landline (+965 4…), switchboard or toll-free number (mobiles never)' % (nm, t))
+            if not _TEL.match(re.sub(r'\D', '', t)):
+                errors.append('contacts: %s official_tel %r is not a Kuwait landline (+965 2…), company hotline (18…) or toll-free number (mobiles never)' % (nm, t))
         if e:
             n += 1
             m = re.match(r'^([a-z0-9._-]+)@([a-z0-9.-]+\.[a-z]{2,})$', e)
-            site = re.sub(r'^www\d*\.', '', re.sub(r'^[a-z]+://', '', (f.get('website') or '').lower())).split('/')[0]
+            site, src = _dom(f.get('website')), str(f.get('official_email_src') or '')
+            gov = src.lower().startswith('https://') and any(_dom(src) == h or _dom(src).endswith('.' + h) for h in _OFFICIAL_SOURCES)
+            gov_n += 1 if gov else 0
             if not m or m.group(1) not in _GEN:
                 errors.append('contacts: %s official_email %r is not a generic company mailbox' % (nm, e))
-            elif not site or not (m.group(2) == site or m.group(2).endswith('.' + site) or site.endswith('.' + m.group(2))):
-                errors.append("contacts: %s official_email %r is not on the company's own website domain (%s)" % (nm, e, site or 'none'))
-    print('check: official contacts: %d values, all landline / generic company mailbox' % n if not [x for x in errors if x.startswith('contacts:')] else 'check: official contacts: REFUSED')
+            elif _FREE.search(m.group(2)):
+                errors.append('contacts: %s official_email %r is a free-mail or internet-provider mailbox' % (nm, e))
+            elif site and not (m.group(2) == site or m.group(2).endswith('.' + site) or site.endswith('.' + m.group(2))):
+                errors.append("contacts: %s official_email %r is not on the company's own website domain (%s)" % (nm, e, site))
+            elif not gov and not (site and src.lower().startswith('https://') and (_dom(src) == site or _dom(src).endswith('.' + site))):
+                errors.append("contacts: %s official_email %r: official_email_src %r is neither an https page of the company's own website nor an official source (%s)" % (nm, e, src, ', '.join(_OFFICIAL_SOURCES)))
+            elif src not in (f.get('sources') or []):
+                errors.append('contacts: %s official_email %r: its source page is not among the row\'s sources' % (nm, e))
+    print('check: official contacts: %d values (%d mailboxes as printed by an official source), all landline / generic company mailbox' % (n, gov_n) if not [x for x in errors if x.startswith('contacts:')] else 'check: official contacts: REFUSED')
 check_contacts(out, errors)
 # ---- search engines (owner 2026-11-28: «تظهر في جوجل ونسق البيانات زي ما جوجل طالب»): every JSON-LD block parses and has a
 # schema.org context, no rating / review is claimed, the sitemap lists each indexable page once at its clean address (never a

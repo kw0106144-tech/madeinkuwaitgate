@@ -153,7 +153,10 @@ def build_profiles(OUT):
                 if mail: oc += '<dt>%s</dt><dd><a href="mailto:%s" dir="ltr">%s</a></dd>' % (T('البريد', 'E-mail'), _pe(mail), _pe(mail))
                 if web: oc += '<dt>%s</dt><dd><a href="%s" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">%s</a></dd>' % (T('الموقع', 'Website'), _pe(web), _pe(re.sub(r'^https?://', '', r['website']).rstrip('/')))
                 side += '<div class="card2"><h2>%s</h2>%s</div>' % (T('بيانات التواصل الرسمية', 'Official contact details'),
-                        ('<dl class="cpf">%s</dl><p class="muted" style="font-size:.78rem;margin-top:8px">%s</p>' % (oc, T('كما تنشرها الشركة على موقعها الرسمي (هاتف المقسم والبريد العام للشركة فقط).', 'As the company publishes them on its official website (switchboard and general company e-mail only).'))) if oc else
+                        ('<dl class="cpf">%s</dl><p class="muted" style="font-size:.78rem;margin-top:8px">%s</p>' % (oc,
+                            # a mailbox whose source is the official directory (official_email_src on pai.gov.kw, owner 2026-11-29) says so
+                            T('البريد العام للشركة كما ورد في الدليل الصناعي 2023 الصادر عن الهيئة العامة للصناعة.', "The company's general e-mail as printed in the Industrial Directory 2023 of the Public Authority for Industry.") if mail and (r.get('official_email_src') or '').startswith('https://www.pai.gov.kw/') else
+                            T('كما تنشرها الشركة على موقعها الرسمي (هاتف المقسم والبريد العام للشركة فقط).', 'As the company publishes them on its official website (switchboard and general company e-mail only).'))) if oc else
                         '<p class="muted" style="font-size:.88rem">%s</p>' % T('لم نجد بيانات تواصل رسمية منشورة نستطيع تأكيدها. تواصل عبر المنصة.', 'No published official contact details we could confirm. Contact through the platform.'))
                 srcs = [u for u in (r.get('sources') or [r.get('source_url')]) if u and re.match(r'^https?://', u)]
                 src_html = '<div class="card2"><h2>%s</h2><p class="muted" style="font-size:.82rem;margin-bottom:6px">%s</p><ul style="margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;font-size:.84rem">%s</ul></div>' % (

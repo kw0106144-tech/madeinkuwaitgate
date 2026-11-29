@@ -11,7 +11,7 @@ import { setOppsData } from "../_lib/opps.js";
 import { onRequest as inquiries } from "../api/inquiries/[[path]].js";
 import { handleMail, handleAssist, handleMeRequests } from "../_lib/mail-api.js";
 import { routeRequest, teaserTitle, matchScore, rfqText } from "../_lib/rfq-route.js";
-import { officialEmail, directoryContacts, DIRECTORY_CONTACTS } from "../_lib/dir-contacts.js";
+import { officialEmail, directoryContacts, directoryUnits, DIRECTORY_CONTACTS, GENERIC_MAILBOXES, OFFICIAL_SOURCE_HOSTS } from "../_lib/dir-contacts.js";
 import { readFileSync } from "node:fs";
 import { registerTrouble, stopUrl, kwDay } from "../_lib/mail-center.js";
 import { memberDailyRun, setAwards } from "../_lib/member-daily.js";
@@ -88,6 +88,32 @@ test("only an official generic company address on the company's own domain can r
   assert.equal(directoryContacts(DIR).length, 3);
 });
 
+test("a mailbox printed by an official government directory is accepted: still generic, not free mail, on the website's domain when there is one", () => {
+  const PAI = "https://www.pai.gov.kw/documents/d/guest/dalil2023";
+  assert.deepEqual([...OFFICIAL_SOURCE_HOSTS], ["pai.gov.kw"]);
+  assert.equal(officialEmail({ email: "info@alu-co.com", website: "www.alu-co.com", source_url: PAI }), "info@alu-co.com");
+  assert.equal(officialEmail({ email: "Info@alu-co.com", website: "", source_url: PAI }), "info@alu-co.com");              // the directory prints no website
+  assert.equal(officialEmail({ email: "info@alu-co.com", website: "other-co.com", source_url: PAI }), "");                  // not on the website's domain
+  assert.equal(officialEmail({ email: "ahmed@alu-co.com", website: "alu-co.com", source_url: PAI }), "");                   // a person's address: never
+  assert.equal(officialEmail({ email: "info@gmail.com", website: "", source_url: PAI }), "");                               // free mail: never
+  assert.equal(officialEmail({ email: "info@qualitynet.net", website: "", source_url: PAI }), "");                          // an internet provider's mailbox: never
+  assert.equal(officialEmail({ email: "info@alu-co.com", website: "", source_url: "http://www.pai.gov.kw/documents/d/guest/dalil2023" }), "");   // https only
+  assert.equal(officialEmail({ email: "info@alu-co.com", website: "", source_url: "https://pai.gov.kw.example.com/dalil2023" }), "");            // not that host
+  assert.equal(officialEmail({ email: "info@alu-co.com", website: "", source_url: "https://some-directory.com/alu-co" }), "");                    // any other directory: never
+  assert.equal(officialEmail({ email: "info@alu-co.com", website: "alu-co.com", source_url: "https://some-directory.com/alu-co" }), "");
+});
+
+test("the generic mailbox list and the official sources are the same in the tool, the server and the build check", () => {
+  const read = f => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
+  const tool = read("tools/dir_contacts.py"), check = read("deploy/check.py");
+  const gen = [...GENERIC_MAILBOXES].sort().join(" ");
+  assert.equal((/^GEN = set\("([^"]+)"\.split\(\)\)/m.exec(tool) || [])[1].split(" ").sort().join(" "), gen);
+  assert.equal((/^_GEN = set\("([^"]+)"\.split\(\)\)/m.exec(check) || [])[1].split(" ").sort().join(" "), gen);
+  for (const w of ["kuwait", "q8", "info", "sales"]) assert.ok(GENERIC_MAILBOXES.includes(w));
+  for (const w of ["uae", "dubai", "abudhabi", "sharjah"]) assert.ok(!GENERIC_MAILBOXES.includes(w));
+  assert.match(tool, /^OFFICIAL_SOURCES = \('pai\.gov\.kw',\)/m); assert.match(check, /^_OFFICIAL_SOURCES = \('pai\.gov\.kw',\)/m);
+});
+
 test("the shipped list is generated from the directory data: each entry is that company's own published official mailbox", () => {
   const s = readFileSync(new URL("../../data/factories.js", import.meta.url), "utf8");
   const rows = JSON.parse(s.slice(s.indexOf("window.MIGFAC=") + 14, s.lastIndexOf(";"))).filter(Boolean);
@@ -100,7 +126,31 @@ test("the shipped list is generated from the directory data: each entry is that 
     const f = by.get(x.email);
     assert.ok(f, x.email + " is the official_email of a directory row (python3 -I tools/dir_contacts.py writes this list)");
     assert.equal(x.name, f.name_en); assert.equal(x.source_url, f.official_email_src); assert.equal(x.governorate, f.region_code);
+    /* a group mailbox: its units are exactly the rows that carry the address, the entry's own first */
+    const same = rows.filter(r => (r.official_email || "").toLowerCase() === x.email);
+    if (same.length > 1) assert.deepEqual(x.units.map(u => u.name), same.map(r => r.name_en)); else assert.equal(x.units, undefined);
   }
+  const units = directoryUnits();
+  assert.equal(units.length, rows.filter(r => r.official_email).length, "every row with an official mailbox is a candidate");
+  assert.equal(new Set(units.map(u => u.email)).size, DIRECTORY_CONTACTS.length);
+});
+
+test("a group mailbox: the request is matched against every establishment that shares it, and the address gets one notice in that establishment's name", async () => {
+  const GROUP = [{ name: "Group Biscuit Co.", name_ar: "شركة المجموعة للبسكويت", email: "info@group-co.com", website: "group-co.com", source_url: "https://www.group-co.com/contact", sector: "الأغذية والمشروبات", products: "البسكويت", governorate: "MUB",
+    units: [{ name: "Group Biscuit Co.", name_ar: "شركة المجموعة للبسكويت", sector: "الأغذية والمشروبات", products: "البسكويت", governorate: "MUB" },
+            { name: "Group Aluminium Factory", name_ar: "مصنع المجموعة للألمنيوم", sector: "الألمنيوم", products: "مقاطع ألمنيوم", governorate: "CAP" }] }];
+  assert.deepEqual(directoryContacts(GROUP).map(c => c.name), ["Group Biscuit Co."]);
+  assert.deepEqual(directoryUnits(GROUP).map(c => [c.name, c.email, c.sector]), [["Group Biscuit Co.", "info@group-co.com", "الأغذية والمشروبات"], ["Group Aluminium Factory", "info@group-co.com", "الألمنيوم"]]);
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy" }), n = net();
+  try {
+    const a = await rfq(env, BUYER);
+    await env.DB.prepare("DELETE FROM rfq_routes").run();
+    const r = await routeRequest(env, a.ref, { contacts: GROUP });
+    assert.equal(r.directory, 1); assert.equal(n.to("info@group-co.com").length, 1, "one notice for the shared address");
+    const row = await env.DB.prepare("SELECT company FROM rfq_routes WHERE inquiry_ref = ? AND to_email = 'info@group-co.com'").bind(a.ref).first();
+    assert.equal(row.company, "Group Aluminium Factory", "the establishment that matches the request, not the first of the group");
+    assert.equal((await routeRequest(env, a.ref, { contacts: GROUP })).directory, 0);
+  } finally { n.restore(); }
 });
 
 test("the teaser title keeps no number, contact or link; matching is by the product / sector words", () => {

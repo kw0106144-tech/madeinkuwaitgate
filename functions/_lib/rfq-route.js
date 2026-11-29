@@ -24,7 +24,7 @@ import { maskPII } from "./websearch.js";
 import { itemNames, itemSpecs, itemsBlock, moreOf } from "./rfq-items.js";
 import { PLAN_LV } from "./opps.js";
 import { SITE, kwDay, isStopped, stopParts, teamTo } from "./mail-center.js";
-import { directoryContacts, domainOf } from "./dir-contacts.js";
+import { directoryContacts, directoryUnits, domainOf } from "./dir-contacts.js";
 import { quoteFields, saveQuote, quoteLines, trackLink, ordersOn, poForSupplier } from "./orders.js";
 
 export const ROUTE = Object.freeze({ maxMembers: 40, maxDirectory: 10, teaserDailyCap: 100, minScore: 2, replyMax: 3000, repliesPerRoute: 5, repliesPerDay: 30 });
@@ -209,7 +209,7 @@ async function teaseDirectory(env, q, all, opts, out, day) {
   const memberNames = new Set(all.map(m => norm(m.company)).filter(Boolean));
   const usable = c => !memberDomains.has(c.email.split("@")[1]) && !memberDomains.has(domainOf(c.website)) && !memberNames.has(norm(c.name)) && !memberNames.has(norm(c.name_ar)) && c.email !== q.buyer;
   const first = directoryContacts(opts.first || []).filter(usable);
-  const scored = directoryContacts(opts.contacts).filter(usable)
+  const scored = directoryUnits(opts.contacts).filter(usable)                 // a group mailbox: each of its establishments is a candidate, the address gets one notice
     .map(c => ({ ...c, score: matchScore([c.products, c.sector].filter(Boolean), [], c.governorate, rt) })).filter(c => c.score >= ROUTE.minScore)
     .sort((a, b) => b.score - a.score);
   const seen = new Set(), list = [];
