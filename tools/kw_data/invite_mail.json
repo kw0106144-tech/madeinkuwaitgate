@@ -1,0 +1,391 @@
+{
+ "_about": "NOT PUBLIC. The e-mail the Public Authority for Industry's Industrial Directory 2023 (https://www.pai.gov.kw/documents/d/guest/dalil2023) prints for an establishment when it is a free-mail or internet-provider mailbox (gmail, yahoo, hotmail, outlook, qualitynet, mail.com ...): it may be an owner's personal mailbox, so it is used ONLY for the request invitations (the teaser of functions/_lib/rfq-route.js; owner decision 2026-12-03: «اه»), never on a page, in data/*.js, JSON-LD, a sitemap or any file served to browsers (deploy/check.py refuses the build). tools/dir_contacts.py compiles it into INVITE_ONLY in functions/_lib/dir-contacts.js (bundled into the Functions, never a file on the site).",
+ "_rules": "One row of OUR directory (name_en = data/factories.js, the 2016 survey) per entry, matched by hand to the directory's entry (directory_name, directory_page) when the name is the same establishment (spelling variants of one Arabic name) in the same industrial area / activity; doubtful matches are left out. Only the address exactly as the directory prints it. Left out: an address that looks like a person's (a given name, initials with a surname, a nickname), keyboard strings and one-letter mailboxes, a department (hr.), a row that already has its official mailbox, and an address of a group that is already reached at its official mailbox. Decided 2026-12-03: 64 rows (62 addresses) of the directory's 227 free-mail entries.",
+ "source_url": "https://www.pai.gov.kw/documents/d/guest/dalil2023",
+ "entries": [
+  {
+   "name_en": "Al-Mijahed Factory for Pastry",
+   "email": "q8sweets@outlook.com",
+   "directory_name": "Al Mujahed Factory",
+   "directory_page": 47
+  },
+  {
+   "name_en": "Kuwait Protein & Fat Production Company",
+   "email": "kpfpkw@yahoo.com",
+   "directory_name": "Kuwait Protein & Animal Fat Co.",
+   "directory_page": 51
+  },
+  {
+   "name_en": "Al-shamali Confectionary Factories Company",
+   "email": "shamalifactorieskw@gmail.com",
+   "directory_name": "Al Shamali Company",
+   "directory_page": 53
+  },
+  {
+   "name_en": "Aljazeera Ice Factory",
+   "email": "alrabiahco@yahoo.com",
+   "directory_name": "Al Jazeera Ice Factory",
+   "directory_page": 53
+  },
+  {
+   "name_en": "Shafi Ali Al-Dabbus for Ice Production",
+   "email": "aldabbous.icefactory@hotmail.com",
+   "directory_name": "Al Dabbous Industry for Ice Production",
+   "directory_page": 54
+  },
+  {
+   "name_en": "Layali Al-Sharq Sweets Company",
+   "email": "layali_alsharq@hotmail.com",
+   "directory_name": "Layali Al Sharq Sweets Company",
+   "directory_page": 59
+  },
+  {
+   "name_en": "Gulf Resources Meat Production company",
+   "email": "gulfresources111@gmail.com",
+   "directory_name": "Gulf Resources Meat Production Company",
+   "directory_page": 60
+  },
+  {
+   "name_en": "Alshuaiba Animal Food Factory",
+   "email": "shuaibaff@gmail.com",
+   "directory_name": "Al Shuaiba Factory",
+   "directory_page": 67
+  },
+  {
+   "name_en": "Kuwait Carpentry Factories (Mobilor Furniture)",
+   "email": "kcw_mobilor@hotmail.com",
+   "directory_name": "Kuwait Carpentry Factories (Mobilor Furniture)",
+   "directory_page": 96
+  },
+  {
+   "name_en": "Al Murgab Carpentry & Decoration Works Factory",
+   "email": "almurqab37@gmail.com",
+   "directory_name": "Al Murqab Carpentry Factory",
+   "directory_page": 96
+  },
+  {
+   "name_en": "Ali Ghanim Al Daboos Sons Trading Co.",
+   "email": "infodabosco@gmail.com",
+   "directory_name": "Ali Ghanim Al Daboos Sons Trading Co.",
+   "directory_page": 98
+  },
+  {
+   "name_en": "Topaz Gulf Company for Carpentry Works",
+   "email": "tgekw@yahoo.com",
+   "directory_name": "Topaz Gulf Company",
+   "directory_page": 99
+  },
+  {
+   "name_en": "Kuwait Plant for Envelopes & Files",
+   "email": "keffpresskuwait@gmail.com",
+   "directory_name": "Kuwait Plant for Envelopes & Files",
+   "directory_page": 105
+  },
+  {
+   "name_en": "Al Jeleeb Press",
+   "email": "aljaleebpress@yahoo.com",
+   "directory_name": "AL Jaleeb Press",
+   "directory_page": 120
+  },
+  {
+   "name_en": "Dar Al Rai Printing & Publishing Press",
+   "email": "alnahda_magazine@yahoo.com",
+   "directory_name": "Dar AL Rai Press",
+   "directory_page": 122
+  },
+  {
+   "name_en": "Al Tawasel Press Industry",
+   "email": "twasolfactory@gmail.com",
+   "directory_name": "AL Tawasol Factory",
+   "directory_page": 124
+  },
+  {
+   "name_en": "Taroof Trading Company",
+   "email": "taroofc@yahoo.com",
+   "directory_name": "Taroof Trading Company",
+   "directory_page": 132
+  },
+  {
+   "name_en": "International Powder coating company",
+   "email": "intercoat@outlook.com",
+   "directory_name": "International Powder Coating Company",
+   "directory_page": 141
+  },
+  {
+   "name_en": "Al-Sharkeya Factory for Plastic Production",
+   "email": "alam_alwaraq@hotmail.com",
+   "directory_name": "Al-Sharkeya Factory for Plastic Production",
+   "directory_page": 150
+  },
+  {
+   "name_en": "Sea Hawk Paints Factory",
+   "email": "kw.oil@mail.com",
+   "directory_name": "Sea Hawk Paints Factory",
+   "directory_page": 155
+  },
+  {
+   "name_en": "Kuwait Plastic Products company",
+   "email": "kuwait_plastic@yahoo.com",
+   "directory_name": "Kuwait Plastic Products Company",
+   "directory_page": 175
+  },
+  {
+   "name_en": "Kuwait Burg Factory for Plastic Bags",
+   "email": "plasticc@hotmail.com",
+   "directory_name": "Kuwait Burj Factory for Plastic Bags",
+   "directory_page": 176
+  },
+  {
+   "name_en": "Kuwait Plastic Factory",
+   "email": "kppfaljassar@yahoo.com",
+   "directory_name": "Kuwait Plastic Factory",
+   "directory_page": 181
+  },
+  {
+   "name_en": "Al-sanea for Plastic Pipes & Supplies",
+   "email": "alsane_pvc@hotmail.com",
+   "directory_name": "AL Sane for Plastic Pipes & Supplies",
+   "directory_page": 182
+  },
+  {
+   "name_en": "Nawras Plastic Bags Co.",
+   "email": "alnawrasplast@gmail.com",
+   "directory_name": "Nawras Plastic Bags Co.",
+   "directory_page": 182
+  },
+  {
+   "name_en": "Bubyan Packing Materials Industry",
+   "email": "bubyan_pack@yahoo.com",
+   "directory_name": "Bubyan Packing Materials Industry",
+   "directory_page": 185
+  },
+  {
+   "name_en": "Al-Hajri Fiberglass factory",
+   "email": "factoryalhajry@hotmail.com",
+   "directory_name": "Al Hajery Fibreglass Factory",
+   "directory_page": 199
+  },
+  {
+   "name_en": "Al-Saed Tiles Factory",
+   "email": "al_saedco@hotmail.com",
+   "directory_name": "Al-Saed Tiles Factory",
+   "directory_page": 201
+  },
+  {
+   "name_en": "Al-Shamlan & Raeesi Company",
+   "email": "srco46@gmail.com",
+   "directory_name": "Al Shamlan & Raeesi Company",
+   "directory_page": 201
+  },
+  {
+   "name_en": "Al Duaij and Al Sidairawi & Partners",
+   "email": "dua_sid@hotmail.com",
+   "directory_name": "Al Duaij and Al Sidairawi & Partners Factory",
+   "directory_page": 202
+  },
+  {
+   "name_en": "Helal Al-Roomi Tiles Factory",
+   "email": "hilalalroumifactory@gmail.com",
+   "directory_name": "Helal Al Roomi Tiles Factory",
+   "directory_page": 202
+  },
+  {
+   "name_en": "Kuwait Co. for Manufacturing of Bldg. Materials",
+   "email": "kbmmco@hotmail.com",
+   "directory_name": "Kuwait Company for Manufacturing of Bulding Materiais",
+   "directory_page": 203
+  },
+  {
+   "name_en": "Al-Aqsa Tiles Factory",
+   "email": "aqsa-bmco@hotmail.com",
+   "directory_name": "Al Aqsa Tiles Factory",
+   "directory_page": 205
+  },
+  {
+   "name_en": "Al-Wafra Cement Blocks Factory",
+   "email": "aljabri_ind@gmail.com",
+   "directory_name": "Al-Wafra Cement Bricks Factory",
+   "directory_page": 212
+  },
+  {
+   "name_en": "Al-Ayoub Construction Materials Company",
+   "email": "alayoub_plant@yahoo.com",
+   "directory_name": "Al Ayoub Construction Materials Company",
+   "directory_page": 213
+  },
+  {
+   "name_en": "Dasman Cement Bricks Factory",
+   "email": "dasman-block@hotmail.com",
+   "directory_name": "Dasman Cement Bricks Factory",
+   "directory_page": 214
+  },
+  {
+   "name_en": "Al Saleh Factory for Automatic Cement Bricks",
+   "email": "altarkaitsons@gmail.com",
+   "directory_name": "Al Saleh Factory for Automatic Cement Bricks",
+   "directory_page": 214
+  },
+  {
+   "name_en": "Al-Sharq Cement Bricks Factory",
+   "email": "alsharq94490324@yahoo.com",
+   "directory_name": "Al Sharq Cement Bricks Factory",
+   "directory_page": 215
+  },
+  {
+   "name_en": "Al-Fajer Factory for Cement Bricks",
+   "email": "alfajrbf@gmail.com",
+   "directory_name": "Al Fajer Factory for Cement Bricks",
+   "directory_page": 218
+  },
+  {
+   "name_en": "Al-Jabria Bricks Factory",
+   "email": "jabriyabf@gmail.com",
+   "directory_name": "Al Jabria Bricks Factory",
+   "directory_page": 218
+  },
+  {
+   "name_en": "Al Alamiah United Factory for Cement Bricks",
+   "email": "alalamiah67@yahoo.com",
+   "directory_name": "Al Alamiah United Factory for Cement Bricks",
+   "directory_page": 219
+  },
+  {
+   "name_en": "Aziz Bricks Factory",
+   "email": "azizblock@gmail.com",
+   "directory_name": "Aziz Bricks Factory",
+   "directory_page": 221
+  },
+  {
+   "name_en": "Al nemsa for Ready Mix Concrete",
+   "email": "al-najjar-int-co@hotmail.com",
+   "directory_name": "Al Nemsa for Ready- Mix Concrete",
+   "directory_page": 226
+  },
+  {
+   "name_en": "Al Deera Tiles & Marble Factory",
+   "email": "eldera265@yahoo.com",
+   "directory_name": "Al Deera Tiles & Marble Factory",
+   "directory_page": 227
+  },
+  {
+   "name_en": "Bonyan United Company",
+   "email": "bonyanunited@hotmail.com",
+   "directory_name": "Bonyan United Company",
+   "directory_page": 231
+  },
+  {
+   "name_en": "Al-Awalia Ready Mix Concrete Factory",
+   "email": "alawalia.readymix@yahoo.com",
+   "directory_name": "Al Awalia Ready- Mix Concrete Factory",
+   "directory_page": 236
+  },
+  {
+   "name_en": "Al-Manar Factory for Production & Packing Black and White Cement",
+   "email": "almanar_kuwait@yahoo.com",
+   "directory_name": "Al Manar Production and Packaging of Black & White Cement Factory",
+   "directory_page": 238
+  },
+  {
+   "name_en": "Aljabri Marble Factory",
+   "email": "aljabri_ind@hotmail.com",
+   "directory_name": "Al Jabri Marble Factory",
+   "directory_page": 240
+  },
+  {
+   "name_en": "Budastoor Marble and Natural Stone Factory",
+   "email": "budastoor@yahoo.com",
+   "directory_name": "Budastoor Marble and Natural Stone Factory",
+   "directory_page": 241
+  },
+  {
+   "name_en": "Shamlan & Raeesi for Structural Materials Co.",
+   "email": "srco46@gmail.com",
+   "directory_name": "Shamlan and Raeesi Co. for Structural Materials",
+   "directory_page": 246
+  },
+  {
+   "name_en": "Central Industries for Air Conditioning Works Co.",
+   "email": "ciacokw@outlook.com",
+   "directory_name": "Central Cooling Industries Co.",
+   "directory_page": 262
+  },
+  {
+   "name_en": "Mtilix Factory for Metal & Aluminum Works",
+   "email": "metalecco@gmail.com",
+   "directory_name": "Mtilix Factory for Metal & Aluminum Works",
+   "directory_page": 271
+  },
+  {
+   "name_en": "Hi-Tech for Metal Furniture & Aluminium",
+   "email": "al_meskgrp@hotmail.com",
+   "directory_name": "Hi-Tech for Metallic Furniture and Aluminium",
+   "directory_page": 272
+  },
+  {
+   "name_en": "Crystal Aluminium Factory",
+   "email": "alawalia@hotmail.com",
+   "directory_name": "Crystal Aluminium Factory",
+   "directory_page": 280
+  },
+  {
+   "name_en": "Al-Kandoor Factory for Metal Works, Bedrooms & Metal Sitting Rooms",
+   "email": "kandoor_11@hotmail.com",
+   "directory_name": "Kandoor Factory",
+   "directory_page": 284
+  },
+  {
+   "name_en": "Al-Jerawy Aluminium Household Utensils Company",
+   "email": "aljerawyco@gmail.com",
+   "directory_name": "Al-Jerawy Aluminium Household Utensils Company",
+   "directory_page": 293
+  },
+  {
+   "name_en": "Al-Muhalab Contracting & Trading Co.",
+   "email": "mhlbsh@hotmail.com",
+   "directory_name": "Al-Muhalab Contracting & Trading Co.",
+   "directory_page": 296
+  },
+  {
+   "name_en": "Al-Essa for Air Ducts for Air Conditioning",
+   "email": "alessagroup2019@gmail.com",
+   "directory_name": "Al-Essa for Air Ducts for Air Conditioning",
+   "directory_page": 297
+  },
+  {
+   "name_en": "Al-Baloul Factory for Steel, Containers & Household Utensils",
+   "email": "albalol@gmail.com",
+   "directory_name": "& Al-Baloul Factory for Steel, Containers Household Utensils",
+   "directory_page": 299
+  },
+  {
+   "name_en": "American Manufacturer of Electrical Panels and Electrical Control Panels",
+   "email": "americanfactory2001@yahoo.com",
+   "directory_name": "American Co. for Electrical Board and Control Panels Production",
+   "directory_page": 315
+  },
+  {
+   "name_en": "Al Takamul For Manufacturing Refrigerators",
+   "email": "integralref@yahoo.com",
+   "directory_name": "Al-Takamul Refrigerator Industries",
+   "directory_page": 321
+  },
+  {
+   "name_en": "Ahmed Al-Mourad Carpentry",
+   "email": "muradfac@yahoo.com",
+   "directory_name": "Ahmed Al-Mourad Carpentry",
+   "directory_page": 338
+  },
+  {
+   "name_en": "Al Ras Furniture & Decoration",
+   "email": "dua_sid@hotmail.com",
+   "directory_name": "Al Ras Furniture & Decoration",
+   "directory_page": 341
+  },
+  {
+   "name_en": "Golden Sun Metal Industries Factory",
+   "email": "golden-sun1@hotmail.com",
+   "directory_name": "Golden Sun Factory for Metal Furniture",
+   "directory_page": 348
+  }
+ ]
+}

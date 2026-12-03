@@ -11,7 +11,9 @@
      contact_in_text, functions/_lib/contacts.js) and nothing is sent; the buyer's e-mail has the platform's team mailbox in Reply-To,
      never the supplier's, and ends with the line that invites the buyer to register (REGISTER_LINE).
    - a member on the «company data only» plan whose activity matches gets the TEASER with the upgrade link;
-   - directory companies that are NOT registered and have an OFFICIAL company e-mail (functions/_lib/dir-contacts.js) get the TEASER only
+   - directory companies that are NOT registered and have an OFFICIAL company e-mail (functions/_lib/dir-contacts.js) — or, owner decision
+     2026-12-03, the free-mail / ISP mailbox the PAI Industrial Directory 2023 prints for them (INVITE_ONLY, never public; the footer says
+     so) — get the TEASER only
      (the invitation; owner 2026-11-29: «هو بيشوف ان في عرض سعر بالكميه والمواصفات، وللاطلاع علي طلب عرض السعر وارسال عرضه للمشتري يرجي
      التسجيل»): the title of the request, sector, governorate, closing date and the requested ITEMS — each with its quantity + unit, its
      specifications and its delivery time when given, at most 10 lines then «و N أصناف أخرى» — and nothing else: never the buyer's name,
@@ -32,7 +34,7 @@ import { maskPII } from "./websearch.js";
 import { itemNames, itemSpecs, itemsBlock, moreOf, moreItems } from "./rfq-items.js";
 import { PLAN_LV } from "./opps.js";
 import { SITE, kwDay, isStopped, stopParts, teamTo } from "./mail-center.js";
-import { directoryContacts, directoryUnits, domainOf } from "./dir-contacts.js";
+import { teaserContacts, teaserUnits, domainOf } from "./dir-contacts.js";
 import { quoteFields, saveQuote, quoteLines, trackLink, ordersOn, poForSupplier, noContactInQuote } from "./orders.js";
 import { contactIn, scrubContacts, nameNoContact } from "./contacts.js";
 
@@ -165,6 +167,17 @@ export function fullMessage(q, member, stop) {
     button: { url: dash, ar: "الرد على الطلب", en: "Answer the request" } }) };
 }
 /* reminder = true: the one reminder 48 h later (functions/_lib/rfq-followup.js), same facts */
+/* the footer says where the address comes from: the company's published official mailbox, or (rec.invite_only, dir-contacts.js INVITE_ONLY)
+   the mailbox the Public Authority for Industry's Industrial Directory 2023 prints for it */
+export const TEASER_FOOT = Object.freeze({
+  ar: "منصة صنع في الكويت — أُرسل هذا الإشعار إلى البريد الرسمي المنشور لشركتكم، مرة واحدة لهذا الطلب.",
+  en: "Made in Kuwait Gate — this notice went to your company's published official e-mail, once for this request.",
+  arRem: "منصة صنع في الكويت — تذكير واحد بهذا الطلب إلى البريد الرسمي المنشور لشركتكم، ولا يتكرر.",
+  enRem: "Made in Kuwait Gate — one reminder of this request to your company's published official e-mail; it is not repeated.",
+  arDir: "منصة صنع في الكويت — أُرسل هذا الإشعار على البريد المسجّل في الدليل الصناعي 2023 الصادر عن الهيئة العامة للصناعة، مرة واحدة لهذا الطلب.",
+  enDir: "Made in Kuwait Gate — this notice was sent to the e-mail registered in the Industrial Directory 2023 issued by the Public Authority for Industry, once for this request.",
+  arDirRem: "منصة صنع في الكويت — تذكير واحد بهذا الطلب على البريد المسجّل في الدليل الصناعي 2023 الصادر عن الهيئة العامة للصناعة، ولا يتكرر.",
+  enDirRem: "Made in Kuwait Gate — one reminder of this request to the e-mail registered in the Industrial Directory 2023 issued by the Public Authority for Industry; it is not repeated." });
 export function teaserMessage(q, rec, stop, upgrade, reminder) {
   const title = teaserTitle(q.product) + moreOf(q.items), titleEn = teaserTitle(q.product) + moreOf(q.items, true), em = EM[q.governorate] || null, dl = q.closes || dateOnly(q.deadline);
   /* the governorate only, never the buyer's address: the form's governorate, else an governorate named in the delivery place, else the country */
@@ -183,8 +196,8 @@ export function teaserMessage(q, rec, stop, upgrade, reminder) {
     upgrade ? "After the upgrade, buyer requests reach you in full (who is asking and the details), and you answer this one with your quote from your factory dashboard («Requests for me») within one business day."
       : "Once your account is created this request reaches you in full in your factory dashboard («Requests for me»), you answer it with your quote within one business day, and the requests that match your activity reach you as they come."].join("\n");
   return { subject: `${reminder ? "تذكير: " : ""}طلب عرض سعر جديد في قطاعكم: ${title}`, ...bilingual({ lang: "ar", ar, en, stop,
-    footAr: upgrade ? "منصة صنع في الكويت — إشعار لعضو مسجّل بطلب يطابق نشاطه." : reminder ? "منصة صنع في الكويت — تذكير واحد بهذا الطلب إلى البريد الرسمي المنشور لشركتكم، ولا يتكرر." : "منصة صنع في الكويت — أُرسل هذا الإشعار إلى البريد الرسمي المنشور لشركتكم، مرة واحدة لهذا الطلب.",
-    footEn: upgrade ? "Made in Kuwait Gate — a notice to a registered member about a request that matches his activity." : reminder ? "Made in Kuwait Gate — one reminder of this request to your company's published official e-mail; it is not repeated." : "Made in Kuwait Gate — this notice went to your company's published official e-mail, once for this request.",
+    footAr: upgrade ? "منصة صنع في الكويت — إشعار لعضو مسجّل بطلب يطابق نشاطه." : TEASER_FOOT[(rec.invite_only ? "arDir" : "ar") + (reminder ? "Rem" : "")],
+    footEn: upgrade ? "Made in Kuwait Gate — a notice to a registered member about a request that matches his activity." : TEASER_FOOT[(rec.invite_only ? "enDir" : "en") + (reminder ? "Rem" : "")],
     button: { url: reg, ar: upgrade ? "رقّوا باقتكم" : "سجّلوا شركتكم", en: upgrade ? "Upgrade your plan" : "Register your company" } }) };
 }
 
@@ -261,11 +274,13 @@ export async function routeRequest(env, ref, opts = {}) {
 async function teaseDirectory(env, q, all, opts, out, day) {
   if (!teasersOn(env)) return;
   const rt = rfqText(q);
-  const memberDomains = new Set(all.map(m => m.email.split("@")[1]).filter(Boolean));
+  const memberDomains = new Set(all.map(m => m.email.split("@")[1]).filter(Boolean)), memberEmails = new Set(all.map(m => m.email).filter(Boolean));
   const memberNames = new Set(all.map(m => norm(m.company)).filter(Boolean));
-  const usable = c => !memberDomains.has(c.email.split("@")[1]) && !memberDomains.has(domainOf(c.website)) && !memberNames.has(norm(c.name)) && !memberNames.has(norm(c.name_ar)) && c.email !== q.buyer;
-  const first = directoryContacts(opts.first || []).filter(usable);
-  const scored = directoryUnits(opts.contacts).filter(usable)                 // a group mailbox: each of its establishments is a candidate, the address gets one notice
+  /* a member's company is never invited; an invite-only address is a free-mail one, so it is compared whole (never its gmail.com …) */
+  const usable = c => (c.invite_only ? !memberEmails.has(c.email) : !memberDomains.has(c.email.split("@")[1]) && !memberDomains.has(domainOf(c.website)))
+    && !memberNames.has(norm(c.name)) && !memberNames.has(norm(c.name_ar)) && c.email !== q.buyer;
+  const first = teaserContacts(opts.first || []).filter(usable);
+  const scored = teaserUnits(opts.contacts, opts.invite).filter(usable)     // a group mailbox: each of its establishments is a candidate, the address gets one notice
     .map(c => ({ ...c, score: matchScore([c.products, c.sector].filter(Boolean), [], c.governorate, rt) })).filter(c => c.score >= ROUTE.minScore)
     .sort((a, b) => b.score - a.score);
   const seen = new Set(), list = [];
@@ -278,7 +293,7 @@ async function teaseDirectory(env, q, all, opts, out, day) {
     if (await sentToAddressOn(env, c.email, day)) { out.busy++; continue; }
     if (!(await claim(env, q.ref, { email: c.email, member_id: "", company: c.name }, "teaser", day))) { out.already++; continue; }
     const sp = await stopParts(env, "teaser", c.email);
-    const msg = teaserMessage(q, { company: c.name, sector: c.sector }, sp.stop, false);
+    const msg = teaserMessage(q, { company: c.name, sector: c.sector, invite_only: !!c.invite_only }, sp.stop, false);
     const r = await sendMail(env, { to: c.email, id: "rfqt-" + q.ref + "-" + (await keyHash(env, c.email)).slice(0, 12), subject: msg.subject, text: msg.text, html: msg.html, headers: sp.headers,
       log: { kind: "rfq_teaser", company: c.name, what: "دعوة لطلب عرض سعر (الأصناف والكميات والمواصفات + رابط التسجيل) / RFQ invitation (items, quantities, specifications + registration link) " + q.ref } });
     await done(env, q.ref, c.email, r.sent ? "sent" : "failed", r.id);

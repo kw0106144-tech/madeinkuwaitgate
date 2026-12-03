@@ -144,6 +144,44 @@ def check_contacts(out, errors):
                 errors.append('contacts: %s official_email %r: its source page is not among the row\'s sources' % (nm, e))
     print('check: official contacts: %d values (%d mailboxes as printed by an official source), all landline / generic company mailbox' % (n, gov_n) if not [x for x in errors if x.startswith('contacts:')] else 'check: official contacts: REFUSED')
 check_contacts(out, errors)
+# ---- private mailboxes (owner decision 2026-12-03): the free-mail / internet-provider mailboxes the Industrial Directory 2023 prints for
+# some establishments (tools/kw_data/invite_mail.json → INVITE_ONLY in functions/_lib/dir-contacts.js, the Functions' bundle) may be an
+# owner's personal mailbox: they are for the request invitations only and never public. Any of them, or ANY e-mail address on a free-mail /
+# internet-provider domain (_FREE), in a page, a data file, JSON-LD, a sitemap or any other file of the site is refused; so is the
+# Functions' source itself (dir-contacts.js, invite_mail.json) as a file of the site.
+_ADDR = re.compile(r'[A-Za-z0-9][A-Za-z0-9._%+-]{0,63}@((?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,24})')
+def _invite_only():
+    got, _root = set(), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        got |= set(x['email'].strip().lower() for x in _json.load(open(os.path.join(_root, 'tools', 'kw_data', 'invite_mail.json'), encoding='utf-8'))['entries'])
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        js = open(os.path.join(_root, 'functions', '_lib', 'dir-contacts.js'), encoding='utf-8').read()
+        m = re.search(r'export const INVITE_ONLY = Object\.freeze\(\[(.*?)\]\);', js, re.S)
+        got |= set(e.lower() for e in re.findall(r'"email": "([^"]+)"', m.group(1) if m else ''))
+    except OSError:
+        pass
+    return got
+def check_private_mail(out, errors):
+    inv, hits, free = _invite_only(), [], []
+    for d, _, fs in os.walk(out):
+        for f in fs:
+            fp = os.path.join(d, f); rel = os.path.relpath(fp, out)
+            if f in ('dir-contacts.js', 'invite_mail.json'):
+                hits.append(rel + ' (the private source itself)'); continue
+            if not re.search(r'\.(html|js|mjs|json|txt|xml|css|webmanifest|md|csv|svg|map)$', f): continue
+            t = open(fp, encoding='utf-8', errors='replace').read()
+            if '@' not in t: continue
+            low = t.lower()
+            for e in inv:
+                if e in low: hits.append('%s: %s' % (rel, e))
+            for m in _ADDR.finditer(t):
+                if _FREE.search(m.group(1)): free.append('%s: %s' % (rel, m.group(0)))
+    if hits: errors.append('private mail: an invite-only mailbox of the Industrial Directory 2023 is in the site (%d): %s' % (len(hits), ' | '.join(sorted(hits)[:10])))
+    if free: errors.append('private mail: a free-mail / internet-provider address is in the site (%d): %s' % (len(free), ' | '.join(sorted(free)[:10])))
+    print('check: private mailboxes: none of the %d invite-only addresses and no free-mail / ISP address in the site' % len(inv) if not hits and not free else 'check: private mailboxes: REFUSED')
+check_private_mail(out, errors)
 # ---- search engines (owner 2026-11-28: «تظهر في جوجل ونسق البيانات زي ما جوجل طالب»): every JSON-LD block parses and has a
 # schema.org context, no rating / review is claimed, the sitemap lists each indexable page once at its clean address (never a
 # redirecting .html address, a noindex page or a missing one), robots.txt names the sitemap, llms.txt exists.

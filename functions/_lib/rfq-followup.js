@@ -36,7 +36,7 @@ import { SITE, kwDay, isStopped, stopParts, teamTo } from "./mail-center.js";
 import { isClosed, lastOpenDay } from "./open.js";
 import { EM, ROUTE, teaserTitle, teaserMessage, teaserCap, teasersOn, registeredMembers, routeRequest, requestOf, requestFromRow, REQUEST_COLS,
   directorySentToday, sentToAddressOn, matchScore, rfqText } from "./rfq-route.js";
-import { directoryUnits } from "./dir-contacts.js";
+import { teaserUnits, isInviteOnly } from "./dir-contacts.js";
 import { dirIndex } from "./lookup.js";
 import { ordersRemind } from "./orders.js";
 
@@ -97,10 +97,11 @@ export function closestFactories(idx, q, max = FOLLOW.candidates) {
   out.sort((a, b) => b.score - a.score);
   return out.slice(0, Math.max(0, max));
 }
-/* a profile's official address (dir-contacts.js), matched by its exact name (English or Arabic) */
-export function contactsByName(list) {
+/* a profile's official address (dir-contacts.js) — or the invite-only mailbox the Industrial Directory 2023 prints for it (INVITE_ONLY) —
+   matched by its exact name (English or Arabic); an official address first */
+export function contactsByName(list, invite) {
   const m = new Map();
-  for (const c of directoryUnits(list)) for (const n of [c.name, c.name_ar]) { const k = norm(n || ""); if (k && !m.has(k)) m.set(k, c); }
+  for (const c of teaserUnits(list, invite)) for (const n of [c.name, c.name_ar]) { const k = norm(n || ""); if (k && !m.has(k)) m.set(k, c); }
   return m;
 }
 export const contactOf = (c, by) => by.get(norm(c.en || "")) || by.get(norm(c.name || "")) || null;
@@ -160,7 +161,7 @@ export function buyerMessage(q, list, invited) {
 /* ---------- 4) the team: who was notified, who has no usable address ---------- */
 export function teamListMessage(q, { invited, noAddress, matched, buyer }) {
   const title = teaserTitle(q.product) + moreOf(q.items);
-  const inv = invited.map(x => `• ${x.company || "-"} — ${x.email}${x.url ? " — " + x.url : ""}${x.maker ? " (صاحب المنتج المطلوب / maker of the product)" : ""}${x.reminder ? " — تذكير / reminder" : ""}`).join("\n") || "—";
+  const inv = invited.map(x => `• ${x.company || "-"} — ${x.email}${x.url ? " — " + x.url : ""}${x.maker ? " (صاحب المنتج المطلوب / maker of the product)" : ""}${isInviteOnly(x.email) ? " (بريد الدليل الصناعي 2023 / Industrial Directory 2023 mailbox)" : ""}${x.reminder ? " — تذكير / reminder" : ""}`).join("\n") || "—";
   const none = noAddress.map(x => `• ${x.name}${x.en && x.en !== x.name ? " (" + x.en + ")" : ""} — ${x.url}${x.maker ? " (صاحب المنتج المطلوب / maker of the product)" : ""}`).join("\n") || "—";
   const text = [`طلب عرض السعر ${q.ref}: ${title}`, `القطاع / Sector: ${line(q.sector, 100) || "-"} · آخر موعد / Closing: ${q.closes || "-"} · المتابعة / Track: ${trackUrl(q.ref)}`,
     matched ? "وصل الطلب كاملاً إلى شركات مسجّلة يطابق نشاطها. / The full request reached matching registered members." : "لا توجد شركة مسجّلة يطابق نشاطها هذا الطلب. / No registered member matches this request.", "",
@@ -175,15 +176,15 @@ export function teamListMessage(q, { invited, noAddress, matched, buyer }) {
 }
 
 /* ---------- one request's follow-up: steps 2–4 ---------- */
-export async function followUpRequest(env, q, { nowMs = Date.now(), members, contacts } = {}) {
+export async function followUpRequest(env, q, { nowMs = Date.now(), members, contacts, invite } = {}) {
   const out = { ref: q.ref, invited: 0, buyer: false, team: false, capped: false };
   const day = kwDay(nowMs);
   let idx = null; try { idx = await dirIndex(env, SITE); } catch (e) { idx = null; }
   const cands = closestFactories(idx, q);
-  const by = contactsByName(contacts);
+  const by = contactsByName(contacts, invite);
   const first = [], urlOf = new Map();
   for (const c of cands) { const k = contactOf(c, by); if (k) { first.push(k); urlOf.set(k.email, c); } }
-  const r = await routeRequest(env, q.ref, { nowMs, members, first, contacts });
+  const r = await routeRequest(env, q.ref, { nowMs, members, first, contacts, invite });
   if (r.capped) { out.capped = true; return out; }                                        // the rest waits for tomorrow's cap
   const rows = (await env.DB.prepare("SELECT to_email, company FROM rfq_routes WHERE inquiry_ref = ? AND member_id = '' AND tier = 'teaser' AND status = 'sent' ORDER BY created_at").bind(q.ref).all()).results || [];
   const invited = rows.map(x => { const c = urlOf.get(x.to_email); return { email: x.to_email, company: x.company, url: c ? c.url : "", maker: !!(c && c.maker) }; });
@@ -245,7 +246,8 @@ export async function teaserReminders(env, nowMs = Date.now(), members = [], max
     const em = String(x.to_email || "").toLowerCase();
     if (!qs.has(x.inquiry_ref)) { const q = await requestOf(env, x.inquiry_ref); qs.set(x.inquiry_ref, q && isOpen(q, nowMs) && !(await answered(env, q.ref)) ? q : null); }
     const q = qs.get(x.inquiry_ref);
-    let member = memberDomains.has(em.split("@")[1]) || memberNames.has(norm(x.company));
+    const inv = isInviteOnly(em);                                                          // a free-mail address: compared whole, never by its domain
+    let member = (!inv && memberDomains.has(em.split("@")[1])) || memberNames.has(norm(x.company));
     if (!member) { try { member = !!(await env.DB.prepare("SELECT 1 AS x FROM members WHERE email = ?").bind(em).first("x")); } catch (e) { member = false; } }
     if (!q || member || !isEmail(em) || await isStopped(env, em, "teaser")) {               // closed, answered, a member by now, or stopped: never
       if (await claimStep(env, x.inquiry_ref, "reminder", em, day)) await settleStep(env, x.inquiry_ref, "reminder", em, "none");
@@ -255,7 +257,7 @@ export async function teaserReminders(env, nowMs = Date.now(), members = [], max
     if ((await directorySentToday(env, day)) >= cap) { out.capped = true; break; }
     if (!(await claimStep(env, x.inquiry_ref, "reminder", em, day))) continue;
     const sp = await stopParts(env, "teaser", em);
-    const m = teaserMessage(q, { company: x.company }, sp.stop, false, true);
+    const m = teaserMessage(q, { company: x.company, invite_only: inv }, sp.stop, false, true);
     const s = await sendMail(env, { to: em, id: "rfqr2-" + q.ref + "-" + (await keyHash(env, em)).slice(0, 12), subject: m.subject, text: m.text, html: m.html, headers: sp.headers,
       log: { kind: "rfq_reminder", company: x.company, what: "تذكير بطلب عرض سعر مفتوح (الأصناف والكميات والمواصفات + رابط التسجيل) / Reminder of an open RFQ (items, quantities, specifications + registration link) " + q.ref } });
     await settleStep(env, q.ref, "reminder", em, s.sent ? "sent" : "failed", s.id);
@@ -265,7 +267,7 @@ export async function teaserReminders(env, nowMs = Date.now(), members = [], max
 }
 
 /* ---------- the run: POST /api/mail/followup-run[?limit=N] (public and idempotent, like daily-run) ---------- */
-export async function followUpRun(env, nowMs = Date.now(), { limit = FOLLOW.perCall, light = false, contacts, reminders } = {}) {
+export async function followUpRun(env, nowMs = Date.now(), { limit = FOLLOW.perCall, light = false, contacts, invite, reminders } = {}) {
   if (!env || !env.DB) return { status: 503, body: { ok: false, code: "db_off" } };
   if (!mailOn(env)) return { status: 200, body: { ok: false, skipped: "mail_off" } };
   const n = Math.max(1, Math.min(FOLLOW.maxPerCall, limit | 0 || FOLLOW.perCall));
@@ -284,7 +286,7 @@ export async function followUpRun(env, nowMs = Date.now(), { limit = FOLLOW.perC
         if (await claimStep(env, q.ref, "run", "", day)) await settleStep(env, q.ref, "run", "", "none");
         out.closed++; continue;
       }
-      const r = await followUpRequest(env, q, { nowMs, members, contacts });
+      const r = await followUpRequest(env, q, { nowMs, members, contacts, invite });
       out.requests++; out.invited += r.invited; if (r.buyer) out.buyers++; if (r.team) out.teams++;
       if (r.capped) { out.capped = true; out.more = false; break; }                            // today's cap is used: the rest tomorrow
       if (await claimStep(env, q.ref, "run", "", day)) await settleStep(env, q.ref, "run", "", "done");

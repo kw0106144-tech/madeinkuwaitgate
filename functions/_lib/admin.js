@@ -24,7 +24,7 @@ import { EMIRATES, PLANS as PRICES } from "./inquiries.js";
 import { pipeline, pipelineRows, PIPE_CSV, ordersOn, STAGES } from "./orders.js";
 import { requestFromRow, REQUEST_COLS, EM } from "./rfq-route.js";
 import { closestFactories, contactsByName, contactOf } from "./rfq-followup.js";
-import { DIRECTORY_CONTACTS } from "./dir-contacts.js";
+import { DIRECTORY_CONTACTS, INVITE_ONLY } from "./dir-contacts.js";
 import { dirIndex } from "./lookup.js";
 import { reviewKey, reviewUrl } from "./pay-bank.js";
 import { schema as contentSchema, listEdits, saveDraft, setStatus, compileOverlay } from "./content.js";
@@ -261,11 +261,11 @@ export async function directory(env, nowMs = Date.now()) {
   const rows = (await env.DB.prepare(`SELECT ${REQUEST_COLS} FROM inquiries WHERE kind = 'rfq' AND created_at >= ? ORDER BY created_at DESC LIMIT 25`).bind(iso(nowMs - 14 * DAY)).all()).results || [];
   const reqs = rows.map(r => {
     const q = requestFromRow(r), c = idx ? closestFactories(idx, q) : [];
-    return { ref: r.ref, product: line(q.product, 160), created_at: r.created_at, companies: c.map(x => { const k = contactOf(x, by); return { name: x.name, en: x.en || "", url: x.url || "", maker: !!x.maker, has_address: !!k, email: k ? k.email : "", source_url: k ? k.source_url : "" }; }) };
+    return { ref: r.ref, product: line(q.product, 160), created_at: r.created_at, companies: c.map(x => { const k = contactOf(x, by); return { name: x.name, en: x.en || "", url: x.url || "", maker: !!x.maker, has_address: !!k, email: k ? k.email : "", source_url: k ? k.source_url : "", invite_only: !!(k && k.invite_only) }; }) };
   });
   const missing = new Map();
   for (const r of reqs) for (const c of r.companies) if (!c.has_address) { const k = c.name; if (!missing.has(k)) missing.set(k, { name: c.name, en: c.en, url: c.url, requests: 0 }); missing.get(k).requests++; }
-  return { ok: true, official_addresses: DIRECTORY_CONTACTS.length, directory_companies: idx && idx.factories ? idx.factories.length : 0, requests: reqs,
+  return { ok: true, official_addresses: DIRECTORY_CONTACTS.length, invite_addresses: INVITE_ONLY.length, directory_companies: idx && idx.factories ? idx.factories.length : 0, requests: reqs,
     missing: [...missing.values()].sort((a, b) => b.requests - a.requests).slice(0, 100) };
 }
 

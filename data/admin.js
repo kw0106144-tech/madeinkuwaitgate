@@ -88,12 +88,12 @@
       }));
     },
     directory: function (j) {
-      var h = '<div class="ad-g">' + tile(j.official_addresses, "عناوين رسمية منشورة في الدليل", "Official addresses in the directory") + tile(j.directory_companies, "شركات الدليل", "Directory companies") + tile((j.missing || []).length, "شركات قريبة من طلبات مفتوحة بلا عنوان", "Companies close to open requests with no address") + "</div>";
+      var h = '<div class="ad-g">' + tile(j.official_addresses, "عناوين رسمية منشورة في الدليل", "Official addresses in the directory") + tile(j.invite_addresses || 0, "بريد الدليل الصناعي 2023 (للدعوات فقط، غير منشور)", "Industrial Directory 2023 mailboxes (invitations only, not public)") + tile(j.directory_companies, "شركات الدليل", "Directory companies") + tile((j.missing || []).length, "شركات قريبة من طلبات مفتوحة بلا عنوان", "Companies close to open requests with no address") + "</div>";
       h += '<p class="ad-m">' + T("الإشعار المختصر بالطلب يصل فقط إلى البريد الرسمي الذي تنشره الشركة على موقعها. الشركات التالية قريبة من طلبات آخر 14 يوماً وليس لها عنوان رسمي في القائمة.", "The short notice of a request goes only to the official address a company publishes on its own website. These companies are close to the requests of the last 14 days and have no official address on the list.") + "</p>";
       h += table([["الشركة", "Company"], ["عدد الطلبات القريبة", "Close requests"], ["الملف", "Profile"]], (j.missing || []).map(function (c) { return "<tr>" + td(c.name + (c.en && c.en !== c.name ? " (" + c.en + ")" : "")) + td(c.requests) + td(c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + T("افتح", "Open") + "</a>" : "—", true) + "</tr>"; }));
       (j.requests || []).forEach(function (r) {
         h += '<details class="ad-d"><summary><span dir="ltr">' + esc(r.ref) + "</span> · <bdi>" + esc(r.product) + "</bdi> — " + esc(T(r.companies.filter(function (c) { return c.has_address; }).length + " لها عنوان من " + r.companies.length, r.companies.filter(function (c) { return c.has_address; }).length + " of " + r.companies.length + " have an address")) + "</summary>"
-          + table([["الشركة", "Company"], ["العنوان الرسمي", "Official address"]], r.companies.map(function (c) { return "<tr>" + td(c.name + (c.maker ? " ★" : "")) + td(c.has_address ? '<span dir="ltr">' + esc(c.email) + "</span>" : chip("x", "لا يوجد", "None"), true) + "</tr>"; })) + "</details>";
+          + table([["الشركة", "Company"], ["العنوان الرسمي", "Official address"]], r.companies.map(function (c) { return "<tr>" + td(c.name + (c.maker ? " ★" : "")) + td(c.has_address ? '<span dir="ltr">' + esc(c.email) + "</span>" + (c.invite_only ? " " + esc(T("(الدليل الصناعي 2023 — للدعوات فقط)", "(Industrial Directory 2023 — invitations only)")) : "") : chip("x", "لا يوجد", "None"), true) + "</tr>"; })) + "</details>";
       });
       return h;
     },
