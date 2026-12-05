@@ -125,6 +125,19 @@ PAGES['project'] = ('تفاصيل المشروع – صنع في الكويت', 
 <div id="phero"></div>
 <main class="wrap pbody2" id="top"><div class="pdet" id="pdet"></div></main>
 ''', LEAD_MODAL_JS + '''
+/* the project owner's official contacts (column 17, members only like the owner: tools/opps_split.mjs), as its own website publishes them */
+function pcontact(p) {
+  var c = p[17], r = "", h = '<div class="card2"><h2>بيانات التواصل الرسمية للمالك</h2>';
+  if (c && typeof c === "object" && (c.tel || c.email || c.web)) {
+    if (c.tel) r += '<dt class="muted">الهاتف</dt><dd style="margin:0" dir="ltr"><a class="num" href="tel:' + String(c.tel).replace(/[^+\\d]/g, "") + '">' + c.tel + '</a></dd>';
+    if (c.email) r += '<dt class="muted">البريد</dt><dd style="margin:0" dir="ltr"><a href="mailto:' + c.email + '">' + c.email + '</a></dd>';
+    if (c.web) r += '<dt class="muted">الموقع الرسمي</dt><dd style="margin:0" dir="ltr"><a href="' + c.web + '" target="_blank" rel="noopener">' + String(c.web).replace(/^https?:\\/\\/(www\\.)?/, "").replace(/\\/$/, "") + '</a></dd>';
+    if (c.src) r += '<dt class="muted">صفحة التواصل</dt><dd style="margin:0"><a href="' + c.src + '" target="_blank" rel="noopener">صفحة «اتصل بنا» الرسمية</a></dd>';
+    return h + '<dl class="kv" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.88rem">' + r + '</dl><span class="note2">كما تنشرها الجهة المالكة على موقعها الرسمي: هاتف المقسم والبريد العام فقط، وليست بيانات أشخاص.</span></div>';
+  }
+  if (window.MIGOPP && !MIGOPP.full("projects")) return h + '<span class="locked">🔒 <span>متاحة للأعضاء المشتركين</span></span></div>';
+  return "";
+}
 function show() {
   var id = (location.hash || "").slice(1), p = MIG.proj(id);
   if (!p) { location.replace("projects.html"); return; }
@@ -137,7 +150,7 @@ function show() {
     (leads.length ? '<div class="card2 cin" style="animation-delay:.16s"><h2>🏗️ طلبات مواد من جهات المشروع</h2><div style="display:flex;flex-direction:column;gap:10px">' + leads.map(leadRow).join("") + '</div></div>' : '') +
     '<div class="card2 cin" style="animation-delay:.24s"><h2>📰 آخر التحديثات</h2><ul class="tl2">' + p[14].map(function (u) { return '<li><small>' + MIG.dAr(u[0]) + '</small><span class="dot"></span><p>' + u[1] + '</p></li>'; }).join("") + '</ul></div></div>' +
     '<aside class="pside"><div class="card2" style="text-align:center"><h2>مرحلة المشروع</h2><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="المرحلة ' + (p[5] + 1) + ' من ' + MIG.STAGES.length + '"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--sunken)" stroke-width="12"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)"/><text x="60" y="68" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)" font-family="Cairo">' + (p[5] + 1) + '/' + MIG.STAGES.length + '</text></svg><span class="chip chip-gold" style="align-self:center">' + MIG.STAGES[p[5]] + '</span></div>' +
-    '<div class="card2"><h2>بيانات المشروع</h2><dl class="kv" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.88rem">' + (p[15] ? '<dt class="muted">المصدر</dt><dd><a href="' + p[15] + '" target="_blank" rel="noopener">الخبر الأصلي ↗</a></dd>' : '') + '<dt class="muted">المالك</dt><dd style="margin:0">' + p[7] + '</dd><dt class="muted">المقاول الرئيسي</dt><dd style="margin:0">' + p[8] + '</dd><dt class="muted">الاستشاري</dt><dd style="margin:0">' + p[9] + '</dd><dt class="muted">القطاع</dt><dd style="margin:0">' + p[4] + '</dd><dt class="muted">البدء</dt><dd style="margin:0">' + (p[10] ? MIG.dAr(p[10]) : "غير معلن") + '</dd><dt class="muted">الانتهاء المتوقع</dt><dd style="margin:0">' + (p[11] ? MIG.dAr(p[11]) : "غير معلن") + '</dd><dt class="muted">القيمة</dt><dd style="margin:0"><b>' + MIG.money(p[6]) + '</b></dd></dl><span class="note2">المرحلة كما أُعلنت، وحزم المواد تقديرية؛ المرجع هو المصدر الرسمي للمشروع.</span></div>' +
+    '<div class="card2"><h2>بيانات المشروع</h2><dl class="kv" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:.88rem">' + (p[15] ? '<dt class="muted">المصدر</dt><dd><a href="' + p[15] + '" target="_blank" rel="noopener">الخبر الأصلي ↗</a></dd>' : '') + '<dt class="muted">المالك</dt><dd style="margin:0">' + p[7] + '</dd><dt class="muted">المقاول الرئيسي</dt><dd style="margin:0">' + p[8] + '</dd><dt class="muted">الاستشاري</dt><dd style="margin:0">' + p[9] + '</dd><dt class="muted">القطاع</dt><dd style="margin:0">' + p[4] + '</dd><dt class="muted">البدء</dt><dd style="margin:0">' + (p[10] ? MIG.dAr(p[10]) : "غير معلن") + '</dd><dt class="muted">الانتهاء المتوقع</dt><dd style="margin:0">' + (p[11] ? MIG.dAr(p[11]) : "غير معلن") + '</dd><dt class="muted">القيمة</dt><dd style="margin:0"><b>' + MIG.money(p[6]) + '</b></dd></dl><span class="note2">المرحلة كما أُعلنت، وحزم المواد تقديرية؛ المرجع هو المصدر الرسمي للمشروع.</span></div>' + pcontact(p) +
     '<div class="card2"><h2>مشاريع مشابهة</h2>' + MIG.PROJECTS.filter(function (x) { return x[0] !== p[0] && (x[4] === p[4] || x[2] === p[2]); }).slice(0, 3).map(function (x) { return '<a href="#' + x[0] + '" style="display:block;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--fg)"><b style="font-size:.88rem">' + x[1] + '</b><br><small class="muted">' + x[3] + ' · ' + MIG.STAGES[x[5]] + '</small></a>'; }).join("") + '</div></aside>';
   setTimeout(function () { var r = document.getElementById("rg"); if (r) r.style.strokeDashoffset = off; }, 120);
   window.scrollTo(0, 0);

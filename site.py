@@ -274,8 +274,10 @@ DANA_JS = ('<script>window.MIGVER_CH="?v=%s";</script>' % _CH_V if _CH_V else ''
 #  MIGOPPID(i) = the URL-safe, unique id of the local tender REAL.tenders[i] for opportunity.html#<id> (lower case; letters, digits,
 #                "_" and "-"; a repeated reference gets "-2", "-3" …); MIGOPPKEY(s) turns any hash (old "#ETabc/12", percent-encoded)
 #                into the same form, so old links keep working;
-#  MIGOFFOK(o) = a retail offer (data/offers.js) is still valid today: no end date (the store's standing online price) or valid_to
-#                not before today's Kuwait date. Ended offers are never listed as current.
+#  MIGOFFOK(o) = a retail offer (data/offers.js) is current today, by today's Kuwait date and nothing else: it has started (valid_from, when
+#                given, not after today), and either its valid_to is today or later, or — no end date (the store's standing online
+#                price) — it was re-checked in the last MIGOFFDAYS days (source_checked; tools/daily_media/merge.py OFFER_FRESH_DAYS, the
+#                same number: functions/_tests/offers.test.mjs). Ended offers are never listed as current, even when a day's update is missed.
 #  MIGOWN(u)   = true for a link to the OLD site's pages on this domain (madeinkuwaitgate.com/factories/…, /products/…, /tenders/…, old
 #                news posts): those pages do not exist here (deploy/old_urls.py sends them on with a 301), so pages never show them
 #                as a source or as «the page on the platform's site».
@@ -283,7 +285,7 @@ EARLY_JS = ('<script>window.MIGTODAY=function(){return new Date(Date.now()+108e5
             'window.MIGOPEN=function(d){d=String(d==null?"":d).slice(0,10);return /^\\d{4}-\\d\\d-\\d\\d$/.test(d)&&d>MIGTODAY()};'
             'window.MIGLEFT=function(d){d=String(d==null?"":d).slice(0,10);if(!/^\\d{4}-\\d\\d-\\d\\d$/.test(d))return null;return Math.round((Date.parse(d+"T00:00:00Z")-Date.parse(MIGTODAY()+"T00:00:00Z"))/864e5)};'
             'window.MIGOWN=function(u){return /^https?:\\/\\/(www\\.)?madeinkuwaitgate\\.com\\//i.test(String(u||""))};'
-            'window.MIGOFFOK=function(o){return !!o&&(!o.valid_to||String(o.valid_to)>=MIGTODAY())};'
+            'window.MIGOFFDAYS=7;window.MIGOFFOK=function(o){if(!o)return false;var t=MIGTODAY(),D=/^\\d{4}-\\d\\d-\\d\\d$/,f=String(o.valid_from||""),e=String(o.valid_to||""),c=String(o.source_checked||"");if(D.test(f)&&f>t)return false;if(e)return D.test(e)&&e>=t;return D.test(c)&&(Date.parse(t+"T00:00:00Z")-Date.parse(c+"T00:00:00Z"))/864e5<=MIGOFFDAYS};'
             'window.MIGOPPKEY=function(s){s=String(s==null?"":s);try{s=decodeURIComponent(s)}catch(e){}return s.toLowerCase().replace(/[^a-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")};'
             'window.MIGOPPID=function(i){var R=window.REAL&&REAL.tenders||[];if(!MIGOPPID.m||MIGOPPID.n!==R.length){var seen={};MIGOPPID.n=R.length;MIGOPPID.m=R.map(function(t,k){var b=t.ref?MIGOPPKEY("et"+t.ref):"";if(!b||b==="et")b="md"+(k+1);var id=b,n=2;while(seen[id])id=b+"-"+n++;seen[id]=1;return id})}return MIGOPPID.m[i]||"md"+(i+1)};</script>')
 def page(title, active, css, body, js, main=False, key=''):

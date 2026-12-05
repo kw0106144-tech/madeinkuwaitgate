@@ -65,6 +65,18 @@ pj = {'name_ar': 'مشروع اختبار صناعي', 'name_en': 'Test industri
 r = run({'new-projects.json': [pj]})
 check('first project into an empty list: r001', r['rc'] == 0 and [p[0] for p in r['P']] == ['r001'], r['stdout'])
 
+# 2b. the owner's official contacts (column 17, members only): kept when they follow the companies' rules, the project refused otherwise
+ok_c = {'tel': '+965 2200 0000', 'email': 'Info@example.org', 'web': 'https://www.example.org/', 'src': 'https://www.example.org/contact'}
+bad = [('mobile', dict(ok_c, tel='+965 9999 0000')), ('person mailbox', dict(ok_c, email='ahmad@example.org')),
+       ('mailbox on another domain', dict(ok_c, email='info@other.org')), ('src on another site', dict(ok_c, src='https://other.org/contact')),
+       ('unknown field', dict(ok_c, person='x'))]
+r = run({'new-projects.json': [dict(pj, contacts=ok_c), dict(pj, name_ar='مشروع بلا تواصل', source_url='https://example.org/project-2')]
+         + [dict(pj, name_ar='مشروع مرفوض %d' % i, source_url='https://example.org/bad-%d' % i, contacts=c) for i, (_, c) in enumerate(bad)]})
+check('project contacts: kept as column 17 (mailbox lower-cased), none for a project without them',
+      r['rc'] == 0 and r['P'][0][17] == dict(ok_c, email='info@example.org') and len(r['P'][1]) == 17 and len(r['P']) == 2, r['stdout'])
+check('project contacts: a mobile, a person, another domain, an unknown field are refused',
+      r['stdout'].count('DROP project') >= len(bad) and 'contacts:' in r['stdout'], r['stdout'])
+
 # 3. videos: the fixed categories are allowed although MIGVIDS is empty; another category is refused
 def pic(repo):
     os.makedirs(os.path.join(repo, 'img', 'yt')); open(os.path.join(repo, 'img', 'yt', 'abcdefghijk.jpg'), 'wb').write(b'x' * 2000)

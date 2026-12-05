@@ -192,3 +192,24 @@ test("/api/opps?k=web: a member's plan gets the link, the issuing site and the s
     assert.equal(j.d.web.wken, undefined, "Africa is not in the Basic plan");
   } finally { n.restore(); }
 });
+
+test("projects: the owner's official contacts (column 17) are members only and follow the official-contact rules (owner 2026-12-05)", () => {
+  assert.ok(LOCK.pr.includes(17), "column 17 is locked");
+  const src = fs.readFileSync(new URL("../../data/projects.js", import.meta.url), "utf8");
+  const line = src.split("\n").find(l => l.startsWith("MIG.PROJECTS_REAL = "));
+  const P = JSON.parse(line.slice("MIG.PROJECTS_REAL = ".length).trim().replace(/;$/, ""));
+  const withC = P.filter(p => p && p.length > 17 && p[17]);
+  assert.ok(withC.length > 0);
+  const host = u => (String(u).match(/^https:\/\/([^/]+)/) || [])[1] || "";
+  for (const p of withC) {
+    const c = p[17], site = host(c.web).replace(/^www\./, "");
+    assert.deepEqual(Object.keys(c).filter(k => !["tel", "email", "web", "src"].includes(k)), [], p[0]);
+    assert.ok(site && host(c.src).endsWith(site), p[0] + ": the contacts are read on the owner's own website");
+    if (c.tel) assert.match(c.tel.replace(/\D/g, ""), /^(?:965)?(?:2\d{7}|18\d{5}|800\d{4,8})$/, p[0] + ": a landline / hotline, never a mobile");
+    if (c.email) { const [u, d] = c.email.split("@"); assert.ok(["info", "contact", "contactus"].includes(u) && d.endsWith(site), p[0] + ": a generic mailbox on the owner's domain"); }
+  }
+  const [pub, det] = split("pr", withC);
+  pub.forEach(t => assert.equal(t[17], ""));
+  withC.forEach((p, i) => assert.deepEqual(det[p[0]][17], p[17]));
+  assert.ok(!JSON.stringify(pub).includes("@") && !JSON.stringify(pub).includes("+965"));
+});

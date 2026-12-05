@@ -31,7 +31,7 @@ export const LOCK = {
   rt: ["entity_ar", "entity_en", "procurement_type", "estimated_value_aed", "estimated_value_sar", "estimated_value", "currency", "source_name", "source_url", "detail_url", "via"],
   ri: ["entity_ar", "entity_en", "procurement_type", "estimated_value", "estimated_value_aed", "currency", "source_name", "source_url", "detail_url", "via"],
   aw: ["winner_ar", "winner_en", "awarding_entity_ar", "awarding_entity_en", "value_aed_million", "value_sar_million", "value_million", "currency", "source_url"],
-  pr: [6, 7, 8, 9, 12, 13, 15],                          // data/projects.js PROJECTS_REAL: value, owner, contractor, consultant, progress, packages, source (14: texts of the updates)
+  pr: [6, 7, 8, 9, 12, 13, 15, 17],                      // data/projects.js PROJECTS_REAL: value, owner, contractor, consultant, progress, packages, source, owner's official contacts (14: texts of the updates)
   nw: ["summary_ar", "summary_en", "source_name", "url", "image_source_url"],
 };
 /* … and any field a later daily update adds whose name says it is a buyer, a winner, a value, a link or a contact */
@@ -115,9 +115,10 @@ function main() {
   const pubText = ["oldtend.js", "oldrfq.js", "real.js", "projects.js"].map(f => fs.readFileSync(path.join(OUT, "data", f), "utf8")).join("\n");
   const pubJson = pubText.replace(/\\u[0-9a-f]{4}/gi, m => String.fromCharCode(parseInt(m.slice(2), 16)));
   let leaks = 0, checked = 0;
-  const leak = (kind, key, val) => {
-    /* links and long texts (details, summaries, update texts); a short name (an entity) may also be part of a public title */
-    if (typeof val !== "string" || !(/^https?:\/\//.test(val) || val.length >= 40) || /^(—|-|لم يُعلن|غير محدد|غير معلن)/.test(val)) return;
+  const leak = (kind, key, val, any) => {
+    /* links and long texts (details, summaries, update texts); a short name (an entity) may also be part of a public title.
+       any: every value (a project owner's phone or mailbox, column 17) */
+    if (typeof val !== "string" || !(any || /^https?:\/\//.test(val) || val.length >= 40) || /^(—|-|لم يُعلن|غير محدد|غير معلن)/.test(val)) return;
     checked++;
     if (pubJson.includes(JSON.stringify(val).slice(1, -1))) { if (leaks++ < 5) console.error("opps_split: still public: " + kind + " " + key + " " + val.slice(0, 60)); }
   };
@@ -133,6 +134,7 @@ function main() {
     const p = D[kind][key];
     for (const f of Object.keys(p)) {
       if (f[0] === "_") continue;
+      if (kind === "pr" && f === "17") { Object.keys(p[f] || {}).forEach(c => { if (c !== "web" && c !== "src") leak(kind, key, p[f][c], true); }); continue; }
       const vals = Array.isArray(p[f]) ? (kind === "pr" && f === "14" ? p[f].map(u => u[1]) : kind === "pr" && f === "13" ? [] : p[f]) : [p[f]];
       vals.forEach(val => { if (!allowed.has(val) && !(typeof val === "string" && !/^https?:/.test(val) && titles.includes(val))) leak(kind, key, val); });
     }

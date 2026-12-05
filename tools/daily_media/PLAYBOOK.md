@@ -54,7 +54,10 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
    - `new-projects.json`: `name_ar, name_en, region_code, city, city_en, sector_ar (سكني|تجاري|بنية تحتية|صناعي|صحي|تعليمي|ضيافة
      وسياحة|طاقة ومرافق — use the values of MIG.SECTORS in data/projects.js), stage (0 التخطيط … 6, as MIG.STAGES), value_aed_million (millions of KWD; the key keeps the template's name)
      (number or null), owner_ar/en, contractor_ar/en, consultant_ar/en ("" when not published), start, end, update_date,
-     update_ar, update_en, source_url`
+     update_ar, update_en, source_url`, optional `contacts`: `{tel, email, web, src}` = the OWNER's official contacts as its own
+     website publishes them (owner request 2026-12-05; members only, like the owner): the switchboard (+965 2…, a hotline 18… or 800…,
+     never a mobile), a generic mailbox (info@, contact@ …) on the owner's own domain, `web` = its website, `src` = the https page of
+     that website the contacts were read on. Never a person. merge.py refuses the project when one of these rules fails
    - `new-events.json`: `id (kebab-slug-year), name_ar, name_en, start_date, end_date, city, city_en, region_code, venue, venue_en,
      organizer, sector_ar, sector_en, url, about_ar, about_en, agenda_ar[], agenda_en[], source_url, image_source_url`
    - `new-videos.json`: `id, title_original, title_ar, title_en, channel, date, duration (MM:SS), category_ar (تقارير اقتصادية|مؤتمرات
@@ -64,7 +67,7 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
 5. `python3 -I tools/daily_media/merge.py . <scratch dir>` — it prints what it added and what it dropped (and why).
 6. Checks (all must pass): `node --check data/real.js data/projects.js data/videos.js data/i18n-en.js`;
    `node --test functions/_tests/*.test.mjs`; `bash deploy/build.sh <new empty dir>` ends with `check: OK`.
-7. Nothing added → stop, commit nothing. Otherwise `git add data img/yt && git commit` with a message like
+7. Nothing added → stop, commit nothing (unless offers were pruned: section «العروض / Offers»). Otherwise `git add data img/yt img/offers && git commit` with a message like
    «Daily update: N news, N awards, N projects, N events, N videos, N tenders, N RFQs» (section «Procurement») and
    `git push origin main`.
 8. Wait for the `deploy-site` run of that commit to succeed (`gh api "repos/kw0106144-tech/madeinkuwaitgate/actions/runs?head_sha=<sha>"`).
@@ -158,6 +161,53 @@ Gulf / intl), N market closes»; the merge script prints these counts (`tenders`
 RFQs, awards, projects, news) is computed from the data at build time (`site.py` `COUNTS` → `{{N_…}}`; `deploy/check.py` «counts»); the build refuses a number in front of one of those
 words that is not computed (or an approved figure on the check's allow-list; none for Kuwait today) and the same words with two different numbers
 on two pages.
+
+## العروض / Offers (every day — owner request 2026-12-05: «prune expired, add current verified ones»)
+The retail offers (`data/offers.js` → `/offers.html`, `/offer.html#id`, `/outlets.html`, home «آخر العروض») go stale within days, so
+every daily update (1) re-checks every offer the data still holds, (2) adds the stores' new offers, and (3) lets the script remove what
+has ended. **Never invent or estimate a price, a «was» price, a discount or a date; never keep an offer you could not open today.**
+Prices are in KWD (د.ك) as the store prints them (three decimals allowed); the keys keep the template's names (`price_aed`,
+`old_price_aed`) and `made_in_kuwait` is true only when the page or the label states the Kuwaiti origin.
+
+**Sources — the retailers' OWN pages only.** A leaflet aggregator, a deals site, a marketplace or social media may lead you to an
+offer, but the price, the dates and `source_url` come from the retailer's own page, opened today. The stores (`OFFER_STORES` in
+`merge.py`, each with its own domain; `OFFER_PATHS` when one domain serves several countries):
+
+| Store (`store_en`) | The retailer's own site | Where its offers are |
+|---|---|---|
+| IKEA Kuwait (ايكيا الكويت) — furniture and home | `ikea.com/kw/` only (`https://www.ikea.com/kw/en/…`) | `/kw/en/offers/`, `/kw/en/cat/lower-price/` and the product pages: the JSON-LD price, its `validFrom` / `validThrough` (the offer's dates) and the struck «was» price (`StrikethroughPrice`) |
+
+Tried on 2026-12-05 and not sources while their own pages cannot be read: Carrefour Kuwait and Trolley (no connection), LuLu Kuwait and
+Blink (403). The Sultan Center (`sultan-center.com`), X-cite (`xcite.com`) and Eureka (`eureka.com.kw`) answered; add one to
+`OFFER_STORES` (`store_en: (store_ar, (its own domain,), its site)`) after reading an offer with its price and dates on its own page, in
+the same commit. An online-store price whose branches were not read is placed as `cities_ar` `["المتجر الإلكتروني"]` (+ `cities_en`
+`["Online store"]`) with `region_codes` `[]` — never a guessed branch. Skip items the page marks «in store only».
+
+**What to collect**: offers on every kind of product, up to 15 new a day, spread over the stores and categories; fewer is fine, **zero
+is fine**. For each offer, read on the page itself: the product as the store names it (`product_en`), its faithful Arabic name
+(`product_ar`), the brand, the size (`size_unit` + `size_unit_en`); the price now (`price_aed`) and, only when the page shows it, the
+price before (`old_price_aed`; the script computes the discount); `valid_from` / `valid_to` exactly as published (`valid_to` `null` ONLY
+when the page publishes no end date: such an offer stays only while it is re-checked, 7 days); `source_url` (https, the retailer's own
+page of THIS offer) and `source_checked` (today); the product's picture from the retailer's own page, saved as `img/offers/<id>.jpg`.
+
+**Re-check (every day, before adding)**: open each `source_url` of `data/offers.js`. Still offered → put it in `new-offers.json` again
+with today's `source_checked` (same `id`: the row is updated). Gone or not opening → leave it out (it ends by its `valid_to`, or 7 days
+after its last check without one). Over before its date → its `id` in `ended-offers.json` (a JSON array of ids): removed in this run.
+
+**`new-offers.json`** — one object per offer: `id` (lower-case slug `store-product-code`), `product_ar`, `product_en`, `brand`,
+`made_in_kuwait` (true|false), `category_ar` + `category_en`, `size_unit` (+ `size_unit_en`), `price_aed`, `old_price_aed` (or null),
+`store_en` (exactly as in `OFFER_STORES`), `cities_ar` (+ `cities_en`), `region_codes` (CAP HAW FAR AHM JAH MUB), `branch_example`,
+`valid_from`, `valid_to`, `source_url`, `source_checked`, `note`.
+
+**What the script does** (`python3 -I tools/daily_media/merge.py . <scratch dir>`, with or without `new-offers.json`): refuses, with its
+reason, a missing field, a store not in `OFFER_STORES`, a `source_url` not https or not on that retailer's own domain (or path), a price
+that is not a positive number, a «was» price not above the price, a typed `discount_pct`, a `valid_to` before today or a `valid_from`
+after today, a `source_checked` that is not today, a contact or a person's name in a text, the same offer twice; treats the same `id`
+(or store + product + size) as a re-check (`offers_refreshed`); **prunes on every run** every offer whose `valid_to` is before today,
+every undated offer not re-checked for 7 days (`OFFER_FRESH_DAYS`) and the ids of `ended-offers.json`, each with its picture (`DROP
+offer-ended <id> <why>`); keeps the stores in `MIGOUTLETS`; prints `offers`, `offers_refreshed`, `offers_pruned` in its summary line.
+The pages never show an ended offer even when a day is missed: `MIGOFFOK` (site.py) applies the same date rules in the browser
+(`functions/_tests/offers.test.mjs`). A day with no new item still commits when the script removed ended offers (`offers_pruned`).
 
 ## Market prices (every day): `REAL.market` → home ticker and `/bourse/`
 Owner decision 2026-11-28: the prices on the site are REAL closes, refreshed every day; the browser never moves a price and never
