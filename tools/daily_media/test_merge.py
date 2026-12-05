@@ -113,6 +113,11 @@ check('undated tender of another site refused', 'publish_date is missing' in r['
 check('undated tender closing today refused', 'is not after today' in r['stdout'], r['stdout'])
 r = run({'new-tenders.json': [dict(t, publish_date=D(-3), source_url='https://example.org/tenders')]})
 check('dated tender stored with its date', r['rc'] == 0 and r['R']['tenders'][0]['publish_date'] == D(-3), r['stdout'])
+# a published notice (owner 2026-12-05 «خد الإشعارات»): its publisher is kept as the source label; a notice already past its date is refused
+r = run({'new-tenders.json': [dict(t, publish_date=D(-3), source_url='https://example.org/notice', source_name='Example Daily – published tender notice'),
+                              dict(t, ref='N-2', title_ar='إشعار منتهٍ', publish_date=D(-9), closing_date=D(-1), source_url='https://example.org/notice-2')]})
+check('published notice: publisher kept as source_name, a past notice refused',
+      r['rc'] == 0 and [x.get('source_name') for x in r['R']['tenders']] == ['Example Daily – published tender notice'] and 'is not after today' in r['stdout'], r['stdout'])
 
 # 5b. the official dashboard (UNDATED_HOSTS) lists every notice under ONE URL: its notices are told apart by reference number + title
 #     (the same ref + title again is a duplicate); on any other site the same source page is still a duplicate

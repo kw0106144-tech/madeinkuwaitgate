@@ -358,6 +358,9 @@ for t in read('new-tenders.json'):
            'procurement_type': clean(t.get('procurement_type')) or ('RFQ' if t['category'] == 'rfq' else 'Tender'), CUR: v,
            'source_url': clean(t['source_url']), 'detail_url': clean(t.get('detail_url')), 'via': clean(t.get('via')), 'category': t['category']}
     if cur and cur != CUR_CODE and money(t.get('estimated_value')) is not None: row.update({'estimated_value': money(t['estimated_value']), 'currency': cur})
+    # a PUBLISHED NOTICE of a company that tenders to its registered suppliers only (owner 2026-12-05 «خد الإشعارات»): the publisher
+    # (the gazette, a newspaper, the company's own news page, MEED / Zawya …) is the source label the pages show («المصدر»)
+    if clean(t.get('source_name')): row['source_name'] = clean(t['source_name'])
     R['tenders'].insert(0, row)
     tr(ta, t['title_en']); tr(ent, t['entity_en']); tr(t['sector_ar'], t['sector_en']); tr(t.get('city'), t.get('city_en'))
     for k in ('tenders' if t['category'] == 'tender' else 'rfqs', 'local'):

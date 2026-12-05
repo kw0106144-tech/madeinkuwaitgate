@@ -140,6 +140,15 @@ An award names its winner and its awarding entity; the value only when the sourc
   (ISO code, only when published — never a guess), `source_url` (https: the official notice or its portal page), `detail_url` (https,
   the notice itself, when it has its own address), `via` (where you found it). Gulf / intl also: `market` (gulf|africa|asia|europe),
   `country_ar`, `country_en`, `source_name` (e.g. «World Bank – Procurement Notices»).
+- **Published notices of the big state companies** (owner 2026-12-05 «خد الإشعارات»): KPC and its subsidiaries (KNPC, KOC, KIPIC, PIC,
+  KGOC, KOTC …) tender to their registered suppliers only, so their notices that are published publicly count too: Al-Kuwait Al-Youm
+  (the official gazette), the tender ads of Al-Qabas, Al-Rai, Al-Anba, Arab Times and Kuwait Times, the company's own news or
+  announcements page (e.g. KOC `ebusiness.kockw.com` «News & Announcements», KOTC's news page), and trade press (MEED, Zawya Projects).
+  A local `new-tenders.json` item, `kind` semi-gov, ONLY when the notice itself states a closing / submission date that is after today
+  (no date, or a date already past → skip it; an extension stated in a later notice wins, with that notice as the source);
+  `source_url` = the page where the notice is published; `source_name` = the publisher as a published notice, e.g.
+  «MEED – published tender notice (23 Nov 2026)» (shown as «المصدر»); `procurement_type` starts with «Published notice –»; `ref` = the
+  notice number when it has one, else «<company> <short subject> – <publisher> notice <date>». Never invent a number or a date.
 - `new-awards.json`: `market` (local|gulf|africa|asia|europe), `kind` (gov|semi-gov|private: who awarded), `ref` (the tender /
   contract number when published, else ""), `title_ar`, `title_en`, `winner_ar`, `winner_en`, `awarding_entity_ar`,
   `awarding_entity_en`, `sector_ar`, `sector_en`, `region_code` (local: CAP HAW FAR AHM JAH MUB) — `""` for a nation-wide award (no municipality / governorate named; the pages show the
