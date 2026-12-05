@@ -20,10 +20,11 @@ import { registeredMembers, closingDate } from "./rfq-route.js";
 import { SITE, kwDay, kwHour, isStopped, stopParts } from "./mail-center.js";
 import { firstName, MUBARAK_PLANS } from "./mubarak.js";
 
-export const MDAILY = Object.freeze({ hourQa: 10, batch: 25, maxBatch: 60, perSection: { tenders: 5, rfqs: 3, projects: 3, procurement: 3, awards: 3, news: 3 }, maxKeywords: 8 });
+export const MDAILY = Object.freeze({ hourQa: 10, batch: 25, maxBatch: 60, perSection: { tenders: 5, rfqs: 3, projects: 3, procurement: 3, awards: 3, news: 3, events: 3, offers: 3 }, maxKeywords: 8, videoDays: 14 });
 export const SECTIONS = { tenders: ["مناقصات جديدة تطابق نشاطك", "New tenders that match your activity"], rfqs: ["طلبات عروض أسعار", "Requests for quotation"],
   projects: ["مشاريع تحتاج منتجاتك", "Projects that need your products"], procurement: ["أخبار المشتريات", "Procurement news"], awards: ["ترسيات العقود", "Contract awards"],
-  news: ["أخبار القطاع والمشتريات", "Industry and procurement news"] };
+  news: ["أخبار القطاع والمشتريات", "Industry and procurement news"], events: ["معارض وفعاليات وفيديوهات صناعية", "Exhibitions, events and industry videos"],
+  offers: ["عروض التجزئة السارية", "Current retail offers"] };
 /* the plan's markets (data/plan.js) as the search's market codes (functions/_lib/lookup.js MARKETS) */
 const MK = { local: "kw", gulf: "gcc", africa: "africa", asia: "asia", europe: "europe" };
 const EM = { CAP: "العاصمة", HAW: "حولي", FAR: "الفروانية", AHM: "الأحمدي", JAH: "الجهراء", MUB: "مبارك الكبير" };
@@ -48,6 +49,43 @@ export async function awards(env, origin) {
   return list;
 }
 
+/* the public media of the site (owner 2026-12-05: the daily e-mail covers every section — tenders, RFQs, projects, news, and also the
+   exhibitions / events, the videos and the retail offers): read from the site's own data files (/data/real.js REAL.events,
+   /data/videos.js MIGVIDS, /data/offers.js MIGOFFERS) like the awards above. Only what is current: an event that has not ended (its end
+   date, else its start date, today or later), a video of the last MDAILY.videoDays days, an offer the pages call current (site.py MIGOFFOK:
+   started, valid_to today or later, or — no end date — re-checked in the last 7 days). Public items: every plan gets them in full. */
+let MEDIA = null, MEDIA_AT = 0;
+export function setMedia(m) { MEDIA = m; MEDIA_AT = m ? Date.now() + 1e12 : 0; }
+const jsVar = (t, name) => { const i = t.indexOf("window." + name + "="); if (i < 0) return null; const a = i + name.length + 8; let j = t.indexOf(";\n", a); if (j < 0) j = t.lastIndexOf(";"); try { return JSON.parse(t.slice(a, j)); } catch (e) { return null; } };
+async function fileText(env, origin, f) { try { const r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(origin + f)) : null; return r && r.ok ? await r.text() : ""; } catch (e) { return ""; } }
+export async function media(env, origin) {
+  if (MEDIA && Date.now() - MEDIA_AT < 30 * 60e3) return MEDIA;
+  const real = jsVar(await fileText(env, origin, "/data/real.js"), "REAL") || {};
+  const m = { events: Array.isArray(real.events) ? real.events : [], videos: jsVar(await fileText(env, origin, "/data/videos.js"), "MIGVIDS") || [],
+    offers: jsVar(await fileText(env, origin, "/data/offers.js"), "MIGOFFERS") || [] };
+  MEDIA = m; MEDIA_AT = Date.now();
+  return m;
+}
+const DAY = /^\d{4}-\d\d-\d\d$/;
+export function offerCurrent(o, today) {
+  if (!o) return false;
+  const f = String(o.valid_from || ""), e = String(o.valid_to || ""), c = String(o.source_checked || "");
+  if (DAY.test(f) && f > today) return false;
+  if (e) return DAY.test(e) && e >= today;
+  return DAY.test(c) && (Date.parse(today + "T00:00:00Z") - Date.parse(c + "T00:00:00Z")) / 864e5 <= 7;
+}
+export function mediaRows(md, today) {
+  const old = new Date(Date.parse(today + "T00:00:00Z") - MDAILY.videoDays * 864e5).toISOString().slice(0, 10);
+  const events = (md.events || []).filter(e => e && e.name_ar && String(e.end_date || e.start_date || "") >= today)
+    .map(e => ({ id: "ev-" + (e.id || e.name_ar), title: e.name_ar, place: e.city || EM[e.region_code] || "", date: e.start_date || "", about: [e.sector_ar, e.organizer, e.venue].filter(Boolean).join(" "), open_url: "/event.html#" + encodeURIComponent(e.id || "") }))
+    .concat((md.videos || []).filter(v => v && v.id && v.title_ar && String(v.date || "") >= old)
+      .map(v => ({ id: "yt-" + v.id, title: "🎬 " + v.title_ar, date: v.date || "", about: [v.category_ar, v.channel].filter(Boolean).join(" "), open_url: "/videos.html" })));
+  const offers = (md.offers || []).filter(o => o && o.id && o.product_ar && offerCurrent(o, today))
+    .map(o => ({ id: "of-" + o.id + "-" + (o.valid_to || o.source_checked || ""), title: o.product_ar + (o.size_unit ? " " + o.size_unit : ""), place: o.store_ar || "",
+      date: o.valid_to || "", about: [o.category_ar, o.brand, typeof o.price_aed === "number" ? o.price_aed + " د.ك" : ""].filter(Boolean).join(" "), open_url: "/offer.html#" + encodeURIComponent(o.id) }));
+  return { events, offers };
+}
+
 /* the member's new matches, section by section ({section: [{s, it, g, k, d}]}) */
 export async function memberPicks(env, origin, m, nowMs, seen) {
   const lv = PLAN_LV[m.plan] || 0, full = lv >= PLAN_LV[NEED], words = m.words.slice(0, MDAILY.maxKeywords), q = words.join(" "), picked = {};
@@ -69,6 +107,10 @@ export async function memberPicks(env, origin, m, nowMs, seen) {
   const aws = await awards(env, origin), det = full ? ((await oppsData()) || { d: {} }).d.aw || {} : {};
   take("awards", aws.map(a => ({ id: a.key, title: a.title, place: a.place, date: a.date, ...(full && det[a.key] ? { winner: det[a.key].winner_ar || "", entity: det[a.key].awarding_entity_ar || "" } : { members_only: !full }), open_url: "/winners.html" })),
     MDAILY.perSection.awards);
+  /* exhibitions, events and videos; retail offers (public, every plan) */
+  const mr = mediaRows(await media(env, origin), kwDay(nowMs));
+  take("events", mr.events, MDAILY.perSection.events);
+  take("offers", mr.offers, MDAILY.perSection.offers);
   return picked;
 }
 

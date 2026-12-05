@@ -14,7 +14,7 @@ import { routeRequest, teaserTitle, matchScore, rfqText } from "../_lib/rfq-rout
 import { officialEmail, directoryContacts, directoryUnits, DIRECTORY_CONTACTS, GENERIC_MAILBOXES, OFFICIAL_SOURCE_HOSTS } from "../_lib/dir-contacts.js";
 import { readFileSync } from "node:fs";
 import { registerTrouble, stopUrl, kwDay } from "../_lib/mail-center.js";
-import { memberDailyRun, setAwards } from "../_lib/member-daily.js";
+import { memberDailyRun, setAwards, setMedia, mediaRows } from "../_lib/member-daily.js";
 import { dailyRun, dailyStop, stopSig as mubarakStopSig } from "../_lib/mubarak-daily.js";
 import { ownerRun, setOwnerIndex } from "../_lib/owner-report.js";
 import { toolSecret } from "../_lib/websearch.js";
@@ -317,6 +317,39 @@ test("the 10:00 member report: matching new items by plan, the members-only deta
     assert.equal(act.body.sent, 1); assert.match(n.to("basic@alu-member.qa").pop().text, /طلبات تنتظر ردّكم: 1/);
     assert.equal((await handleMail(rq("/api/mail/daily-run"), env)).status, 405);
   } finally { n.restore(); }
+});
+
+test("the 10:00 member report covers every section: also the exhibitions / events, the industry videos and the current retail offers that match (owner 2026-12-05)", async () => {
+  const env = envOf({ RESEND_API_KEY: "re_test_dummy", ASSETS: { fetch: async () => new Response("", { status: 404 }) } }), n = net();
+  setMedia({
+    events: [{ id: "alu-expo-2099", name_ar: "معرض الألمنيوم والواجهات", start_date: "2026-12-10", end_date: "2026-12-12", city: "مشرف", sector_ar: "مواد البناء" },
+      { id: "alu-old-2026", name_ar: "ملتقى الألمنيوم المنتهي", start_date: "2026-11-01", end_date: "2026-11-03", city: "مشرف" }],
+    videos: [{ id: "vidAlu00001", title_ar: "جولة في مصنع ألمنيوم كويتي", date: "2026-11-27", category_ar: "مصانع وجولات" },
+      { id: "vidAluOld01", title_ar: "تقرير قديم عن الألمنيوم", date: "2026-10-01" }],
+    offers: [{ id: "ikea-kw-alu-ladder-1", product_ar: "سلم ألمنيوم", size_unit: "3 درجات", store_ar: "ايكيا الكويت", price_aed: 9.5, valid_from: "2026-11-20", valid_to: "2026-12-31", source_checked: "2026-11-29" },
+      { id: "ikea-kw-alu-ended-1", product_ar: "رف ألمنيوم منتهي العرض", store_ar: "ايكيا الكويت", price_aed: 4, valid_to: "2026-11-28", source_checked: "2026-11-27" },
+      { id: "ikea-kw-alu-later-1", product_ar: "طاولة ألمنيوم لم يبدأ عرضها", store_ar: "ايكيا الكويت", price_aed: 30, valid_from: "2026-12-01", valid_to: "2026-12-31", source_checked: "2026-11-29" },
+      { id: "ikea-kw-alu-stale-1", product_ar: "كرسي ألمنيوم بلا تاريخ انتهاء", store_ar: "ايكيا الكويت", price_aed: 12, valid_to: null, source_checked: "2026-11-20" }],
+  });
+  try {
+    await member(env, "basic@alu-member.qa", "basic", "ألمنيوم");
+    await member(env, "profile@alu-three.qa", "profile", "ألمنيوم");
+    await member(env, "food@food-member.qa", "basic", "عصائر");
+    const r = await memberDailyRun(env, ORIGIN, D10);
+    assert.equal(r.body.sent, 2); assert.equal(r.body.nothing_new, 1, "nothing of the media matches the juice maker");
+    for (const m of [n.to("basic@alu-member.qa").pop(), n.to("profile@alu-three.qa").pop()]) {
+      assert.match(m.text, /معارض وفعاليات وفيديوهات صناعية:/); assert.match(m.text, /Exhibitions, events and industry videos:/);
+      assert.match(m.text, /معرض الألمنيوم والواجهات · مشرف · 2026-12-10/); assert.match(m.text, /event\.html#alu-expo-2099/);
+      assert.match(m.text, /🎬 جولة في مصنع ألمنيوم كويتي/); assert.match(m.text, /videos\.html/);
+      assert.match(m.text, /عروض التجزئة السارية:/); assert.match(m.text, /Current retail offers:/); assert.match(m.text, /سلم ألمنيوم 3 درجات · ايكيا الكويت · 2026-12-31/); assert.match(m.text, /offer\.html#ikea-kw-alu-ladder-1/);
+      assert.doesNotMatch(m.text, /المنتهي|تقرير قديم|منتهي العرض|لم يبدأ|بلا تاريخ انتهاء/, "an ended event, an old video, an ended / not yet started / unchecked offer: never");
+    }
+    /* never twice: the next day the same items are not sent again */
+    assert.equal((await memberDailyRun(env, ORIGIN, D10 + 864e5)).body.sent, 0);
+  } finally { n.restore(); setMedia({ events: [], videos: [], offers: [] }); }
+  /* the rule of current offers is the pages' own (site.py MIGOFFOK) */
+  const rows = mediaRows({ offers: [{ id: "a", product_ar: "أ", valid_to: "2026-12-05" }, { id: "b", product_ar: "ب", valid_to: null, source_checked: "2026-11-28" }, { id: "c", product_ar: "ج", valid_to: null, source_checked: "2026-11-27" }] }, "2026-12-05");
+  assert.deepEqual(rows.offers.map(o => o.id), ["of-a-2026-12-05", "of-b-2026-11-28"]);
 });
 
 test(("a partner member gets ONE daily e-mail: " + N.advisor.en + "'s 06:15 report with the PDF and the members' daily report inside it; each stop still stops its own part"), async () => {
