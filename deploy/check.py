@@ -192,6 +192,10 @@ def check_seo(out, errors):
         if not f.endswith('.html'): continue
         h = open(os.path.join(out, f), encoding='utf-8', errors='replace').read()
         built[f[:-5]] = h
+        # one <title>, in the <head> (functions/_middleware.js enHead gives ?lang=en its English title there; a title in the body is ignored by it)
+        _he = h.find('</head>')
+        if _he < 0 or h[:_he].count('<title>') != 1:   # (a <title> later in the page is an SVG tooltip inside a script)
+            errors.append('seo: %s: the page needs exactly one <title>, inside its <head>' % f)
         for blk in ld_rx.findall(h):
             try:
                 j = _json.loads(blk)
