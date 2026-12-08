@@ -217,6 +217,7 @@ def seo_files(OUT, keys):
 # Public sections only, no member details (tenders, RFQs, awards and projects are members-only beyond their titles).
 LLMS_SECTIONS = [  # (key, Arabic, English)
     ('home', 'الصفحة الرئيسية', 'Home'), ('about', 'عن المنصة', 'About the platform'), ('factories', 'دليل المصانع والشركات الكويتية', 'Directory of Kuwait factories and companies'),
+    ('gcc-branches', 'فروع المصانع الخليجية في الكويت (من مصادر عامة)', 'GCC Factory Branches in Kuwait (public sources)'),
     ('market', 'السوق الإلكتروني للمنتجات الكويتية', 'Marketplace of Kuwait-made products'), ('suppliers', 'دليل الموردين', 'Suppliers directory'),
     ('tenders', 'المناقصات في الكويت (العناوين للجميع، التفاصيل للأعضاء)', 'Tenders in Kuwait (titles public, details for members)'),
     ('rfqs', 'طلبات عروض الأسعار (العناوين للجميع، التفاصيل للأعضاء)', 'Requests for quotation (titles public, details for members)'),
