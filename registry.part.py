@@ -26,6 +26,21 @@ RCSS = COMMON_CSS + '''
 .cc .av { width: 46px; height: 46px; border-radius: 12px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; flex: none; }
 @media (max-width: 900px) { .rk, .cgrid2 { grid-template-columns: 1fr 1fr; } .ent { grid-template-columns: 1fr; } .ent-side { position: static; } }
 @media (max-width: 520px) { .rk, .cgrid2 { grid-template-columns: 1fr; } .bars3 div { grid-template-columns: 100px 1fr 70px; } }
+/* phones (visitor audit 2026-12-13: the winners table was cut at the side): a table wider than the screen shows a shadow on the side that
+   scrolls; under 640 px the winners table (.wst) becomes one card per award, every column kept with its name (data-l, set by the page) */
+@media (max-width: 900px) { .tw2 { -webkit-overflow-scrolling: touch; background: linear-gradient(to right, var(--surface) 30%, rgba(255,255,255,0)) left center / 40px 100% no-repeat local, linear-gradient(to left, var(--surface) 30%, rgba(255,255,255,0)) right center / 40px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.2), rgba(0,0,0,0)) left center / 14px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.2), rgba(0,0,0,0)) right center / 14px 100% no-repeat scroll, var(--surface); } }
+@media (max-width: 640px) {
+  .tw2.wst { overflow: visible; background: var(--surface); }
+  .wst table { display: block; width: 100%; min-width: 0; }
+  .wst thead { display: none; }
+  .wst tbody, .wst tr { display: block; width: 100%; }
+  .wst tr + tr { border-top: 1px solid var(--line); }
+  .wst tr { padding: 10px 12px; }
+  .wst td { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border: 0; padding: 4px 0; min-width: 0; overflow-wrap: anywhere; text-align: end; }
+  .wst td::before { content: attr(data-l); flex: none; color: var(--muted); font-size: .78rem; font-weight: 700; text-align: start; }
+  .wst td:first-child { display: block; text-align: start; padding-bottom: 6px; }
+  .wst td:first-child::before, .wst td[colspan]::before { content: none; }
+}
 '''
 HELP = '''
 function cTotals() { var t = {}; REG.awards.forEach(function (w) { var x = t[w[3]] || (t[w[3]] = { n: 0, v: 0 }); x.n++; x.v += w[4]; }); return t; }
@@ -33,6 +48,9 @@ function aTotals() { var t = {}; REG.awards.forEach(function (w) { var x = t[w[2
 function dAr(s) { var p = String(s || "").split("-"); if (p.length < 2) return String(s || ""); return new Intl.DateTimeFormat("ar-KW-u-ca-gregory-nu-latn", p.length > 2 ? { day: "numeric", month: "short", year: "numeric" } : { month: "short", year: "numeric" }).format(new Date(+p[0], +p[1] - 1, +(p[2] || 1))); }
 function opts(sel, arr) { var u = []; arr.forEach(function (x) { if (u.indexOf(x) < 0) u.push(x); }); $(sel).innerHTML += u.map(function (x) { return "<option>" + x + "</option>"; }).join(""); }
 function esc(s) { return String(s).replace(/[<>&"]/g, ""); }
+/* an award abroad (data/registry.js column 9, data/regions.js MIGREG.intlLabel): «🌍 دولية · <country>» under its title in a member's table,
+   where the governorate of a local award would be (owner 2026-12-13 «بدل محلية اكتب دولية»); a local row is unchanged */
+function intlTag(w) { return w[9] ? '<br><small class="muted wi-intl">🌍 ' + esc(w[9]) + '</small>' : ""; }
 function aed(v) { return v ? REG.money(v) + " دينار كويتي" : REG.money(v); }
 /* a name kept for members (data/opps.js) is never called «غير معلنة»: only a member's own copy fills in the blanks */
 if (!window.MIGOPP || MIGOPP.full("awards")) { REG.agencies.forEach(function (a) { if (!a[1]) a[1] = "جهة غير معلنة"; }); REG.companies.forEach(function (c) { if (!c[1]) c[1] = "شركة غير معلنة"; }); }
@@ -44,7 +62,7 @@ PAGES['winners'] = ('الشركات الفائزة – صنع في الكويت'
   <div class="card2"><h2>🏆 الأعلى ترسيةً</h2><div class="rk" id="rk"></div></div>
   <div class="tools2"><input type="search" id="q" placeholder="ابحث بالشركة أو المنافسة أو الجهة…" aria-label="بحث"><select id="ag" aria-label="الجهة"><option value="">كل الجهات</option></select><select id="sc" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="rg" aria-label="المحافظة"></select></div>
   <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">ترسيات معلنة من مصادرها الرسمية (رابط المصدر مع كل ترسية).</span></div>
-  <div class="tw2"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة (دينار كويتي)</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tw2 wst"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة (دينار كويتي)</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 ''', HELP + '''
 /* members only (owner 2026-11-28): a visitor's data holds each award's teaser (title, governorate, date); the winning company, the awarding
@@ -56,15 +74,21 @@ if (!FULL) {
 }
 var T = cTotals(), top = FULL ? Object.keys(T).sort(function (a, b) { return T[b].v - T[a].v; }).slice(0, 6) : [];
 if (FULL) $("#rk").innerHTML = top.map(function (id, i) { var c = REG.c(id); return '<a href="entity.html#' + id + '"><span class="pos num">' + (i + 1) + '</span><b>' + c[1] + '</b><small class="muted">' + c[2] + ' · 📍 ' + c[3] + '</small><b class="v">' + aed(T[id].v) + '</b><small class="muted"><b class="num">' + T[id].n + '</b> ترسية</small></a>'; }).join("");
-opts("#ag", REG.awards.map(function (w) { return REG.a(w[2])[1]; })); opts("#sc", REG.awards.map(function (w) { return w[6]; })); $("#rg").innerHTML = MIGREG.opts(MIGREG.take());
+opts("#ag", REG.awards.map(function (w) { return REG.a(w[2])[1]; })); opts("#sc", REG.awards.map(function (w) { return w[6]; })); $("#rg").innerHTML = MIGREG.opts(MIGREG.take()) + (REG.awards.some(function (w) { return w[9]; }) ? '<option value="INTL">دولية</option>' : "");
 try { var q0 = sessionStorage.getItem("mig-q"); if (q0) { $("#q").value = q0; sessionStorage.removeItem("mig-q"); } } catch (x) {}
 function render() {
   var q = $("#q").value.trim(), ag = $("#ag").value, sc = $("#sc").value, rg = $("#rg").value;
-  var l = REG.awards.filter(function (w) { var c = REG.c(w[3]), a = REG.a(w[2]); return (!ag || a[1] === ag) && (!sc || w[6] === sc) && (!rg || MIGREG.of(c[3]) === rg) && (!q || (w[1] + c[1] + a[1] + w[0]).indexOf(q) > -1); });
+  var l = REG.awards.filter(function (w) { var c = REG.c(w[3]), a = REG.a(w[2]); return (!ag || a[1] === ag) && (!sc || w[6] === sc) && (!rg || (rg === "INTL" ? !!w[9] : MIGREG.of(c[3]) === rg)) && (!q || (w[1] + c[1] + a[1] + w[0]).indexOf(q) > -1); });
   $("#cnt").textContent = l.length + " ترسية" + (FULL ? " · إجمالي " + aed(l.reduce(function (s, w) { return s + w[4]; }, 0)) : "");
   if (!FULL) { $("#tb").innerHTML = l.map(function (w, i) { var c = REG.c(w[3]) || []; return '<tr data-lk="' + i + '" style="cursor:pointer"><td><b>' + w[1] + '</b></td><td>' + (c[3] || "—") + '</td><td>' + dAr(w[5]) + '</td><td><span class="mig-lk">🔒 التفاصيل للأعضاء</span></td></tr>'; }).join("") || '<tr><td colspan="4" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>'; return; }
-  $("#tb").innerHTML = l.map(function (w) { var c = REG.c(w[3]), a = REG.a(w[2]); return '<tr><td><b>' + w[1] + '</b><br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td><a href="entity.html#' + c[0] + '">' + c[1] + '</a></td><td><a href="entity.html#' + a[0] + '">' + a[1] + '</a></td><td>' + w[6] + '</td><td class="num"><b>' + (w[4] ? w[4].toLocaleString("en-US") : "غير معلنة") + '</b></td><td class="num">' + w[7] + '</td><td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
+  $("#tb").innerHTML = l.map(function (w) { var c = REG.c(w[3]), a = REG.a(w[2]); return '<tr><td><b>' + w[1] + '</b>' + intlTag(w) + '<br><small class="muted" dir="ltr">' + w[0] + '</small>' + (/^https?:/.test(w[8] || "") ? ' <small><a href="' + w[8] + '" target="_blank" rel="noopener">المصدر ↗</a></small>' : '') + '</td><td><a href="entity.html#' + c[0] + '">' + c[1] + '</a></td><td><a href="entity.html#' + a[0] + '">' + a[1] + '</a></td><td>' + w[6] + '</td><td class="num"><b>' + (w[4] ? w[4].toLocaleString("en-US") : "غير معلنة") + '</b></td><td class="num">' + w[7] + '</td><td>' + dAr(w[5]) + '</td></tr>'; }).join("") || '<tr><td colspan="7" style="text-align:center;padding:24px" class="muted">لا توجد نتائج.</td></tr>';
 }
+/* every cell carries its column's name (data-l): the card of an award on a phone (CSS .wst) shows it before the value; a visitor's table
+   has its own four columns (above) */
+var WEN = window.MIGLANG === "en", WCOL = FULL ? (WEN ? ["Tender", "Winning company", "Awarding body", "Sector", "Value (KWD)", "Bidders", "Date"] : ["المنافسة", "الشركة الفائزة", "الجهة", "القطاع", "القيمة (دينار كويتي)", "المتقدمون", "التاريخ"])
+  : (WEN ? ["Award", "Governorate", "Date", ""] : ["الترسية", "المحافظة", "التاريخ", ""]);
+function wlab() { var rs = document.querySelectorAll("#tb tr"); for (var r = 0; r < rs.length; r++) for (var i = 0; i < rs[r].children.length; i++) if (!rs[r].children[i].hasAttribute("colspan")) rs[r].children[i].setAttribute("data-l", WCOL[i] || ""); }
+var render0 = render; render = function () { render0(); wlab(); };
 $("#tb").addEventListener("click", function (e) { var r = e.target.closest("[data-lk]"); if (r) MIGOPP.go("awards", "تفاصيل الترسية: " + ((r.querySelector("b") || {}).textContent || "")); });
 $("#q").addEventListener("input", render); ["#ag", "#sc", "#rg"].forEach(function (id) { $(id).addEventListener("change", render); });
 render();
