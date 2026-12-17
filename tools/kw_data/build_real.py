@@ -27,6 +27,9 @@ def place(title):
     return ('', '', None)
 
 def main():
+    # retired: the one-time first fill of 2026-11-28; the daily update (tools/daily_media/merge.py) owns data/real.js now, and the sources
+    # of its inputs are locked in data/sources-vault.jsonl (owner 2026-12-17), so running it again would only overwrite the live data
+    raise SystemExit('build_real.py is retired (2026-12-17): data/real.js is kept by tools/daily_media/merge.py')
     EN = {}
     K = json.load(open(B + 'tools/kw_data/kpc-tenders-2026-11-28.json', encoding='utf-8'))['tenders']
     tenders = []

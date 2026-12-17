@@ -1,8 +1,7 @@
 {
- "_source": "KPC and subsidiaries K-Tendering Portal, running tenders reports (https://ktendering.com.kw/esop/kuw-kpc-host/public/report/runningTenders.jsp?ipc=0 and ?ipc=1), read 2026-11-28 20:40 Arabia Standard Time. The fields are the report's columns; title_ar and sector_ar are our Arabic.",
+ "_source": "Read 2026-11-28. Where each notice was read is locked in data/sources-vault.jsonl (owner 2026-12-17: a tender's source is never readable in this public repository).",
  "tenders": [
   {
-   "event": "event_75548",
    "title_original": "2027/BUR/0667 - NEW COMPLETE ICOLUBE UNIT",
    "type": "null",
    "access": "Limited",
@@ -10,12 +9,10 @@
    "closing": "01/12/2026",
    "bid_bond": "null",
    "contract_no": "null",
-   "list": "ipc=0",
    "title_ar": "وحدة آيكولوب كاملة جديدة",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75540",
    "title_original": "2027/BUR/0803 - Restoration of damaged Plate Coolers",
    "type": "null",
    "access": "Limited",
@@ -23,7 +20,6 @@
    "closing": "01/12/2026",
    "bid_bond": "null",
    "contract_no": "null",
-   "list": "ipc=0",
    "title_ar": "إصلاح مبردات الألواح التالفة",
    "sector_ar": "الصيانة والخدمات"
   },
@@ -80,7 +76,6 @@
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75450",
    "title_original": "TECHINICAL SUPPORT FOR ONSHORE AND OFFSHORE ASSETS",
    "type": "null",
    "access": "Limited",
@@ -88,7 +83,6 @@
    "closing": "23/02/2027",
    "bid_bond": "null",
    "contract_no": "null",
-   "list": "ipc=0",
    "title_ar": "الدعم الفني للأصول البرية والبحرية",
    "sector_ar": "الصيانة والخدمات"
   },
@@ -106,7 +100,6 @@
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75440",
    "title_original": "1064823 - MAA - SPARE PARTS FOR ARD HEATER",
    "type": "Procurement",
    "access": "Public",
@@ -114,7 +107,6 @@
    "closing": "17/12/2026",
    "bid_bond": "5000",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "قطع غيار لسخان وحدة ARD – مصفاة ميناء الأحمدي",
    "sector_ar": "النفط والغاز"
   },
@@ -132,7 +124,6 @@
    "sector_ar": "النفط والغاز"
   },
   {
-   "event": "event_75414",
    "title_original": "1064182 - MAA-DC - MF 605 BARE SHAFT PUMP, BEARING BRACKET",
    "type": "Procurement",
    "access": "Public",
@@ -140,12 +131,10 @@
    "closing": "17/12/2026",
    "bid_bond": "5000",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "مضخة MF 605 بعمود مكشوف وحامل محامل – ميناء الأحمدي",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75285",
    "title_original": "RFP#2161888_MFL IN-LINE INSPECTION SERVICES FOR PIPELINES",
    "type": "null",
    "access": "Limited",
@@ -153,12 +142,10 @@
    "closing": "22/02/2027",
    "bid_bond": "-",
    "contract_no": "null",
-   "list": "ipc=0",
    "title_ar": "خدمات الفحص الداخلي للأنابيب بتقنية تسرب الفيض المغناطيسي (MFL)",
    "sector_ar": "النفط والغاز"
   },
   {
-   "event": "event_75390",
    "title_original": "RFP#2169731_Utilization, Operation and Management of Geopark Kuwait",
    "type": "null",
    "access": "Public",
@@ -166,7 +153,6 @@
    "closing": "07/12/2026",
    "bid_bond": "-",
    "contract_no": "null",
-   "list": "ipc=0",
    "title_ar": "استغلال وتشغيل وإدارة جيوبارك الكويت",
    "sector_ar": "الصيانة والخدمات"
   },
@@ -210,7 +196,6 @@
    "sector_ar": "الكيماويات"
   },
   {
-   "event": "event_75375",
    "title_original": "RFP#2161563_TRANSFORMER OIL REGENERATION SERVICES IN SOUTH AND EAST KUWAIT AREAS",
    "type": "null",
    "access": "Limited",
@@ -218,12 +203,10 @@
    "closing": "08/02/2027",
    "bid_bond": "-",
    "contract_no": "null",
-   "list": "ipc=0",
    "title_ar": "خدمات تجديد زيت المحولات في مناطق جنوب وشرق الكويت",
    "sector_ar": "الكهرباء"
   },
   {
-   "event": "event_75273",
    "title_original": "1061781 - UPGRADING OF INFOBLOX DOMAIN NAME SYSTEM INFRASTRUCTURE, ASSOCIATED LICENSES, SUPPORT AND MAINTENANCE SERVICES",
    "type": "Contract",
    "access": "Limited",
@@ -231,7 +214,6 @@
    "closing": "18/02/2027",
    "bid_bond": "2500",
    "contract_no": "IT/CPC/4778",
-   "list": "ipc=0",
    "title_ar": "تحديث بنية نظام أسماء النطاقات Infoblox مع التراخيص والدعم والصيانة",
    "sector_ar": "تقنية المعلومات"
   },
@@ -249,7 +231,6 @@
    "sector_ar": "النفط والغاز"
   },
   {
-   "event": "event_75288",
    "title_original": "1063161 - MAB-DC-PROCUREMENT OF H2S & MULTI GAS DETECTORS",
    "type": "Procurement",
    "access": "Public",
@@ -257,7 +238,6 @@
    "closing": "03/12/2026",
    "bid_bond": "2500",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "توريد كواشف غاز كبريتيد الهيدروجين والغازات المتعددة – مصفاة ميناء عبدالله",
    "sector_ar": "معدات السلامة"
   },
@@ -288,7 +268,6 @@
    "sector_ar": "زيوت التشحيم"
   },
   {
-   "event": "event_75283",
    "title_original": "1063624 - DC - MAB - Design and Supply of Filters",
    "type": "Procurement",
    "access": "Public",
@@ -296,12 +275,10 @@
    "closing": "10/12/2026",
    "bid_bond": "30000",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "تصميم وتوريد فلاتر – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75275",
    "title_original": "1064489 - MAB - SPARE PARTS FOR MACHINE MONITORING SYSTEM",
    "type": "Procurement",
    "access": "Public",
@@ -309,12 +286,10 @@
    "closing": "10/12/2026",
    "bid_bond": "2500",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "قطع غيار لنظام مراقبة الآلات – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75274",
    "title_original": "1064717 - MAB - SPARE PARTS FOR HYDROGEN MAKE-UP COMPRESSOR",
    "type": "Procurement",
    "access": "Public",
@@ -322,7 +297,6 @@
    "closing": "10/12/2026",
    "bid_bond": "2500",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "قطع غيار لضاغط الهيدروجين التعويضي – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
@@ -340,7 +314,6 @@
    "sector_ar": "الأنابيب"
   },
   {
-   "event": "event_75244",
    "title_original": "KGOC Enterprise Software Licenses & Related Services",
    "type": "null",
    "access": "Public",
@@ -348,12 +321,10 @@
    "closing": "22/12/2026",
    "bid_bond": "null",
    "contract_no": "null",
-   "list": "ipc=0",
    "title_ar": "تراخيص برمجيات المؤسسة والخدمات المرتبطة بها لشركة نفط الخليج الكويتية (KGOC)",
    "sector_ar": "تقنية المعلومات"
   },
   {
-   "event": "event_75265",
    "title_original": "1064144 - ZOR-STOCK- VALMET INSTRUMENT SPARES",
    "type": "Procurement",
    "access": "Public",
@@ -361,12 +332,10 @@
    "closing": "03/12/2026",
    "bid_bond": "5000",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "قطع غيار أجهزة القياس من فالمت – الزور",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75263",
    "title_original": "1064820 - Tubes for MAA",
    "type": "Procurement",
    "access": "Public",
@@ -374,12 +343,10 @@
    "closing": "18/02/2027",
    "bid_bond": "1000",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "أنابيب لمصفاة ميناء الأحمدي",
    "sector_ar": "الأنابيب"
   },
   {
-   "event": "event_75268",
    "title_original": "1065018 - CHEMICAL UCARSOL HS103 WITH ADDITIVES-MAA",
    "type": "Procurement",
    "access": "Public",
@@ -387,12 +354,10 @@
    "closing": "03/12/2026",
    "bid_bond": "2500",
    "contract_no": "Not specified",
-   "list": "ipc=0",
    "title_ar": "مادة يوكارسول HS103 الكيميائية مع الإضافات – ميناء الأحمدي",
    "sector_ar": "الكيماويات"
   },
   {
-   "event": "event_75557",
    "title_original": "1065575 - MAB - SPARES FOR WET GAS COMPRESSOR PANEL",
    "type": "Procurement",
    "access": "Public",
@@ -400,12 +365,10 @@
    "closing": "17/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "قطع غيار للوحة ضاغط الغاز الرطب – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75558",
    "title_original": "1065475 - MAA-DC- PIPE FITTINGS",
    "type": "Procurement",
    "access": "Public",
@@ -413,12 +376,10 @@
    "closing": "10/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "تجهيزات الأنابيب – مصفاة ميناء الأحمدي",
    "sector_ar": "الأنابيب"
   },
   {
-   "event": "event_75556",
    "title_original": "1065579 - MAB - SPARE PARTS FOR LAWRENCE PUMPS",
    "type": "Procurement",
    "access": "Public",
@@ -426,7 +387,6 @@
    "closing": "17/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "قطع غيار لمضخات لورنس – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
@@ -444,7 +404,6 @@
    "sector_ar": "الأدوية والمنتجات الطبية"
   },
   {
-   "event": "event_75555",
    "title_original": "1065673 - MAA-DC - COMPLETE PSVs FOR PSV-25/26",
    "type": "Procurement",
    "access": "Public",
@@ -452,12 +411,10 @@
    "closing": "06/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "صمامات تنفيس أمان كاملة للوحدتين PSV-25/26 – ميناء الأحمدي",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75549",
    "title_original": "1065396 - MAA-DC - MAGNETIC LEVEL GAUGE",
    "type": "Procurement",
    "access": "Public",
@@ -465,12 +422,10 @@
    "closing": "06/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "مقياس منسوب مغناطيسي – مصفاة ميناء الأحمدي",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75546",
    "title_original": "1065665 - MAB - DC - PARTICLE COUNTER FOR JET A1, GAS OIL",
    "type": "Procurement",
    "access": "Public",
@@ -478,12 +433,10 @@
    "closing": "06/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "عدّاد جسيمات لوقود الطائرات Jet A1 وزيت الغاز – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75551",
    "title_original": "1065700 - MAB - DC - Procurement of Tools For Machine shop",
    "type": "Procurement",
    "access": "Public",
@@ -491,7 +444,6 @@
    "closing": "08/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "توريد أدوات لورشة المكائن – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
@@ -535,7 +487,6 @@
    "sector_ar": "الأدوية والمنتجات الطبية"
   },
   {
-   "event": "event_75545",
    "title_original": "1064659 - Raschig Super-Ring - MAA",
    "type": "Procurement",
    "access": "Public",
@@ -543,12 +494,10 @@
    "closing": "04/03/2027",
    "bid_bond": "1000",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "حشوات راشيغ سوبر رينغ – مصفاة ميناء الأحمدي",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75543",
    "title_original": "1065683 - Purchase of Medicines - UNITED PHARMA",
    "type": "Procurement",
    "access": "Limited",
@@ -556,12 +505,10 @@
    "closing": "06/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "شراء أدوية – يونايتد فارما",
    "sector_ar": "الأدوية والمنتجات الطبية"
   },
   {
-   "event": "event_75542",
    "title_original": "1065682 - Purchase of Medicines - Royal Group.",
    "type": "Procurement",
    "access": "Limited",
@@ -569,12 +516,10 @@
    "closing": "06/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "شراء أدوية – رويال جروب",
    "sector_ar": "الأدوية والمنتجات الطبية"
   },
   {
-   "event": "event_75538",
    "title_original": "1065689 - SCREW:M5,20 MM,HD COUNTERSUNK,SS A2",
    "type": "Procurement",
    "access": "Public",
@@ -582,12 +527,10 @@
    "closing": "09/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "براغي M5 بطول 20 مم برأس غاطس من الفولاذ المقاوم للصدأ A2",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75539",
    "title_original": "1065465 - Fire Extinguishers 9 Kg -ZOR",
    "type": "Procurement",
    "access": "Public",
@@ -595,12 +538,10 @@
    "closing": "03/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "طفايات حريق سعة 9 كغم – الزور",
    "sector_ar": "معدات السلامة"
   },
   {
-   "event": "event_75537",
    "title_original": "1065686 - sensor and Barrier",
    "type": "Procurement",
    "access": "Public",
@@ -608,7 +549,6 @@
    "closing": "07/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "مجس وحاجز",
    "sector_ar": "معدات السلامة"
   },
@@ -704,7 +644,6 @@
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75528",
    "title_original": "1065481 - MAA-DC- P&F Make Spares for Delayed Coker Unit",
    "type": "Procurement",
    "access": "Public",
@@ -712,12 +651,10 @@
    "closing": "06/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "قطع غيار من صنع P&F لوحدة التفحيم المؤجل – مصفاة ميناء الأحمدي",
    "sector_ar": "النفط والغاز"
   },
   {
-   "event": "event_75526",
    "title_original": "1065363 - MAA-DC- BARE PUMP SHAFT END ASSEMBLY AUXILIARY LUBE OIL",
    "type": "Procurement",
    "access": "Public",
@@ -725,12 +662,10 @@
    "closing": "07/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "تجميعة طرف عمود مضخة مكشوفة لزيت التشحيم المساعد – ميناء الأحمدي",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75527",
    "title_original": "1065364 - MAA-DC- COMPLETE SPARE PARTS FOR MIXER",
    "type": "Procurement",
    "access": "Public",
@@ -738,7 +673,6 @@
    "closing": "03/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "قطع غيار كاملة للخلاط – مصفاة ميناء الأحمدي",
    "sector_ar": "المعدات الصناعية"
   },
@@ -756,7 +690,6 @@
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75525",
    "title_original": "1065676 - MAB - DC - Procurement of spares for Heater Fuel gas ON OFF valves.",
    "type": "Procurement",
    "access": "Public",
@@ -764,12 +697,10 @@
    "closing": "08/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "قطع غيار لصمامات الفتح والإغلاق لغاز وقود السخانات – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   },
   {
-   "event": "event_75524",
    "title_original": "1065599 - MAB - (DC) - Gate & Globe VALVES",
    "type": "Procurement",
    "access": "Public",
@@ -777,7 +708,6 @@
    "closing": "13/12/2026",
    "bid_bond": "0",
    "contract_no": "Not specified",
-   "list": "ipc=1",
    "title_ar": "صمامات بوابية وكروية – مصفاة ميناء عبدالله",
    "sector_ar": "المعدات الصناعية"
   }

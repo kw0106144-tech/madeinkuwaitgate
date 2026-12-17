@@ -1,5 +1,5 @@
 {
- "_source": "The open international notices the Made in Qatar Gate research found on 2026-11-28, kept only after a new check on their official source on 2026-11-28: World Bank notices (the submission deadline in https://search.worldbank.org/api/v2/procnotices equals closing_date) and Bahrain Tender Board notices (the notice page shows the tender number). TED and Oman notices could not be checked from here and are left out.",
+ "_source": "Read 2026-11-28. Where each notice was read is locked in data/sources-vault.jsonl (owner 2026-12-17: a tender's source is never readable in this public repository).",
  "tenders": [
   {
    "ref": "AO-PAT-553849-GO-RFB",
@@ -15,9 +15,7 @@
    "publish_date": "2026-11-26",
    "closing_date": "2026-12-22",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483891"
+   "currency": null
   },
   {
    "ref": "ZR-DRC-MSP-565243-GO-RFB",
@@ -33,9 +31,7 @@
    "publish_date": "2026-11-24",
    "closing_date": "2026-12-21",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483433"
+   "currency": null
   },
   {
    "ref": "ZR-DRC-MSP-565262-GO-RFB",
@@ -51,9 +47,7 @@
    "publish_date": "2026-11-24",
    "closing_date": "2026-12-22",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483203"
+   "currency": null
   },
   {
    "ref": "CM-UGP MINEPAT-532444-GO-RFB",
@@ -69,9 +63,7 @@
    "publish_date": "2026-11-23",
    "closing_date": "2026-12-30",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483241"
+   "currency": null
   },
   {
    "ref": "ZR-UGP-558842-GO-RFB",
@@ -87,9 +79,7 @@
    "publish_date": "2026-11-17",
    "closing_date": "2027-01-11",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00482016"
+   "currency": null
   },
   {
    "ref": "BF-HYDROMET-530499-GO-RFB",
@@ -105,9 +95,7 @@
    "publish_date": "2026-11-16",
    "closing_date": "2027-01-06",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00481943"
+   "currency": null
   },
   {
    "ref": "DJ-MCPT-567706-GO-RFB",
@@ -123,9 +111,7 @@
    "publish_date": "2026-11-17",
    "closing_date": "2026-12-23",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00481804"
+   "currency": null
   },
   {
    "ref": "MH-MEC-572726-GO-RFB",
@@ -141,9 +127,7 @@
    "publish_date": "2026-11-17",
    "closing_date": "2027-01-13",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Request for Bids, International)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00481692"
+   "currency": null
   },
   {
    "ref": "MOAL/DAMC/GD40",
@@ -159,9 +143,7 @@
    "publish_date": "2026-11-16",
    "closing_date": "2026-12-04",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00481763"
+   "currency": null
   },
   {
    "ref": "IN-ASDMA-579344-GO-RFB",
@@ -177,9 +159,7 @@
    "publish_date": "2026-11-17",
    "closing_date": "2026-12-01",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00482034"
+   "currency": null
   },
   {
    "ref": "MEF-AIGPUSERVER-GO-RFB-3",
@@ -195,9 +175,7 @@
    "publish_date": "2026-11-26",
    "closing_date": "2027-01-15",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483885"
+   "currency": null
   },
   {
    "ref": "HN-G-70",
@@ -213,9 +191,7 @@
    "publish_date": "2026-11-25",
    "closing_date": "2026-12-24",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00482792"
+   "currency": null
   },
   {
    "ref": "MOES-UIHERP-C2-MERGERS-81/R",
@@ -231,9 +207,7 @@
    "publish_date": "2026-11-26",
    "closing_date": "2026-12-15",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Quotations)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00484031"
+   "currency": null
   },
   {
    "ref": "WB-G1B.4",
@@ -249,9 +223,7 @@
    "publish_date": "2026-11-18",
    "closing_date": "2027-01-06",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00482127"
+   "currency": null
   },
   {
    "ref": "NE-LAMP-562773-GO-RFB",
@@ -267,9 +239,7 @@
    "publish_date": "2026-11-24",
    "closing_date": "2026-12-22",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483526"
+   "currency": null
   },
   {
    "ref": "CI-PDC2V-580159-GO-RFB",
@@ -285,9 +255,7 @@
    "publish_date": "2026-11-25",
    "closing_date": "2027-01-13",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483843"
+   "currency": null
   },
   {
    "ref": "RW-RBC-549626-GO-RFB",
@@ -303,9 +271,7 @@
    "publish_date": "2026-11-19",
    "closing_date": "2026-12-29",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00482046"
+   "currency": null
   },
   {
    "ref": "MZ-EDM-554191-GO-RFB",
@@ -321,9 +287,7 @@
    "publish_date": "2026-11-16",
    "closing_date": "2027-01-26",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00481662"
+   "currency": null
   },
   {
    "ref": "NG-ADAMAWA ADF-567725-GO-RFB",
@@ -339,9 +303,7 @@
    "publish_date": "2026-11-24",
    "closing_date": "2026-12-23",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483425"
+   "currency": null
   },
   {
    "ref": "UG-MAAIF-541796-GO-RFB",
@@ -357,9 +319,7 @@
    "publish_date": "2026-11-25",
    "closing_date": "2027-01-11",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483699"
+   "currency": null
   },
   {
    "ref": "ET-AUC-578525-GO-RFB",
@@ -375,9 +335,7 @@
    "publish_date": "2026-11-25",
    "closing_date": "2026-12-18",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00483788"
+   "currency": null
   },
   {
    "ref": "EG-EEAA-522621-GO-RFB",
@@ -393,9 +351,7 @@
    "publish_date": "2026-11-16",
    "closing_date": "2027-01-04",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00479721"
+   "currency": null
   },
   {
    "ref": "GZ-PENRA-572914-GO-RFB",
@@ -411,9 +367,7 @@
    "publish_date": "2026-11-22",
    "closing_date": "2027-01-10",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00482584"
+   "currency": null
   },
   {
    "ref": "MZ-EDM-554194-GO-RFB",
@@ -429,9 +383,7 @@
    "publish_date": "2026-11-02",
    "closing_date": "2027-01-12",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00478072"
+   "currency": null
   },
   {
    "ref": "MZ-EDM-554190-GO-RFB",
@@ -447,9 +399,7 @@
    "publish_date": "2026-10-26",
    "closing_date": "2026-12-15",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00476378"
+   "currency": null
   },
   {
    "ref": "SZ-ECC-575165-GO-RFB",
@@ -465,9 +415,7 @@
    "publish_date": "2026-10-27",
    "closing_date": "2026-12-30",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00477375"
+   "currency": null
   },
   {
    "ref": "MG-DECIM-P178701-562730-GO-RFB",
@@ -483,9 +431,7 @@
    "publish_date": "2026-10-23",
    "closing_date": "2026-12-03",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00473718"
+   "currency": null
   },
   {
    "ref": "CM-CAMRAIL-438657-GO-RFB",
@@ -501,9 +447,7 @@
    "publish_date": "2026-10-26",
    "closing_date": "2026-12-15",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00470663"
+   "currency": null
   },
   {
    "ref": "ET-MOH-537673-GO-RFB",
@@ -519,9 +463,7 @@
    "publish_date": "2026-10-28",
    "closing_date": "2026-12-10",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00477002"
+   "currency": null
   },
   {
    "ref": "PK-PESCO-566514-CW-RFB",
@@ -537,9 +479,7 @@
    "publish_date": "2026-10-11",
    "closing_date": "2026-12-03",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00474163"
+   "currency": null
   },
   {
    "ref": "MN-MOE-ESP4-1-CW-RFP",
@@ -555,9 +495,7 @@
    "publish_date": "2026-10-29",
    "closing_date": "2026-12-11",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Prequalification, Request for Proposals)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00477669"
+   "currency": null
   },
   {
    "ref": "SY-PETDE-510612-CW-RFB",
@@ -573,9 +511,7 @@
    "publish_date": "2026-11-08",
    "closing_date": "2027-02-03",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00480092"
+   "currency": null
   },
   {
    "ref": "SSS/C3.2/RFB/12",
@@ -591,9 +527,7 @@
    "publish_date": "2026-11-12",
    "closing_date": "2026-12-14",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00481179"
+   "currency": null
   },
   {
    "ref": "CPWRP-FX-G-02*",
@@ -609,9 +543,7 @@
    "publish_date": "2026-11-09",
    "closing_date": "2026-12-01",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00458971"
+   "currency": null
   },
   {
    "ref": "ID-PMU SOPHI-560086-GO-RFB",
@@ -627,9 +559,7 @@
    "publish_date": "2026-10-26",
    "closing_date": "2026-12-08",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00476995"
+   "currency": null
   },
   {
    "ref": "ID-PMU SOPHI-543381-GO-RFB",
@@ -645,9 +575,7 @@
    "publish_date": "2026-10-13",
    "closing_date": "2026-12-01",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00474468"
+   "currency": null
   },
   {
    "ref": "GC3G2C",
@@ -663,9 +591,7 @@
    "publish_date": "2026-10-22",
    "closing_date": "2026-12-03",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "World Bank – Procurement Notices (Invitation for Bids, Request for Bids)",
-   "source_url": "https://projects.worldbank.org/en/projects-operations/procurement-detail/OP00476736"
+   "currency": null
   },
   {
    "ref": "558/2026/BTB (BE2630001388)",
@@ -681,9 +607,7 @@
    "publish_date": "2026-11-15",
    "closing_date": "2026-12-27",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "Bahrain Tender Board – Public Tenders (Public (LOCAL GCC))",
-   "source_url": "https://www.tenderboard.gov.bh/TenderDetails/?id=558%2f2026%2fBTB+(BE2630001388)"
+   "currency": null
   },
   {
    "ref": "550/2026/BTB (PT/CSD/MH/2026/148)",
@@ -699,9 +623,7 @@
    "publish_date": "2026-11-11",
    "closing_date": "2026-11-29",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "Bahrain Tender Board – Public Tenders (Public (LOCAL GCC))",
-   "source_url": "https://www.tenderboard.gov.bh/TenderDetails/?id=550%2f2026%2fBTB+(PT%2fCSD%2fMH%2f2026%2f148)"
+   "currency": null
   },
   {
    "ref": "549/2026/BTB (BE2630001002)",
@@ -717,9 +639,7 @@
    "publish_date": "2026-11-10",
    "closing_date": "2026-12-20",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "Bahrain Tender Board – Public Tenders (Public (LOCAL GCC))",
-   "source_url": "https://www.tenderboard.gov.bh/TenderDetails/?id=549%2f2026%2fBTB+(BE2630001002)"
+   "currency": null
   },
   {
    "ref": "532/2026/BTB (PT/CSD/MM/2026/135)",
@@ -735,9 +655,7 @@
    "publish_date": "2026-11-04",
    "closing_date": "2026-11-29",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "Bahrain Tender Board – Public Tenders (Public (LOCAL GCC))",
-   "source_url": "https://www.tenderboard.gov.bh/TenderDetails/?id=532%2f2026%2fBTB+(PT%2fCSD%2fMM%2f2026%2f135)"
+   "currency": null
   },
   {
    "ref": "12/2026/BAPCO (BR2630001687)",
@@ -753,9 +671,7 @@
    "publish_date": "2026-10-27",
    "closing_date": "2026-11-29",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "Bahrain Tender Board – Public Tenders (Public (LOCAL GCC))",
-   "source_url": "https://www.tenderboard.gov.bh/TenderDetails/?id=12%2f2026%2fBAPCO+(BR2630001687)"
+   "currency": null
   },
   {
    "ref": "28/2026/GFG (26/GF/78298/BTB)",
@@ -771,9 +687,7 @@
    "publish_date": "2026-10-25",
    "closing_date": "2026-11-30",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "Bahrain Tender Board – Public Tenders (Public (LOCAL GCC))",
-   "source_url": "https://www.tenderboard.gov.bh/TenderDetails/?id=28%2f2026%2fGFG+(26%2fGF%2f78298%2fBTB)"
+   "currency": null
   },
   {
    "ref": "554/2026/BTB (MOE/2026/31)",
@@ -789,9 +703,7 @@
    "publish_date": "2026-11-12",
    "closing_date": "2026-12-09",
    "estimated_value": null,
-   "currency": null,
-   "source_name": "Bahrain Tender Board – Public Tenders (Public (LOCAL GCC))",
-   "source_url": "https://www.tenderboard.gov.bh/TenderDetails/?id=554%2f2026%2fBTB+(MOE%2f2026%2f31)"
+   "currency": null
   }
  ]
 }
