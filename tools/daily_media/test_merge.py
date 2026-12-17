@@ -41,6 +41,8 @@ def run(inputs, pre=None):
         out['videos_src'], out['V'] = load('videos.js', 'window.MIGVIDS=')
         out['P'] = load('projects.js', 'MIG.PROJECTS_REAL = ')[1]
         out['D'] = load('i18n-en.js', 'window.I18N_EN=')[1]
+    vp = os.path.join(repo, 'data', 'sources-vault.jsonl')   # the locked sources (tools/sources/sealing.py)
+    out['vault'] = [json.loads(l) for l in open(vp, encoding='utf-8')] if os.path.exists(vp) else []
     shutil.rmtree(root)
     return out
 
@@ -116,8 +118,32 @@ check('dated tender stored with its date', r['rc'] == 0 and r['R']['tenders'][0]
 # a published notice (owner 2026-12-05 «خد الإشعارات»): its publisher is kept as the source label; a notice already past its date is refused
 r = run({'new-tenders.json': [dict(t, publish_date=D(-3), source_url='https://example.org/notice', source_name='Example Daily – published tender notice'),
                               dict(t, ref='N-2', title_ar='إشعار منتهٍ', publish_date=D(-9), closing_date=D(-1), source_url='https://example.org/notice-2')]})
-check('published notice: publisher kept as source_name, a past notice refused',
-      r['rc'] == 0 and [x.get('source_name') for x in r['R']['tenders']] == ['Example Daily – published tender notice'] and 'is not after today' in r['stdout'], r['stdout'])
+# (owner 2026-12-17 «شيل المصادر من الملفات»: the publisher, like every source of a tender, is locked into data/sources-vault.jsonl)
+check('published notice: its source (publisher too) locked, a past notice refused',
+      r['rc'] == 0 and [x.get('ref') for x in r['R']['tenders']] == ['T-1'] and 'source_name' not in r['R']['tenders'][0]
+      and len(r['vault']) == 1 and r['vault'][0]['n'] == 1 and 'is not after today' in r['stdout'], r['stdout'])
+
+# 5a. the source of a tender / award is never written readable (owner 2026-12-17); an RFQ keeps its source; a locked row's duplicate
+#     is still dropped (its `source_key` holds the hash of its source page)
+sys.path.insert(0, os.path.join(HERE, '..', 'sources'))
+import sealing
+SRCF = ('source_url', 'detail_url', 'via', 'source_name')
+rq = dict(t, ref='Q-1', title_ar='طلب عرض سعر اختبار', category='rfq', publish_date=D(-2), source_url='https://example.org/rfq', detail_url='https://example.org/rfq/1')
+td = dict(t, ref='S-1', title_ar='مناقصة مقفلة المصدر', publish_date=D(-2), source_url='https://example.org/t', detail_url='https://example.org/t/1', source_name='Example')
+r = run({'new-tenders.json': [td, rq]})
+by = dict((x['ref'], x) for x in r.get('R', {}).get('tenders', []))
+check('tender source locked, RFQ source kept',
+      r['rc'] == 0 and not any(k in by['S-1'] for k in SRCF) and by['S-1'].get('source_key') == [sealing.hkey('https://example.org/t/1')]
+      and by['Q-1'].get('source_url') == 'https://example.org/rfq' and 'source_key' not in by['Q-1'] and len(r['vault']) == 1 and r['vault'][0]['n'] == 1
+      and 'example.org' not in r['real_src'].replace('https://example.org/rfq', ''), r['stdout'])
+locked = dict(t, ref='OLD', title_ar='مناقصة قديمة', entity_ar='جهة قديمة', publish_date=D(-5), source_key=[sealing.hkey('https://example.org/t/1')])
+for k in SRCF: locked.pop(k, None)
+def pre_locked(repo):
+    p = os.path.join(repo, 'data', 'real.js'); s = open(p, encoding='utf-8').read()
+    open(p, 'w', encoding='utf-8').write(s.replace('"tenders":[]', '"tenders":' + json.dumps([locked], ensure_ascii=False)))
+r = run({'new-tenders.json': [dict(td, ref='S-9', title_ar='عنوان آخر للصفحة نفسها', entity_ar='جهة أخرى', entity_en='Another entity')]}, pre=pre_locked)
+check('a tender of a locked row\'s source page dropped as duplicate', r['rc'] == 0 and [x['ref'] for x in r['R']['tenders']] == ['OLD'] and 'duplicate' in r['stdout']
+      and r['vault'] == [], r['stdout'])
 
 # 5b. the official dashboard (UNDATED_HOSTS) lists every notice under ONE URL: its notices are told apart by reference number + title
 #     (the same ref + title again is a duplicate); on any other site the same source page is still a duplicate

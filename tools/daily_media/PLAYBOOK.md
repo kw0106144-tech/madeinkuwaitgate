@@ -17,6 +17,10 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
 1. **Only real, verified items.** Open every article / page yourself (curl or WebFetch) and take the date and every number from
    it. Never invent, never "sample", never guess a date. Can't verify → drop it.
 2. Every item keeps its **source URL**. Never a phone number or a personal e-mail in any text.
+   For a TENDER or a CONTRACT AWARD (not an RFQ) the merge script locks that source (owner 2026-12-17 «شيل المصادر من الملفات»): it goes
+   into `data/sources-vault.jsonl`, readable only with the owner's private key, and `data/real.js` keeps only `source_key` (a hash used to
+   drop duplicates). Give the sources in the input files as always; never copy a tender's or award's source into any other file, text or
+   commit message. RFQs keep their source in `data/real.js` as before. `deploy/check.py` refuses a tender / award source left readable.
 3. **No duplicates**: the merge script drops a URL or title already in the data; also do not add a second article about a story
    already covered (read the latest items first).
 4. Arabic is Modern Standard Arabic; every Arabic text gets a faithful English twin (`*_en` fields). The script writes the English
@@ -107,7 +111,7 @@ notice: open the official notice and take the reference number and the dates fro
 - Procurement news: the Public Authority for Industry's announcements, the Kuwait News Agency (kuna.net.kw), the outlets of «news»
   above. Never an item from a search snippet: open the notice itself.
 - 2026-11-28: capt.gov.kw answered with a browser challenge from the build machine; the 60 open K-Tendering notices of that day
-  are in (tools/kw_data/kpc-tenders-2026-11-28.json → data/real.js).
+  are in data/real.js (their sources locked like every tender's).
 
 **Sources, Gulf** (official portals of the other GCC states; their national oil, power and water companies)
 - Saudi Arabia — Etimad (tenders.etimad.sa, also its award results «نتائج الترسية»), Saudi Aramco, SABIC, Ma'aden, NEOM, SEC, NWC

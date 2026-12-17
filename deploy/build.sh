@@ -25,6 +25,8 @@ MIG_OUT="$TMP/site/" python3 "$SRC/site.py"
 cp -RL "$TMP/site" "$OUT"
 # build-only and private files never go online
 rm -f "$OUT"/data/*.py "$OUT"/data/*.md 2>/dev/null || true
+# the locked sources of the tenders / awards (tools/sources/sealing.py, owner 2026-12-17): kept in the repository only
+rm -f "$OUT"/data/*.jsonl
 # the translation sources of the import scripts (tools/gen_*): no page loads them
 rm -f "$OUT"/data/i18n-old.json "$OUT"/data/i18n-real.json "$OUT"/data/i18n-news.json
 # no old-URL redirects: there was no earlier Made in Kuwait Gate site (owner 2026-11-28)
