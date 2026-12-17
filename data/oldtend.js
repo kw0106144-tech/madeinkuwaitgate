@@ -1,6 +1,5 @@
 /* Industrial tenders published on the platform (official purchaser sources): ref,type,status,title,entity,governorate name,sector,
-   booklet,bond,deadline,governorate code,source url. EMPTY: the daily update fills it from the official Kuwait sources (the Central Agency for
-   Public Tenders capt.gov.kw, the KPC K-Tendering portal, ministries …; tools/daily_media/PLAYBOOK.md). No row is ever typed by hand. */
+   booklet,bond,deadline,governorate code,source url. EMPTY: the daily update fills it from the official Kuwait sources (tools/daily_media/PLAYBOOK.md). No row is ever typed by hand. */
 window.MIGTEND=[];
 window.MIGTEND_ALIAS={};
 window.MIGTEND_URLMAP={};
