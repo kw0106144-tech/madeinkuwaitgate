@@ -33,3 +33,14 @@ test("organisation items: a known body, no source, no link, and served to member
   const r = await handleDir(new Request("https://www.madeinkuwaitgate.com/api/dir?id=x-0123456789"), {}); assert.equal(r.status, 401); assert.ok(!(await r.text()).includes("شركة"));
   setDirData(null);
 });
+
+test("a closed organisation's page goes to its directory, and no listed organisation is caught by it", async () => {
+  const { GONE } = await import("../_lib/gone.js");
+  const { readFileSync } = await import("node:fs");
+  const ids = new Set(readFileSync(new URL("../../data/directory.jsonl", import.meta.url), "utf8").split("\n").filter(Boolean).map(l => "/org-" + JSON.parse(l).id));
+  assert.ok(Object.keys(GONE).length >= 11);
+  for (const k in GONE) { assert.ok(!ids.has(k), k); assert.match(GONE[k], /^\/[a-z-]+$/); }
+  const { onRequest } = await import("../_middleware.js");
+  const r = await onRequest({ request: new Request("https://www.madeinkuwaitgate.com/org-school-public-joint-2?lang=en", { headers: { "Accept-Language": "ar", "User-Agent": "Mozilla/5.0" } }), env: {}, next: async () => new Response("old page") });
+  assert.equal(r.status, 301); assert.equal(r.headers.get("Location"), "/joint-stage-schools?lang=en");
+});

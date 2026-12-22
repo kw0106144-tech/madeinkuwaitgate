@@ -349,7 +349,7 @@ def build_orgs(OUT):
                     if _dnn(s) in seen: continue
                     j = byname.get(_dnn(s)); ch += '<a href="org-%s.html">%s</a>' % (j, _de(s)) if j and j != i else '<span>%s</span>' % _de(s)
                 sub = '<div class="card2"><h2>%s</h2><div class="gpchips">%s</div></div>' % (T('الجهات والشركات التابعة', 'Subsidiaries and affiliated bodies'), ch)
-            sim = [x for x in _dby[k] if x is not o]; at = _dpos[k].get(i, 0); sim = (sim[at:at + 6] + sim[:6])[:6]
+            sim = [x for x in _dby[k] if x is not o]; at = _dpos[k].get(i, 0); sim = list({x['id']: x for x in sim[at:at + 6] + sim[:6]}.values())[:6]
             simh = '<div class="card2"><h2>%s</h2><div class="gpchips">%s</div><a class="btn btn-line btn-sm" style="align-self:flex-start" href="%s">%s</a></div>' % (T('جهات أخرى في ', 'More in ') + _de(T(D_[3], D_[4])), ''.join('<a href="org-%s.html">%s</a>' % (x['id'], _de((x.get('en') if EN else x.get('ar')) or x.get('ar') or x['en'])) for x in sim), _dhref(k), T('الدليل كاملاً', 'The full directory')) if sim else ''
             claim = 'register.html?claim=%s&n=%s#form' % (_up.quote('/' + key, safe=''), _up.quote(nm(EN)[:160], safe=''))
             hero = '<section class="phero cph"><span class="bg" style="background-image:url(img/%s)"></span><div class="wrap"><nav class="crumb"><a href="home.html">%s</a> › <a href="directory.html">%s</a> › <a href="%s">%s</a></nav><div class="row"><span class="lgx">%s</span><div style="min-width:0"><h1 style="margin:0">%s</h1>%s</div></div></div></section>' % (

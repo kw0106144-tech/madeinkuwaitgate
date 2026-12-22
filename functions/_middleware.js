@@ -14,6 +14,7 @@
      and the mail key, and never in the visitor's way (context.waitUntil, after the page was answered). */
 import { blocked } from "./_lib/guard.js";
 import { followupTick } from "./_lib/rfq-followup.js";
+import { GONE } from "./_lib/gone.js";
 import { COPIER, PROBE, WP_OLD, screen, apiScreen, stopPage } from "./_lib/shield.js";
 export { COPIER };
 let NEXT_TICK = 0;   // this isolate's next follow-up tick (ms)
@@ -119,6 +120,7 @@ export async function onRequest(context) {
   if (!api) {
     const to = cleanPath(path);
     if (to !== path) return new Response(null, { status: 301, headers: { ...SEC, Location: to + url.search, "Cache-Control": "public, max-age=3600" } });
+    if (Object.prototype.hasOwnProperty.call(GONE, to)) return new Response(null, { status: 301, headers: { ...SEC, Location: GONE[to] + url.search, "Cache-Control": "public, max-age=3600" } });  // a closed organisation's page → its directory
   }
   const res = await context.next();
   if (api) return apiOut(res);
