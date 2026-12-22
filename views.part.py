@@ -141,6 +141,20 @@ for _key, _kd, _ic, _va, _ve, _da, _dev, _nv in IVIEW_ON:
         _DBL + 'var IC=' + _djs(_ic) + ',D=' + _djs(_rows) + ';' + _IV_JS)
     PAGE_SEO[_key] = {'desc': _da, 'kw': _va + ', الكويت, ' + _ve, 'parents': [('المناقصات', 'tenders.html')], 'ld': [], 'en': True, 't_en': _ve + ' in Kuwait | Made in Kuwait Gate', 'd_en': _dev, 'src': ['data/org-items.jsonl', 'views.part.py']}
 
+# ---- suppliers.html and outlets.html were empty until a company registers: the directory's own companies of that kind stand there, each with its page
+def _dunion(page, ks, ha, he, ic):
+    seen, l = set(), []
+    for k in ks:
+        for o in (_dlist(k) if k in DIRS else []):
+            if o['id'] not in seen and o['id'] in ORGBY: seen.add(o['id']); l.append(o)
+    if len(l) < 5: return
+    rows = [[o['id'], o.get('ar', ''), o.get('en', ''), o.get('sa', ''), o.get('se', ''), o.get('g', ''), _dflag(o), _dopen(o['id']), ' '.join([o.get('ab', '')] + (o.get('al') or [])).strip(), o.get('ad', '')] for o in l]
+    t = PAGES[page]; assert t[3].count('</main>') == 1
+    sec = '<section style="display:flex;flex-direction:column;gap:14px;margin-top:8px" translate="no">' + _d2(lambda T: '<h2 class="dh2">%s</h2>' % T(ha, he)) + '<div class="tools2" id="dF"><input type="search" id="dQ" aria-label="بحث"><select id="dG" aria-label="المحافظة" hidden></select><select id="dS" aria-label="النشاط" hidden></select><select id="dO" aria-label="الفرص" hidden><option value=""></option><option value="1"></option></select></div><p class="muted" id="dC" style="margin:0" aria-live="polite"></p><div class="dg" id="dL"></div><nav class="dpg" id="dP"></nav></section>'
+    PAGES[page] = (t[0], t[1], t[2] + DIR_CSS, t[3].replace('</main>', sec + '</main>'), t[4] + ';(function(){' + _DBL + 'var IC=' + _djs(ic) + ',GV=' + _djs(_DGOV) + ',D=' + _djs(rows) + ';' + _DL_JS + '})();')
+_dunion('suppliers', ('distributors', 'commercial-agents', 'import-export', 'wholesalers', 'medical-supplies', 'pharma'), 'شركات التوزيع والوكالات والتوريد في الكويت', 'Distributors, agents and supply companies in Kuwait', '📦')
+_dunion('outlets', ('coops', 'hypermarkets', 'retail-chains'), 'الجمعيات التعاونية وسلاسل التجزئة في الكويت', 'Cooperative societies and retail chains in Kuwait', '🛒')
+
 # ---- the menu
 _vl = lambda ks: [(v[2], v[0] + '.html') for v in VIEW_ON + SVIEW_ON if v[0] in ks]
 _il = lambda nv: [(v[3], v[0] + '.html') for v in IVIEW_ON if v[7] == nv]

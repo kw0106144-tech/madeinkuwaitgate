@@ -40,6 +40,7 @@ $("#se").innerHTML += Object.keys(EMN).map(function (k) { return '<option value=
 function render() {
   var q = $("#sq").value.trim().toLowerCase(), s = $("#ss").value, e = $("#se").value;
   var l = L.filter(function (a) { var o = a[0]; return (!s || o[1] === s) && (!e || o[10] === e) && (!q || (o[0] + " " + o[1] + " " + (o[9] || []).join(" ") + " " + o[8]).toLowerCase().indexOf(q) > -1); });
+  if (!L.length && document.getElementById("dL")) { $(".stools").style.display = $("#scnt").style.display = $("#sgrid").style.display = "none"; return; }  /* the directory's companies stand below (views.part.py) */
   if (!L.length) { $(".stools").style.display = "none"; $("#scnt").textContent = ""; $("#sgrid").innerHTML = '<div class="card2 emp" style="grid-column:1/-1;text-align:center;padding:28px 18px;display:flex;flex-direction:column;gap:10px;align-items:center"><b style="font-size:1.05rem">🏢 لا يوجد موردون مسجّلون في المنصة بعد</b><p class="muted" style="margin:0;max-width:600px;line-height:1.8">الموردون والشركات التجارية وشركات الخدمات الصناعية يظهرون هنا فور تسجيلهم في المنصة، أمام المصانع والمشترين.</p><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn btn-green" href="register.html">سجّل شركتك لتظهر هنا ←</a><a class="btn btn-line" href="factories.html">تصفّح دليل المصانع</a></span></div>'; return; }  /* nobody registered yet: say so, with the way in */
   $("#scnt").textContent = l.length + " مورداً";
   $("#sgrid").innerHTML = l.map(function (a) { var o = a[0]; return '<a class="sc" href="' + (window.MIGPROF ? MIGPROF("m", a[1]) : "company.html#" + a[1]) + '"><span class="top"><span class="l' + (o[5] >= 0 ? ' sp" style="background-image:url(img/old/lg' + o[5] + '.jpg);background-position:' + pos(o[6]) + '">' : '">' + esc(o[0].charAt(0))) + '</span><span style="min-width:0"><h3>' + esc(o[0]) + '</h3><small>🏷️ ' + esc(o[1]) + ' · 📍 ' + esc(EMN[o[10]] || o[2]) + '</small></span></span><p>' + esc(o[8] || "") + '</p><span class="go">ملف المورد ←</span></a>'; }).join("") || '<div class="card2">لا توجد نتائج مطابقة.</div>';
@@ -47,11 +48,11 @@ function render() {
 ["#sq", "#ss", "#se"].forEach(function (id) { $(id).addEventListener(id === "#sq" ? "input" : "change", render); });
 render();
 ''')
-HEROS['suppliers'] = ('m3.jpg', '<a href="factories.html">دليل المصانع</a> › الموردون', 'الموردون', 'الموردون والشركات التجارية المسجّلة في منصة صنع في الكويت: مواد خام ومعدات وخدمات صناعية من المحافظات الست.', '<a class="btn btn-gold" href="register.html">سجّل كمورد ←</a>')
+HEROS['suppliers'] = ('m3.jpg', '<a href="factories.html">دليل المصانع</a> › الموردون', 'الموردون', 'شركات التوزيع والوكالات والاستيراد والمستلزمات الطبية والأدوية في الكويت، ومعها الموردون المسجّلون في المنصة.', '<a class="btn btn-gold" href="register.html">سجّل كمورد ←</a>')
 
 PAGES['outlets'] = ('منافذ البيع – صنع في الكويت', 'market', SEL_CSS, '''%HERO%
 <main class="wrap pbody2" id="top">
-  <p class="muted" style="margin-bottom:14px">منافذ البيع بالتجزئة والجمعيات التعاونية التي تعرض منتجات مصنوعة في الكويت، مع أحدث العروض المرصودة على منتجات المصانع الوطنية.</p>
+  <p class="muted" style="margin-bottom:14px">الجمعيات التعاونية وسلاسل التجزئة في الكويت، مع أحدث العروض المرصودة في متاجرها.</p>
   <div class="ostore" id="ost"></div>
 </main>
 ''', r'''
