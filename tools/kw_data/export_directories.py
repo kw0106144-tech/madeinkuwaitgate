@@ -40,7 +40,9 @@ def sheet(w, title, head, rows, widths):
     for c in w[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='1F5C35')
     for i, x in enumerate(widths, 1): w.column_dimensions[get_column_letter(i)].width = x
     w.freeze_panes = 'B2'; w.auto_filter.ref = w.dimensions
+ALL = {}  # every directory in one workbook as well
 def write(name, main, inner):
+    ALL[name] = main
     wb = Workbook(); sheet(wb.active, 'الدليل', H1, main, [34, 34, 11, 26, 14, 34, 18, 28, 30, 26, 44, 12, 14, 9, 9, 44])
     sheet(wb.create_sheet(), 'مراجعة داخلية', H2, inner, [34, 34, 13, 40, 60, 14]); wb.save(os.path.join(OUT, name + '.xlsx'))
     with open(os.path.join(OUT, name + '.csv'), 'w', encoding='utf-8-sig', newline='') as fh: csv.writer(fh).writerows([H1] + [[("'" + safe(x)) if safe(x)[:1] in '=@' and safe(x) else safe(x) for x in r] for r in main])
@@ -70,5 +72,12 @@ cov.insert(0, ['المصانع الكويتية', 'Kuwaiti factories', av, len(F
 HC = ['الدليل', 'Directory', 'المتاح في المصدر الرسمي', 'اتجمع', 'مؤكد ومنشور', 'لسه مش مؤكد', 'ناقص عن المصدر', 'ملفات مكتملة', 'ليها تليفون أو بريد أو موقع', 'من غير اسم عربي', 'من غير اسم إنجليزي', 'جهات مربوط بيها فرص', 'مناقصات وطلبات مفتوحة', 'ترسيات', 'مشاريع', 'آخر تحديث', 'الحالة', 'الصفحة']
 wb = Workbook(); sheet(wb.active, 'تقرير التغطية', HC, cov, [34, 32, 14, 9, 11, 11, 12, 11, 14, 11, 12, 13, 13, 9, 9, 13, 13, 52]); wb.save(os.path.join(OUT, '_coverage.xlsx'))
 with open(os.path.join(OUT, '_coverage.csv'), 'w', encoding='utf-8-sig', newline='') as fh: csv.writer(fh).writerows([HC] + cov)
+wb = Workbook(); sheet(wb.active, 'تقرير التغطية', HC, cov, [34, 32, 14, 9, 11, 11, 12, 11, 14, 11, 12, 13, 13, 9, 9, 13, 13, 52]); used = set()
+for k, t in [('factories', 'المصانع الكويتية')] + [(D[0], D[3]) for D in DIRS.values()]:
+    if k not in ALL or not ALL[k]: continue
+    t = re.sub(r'[\\/*?:\[\]]', ' ', t)[:28]; n, u = 2, t
+    while u in used: u = '%s %d' % (t, n); n += 1
+    used.add(u); sheet(wb.create_sheet(), u, H1, ALL[k], [34, 34, 11, 26, 14, 34, 18, 28, 30, 26, 44, 12, 14, 9, 9, 44])
+wb.save(os.path.join(OUT, '_all-directories.xlsx'))
 print('directories: %d with a file, %d live' % (sum(1 for c in cov if c[3]), sum(1 for c in cov if c[17])))
 for c in cov: print(' | '.join(str(x) for x in c[1:16]))
