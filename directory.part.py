@@ -9,7 +9,7 @@
 # functions/_gen/dir.js (deploy/build.sh) and /api/dir gives them (functions/_lib/directory.js). A visitor sees how many there are.
 # A directory with fewer than DIR_MIN organisations has no page, unless its official register has no more (DIR_WHOLE).
 import json as _dj, html as _dh
-DIR_MIN, DIR_WHOLE = 3, ('public-universities',)
+DIR_MIN, DIR_WHOLE = 5, ('public-universities',)
 DIR_GROUPS = [('gov', '🏛️', 'الجهات الحكومية', 'Government bodies'), ('oil', '🛢️', 'النفط والشركات الحكومية', 'Oil sector and state companies'), ('biz', '🏢', 'الشركات القابضة والمجموعات', 'Holding companies and groups'),
               ('fin', '🏦', 'البنوك والتمويل والاستثمار', 'Banks, finance and investment'), ('build', '🏗️', 'المقاولات والعقار والمرافق', 'Contracting, real estate and facilities'), ('trade', '🛒', 'التجارة والتجزئة والضيافة', 'Trade, retail and hospitality'),
               ('ind', '🏭', 'الصناعة والأغذية والزراعة', 'Industry, food and farming'), ('health', '🏥', 'الصحة والدواء', 'Health and medicine'), ('move', '🚚', 'النقل والاتصالات والتقنية', 'Transport, telecom and technology'),

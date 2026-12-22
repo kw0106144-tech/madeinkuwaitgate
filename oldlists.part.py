@@ -85,7 +85,9 @@ function key(s) { return window.MIGOPPKEY ? MIGOPPKEY(s) : String(s || "").toLow
 /* ---------- the merged list ---------- */
 var D = [], SEEN = {};
 function add(o) {
-  var k1 = o.ref ? "r:" + key(o.ref) : "", k2 = "t:" + String(o.ti || "").replace(/\s+/g, " ").trim() + "|" + o.close;
+  /* a long number (six digits or more) is one tender wherever it is listed; a short one («2/2026/2027», «هـ ص /254») is reused by every
+     ministry, so it counts together with its title (sixteen ministry tenders were hidden, khaled 2026-12-22) */
+  var k1 = !o.ref ? "" : /\d{6,}/.test(o.ref) ? "r:" + key(o.ref) : "r:" + String(o.ref).replace(/\s+/g, "") + "|" + o.ti, k2 = "t:" + String(o.ti || "").replace(/\s+/g, " ").trim() + "|" + o.close;
   /* the same reference number, or the same title and closing date in ANOTHER list (several tenders of one buyer often share a
      generic title such as «توريد أدوية»: within one list only the reference tells them apart) */
   if ((k1 && SEEN[k1]) || (SEEN[k2] && SEEN[k2] !== o.k)) return;
@@ -115,6 +117,9 @@ RT.forEach(function (t, i) { if (t && catOf(t) === KIND) add(real(t, i, false));
   else add({ k: "old", x: x, ref: x[0] || "", ti: x[2] || "", sec: x[9] || "", rg: x[7] || "", mk: "local", pl: x[7] ? rname(x[7]) : "على مستوى الدولة", pub: isoD(x[1]), close: isoD(x[6]) });
 });
 RIN.forEach(function (t, i) { if (t && catOf(t) === KIND) add(real(t, i, true)); });
+/* a page of one kind or one sector (views.part.py): g = the buyer's kind, s = the sectors, i = abroad */
+var VW = null;
+if (VW) D = D.filter(function (o) { return o.k !== "old" && (VW.i ? o.mk !== "local" : o.mk === "local") && (!VW.g || o.x.kind === VW.g) && (!VW.s || VW.s.indexOf(o.sec) > -1); });
 
 function stOf(o) {
   if (!o.close) return KIND === "t" && o.k === "old" && o.x[2] === "منتهية" ? "منتهية" : "الموعد غير منشور";
@@ -137,7 +142,7 @@ var NOPEN = D.filter(function (o) { return isOpen(o.st); }).length, NLOC = D.fil
   if (KIND === "t") {
     var soon = D.filter(function (o) { return o.st === "تنتهي قريباً"; }).length, au = {};
     D.forEach(function (o) { if (o.ent) au[o.ent] = 1; });
-    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>مناقصة مفتوحة · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div>' + (Object.keys(au).length ? '<div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>' : '<div class="k"><b>' + fmt(Object.keys(secs).length) + '</b><small>نشاطاً صناعياً</small></div>');
+    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>مناقصة مفتوحة' + (VW ? "" : ' · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت') + '</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div>' + (Object.keys(au).length ? '<div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>' : '<div class="k"><b>' + fmt(Object.keys(secs).length) + '</b><small>نشاطاً صناعياً</small></div>');
   } else {
     var m30 = D.filter(function (o) { return o.pub && -ddays(o.pub) <= 30; }).length, yr = D.filter(function (o) { return o.pub && o.pub.slice(0, 4) === today.slice(0, 4); }).length;
     $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>طلب عرض سعر منشور</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>طلب مفتوح الآن · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت</small></div><div class="k"><b>' + fmt(m30) + '</b><small>نُشر خلال آخر 30 يوماً</small></div><div class="k"><b>' + fmt(yr) + '</b><small>طلب هذا العام</small></div>';
@@ -248,7 +253,7 @@ else if (/^no-/i.test(h)) { var hk = key(h.slice(3)); hx = D.filter(function (o)
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var o = document.querySelector(".pdov"); if (o) o.remove(); } });
 render();
 '''
-PAGES['tenders'] = ('المناقصات الحكومية – صنع في الكويت', 'rfq', OL_CSS, _ol_body('t'), OL_JS.replace('%KIND%', 't'))
-HEROS['tenders'] = ('m1.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › المناقصات الحكومية', 'المناقصات الحكومية', 'المناقصات الحكومية وشبه الحكومية في الكويت أولاً، مع النشاط والمكان والمواعيد، وبعدها مناقصات الأسواق الخليجية والعربية والدولية. التفاصيل الكاملة وبيانات التواصل للمشتركين.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="directory.html#gov">الجهات الحكومية</a>')
+PAGES['tenders'] = ('المناقصات في الكويت والأسواق الخارجية – صنع في الكويت', 'rfq', OL_CSS, _ol_body('t'), OL_JS.replace('%KIND%', 't'))
+HEROS['tenders'] = ('m1.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › كل المناقصات', 'المناقصات', 'المناقصات الحكومية وشبه الحكومية في الكويت أولاً، مع النشاط والمكان والمواعيد، وبعدها مناقصات الأسواق الخليجية والعربية والدولية. التفاصيل الكاملة وبيانات التواصل للمشتركين.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="directory.html#gov">الجهات الحكومية</a>')
 PAGES['rfqs'] = ('طلبات عروض الأسعار – صنع في الكويت', 'rfq', OL_CSS, _ol_body('r'), OL_JS.replace('%KIND%', 'r'))
 HEROS['rfqs'] = ('m3.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › طلبات عروض الأسعار', 'طلبات عروض الأسعار (RFQs)', 'طلبات عروض الأسعار المنشورة، مثل طلبات شركات القطاع النفطي لمؤسسة البترول الكويتية وشركاتها التابعة، وطلبات الشراء التي تصل إلى المنصة؛ مقسّمة حسب محافظة التسليم، إلى جانب طلبات الأسواق الخليجية والدولية.', '<a class="btn btn-gold" href="register.html#plans">📝 اشترك لتقديم العروض</a><a class="btn btn-line" style="background:#fff" href="contact.html#rfq-form">أرسل طلبك</a>')

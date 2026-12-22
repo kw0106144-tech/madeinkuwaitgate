@@ -476,6 +476,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=docum
 pages['factory'] = ('دليل المصانع – صنع في الكويت', 'factories', '', '<main class="wrap" id="top" style="padding:48px 16px;min-height:40vh"><h1 style="font-size:1.3rem">ملفات المصانع في دليل المصانع</h1><p>ملف كل مصنع عضو في المنصة في <a href="factories.html">دليل المصانع</a>.</p></main>', '<script>location.replace("factories.html");</script>')
 pj_fix = pj.replace('data-toast="يفتح صفحة المنتج في السوق"', '')
 exec(open(B + 'directory.part.py', encoding='utf-8').read())  # directory.html, one page per directory, org-<id>.html (build_orgs below)
+exec(open(B + 'views.part.py', encoding='utf-8').read())  # the tenders by kind and sector, the projects by stage, the procurement news: one page each
 # new pages
 for key, (title, active, css2, body2, js2) in PAGES.items():
     h = HEROS.get(key)
@@ -488,16 +489,17 @@ for key, (title, active, css2, body2, js2) in PAGES.items():
     pages[key] = (title, active, css2, _n(fix(body2)), _n(js_full))
 
 DATA = '<script src="data/projects.js"></script>'
-for k in ['home', 'projects', 'project', 'leads', 'contractor-leads', 'consultant-leads', 'lead', 'project-news']:
+for k in ['home', 'projects', 'project', 'leads', 'contractor-leads', 'consultant-leads', 'lead', 'project-news'] + [v[0] for v in SVIEW_ON]:
     t = pages[k]; pages[k] = (t[0], t[1], t[2] + (PLANS_CSS if k == 'home' else ''), t[3], DATA + ('<script src="data/world.js"></script><script src="data/zones.js"></script><script src="data/samap.js"></script><script src="data/products.js"></script><script src="data/deals.js"></script><script src="data/offers.js"></script><script src="data/oldfac.js"></script><script src="data/oldprod.js"></script>' if k == 'home' else '') + ('<script>' + PLANS_JS.replace('var PLANS', 'window.plansHTML = null; var PLANS') + 'window.plansHTML = plansHTML;</script>' if k == 'home' else '') + t[4])
-t = pages['tenders']; pages['tenders'] = (t[0], t[1], t[2], t[3], '<script src="data/oldtend.js"></script>' + t[4] + PDET.split('</style>')[0] + '</style>')
+for _k in ['tenders'] + [v[0] for v in VIEW_ALL]:
+    t = pages[_k]; pages[_k] = (t[0], t[1], t[2], t[3], ('<script src="data/oldtend.js"></script>' if _k == 'tenders' else '') + t[4] + PDET.split('</style>')[0] + '</style>')
 t = pages['rfqs']; pages['rfqs'] = (t[0], t[1], t[2], t[3], '<script src="data/oldrfq.js"></script>' + t[4] + PDET.split('</style>')[0] + '</style>')
 t = pages['factories']; pages['factories'] = (t[0], t[1], t[2], t[3], '<script src="data/oldfac.js"></script>' + t[4] + PDET.split('</style>')[0] + '</style><script>document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=document.querySelector(".pdov");if(o)o.remove();}});</script>')
 t = pages['about']; pages['about'] = (t[0], t[1], t[2], t[3], '<script src="data/world.js"></script><script src="data/zones.js"></script><script src="data/samap.js"></script>' + t[4])
 for _k in ('media-center', 'videos', 'home'):
     if _k in pages: t = pages[_k]; pages[_k] = (t[0], t[1], t[2], t[3], '<script src="data/videos.js"></script>' + t[4])
 # the news cards link the member profiles they name (pages.part.py NREL): the members' list
-for _k in ('media-center', 'news'):
+for _k in ('media-center', 'news', 'procurement-news'):
     if _k in pages: t = pages[_k]; pages[_k] = (t[0], t[1], t[2], t[3], '<script src="data/oldfac.js"></script>' + t[4])
 t = pages['company']; pages['company'] = (t[0], t[1], t[2], t[3], '<script src="data/oldfac.js"></script><script src="data/oldprod.js"></script>' + t[4])
 t = pages['search']; pages['search'] = (t[0], t[1], t[2], t[3], '<script src="data/projects.js"></script><script src="data/oldprod.js"></script><script src="dir-index.js"></script>' + t[4])

@@ -138,7 +138,7 @@ def build_profiles(OUT):
             if prods and any(x[1] for x in pl):
                 ph = '<div class="pgrid">' + ''.join('<a class="pi" href="%s" data-q="%s"><span class="im sp" style="background-image:url(img/old/pr%d.jpg);background-position:%s"></span><b>%s</b></a>' % (_pe(h or 'market.html'), _pe(pa), im[0], _ppos(im[1]), _pe(t)) if im else '<a class="pi" href="%s" data-q="%s"><span class="im" style="background-image:url(img/%s.jpg)"></span><b>%s</b></a>' % (_pe(h or 'market.html'), _pe(pa), _pcover(sec_ar), _pe(t)) for t, im, h, pa in pl) + '</div>'
             else:
-                ph = '<div class="pchips">' + (''.join('<a class="chip chip-gray" href="%s" data-q="%s">%s</a>' % (_pe(h or 'market.html'), _pe(pa), _pe(t)) for t, im, h, pa in pl) or '<span class="muted">—</span>') + '</div>'
+                ph = ('<div class="pchips">' + (''.join('<a class="chip chip-gray" href="%s" data-q="%s">%s</a>' % (_pe(h or 'market.html'), _pe(pa), _pe(t)) for t, im, h, pa in pl)) + '</div>') if pl else ''
             facts = ''
             if kind == 'x' and r.get('founded'): facts += '<dt>%s</dt><dd>%s</dd>' % (T('سنة التأسيس', 'Founded'), _pe(r['founded']))
             facts += '<dt>%s</dt><dd>%s</dd>' % (T('القطاع', 'Sector'), _pe(sec))
@@ -197,10 +197,10 @@ def build_profiles(OUT):
                 _pcover(sec_ar), T('الرئيسية', 'Home'), T('دليل المصانع', 'Factory directory'), (' › <a href="region.html#%s">%s</a>' % (code, _pe(em))) if em else '', _pe(nm),
                 logo or '<b>%s</b>' % _pe(re.sub(r'^(مصنع|شركة|الشركة|مؤسسة)\s+', '', nm)[:1]), _pe(nm), chips)
             main = ('<main class="wrap pbody2"><div class="cpg"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">'
-                    '<div class="card2"><h2>%s</h2><p class="desc">%s</p></div><div class="card2"><h2>%s</h2>%s</div><div class="card2"><h2>%s</h2><dl class="cpf">%s</dl></div>%s'
+                    '<div class="card2"><h2>%s</h2><p class="desc">%s</p></div>%s<div class="card2"><h2>%s</h2><dl class="cpf">%s</dl></div>%s'
                     '<div class="card2"><h2>%s</h2>%s</div>%s</div><aside style="display:flex;flex-direction:column;gap:14px">%s</aside></div></main>') % (
                 T('عن المنشأة', 'About the company'), _pe(dsc or T('منشأة في دليل منصة صنع في الكويت.', 'A company in the Made in Kuwait Gate directory.')),
-                T('المنتجات والخدمات', 'Products and services'), ph, T('معلومات المنشأة', 'Company facts'), facts, src_html,
+                ('<div class="card2"><h2>%s</h2>%s</div>' % (T('المنتجات والخدمات', 'Products and services'), ph)) if ph else '', T('معلومات المنشأة', 'Company facts'), facts, src_html,
                 T('روابط ذات صلة', 'Related pages'), hubs, simh, side)
             return '<div data-l="%s"%s%s>%s%s</div>' % (L, ' hidden translate="no"' if EN else '', '', hero, main)
         body = block('ar') + block('en')
