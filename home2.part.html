@@ -664,11 +664,11 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
         <div class="radar-card">
           <div><small style="opacity:.8">قطاعك</small><div class="mysec" id="mysec"></div></div>
           <div class="radar"><svg viewBox="0 0 400 400" id="radarSvg" role="img" aria-label="رادار الفرص"></svg></div>
-          <div class="rlegend"><span><i style="background:#3DDC84"></i>مناقصة حكومية</span><span><i style="background:#E2BE72"></i>طلب عرض سعر</span><span>الحلقات: 3 أيام · 10 أيام · 30 يوم</span></div>
+          <div class="rlegend"><span><i style="background:#3DDC84"></i>مناقصة</span><span><i style="background:#E2BE72"></i>طلب عرض سعر</span><span>الحلقات: 3 أيام · 10 أيام · 30 يوم</span></div>
           <a class="btn btn-gold" id="secRep" href="radar.html#build" style="justify-content:center">📊 تقرير رادار القطاع الكامل ←</a><div class="rsum"><a href="rfqs.html" style="color:#fff"><div><b class="num" id="rsAll">0</b><span>فرصة لقطاعك</span></div></a><a href="tenders.html" style="color:#fff"><div><b class="num" id="rsSoon">0</b><span>تغلق خلال 3 أيام</span></div></a><a href="tenders.html" style="color:#fff"><div><b class="num" id="rsMk">0</b><span>أسواق مفتوحة</span></div></a></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
-          <div class="list-head"><div class="seg" id="fk"><button class="on" data-k="">الكل</button><button data-k="gov">مناقصات حكومية</button><button data-k="pvt">طلبات عروض أسعار</button></div><select id="fReg" class="reg-sel" aria-label="المحافظة"></select><span class="chip chip-gray" id="fCount"></span></div>
+          <div class="list-head"><div class="seg" id="fk"><button class="on" data-k="">الكل</button><button data-k="gov">مناقصات</button><button data-k="pvt">طلبات عروض أسعار</button></div><select id="fReg" class="reg-sel" aria-label="المحافظة"></select><span class="chip chip-gray" id="fCount"></span></div>
           <div class="feed" id="feed"></div>
         </div>
       </div>
@@ -967,7 +967,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
     return REAL.tenders.map(function (t, i) { return [t, i]; }).filter(function (a) { return inKuwait(a[0].region_code); }).map(function (a) { var t = a[0], i = a[1];  /* i = the row in REAL.tenders (MIGOPPID) */
       var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0, v = t.estimated_value_aed != null ? t.estimated_value_aed : t.estimated_value_sar;
       var vs = v ? (v >= 1e9 ? (v / 1e9).toFixed(1) + " مليار" : (v / 1e6).toFixed(1) + " مليون") : "";
-      return [(window.MIGOPPID ? MIGOPPID(i) : t.ref ? "ET" + t.ref : "MD" + (i + 1)), t.kind, t.title_ar, t.entity_ar, t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.category === "rfq" ? t.source_url || "" : "", t.ref, t.procurement_type, t.publish_date, t.closing_date];
+      return [(window.MIGOPPID ? MIGOPPID(i) : t.ref ? "ET" + t.ref : "MD" + (i + 1)), (t.category === "rfq" ? "pvt" : "gov"), t.title_ar, t.entity_ar, t.city || (window.MIGREG ? MIGREG.name(t.region_code) : ""), "المحلي", t.sector_ar, d, vs, t.category === "rfq" ? t.source_url || "" : "", t.ref, t.procurement_type, t.publish_date, t.closing_date, t];
     }).filter(function (o) { return !openOnly || (window.MIGOPEN ? MIGOPEN(o[13]) : o[7] > 0); });  /* open = closes after today (site.py MIGOPEN) */
   }
   /* «دولية · <country> – <city>» where a local opportunity shows its city or governorate (owner 2026-12-13 «بدل محلية اكتب دولية»; data/regions.js MIGREG.intl) */
@@ -978,7 +978,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
     return REAL.tenders_intl.map(function (t, i) {
       var d = t.closing_date ? Math.round((new Date(t.closing_date + "T00:00:00") - now) / 864e5) : 0;
       var vs = t.estimated_value ? Math.round(t.estimated_value).toLocaleString("en-US") + " " + (t.currency || "") : "";
-      return ["IN" + (i + 1), t.kind || "gov", t.title_ar, t.entity_ar, intlPlace(t), MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.category === "rfq" ? t.source_url || "" : "", t.ref, t.category === "rfq" ? t.source_name : t.procurement_type || "", t.publish_date, t.closing_date];
+      return ["IN" + (i + 1), (t.category === "rfq" ? "pvt" : "gov"), t.title_ar, t.entity_ar, intlPlace(t), MK[t.market] || "الخليجي", t.sector_ar, d, vs, t.category === "rfq" ? t.source_url || "" : "", t.ref, t.category === "rfq" ? t.source_name : t.procurement_type || "", t.publish_date, t.closing_date, t];
     }).filter(function (o) { return !openOnly || (window.MIGOPEN ? MIGOPEN(o[13]) : o[7] > 0); });  /* open = closes after today (site.py MIGOPEN) */
   }
   
@@ -1010,7 +1010,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
     var l = matched().sort(function (a, b) { return a[7] - b[7]; });
     $("#fCount").textContent = l.length + " فرصة" + (F.s ? " في " + F.s : "") + (F.r ? " · " + MIGREG.name(F.r) : "");
     $("#feed").innerHTML = l.slice(0, 4).map(function (t) {
-      return '<article class="ti' + (F.sel === t[0] ? " sel" : "") + (F.fresh === t[0] ? " flash" : "") + '" data-id="' + t[0] + '"><div class="r1"><span class="ref">' + (t[10] || t[0]) + '</span><div style="display:flex;gap:6px;flex-wrap:wrap">' + (F.fresh === t[0] ? '<span class="chip chip-gold">جديد الآن</span>' : '') + '<span class="chip ' + (t[1] === "gov" ? "chip-green" : "chip-gold") + '">' + (t[1] === "gov" ? "مناقصة حكومية" : "طلب عرض سعر") + '</span>' + chipDays(t) + '</div></div><h4>' + t[2] + '</h4><div class="meta"><div><small>الجهة</small>' + (t[3] || LKS) + '</div><div><small>السوق</small>' + t[5] + ' · ' + t[4] + '</div><div><small>الإغلاق</small>' + dAr(closeOf(t)) + ' <span class="cd" data-end="' + closeOf(t).getTime() + '"></span></div></div><div class="r3"><span class="chip chip-gray">' + t[6] + '</span><a class="btn btn-sm btn-green" href="opportunity.html#' + t[0].toLowerCase() + '">قدّم عرضك</a></div></article>';
+      return '<article class="ti' + (F.sel === t[0] ? " sel" : "") + (F.fresh === t[0] ? " flash" : "") + '" data-id="' + t[0] + '"><div class="r1"><span class="ref">' + (t[10] || "") + '</span><div style="display:flex;gap:6px;flex-wrap:wrap">' + (F.fresh === t[0] ? '<span class="chip chip-gold">جديد الآن</span>' : '') + '<span class="chip ' + (t[1] === "gov" ? "chip-green" : "chip-gold") + '">' + (t[1] !== "gov" ? "طلب عرض سعر" : (t[14] || {}).kind === "semi-gov" ? "مناقصة شبه حكومية" : /^(gov)?$/.test((t[14] || {}).kind || "") ? "مناقصة حكومية" : "مناقصة") + '</span>' + chipDays(t) + '</div></div><h4>' + t[2] + '</h4><div class="meta"><div><small>الجهة</small>' + (t[3] || LKS) + '</div><div><small>السوق</small>' + t[5] + ' · ' + t[4] + '</div><div><small>الإغلاق</small>' + dAr(closeOf(t)) + ' <span class="cd" data-end="' + closeOf(t).getTime() + '"></span></div></div><div class="r3"><span class="chip chip-gray">' + t[6] + '</span><a class="btn btn-sm btn-green" href="opportunity.html#' + t[0].toLowerCase() + '">قدّم عرضك</a></div></article>';
     }).join("") || '<div class="panel" style="text-align:center;color:var(--muted)">لم يرصد الرادار فرصاً بهذا الفلتر. جرّب قطاعاً آخر.</div>';
     tickCd();
   }
