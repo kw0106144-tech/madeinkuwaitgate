@@ -53,13 +53,13 @@
         ? '<div class="mw-d">' + (d.about ? '<p>' + esc(d.about) + '</p>' : '') +
           (/^https:\/\//.test(d.url || "") ? '<a href="' + esc(d.url) + '" target="_blank" rel="noopener nofollow">' + T("الموقع الرسمي ↗", "Official website ↗") + '</a>' : '') + '</div>'
         : '<span class="mig-lk">🔒 ' + T("اسم الشركة وتفاصيلها للأعضاء", "The company's name and details are for members") + '</span>';
-      return '<div class="mw-c" data-id="' + esc(x.id) + '"' + (d ? '' : ' role="button" tabindex="0"') + '><b>' + (d && d.entity ? esc(d.entity) : T("مشتري", "A buyer")) + '</b><div class="mw-m">' + meta + '</div>' + more + '</div>';
+      return '<div class="mw-c" data-id="' + esc(x.id) + '"' + (d ? '' : ' role="button" tabindex="0"') + '><b>' + (d && d.entity ? esc(d.entity) : x.sector ? T("مشترٍ في قطاع " + esc(x.sector), "A buyer in " + esc(x.sector)) : T("مشترٍ محتمل", "Potential buyer")) + '</b><div class="mw-m">' + meta + '</div>' + more + '</div>';
     }
     function render() {
       var list = items.filter(function (x) { return !(x.deadline && days(x.deadline) < 0); });
       if (!list.length) { box.hidden = true; return; }
       box.innerHTML = '<div class="mw-h"><b>🌐 ' + T("فرص جديدة أضيفت للمنصة", "New opportunities added to the platform") + '</b><small>' +
-        T("أضافها مساعدو المنصة من مصادرها الرسمية", "Added by the platform's assistants from their official sources") + '</small></div><div class="mw-l">' + list.slice(0, 30).map(card).join("") + '</div>';
+        T("أضافها مساعدو المنصة", "Added by the platform's assistants") + '</small></div><div class="mw-l">' + list.slice(0, 30).map(card).join("") + '</div>';
       box.hidden = false;
     }
     box.addEventListener("click", function (e) {

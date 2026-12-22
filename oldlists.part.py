@@ -176,8 +176,8 @@ function list() {
 function chips() {
   var cnt = {}, all = 0, loc = 0; D.forEach(function (o) { if (!keep(o, true)) return; all++; if (o.mk !== "local") return; loc++; var k = o.rg || "-"; cnt[k] = (cnt[k] || 0) + 1; });
   var codes = R ? R.list.map(function (r) { return r[0]; }) : [];
-  $("#olRg").hidden = (MKF && MKF !== "local") || (VW && Object.keys(cnt).length < 2 && !RG);
-  $("#olRg").innerHTML = '<button type="button" data-rg=""' + (RG ? "" : ' class="on"') + '>الكل<small>' + fmt(all) + '</small></button>' + codes.map(function (c) { return '<button type="button" data-rg="' + c + '"' + (RG === c ? ' class="on"' : "") + '>' + rname(c) + '<small>' + fmt(cnt[c] || 0) + '</small></button>'; }).join("") + '<button type="button" data-rg="-"' + (RG === "-" ? ' class="on"' : "") + '>على مستوى الدولة<small>' + fmt(cnt["-"] || 0) + '</small></button>';
+  $("#olRg").hidden = (MKF && MKF !== "local") || (Object.keys(cnt).length < 2 && !RG);
+  $("#olRg").innerHTML = '<button type="button" data-rg=""' + (RG ? "" : ' class="on"') + '>الكل<small>' + fmt(all) + '</small></button>' + codes.filter(function (c) { return cnt[c] || c === RG; }).map(function (c) { return '<button type="button" data-rg="' + c + '"' + (RG === c ? ' class="on"' : "") + '>' + rname(c) + '<small>' + fmt(cnt[c] || 0) + '</small></button>'; }).join("") + '<button type="button" data-rg="-"' + (RG === "-" ? ' class="on"' : "") + '>على مستوى الدولة<small>' + fmt(cnt["-"] || 0) + '</small></button>';
 }
 function card(o, i) {
   var m = (o.ent ? '<span>🏛️ ' + bi(o.ent, o.ente) + '</span>' : '') + '<span>📍 ' + bi(o.pl, o.ple) + '</span>' + (o.mk !== "local" ? '<span>🌍 ' + mkName(o.mk) + '</span>' : '') + (o.sec ? '<span>🏷️ ' + bi(o.sec, o.sece) + '</span>' : '') + (o.pub ? '<span>📅 ' + o.pub + '</span>' : '') + (FULL && o.ref ? '<span># <bdi dir="ltr">' + esc(o.ref) + '</bdi></span>' : '');
