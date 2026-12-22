@@ -24,7 +24,7 @@ for f in sorted(glob.glob(os.path.join(SRC, '*.json'))):
         r = {'id': o['id'], 'd': d['key'], 'c': [c for c in (o.get('cats') or []) if c != d['key']], 'ar': g('ar'), 'en': g('en'), 'ab': g('abbr'),
              'al': [re.sub(r'\s+', ' ', a).strip() for a in (o.get('aliases') or []) if a and a.strip()], 'sa': g('sector_ar'), 'se': g('sector_en'), 'g': g('governorate'),
              'ad': g('address'), 'aa': g('about_ar'), 'ae': g('about_en'), 'par': g('parent'), 'sub': [s for s in (o.get('subsidiaries') or []) if s],
-             'p': g('phone'), 'e': g('email'), 's': g('site'), 'mf': g('mfac'), 'cu': g('curriculum_ar')}
+             'p': g('phone'), 'e': g('email'), 's': g('site'), 'mf': g('mfac'), 'cu': g('curriculum_ar'), 'co': g('company_ar')}
         if not (r['ar'] or r['en']): raise SystemExit('no name: ' + o['id'])
         r['aa'] = r['aa'].replace('والقطر', 'وشيرة السكر')
         if BAD.search(r['aa'] + ' ' + r['ae']): raise SystemExit('out of scope text: ' + o['id'])

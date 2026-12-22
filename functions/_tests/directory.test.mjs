@@ -7,7 +7,7 @@ const ROWS = fs.readFileSync(new URL("../../data/directory.jsonl", import.meta.u
 
 test("directory data: one row an organisation, no source or internal note", () => {
   const ids = new Set(ROWS.map(r => r.id)); assert.equal(ids.size, ROWS.length); assert.ok(ROWS.length > 2000);
-  const OK = new Set(["id", "d", "c", "ar", "en", "ab", "al", "sa", "se", "g", "ad", "aa", "ae", "par", "sub", "p", "e", "s", "mf", "cu"]);
+  const OK = new Set(["id", "d", "c", "ar", "en", "ab", "al", "sa", "se", "g", "ad", "aa", "ae", "par", "sub", "p", "e", "s", "mf", "cu", "co"]);
   for (const r of ROWS) {
     assert.match(r.id, /^[a-z0-9][a-z0-9-]*$/); assert.ok(r.ar || r.en, r.id);
     for (const k of Object.keys(r)) assert.ok(OK.has(k), r.id + ": field " + k);

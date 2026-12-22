@@ -336,7 +336,7 @@ def build_orgs(OUT):
             other = (o.get('ar') if o.get('en') else '') if EN else (o.get('en') if o.get('ar') else '')
             f = ''.join('<dt>%s</dt><dd>%s</dd>' % (a, b) for a, b in [
                 (T('نوع الجهة', 'Type'), ' · '.join('<a href="%s">%s</a>' % (_dhref(x), _de(T(DIRS[x][3], DIRS[x][4]))) for x in ks)),
-                (T('الاختصار', 'Abbreviation'), _de(o.get('ab'))), (T('النشاط', 'Activity'), _de(T(o.get('sa'), o.get('se') or o.get('sa')))), (T('المنهج', 'Curriculum'), _de(o.get('cu')) if not EN else ''),
+                (T('الاختصار', 'Abbreviation'), _de(o.get('ab'))), (T('النشاط', 'Activity'), _de(T(o.get('sa'), o.get('se') or o.get('sa')))), (T('المنهج', 'Curriculum'), _de(o.get('cu')) if not EN else ''), (T('الشركة المالكة', 'Owning company'), _de(o.get('co'))),
                 (T('المحافظة', 'Governorate'), _de(T(*_DGOV[o['g']])) if o.get('g') else ''), (T('العنوان', 'Address'), _de(o.get('ad'))),
                 (T('الجهة الأم', 'Parent organisation'), '<a href="org-%s.html">%s</a>' % (o['par'], _de((ORGBY[o['par']].get('en') if EN else ORGBY[o['par']].get('ar')) or ORGBY[o['par']].get('ar') or ORGBY[o['par']]['en'])) if o.get('par') in ORGBY else '')] if b)
             about = T(o.get('aa'), o.get('ae')) or ''
