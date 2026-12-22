@@ -337,6 +337,14 @@ for v in read('new-videos.json'):
     tr(v['title_ar'], v['title_en']); added['videos'] += 1
 V = sorted(V + new_v, key=lambda v: v.get('date') or '', reverse=True)
 
+def twin(t, rows):
+    """the same tender written twice («MA/20/2024/2025» and «م ع /20/2024/2025»): same buyer, same numbers, same closing date and at
+    least half of the title's words"""
+    num = lambda x: re.findall(r'\d+', clean(x.get('ref')))
+    w = lambda x: set(re.findall(r'\w+', clean(x.get('title_ar'))))
+    return next((x for x in rows if x and len(num(t)) > 2 and num(x) == num(t) and x.get('closing_date') == clean(t.get('closing_date'))
+                 and x.get('entity_ar') == clean(t.get('entity_ar')) and len(w(x) & w(t)) * 2 >= min(len(w(x)), len(w(t)))), None)
+
 # -- tenders, RFQs and procurement requests of this country (REAL.tenders; new ones first, their ids come from the ref)
 seen_t = set()
 for t in R['tenders']:
@@ -351,6 +359,7 @@ for t in sealing.unlabel_all(read('new-tenders.json')):
     ent = clean(t.get('entity_ar')) if isinstance(t, dict) else ''
     if not why and not (ent and clean(t.get('entity_en'))): why = 'entity_ar / entity_en'
     if not why and (dk(t.get('ref'), ent) in seen_t or dk(t.get('title_ar'), ent) in seen_t or (t.get('detail_url') and page_key(t, t['detail_url']) in seen_t)): why = 'duplicate'
+    if not why and twin(t, R['tenders']): why = 'duplicate'
     if why: drop.append(('tender', clean(t.get('title_ar') if isinstance(t, dict) else '')[:60], why)); continue
     seen_t.update([dk(t.get('ref'), ent), dk(t.get('title_ar'), ent)]); t.get('detail_url') and seen_t.add(page_key(t, t['detail_url']))
     ta, cur = clean(t['title_ar']), clean(t.get('currency'))
