@@ -3,7 +3,7 @@ reaches visitors at once (the files are cached for an hour by _headers).
 Pictures and clips (img/, media/) are cached for 4 hours by Cloudflare's default and are sometimes replaced under the same name (the
 assistant's cut-out img/<name>-cut.webp was a boxed photo first, 2026-11-28: an iPhone kept showing the old one): their references in
 the pages (src=, poster=) and the string literals of the assistants' scripts (data/*-live.js, data/*-call.js) are versioned the same
-way. The scripts are versioned first, so a changed picture also gives its script a new version."""
+way. The generated name lists beside the pages (dir-index.js, fac-paths.js) too: Cloudflare kept the old one for 4 hours (2026-12-22). The scripts are versioned first, so a changed picture also gives its script a new version."""
 import hashlib, os, re, sys
 
 out = sys.argv[1]
@@ -30,7 +30,7 @@ for f in sorted(os.listdir(dd)) if os.path.isdir(dd) else []:
     if s2 != s:
         open(p, 'w', encoding='utf-8').write(s2); nj += 1
 # 2) the pages: data/*.js|css (src=, href=) and pictures / clips (src=, poster=)
-rx = re.compile(r'((?:src|href)=["\'])/?(data/[\w.-]+\.(?:js|css))(["\'])')
+rx = re.compile(r'((?:src|href)=["\'])/?((?:data/[\w.-]+|dir-index|fac-paths|tax-records)\.(?:js|css))(["\'])')
 rm = re.compile(r'((?:src|poster)=["\'])(/?)(' + MEDIA + r')(["\'])')
 n = 0
 for d, _, fs in os.walk(out):

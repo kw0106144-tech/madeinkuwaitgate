@@ -8,6 +8,8 @@ Every input item must be real and verified (see tools/daily_media/PLAYBOOK.md); 
 and writes. Usage (repo root): python3 -I tools/daily_media/merge.py . <dir with new-*.json and / or market.json>"""
 import json, re, sys, os, datetime, urllib.request
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sources'))
+sys.path.insert(1, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import places  # tools/places.py: the governorate a tender's own title names
 import sealing  # tools/sources/sealing.py: a tender's / award's source is locked, never written readable (owner 2026-12-17)
 REPO, M = sys.argv[1], sys.argv[2]
 TODAY = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)).strftime('%Y-%m-%d')  # Kuwait date
@@ -671,6 +673,7 @@ if mrep:
 # Raises (and writes nothing) when they could not be locked.
 sealing.unlabel_real(R)  # no portal / publisher name in a tender's entity or reference (owner 2026-12-17)
 added['sources_locked'] = sealing.seal_real(R, REPO, UNDATED_HOSTS)
+places.fill(R.get('tenders', []))
 dump_js(REPO + '/data/real.js', rhead, 'REAL', R)
 open(PJ, 'w', encoding='utf-8').write('\n'.join(pj_lines))
 dump_js(REPO + '/data/videos.js', vhead, 'MIGVIDS', V)

@@ -107,7 +107,7 @@ function closeOf(t) { var x = new Date(); x.setDate(x.getDate() + t[7]); x.setHo
 function dAr(x) { return new Intl.DateTimeFormat("ar-KW-u-ca-gregory-nu-latn", { day: "numeric", month: "long", year: "numeric" }).format(x); }
 var cdT;
 /* what the notice itself says (members only): its own details and where the documents are, as published */
-function odet2(t) { var x = t[14] || {}, e = window.MIGLANG === "en", h = function (v) { var p = String(v || "").split(" — "); return p.length === 2 ? (e ? p[1] : p[0]) : String(v || ""); }, q = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+function odet2(t) { var x = t[14] || {}, e = window.MIGLANG === "en", h = function (v) { var p = String(v || "").split(" — "); return p.length === 2 ? (e ? p[1] : p[0]) : e && String(v || "").indexOf("الجهاز المركزي للمناقصات العامة") > -1 ? "Through the Central Agency for Public Tenders (CAPT)" : String(v || ""); }, q = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var d = e ? x.details_en || x.details_ar : x.details_ar || x.details_en, l = [["جهة الوثائق والتقديم", h(x.contact_docs)], ["العنوان", h(x.contact_address)], ["هاتف الجهة", x.contact_phone, 1], ["بريد الجهة", x.contact_email, 1]].filter(function (k) { return k[1]; });
   return (d ? '<p translate="no" style="white-space:pre-line">' + q(d) + '</p>' : '') + (l.length ? '<ul class="reqs">' + l.map(function (k) { return '<li><b>' + k[0] + '</b>: <span translate="no"' + (k[2] ? ' dir="ltr"' : '') + '>' + q(k[1]) + '</span></li>'; }).join("") + '</ul>' : ''); }
 function show() {
