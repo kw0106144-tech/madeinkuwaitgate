@@ -197,6 +197,8 @@ function open1(o, e) {
 function RV(x, c) { var e = EN && Array.isArray(x[10]) ? x[10][{ 3: 0, 4: 1, 5: 2 }[c]] : ""; return e || x[c] || ""; }
 function RX(c) { return EN ? ' translate="no"' : ""; }
 function dlRow(dt, dd) { return dd ? "<dt>" + dt + "</dt><dd>" + dd + "</dd>" : ""; }
+/* «عربي — English» in one field: the visitor's half */
+function half(t) { var p = String(t || "").split(" — "); return p.length === 2 ? p[EN ? 1 : 0] : t; }
 function detail(o) {
   var x = o.x, ov = document.createElement("div"); ov.className = "pdov";
   var lock = '<div class="lock">🔒 ' + (KIND === "t" ? "متابعة المناقصة وتنبيهات المواعيد ومطابقة المنتجات" : "بيانات التواصل مع صاحب الطلب وتقديم العرض") + ' متاحة للأعضاء المشتركين. <a href="register.html#plans" style="font-weight:800;color:var(--green)">اشترك الآن ←</a></div>';
@@ -211,7 +213,8 @@ function detail(o) {
     body = head + '<dl>' + dlRow(KIND === "t" ? "رقم المنافسة" : "رقم الطلب", o.ref ? '<bdi dir="ltr" class="num">' + esc(o.ref) + '</bdi>' : "") + dlRow("نوع الطرح", x.procurement_type ? '<span translate="no">' + esc(x.procurement_type) + '</span>' : "") +
       dlRow("الجهة", o.ent ? bi(o.ent, o.ente) : "") + dlRow("السوق", mkName(o.mk)) + dlRow(o.mk === "local" ? "المحافظة" : "البلد", bi(o.pl, o.ple)) + dlRow("النشاط", o.sec ? bi(o.sec, o.sece) : "") +
       dlRow("تاريخ النشر", o.pub) + dlRow("آخر موعد", o.close || "—") + dlRow("القيمة التقديرية", v ? '<bdi dir="ltr">' + fmt(v) + (cur ? " " + esc(cur) : "") + '</bdi>' : "") +
-      (KIND === "t" ? "" : dlRow("المصدر", x.source_name ? '<span translate="no">' + esc(x.source_name) + '</span>' : "")) + '</dl>' + (o.to && o.to !== o.ti && o.to !== o.te ? '<p class="muted" translate="no" dir="auto" style="margin:0;font-size:.86rem">' + esc(o.to) + '</p>' : '') + act +
+      (KIND === "t" ? dlRow("جهة الوثائق والتقديم", x.contact_docs ? '<span translate="no">' + esc(half(x.contact_docs)) + '</span>' : "") + dlRow("هاتف الجهة", x.contact_phone ? '<span dir="ltr" translate="no">' + esc(x.contact_phone) + '</span>' : "") + dlRow("بريد الجهة", x.contact_email ? '<a dir="ltr" translate="no" href="mailto:' + esc(x.contact_email) + '">' + esc(x.contact_email) + '</a>' : "") + dlRow("عنوان الجهة", x.contact_address ? '<span translate="no">' + esc(half(x.contact_address)) + '</span>' : "") : "") +
+      (KIND === "t" ? "" : dlRow("المصدر", x.source_name ? '<span translate="no">' + esc(x.source_name) + '</span>' : "")) + '</dl>' + (KIND === "t" && (x.details_ar || x.details_en) ? '<p translate="no" style="margin:0;font-size:.92rem;line-height:1.9">' + esc(EN ? x.details_en || x.details_ar : x.details_ar || x.details_en) + '</p>' : '') + (o.to && o.to !== o.ti && o.to !== o.te ? '<p class="muted" translate="no" dir="auto" style="margin:0;font-size:.86rem">' + esc(o.to) + '</p>' : '') + act +
       (link ? '<a class="btn btn-line btn-sm" href="' + esc(link) + '" target="_blank" rel="noopener" style="align-self:flex-start">إعلان الطلب الرسمي ↗</a>' : '') +
       (o.oid && FULL ? '<a class="btn btn-line btn-sm" href="opportunity.html#' + esc(o.oid) + '" style="align-self:flex-start">صفحة الفرصة على المنصة</a>' : '') +
       (KIND === "t" ? '<small class="muted">للاستفسار عن هذه الفرصة أو المساعدة في التقديم، تواصل مع فريق المنصة.</small>' : '<small class="muted">المرجع لشروط الطرح ومواعيده هو الجهة المالكة وبوابتها الرسمية.</small>');
