@@ -37,7 +37,15 @@
     if (n.nodeName === "META") { var c = n.getAttribute("content"), rc = c && tr(c); if (rc != null) n.setAttribute("content", rc); }
   }
   function walk(root) { if (!root) return; if (root.nodeType === 3) { node(root); return; } node(root); var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT); var n; while ((n = w.nextNode())) node(n); }
-  function title() { var r = tr(document.title); if (r != null) document.title = r; }
+  /* the browser tab: a part the dictionary misses takes the page's own English heading; another Arabic part is left out */
+  function title() {
+    var r = tr(document.title); if (r == null) r = document.title;
+    if (AR.test(r)) {
+      var h = document.querySelector('[data-l="en"] h1') || document.querySelector(".phero h1, main h1, h1"), ht = h ? h.textContent.replace(/\s+/g, " ").trim() : "", p = r.split(/ (?:–|\|) /);
+      if (ht && !AR.test(ht)) { if (AR.test(p[0])) p[0] = ht; r = p.filter(function (x, i) { return !i || !AR.test(x); }).join(" – "); }
+    }
+    if (r !== document.title) document.title = r;
+  }
   var css = document.createElement("style");
   css.textContent = 'body{direction:ltr}[dir="rtl"]{direction:ltr}.util .lng .l-en{display:none!important}.util .lng .l-ar{display:inline-flex!important}';
   document.head.appendChild(css);
