@@ -174,7 +174,7 @@ function list() {
 function chips() {
   var cnt = {}, all = 0, loc = 0; D.forEach(function (o) { if (!keep(o, true)) return; all++; if (o.mk !== "local") return; loc++; var k = o.rg || "-"; cnt[k] = (cnt[k] || 0) + 1; });
   var codes = R ? R.list.map(function (r) { return r[0]; }) : [];
-  $("#olRg").hidden = MKF && MKF !== "local";
+  $("#olRg").hidden = (MKF && MKF !== "local") || (VW && Object.keys(cnt).length < 2 && !RG);
   $("#olRg").innerHTML = '<button type="button" data-rg=""' + (RG ? "" : ' class="on"') + '>الكل<small>' + fmt(all) + '</small></button>' + codes.map(function (c) { return '<button type="button" data-rg="' + c + '"' + (RG === c ? ' class="on"' : "") + '>' + rname(c) + '<small>' + fmt(cnt[c] || 0) + '</small></button>'; }).join("") + '<button type="button" data-rg="-"' + (RG === "-" ? ' class="on"' : "") + '>على مستوى الدولة<small>' + fmt(cnt["-"] || 0) + '</small></button>';
 }
 function card(o, i) {

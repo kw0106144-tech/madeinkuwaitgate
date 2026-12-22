@@ -2,7 +2,7 @@
 # «نزلهم في القطاعات», every list its own page; master list group 16). Same lists as tenders.html / projects.html / news.html, filtered:
 # nothing is typed here. A page exists once the data holds at least VIEW_MIN of its kind, and is offered while some are open.
 import json as _vj
-VIEW_MIN = 3
+VIEW_MIN = 2
 _IND = ['المعدات الصناعية', 'الصمامات وقطع غيارها', 'أجهزة القياس والتحكم', 'الأنابيب', 'الأنابيب والتجهيزات', 'الأنابيب والمواسير', 'الأنابيب والوصلات', 'المضخات وقطع غيارها', 'المرشحات ومعدات الفصل', 'المبادلات والسخانات الحرارية',
         'الضواغط وقطع غيارها', 'مواد الحشو والإحكام', 'مواد الختم الرصاصي والأسلاك', 'المسامير والمثبتات', 'السخانات والأفران الصناعية', 'التوربينات وقطع غيارها', 'المواد الاستهلاكية الصناعية', 'المواد الكيميائية', 'الكيماويات', 'المحركات الكهربائية']
 # key: (icon, Arabic, English, what it holds AR, EN, the filter: g = kind, s = sectors, i = abroad)
@@ -89,12 +89,65 @@ PAGES['procurement-news'] = ('أخبار المناقصات والمشتريات
 HEROS['procurement-news'] = ('e0.jpg', '<a href="media-center.html">المركز الإعلامي</a> › أخبار المناقصات والمشتريات', 'أخبار المناقصات والمشتريات', 'أخبار الترسيات والطرح والمشتريات في الكويت والمنطقة.', '')
 PAGE_SEO['procurement-news'] = {'desc': 'أخبار الترسيات والطرح والمشتريات في الكويت والمنطقة، محدّثة باستمرار.', 'kw': 'أخبار المناقصات, ترسيات الكويت, مشتريات', 'parents': [('المركز الإعلامي', 'media-center.html')], 'ld': [], 'en': True, 't_en': 'Tender and procurement news | Made in Kuwait Gate', 'd_en': 'News of awards, tenders and procurement in Kuwait and the region.', 'src': ['data/real.js', 'views.part.py']}
 
+# ---- what the organisations published besides open tenders (directory.part.py ITEMS), one page per kind. An awarded contract shows its title and
+# date to everyone and its parties to members, as on winners.html; supplier registration, planned tenders and investment offers name their body
+ITEM_VIEWS = [
+ ('awarded-contracts', 'a', '📝', 'العقود الممنوحة', 'Awarded contracts', 'عقود معلنة أرستها جهات وشركات في الكويت، والطرف الفائز وقيمة العقد للمشتركين.', 'Announced contracts awarded in Kuwait; the winner and the value are for members.', 'rfq'),
+ ('supplier-registration', 'r', '🗂️', 'تسجيل الموردين لدى الجهات', 'Supplier registration', 'جهات وشركات في الكويت تستقبل تسجيل الموردين والمقاولين، وطريقة التسجيل وجهة التواصل للمشتركين.', 'Organisations in Kuwait that take supplier and contractor registrations; how to register and whom to contact is for members.', 'rfq'),
+ ('upcoming-tenders', 'u', '🗓️', 'المناقصات القادمة', 'Upcoming tenders', 'مناقصات مخططة أعلنتها جهات في الكويت ولم تُطرح بعد.', 'Tenders planned by organisations in Kuwait and not issued yet.', 'rfq'),
+ ('investment-opportunities', 'i', '🤝', 'فرص الاستثمار والشراكة', 'Investment and partnership opportunities', 'عروض استثمار وشراكة وتأجير أعلنتها جهات وشركات في الكويت.', 'Investment, partnership and leasing offers announced by organisations in Kuwait.', 'projects'),
+]
+_IV_JS = r'''
+var EN = window.MIGLANG === "en", T = function (a, e) { return EN ? e : a; }, PER = 24, PG = 1, tok = "", can = false;
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+try { tok = localStorage.getItem("mig-tok") || ""; } catch (e) {} can = !!(tok && window.MIGPLAN && MIGPLAN.can && MIGPLAN.can("tenders"));
+$("#iQ").placeholder = T("ابحث في العناوين…", "Search the titles…"); if (MIGHQ()) $("#iQ").value = MIGHQ();
+/* row: 0 id, 1 title ar, 2 title en, 3 date, 4 closing, 5 body id, 6 body ar, 7 body en (5-7 empty on the awarded contracts) */
+function render() {
+  var q = $("#iQ").value.trim(), l = D.filter(function (o) { return !q || MIGHIT([o[1], o[2], o[6], o[7]].join(" "), q); }), P = Math.max(1, Math.ceil(l.length / PER)); if (PG > P) PG = P;
+  $("#iC").textContent = l.length ? l.length.toLocaleString("en-US") + " " + T("نتيجة", l.length === 1 ? "result" : "results") : T("لا توجد نتائج مطابقة. جرّب كلمة أقصر.", "No matches. Try a shorter word.");
+  $("#iL").innerHTML = l.slice((PG - 1) * PER, PG * PER).map(function (o) { var b = T(o[6] || o[7], o[7] || o[6]);
+    return '<div class="dc" data-i="' + o[0] + '" role="button" tabindex="0" style="cursor:pointer"><div class="top"><span class="av">' + IC + '</span><div style="min-width:0"><b>' + esc(T(o[1], o[2])) + "</b>" + (b ? "<small>" + esc(b) + "</small>" : "") + '</div></div><div class="tg">' + (o[3] ? "<span>📅 " + o[3] + "</span>" : "") + (o[4] ? "<span>⏳ " + o[4] + "</span>" : "") + (can ? '<span class="op">' + T("التفاصيل", "Details") + "</span>" : "<span>🔒 " + T("التفاصيل للأعضاء", "Details for members") + "</span>") + (o[5] ? '<a href="org-' + o[5] + '" style="font-size:.8rem;font-weight:700;color:var(--green)">' + T("صفحة الجهة", "Organisation page") + "</a>" : "") + '</div><div class="ix" hidden></div></div>'; }).join("");
+  var h = ""; for (var i = 1; i <= P && P > 1; i++) h += '<button type="button" data-p="' + i + '"' + (i === PG ? ' class="on" aria-current="page"' : "") + ">" + i + "</button>"; $("#iP").innerHTML = h;
+}
+function show(c) {
+  var b = c.querySelector(".ix"); if (!can) { if (window.MIGOPP) MIGOPP.go("tenders", (c.querySelector("b") || {}).textContent || ""); else location.href = "register.html#plans"; return; }
+  if (!b.hidden) { b.hidden = true; return; } b.hidden = false; if (b.innerHTML) return; b.innerHTML = "<small>…</small>";
+  var x = new XMLHttpRequest(); x.open("GET", "/api/dir?id=x-" + c.getAttribute("data-i"), true); x.setRequestHeader("Authorization", "Bearer " + tok); x.timeout = 20000;
+  x.onerror = x.ontimeout = function () { b.innerHTML = "<small>" + T("تعذّر فتح التفاصيل الآن، حاول بعد قليل.", "The details could not be opened now, try again shortly.") + "</small>"; };
+  x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} if (x.status !== 200 || !j || !j.ok) return x.onerror(); var r = j.x[0], o = j.o, p = T(r[6], r[7] || r[6]);
+    b.innerHTML = '<a href="org-' + o[0] + '" style="font-weight:700;color:var(--green)">' + esc(T(o[1] || o[2], o[2] || o[1])) + "</a>" + (p ? "<small>" + T("الطرف الآخر: ", "Other party: ") + esc(p) + "</small>" : "") + (r[5] ? "<small>" + T("القيمة: ", "Value: ") + esc(r[5]) + "</small>" : "") + (T(r[8], r[9]) ? "<small>" + esc(T(r[8], r[9] || r[8])) + "</small>" : "") + (r[10] && r[0] !== "a" ? '<small dir="ltr" style="text-align:start">' + esc(r[10]) + "</small>" : ""); };
+  x.send();
+}
+$("#iL").addEventListener("click", function (e) { if (e.target.closest("a")) return; var c = e.target.closest("[data-i]"); if (c) show(c); });
+$("#iL").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.getAttribute("data-i")) show(e.target); });
+$("#iP").addEventListener("click", function (e) { var b = e.target.closest("[data-p]"); if (!b) return; PG = +b.getAttribute("data-p"); render(); window.scrollTo({ top: $("#iQ").getBoundingClientRect().top + window.scrollY - 90, behavior: "smooth" }); });
+$("#iQ").addEventListener("input", function () { PG = 1; render(); }); render();
+'''
+_ivl = {v[0]: sorted((x for x in ITEMS.values() if _DXK[x['k']] == v[1]), key=lambda x: x.get('d', ''), reverse=True) for v in ITEM_VIEWS}
+# the awards page is Kuwait's: a contract a Kuwait company won abroad stays on its own page; one contract told by two bodies shows once
+_ab, _aw = re.compile('قطر|مصر|الرياض|السعودية|الإمارات|العراق|البحرين|عُمان'), {}
+for _x in _ivl['awarded-contracts']:
+    if not _ab.search(_x['a']): _aw.setdefault(_dnn(_x['a']), _x)
+_ivl['awarded-contracts'] = list(_aw.values())
+IVIEW_ON = [v for v in ITEM_VIEWS if len(_ivl[v[0]]) >= VIEW_MIN]
+for _key, _kd, _ic, _va, _ve, _da, _dev, _nv in IVIEW_ON:
+    _op = _kd == 'a'
+    _rows = [[x['id'], x['a'], x['e'], x.get('d', ''), x.get('c', '')] + (['', '', ''] if _op else [x['o'], ORGBY[x['o']].get('ar', ''), ORGBY[x['o']].get('en', '')]) for x in _ivl[_key]]
+    _more = lambda T: '<nav class="vw"><div>' + ''.join('<a href="%s.html"%s>%s %s</a>' % (v[0], ' class="on" aria-current="page"' if v[0] == _key else '', v[2], T(v[3], v[4])) for v in IVIEW_ON) + '<a href="winners.html">🏆 %s</a><a href="tenders.html">📋 %s</a></div></nav>' % (T('الشركات الفائزة', 'Winning companies'), T('كل المناقصات', 'All tenders')) 
+    PAGES[_key] = (_va + ' في الكويت – صنع في الكويت', _nv, DIR_CSS + VIEW_CSS + '.ix{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}.ix[hidden]{display:none}',
+        _d2(lambda T: _dhero('m3.jpg', ['<a href="home.html">%s</a>' % T('الرئيسية', 'Home'), '<a href="tenders.html">%s</a>' % T('المناقصات', 'Tenders'), T(_va, _ve)], T(_va, _ve), T(_da, _dev))) +
+        '<main class="wrap pbody2" id="top" translate="no">' + _d2(_more) + '<div class="tools2"><input type="search" id="iQ" aria-label="بحث"></div><p class="muted" id="iC" style="margin:0" aria-live="polite"></p><div class="dg" id="iL"></div><nav class="dpg" id="iP"></nav></main>',
+        _DBL + 'var IC=' + _djs(_ic) + ',D=' + _djs(_rows) + ';' + _IV_JS)
+    PAGE_SEO[_key] = {'desc': _da, 'kw': _va + ', الكويت, ' + _ve, 'parents': [('المناقصات', 'tenders.html')], 'ld': [], 'en': True, 't_en': _ve + ' in Kuwait | Made in Kuwait Gate', 'd_en': _dev, 'src': ['data/org-items.jsonl', 'views.part.py']}
+
 # ---- the menu
 _vl = lambda ks: [(v[2], v[0] + '.html') for v in VIEW_ON + SVIEW_ON if v[0] in ks]
+_il = lambda nv: [(v[3], v[0] + '.html') for v in IVIEW_ON if v[7] == nv]
 for _n, (_k, _t, _h, _subs) in enumerate(NAV):
     if _k == 'rfq':
-        NAV[_n] = (_k, _t, _h, [('كل المناقصات', 'tenders.html')] + _vl(('government-tenders', 'semi-government-tenders', 'security-tenders', 'it-tenders', 'construction-tenders', 'electricity-tenders', 'industrial-supply-tenders', 'medical-tenders', 'international-opportunities')) + [x for x in _subs if x[1] not in ('tenders.html', 'directory.html#gov')])
+        NAV[_n] = (_k, _t, _h, [('كل المناقصات', 'tenders.html')] + _vl(('government-tenders', 'semi-government-tenders', 'security-tenders', 'it-tenders', 'construction-tenders', 'electricity-tenders', 'industrial-supply-tenders', 'medical-tenders', 'international-opportunities')) + _il('rfq') + [x for x in _subs if x[1] not in ('tenders.html', 'directory.html#gov')])
     elif _k == 'projects':
-        NAV[_n] = (_k, _t, _h, _subs[:1] + _vl([v[0] for v in SVIEW_ON]) + _subs[1:])
+        NAV[_n] = (_k, _t, _h, _subs[:1] + _vl([v[0] for v in SVIEW_ON]) + _il('projects') + _subs[1:])
     elif _k == 'media':
         NAV[_n] = (_k, _t, _h, _subs[:2] + [('أخبار المناقصات والمشتريات', 'procurement-news.html')] + _subs[2:])

@@ -145,6 +145,27 @@ def _dir_links():
     return L, miss
 DLINK, _dmiss = _dir_links()
 _dopen = lambda i: sorted(t[3] for t in DLINK.get(i, {}).get('t', []) if t[3] > _td)
+# what an organisation published besides its open tenders (data/org-items.jsonl, tools/kw_data/build_org_items.py): awarded contracts, projects,
+# supplier registration, investment offers, planned tenders. ITEMS: row by id; DITEM: rows by organisation
+_ditw = lambda t: set(w for w in _dnn(t).split() if len(w) > 3)
+ITEMS, DITEM = {}, {}
+for _l in open(B + 'data/org-items.jsonl', encoding='utf-8'):
+    if not _l.strip(): continue
+    _x = _dj.loads(_l)
+    if _x['o'] not in ORGBY: continue
+    if _x['k'] == 'tender':  # an open tender another body issued for this one: the same tender, under this body too
+        for _t in _R.get('tenders', []):
+            if _t and _dnn(_t.get('title_ar')) == _dnn(_x['a']): DLINK.setdefault(_x['o'], {'t': [], 'a': [], 'j': []})['t'].append([_t.get('ref') or '', _t.get('title_ar') or '', _t.get('title_en') or _x['e'], _t.get('closing_date') or '', 't', _t.get('sector_ar') or '']); break
+        continue
+    if _x['k'] == 'award' and any(len(_ditw(_a[0]) & _ditw(_x['a'])) >= max(2, .6 * len(_ditw(_x['a']))) for _a in DLINK.get(_x['o'], {}).get('a', [])): continue
+    ITEMS[_x['id']] = _x; DITEM.setdefault(_x['o'], []).append(_x)
+for _v in DITEM.values(): _v.sort(key=lambda x: x.get('d', ''), reverse=True)
+_DXK = {'award': 'a', 'project': 'j', 'expansion': 'g', 'qualified': 'j', 'registration': 'r', 'investment': 'i', 'upcoming': 'u'}
+def _dxn(i):
+    n = {}
+    for x in DITEM.get(i, []): n[_DXK[x['k']]] = n.get(_DXK[x['k']], 0) + 1
+    return n
+_dxrow = lambda x: [_DXK[x['k']], x['a'], x['e'], x.get('d', ''), x.get('c', ''), x.get('v', ''), x.get('pa', ''), x.get('pe', ''), x.get('da', ''), x.get('de', ''), x.get('ct', '')]
 COUNTS['N_ORGS'] = len(ORGS); COUNTS['N_DIRS'] = len(DIR_ON)
 
 DIR_CSS = COMMON_CSS + '''
@@ -252,7 +273,7 @@ t = pages['home']; pages['home'] = (t[0], t[1], t[2], t[3].replace('<!--DIRTILES
 _DO_JS = r'''
 (function () { var EN = window.MIGLANG === "en", T = function (a, e) { return EN ? e : a; }, B = document.getElementById("dM"), ID = B.getAttribute("data-id"), tok = "";
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
-var td = MIGTODAY(), cd = (B.getAttribute("data-c") || "").split(",").filter(function (d) { return d && d > td; }), na = +B.getAttribute("data-a"), nj = +B.getAttribute("data-j"), fl = +B.getAttribute("data-f");
+var td = MIGTODAY(), cd = (B.getAttribute("data-c") || "").split(",").filter(function (d) { return d && d > td; }), X = JSON.parse(B.getAttribute("data-x") || "{}"), na = +B.getAttribute("data-a") + (X.a || 0), nj = +B.getAttribute("data-j") + (X.j || 0), fl = +B.getAttribute("data-f");
 function card(t, h) { return '<div class="card2"><h2>' + t + "</h2>" + h + "</div>"; }
 var have = [fl & 1 ? "📞 " + T("هاتف", "Phone") : "", fl & 2 ? "✉️ " + T("بريد إلكتروني", "E-mail") : "", fl & 4 ? "🌐 " + T("موقع إلكتروني", "Website") : ""].filter(Boolean);
 var reg = (window.MIGOPP ? MIGOPP.href("tenders") : "register.html#plans");
@@ -261,8 +282,12 @@ function locked() {
   if (cd.length) h += card(T("المناقصات وطلبات الأسعار المفتوحة", "Open tenders and requests for quotation") + ' <b class="num" style="color:var(--green)">' + cd.length + "</b>", "<p>" + T("أقرب موعد إغلاق: ", "Nearest closing date: ") + '<b class="num">' + cd[0] + "</b></p>");
   if (na) h += card(T("ترسيات معلنة", "Announced awards") + ' <b class="num" style="color:var(--green)">' + na + "</b>", "<p>" + T("العقود المعلنة المرتبطة بهذه الجهة.", "Announced contracts linked to this organisation.") + "</p>");
   if (nj) h += card(T("مشاريع", "Projects") + ' <b class="num" style="color:var(--green)">' + nj + "</b>", "<p>" + T("مشاريع مرتبطة بهذه الجهة.", "Projects linked to this organisation.") + "</p>");
+  if (X.u) h += card(T("مناقصات قادمة", "Planned tenders"), "<p>" + T("أعلنت الجهة عن مناقصات مخططة لم تُطرح بعد.", "The organisation has announced planned tenders not issued yet.") + "</p>");
+  if (X.r) h += card(T("تسجيل الموردين", "Supplier registration"), "<p>" + T("تستقبل الجهة طلبات تسجيل الموردين.", "The organisation takes supplier registrations.") + "</p>");
+  if (X.i) h += card(T("فرص استثمار وشراكة", "Investment and partnership offers") + ' <b class="num" style="color:var(--green)">' + X.i + "</b>", "<p>" + T("عروض أعلنتها الجهة.", "Offers the organisation has announced.") + "</p>");
+  if (X.g) h += card(T("توسعات واستثمارات", "Expansion and investments") + ' <b class="num" style="color:var(--green)">' + X.g + "</b>", "<p>" + T("توسعات أعلنتها الجهة.", "Expansion the organisation has announced.") + "</p>");
   h += card(T("بيانات التواصل", "Contact details"), have.length ? '<div class="gpchips">' + have.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" : '<p class="muted">' + T("لا توجد بيانات تواصل منشورة مؤكدة لهذه الجهة حتى الآن.", "No confirmed published contact details for this organisation yet.") + "</p>");
-  if (cd.length || na || nj || have.length) h += '<div class="card2" style="background:var(--green-soft)"><b>🔒 ' + T("التفاصيل لأعضاء المنصة", "Details are for members") + "</b><p>" + T("يفتح الاشتراك عناوين الفرص وتفاصيلها وبيانات التواصل مع الجهة.", "Membership opens the opportunities, their details and the organisation's contact details.") + '</p><a class="btn btn-gold" style="align-self:flex-start" href="' + reg + '">' + T("سجّل الآن", "Register now") + "</a></div>";
+  if (cd.length || na || nj || X.u || X.r || X.i || X.g || have.length) h += '<div class="card2" style="background:var(--green-soft)"><b>🔒 ' + T("التفاصيل لأعضاء المنصة", "Details are for members") + "</b><p>" + T("يفتح الاشتراك عناوين الفرص وتفاصيلها وبيانات التواصل مع الجهة.", "Membership opens the opportunities, their details and the organisation's contact details.") + '</p><a class="btn btn-gold" style="align-self:flex-start" href="' + reg + '">' + T("سجّل الآن", "Register now") + "</a></div>";
   B.innerHTML = h;
 }
 function list(l) { return '<div style="display:flex;flex-direction:column">' + l.join("") + "</div>"; }
@@ -273,8 +298,13 @@ function full(j) {
   if (j.s) c += "<dt>" + T("الموقع", "Website") + '</dt><dd><a href="' + esc(j.s) + '" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">' + esc(j.s.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a></dd>";
   h += card(T("بيانات التواصل", "Contact details"), c ? '<dl class="cpf">' + c + "</dl>" : '<p class="muted">' + T("لا توجد بيانات تواصل منشورة مؤكدة لهذه الجهة حتى الآن.", "No confirmed published contact details for this organisation yet.") + "</p>");
   if (t.length) h += card(T("المناقصات وطلبات الأسعار المفتوحة", "Open tenders and requests for quotation") + ' <b class="num" style="color:var(--green)">' + t.length + "</b>", list(t.slice(0, 40).map(function (x) { return li((x[4] === "r" ? "rfqs.html" : "tenders.html") + (x[0] ? "#no-" + encodeURIComponent(x[0]) : "#q=" + encodeURIComponent(x[1])), T(x[1], x[2] || x[1]), "⏳ " + x[3]); })) + (t.length > 40 ? '<p class="muted">' + T("المعروض أقرب 40 موعداً.", "The 40 nearest closing dates are shown.") + "</p>" : ""));
-  if ((j.a || []).length) h += card(T("ترسيات معلنة", "Announced awards") + ' <b class="num" style="color:var(--green)">' + j.a.length + "</b>", list(j.a.map(function (x) { return li("", T(x[0], x[1] || x[0]), [x[2], T(x[3], x[4] || x[3])].filter(Boolean).join(" · ")); })));
-  if ((j.j || []).length) h += card(T("مشاريع", "Projects") + ' <b class="num" style="color:var(--green)">' + j.j.length + "</b>", list(j.j.map(function (x) { return li("project.html#" + x[0], x[1], ""); })));
+  var xs = function (k) { return (j.x || []).filter(function (x) { return x[0] === k; }).map(function (x) { var pt = T(x[6], x[7] || x[6]), dt = T(x[8], x[9] || x[8]);
+    return '<div class="drow"><b>' + esc(T(x[1], x[2])) + "</b>" + ([x[3], pt, x[5]].filter(Boolean).length ? "<small>" + esc([x[3], pt, x[5]].filter(Boolean).join(" · ")) + "</small>" : "") + (dt ? "<small>" + esc(dt) + "</small>" : "") + (x[4] ? "<small>⏳ " + esc(x[4]) + "</small>" : "") + (x[10] && k !== "a" ? '<small dir="ltr" style="text-align:start">' + esc(x[10]) + "</small>" : "") + "</div>"; }); };
+  var xr = xs("r"), xu = xs("u"), xi = xs("i"), xa = xs("a"), xj = xs("j");
+  if (xr.length) h += card(T("تسجيل الموردين", "Supplier registration"), list(xr)); if (xu.length) h += card(T("مناقصات قادمة", "Planned tenders"), list(xu)); if (xi.length) h += card(T("فرص استثمار وشراكة", "Investment and partnership offers"), list(xi));
+  if ((j.a || []).length + xa.length) h += card(T("ترسيات معلنة", "Announced awards") + ' <b class="num" style="color:var(--green)">' + ((j.a || []).length + xa.length) + "</b>", list((j.a || []).map(function (x) { return li("", T(x[0], x[1] || x[0]), [x[2], T(x[3], x[4] || x[3])].filter(Boolean).join(" · ")); }).concat(xa)));
+  if ((j.j || []).length + xj.length) h += card(T("مشاريع", "Projects") + ' <b class="num" style="color:var(--green)">' + ((j.j || []).length + xj.length) + "</b>", list((j.j || []).map(function (x) { return li("project.html#" + x[0], x[1], ""); }).concat(xj)));
+  var xg = xs("g"); if (xg.length) h += card(T("توسعات واستثمارات", "Expansion and investments"), list(xg));
   B.innerHTML = h;
 }
 locked();
@@ -329,8 +359,8 @@ def build_orgs(OUT):
             return hero, body, tail
         a, e = block('ar'), block('en')
         w = lambda n: '<div data-l="ar" class="dl2" style="gap:16px">%s</div><div data-l="en" class="dl2" style="gap:16px" hidden translate="no">%s</div>' % (a[n], e[n])
-        body = '<div data-l="ar">%s</div><div data-l="en" hidden translate="no">%s</div>' % (a[0], e[0]) + ('<main class="wrap pbody2" id="top"><div class="cpg"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">%s</div><aside id="dM" translate="no" style="display:flex;flex-direction:column;gap:14px" data-id="%s" data-c="%s" data-a="%d" data-j="%d" data-f="%d"></aside></div>%s</main>' % (w(1), i, ','.join(cd), len(L.get('a', [])), len(L.get('j', [])), _dflag(o), w(2)))
-        thin = not (o.get('aa') or o.get('ad') or cd or _dflag(o) or o.get('ab') or o.get('par'))
+        body = '<div data-l="ar">%s</div><div data-l="en" hidden translate="no">%s</div>' % (a[0], e[0]) + ('<main class="wrap pbody2" id="top"><div class="cpg"><div style="display:flex;flex-direction:column;gap:16px;min-width:0">%s</div><aside id="dM" translate="no" style="display:flex;flex-direction:column;gap:14px" data-id="%s" data-c="%s" data-a="%d" data-j="%d" data-f="%d" data-x="%s"></aside></div>%s</main>' % (w(1), i, ','.join(cd), len(L.get('a', [])), len(L.get('j', [])), _dflag(o), _de(_dj.dumps(_dxn(i), separators=(',', ':'))), w(2)))
+        thin = not (o.get('aa') or o.get('ad') or cd or DITEM.get(i) or _dflag(o) or o.get('ab') or o.get('par'))
         org = {"@type": "GovernmentOrganization" if D_[1] == 'gov' else "School" if D_[1] == 'school' else "Organization", "@id": PURL(key) + '#org', "name": o.get('ar') or o['en'], "alternateName": o.get('en') if o.get('ar') and o.get('en') else None, "description": o.get('aa') or None, "address": {"@type": "PostalAddress", "addressCountry": "KW"}}
         PAGE_SEO[key] = {'desc': ('%s — %s' % (nm(False), o.get('aa') or D_[5]))[:300], 'kw': ', '.join(x for x in (o.get('ar'), o.get('en'), o.get('ab'), D_[3]) if x), 'parents': [('دليل الجهات', 'directory.html'), (D_[3], _dhref(k))], 'ld': [{x: y for x, y in org.items() if y}], 'main': PURL(key) + '#org', 'en': True,
                          't_en': '%s – %s in Kuwait | Made in Kuwait Gate' % (nm(True), D_[4]), 'd_en': ('%s. %s' % (nm(True), o.get('ae') or D_[6]))[:300], 'src': ['data/directory.jsonl', 'directory.part.py'], 'noindex': thin}
@@ -340,6 +370,8 @@ def build_orgs(OUT):
         for x in 'taj':
             v = [r for r in L.get(x, []) if x != 't' or r[3] > _td]
             if v: m[x] = v
+        if DITEM.get(i): m['x'] = [_dxrow(x) for x in DITEM[i]]
+        for x in DITEM.get(i, []): gen['x-' + x['id']] = {'x': [_dxrow(x)], 'o': [i, o.get('ar', ''), o.get('en', '')]}
         gen[i] = m; idx.append([i, o.get('ar', ''), o.get('en', ''), k, ' '.join([o.get('ab', '')] + (o.get('al') or [])).strip()])
     _dj.dump(gen, open(OUT + '_dir.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     open(OUT + 'dir-index.js', 'w', encoding='utf-8').write('/* generated by directory.part.py: the names of the directory, for the hub and the search page */\nwindow.MIGDIR={orgs:' + _djs(idx) + ',dirs:' + _djs({k: [DIRS[k][3], DIRS[k][4], DIRS[k][0]] for k in DIR_ON}) + ',name:function(k){var d=this.dirs[k];return d?d[window.MIGLANG==="en"?1:0]:""}};\n')

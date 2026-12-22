@@ -24,3 +24,12 @@ test("/api/dir: a visitor gets nothing; bad ids are refused", async () => {
   assert.equal((await handleDir(new Request("https://www.madeinkuwaitgate.com/api/dir?id=a1", { method: "POST" }), {})).status, 405);
   setDirData(null);
 });
+
+test("organisation items: a known body, no source, no link, and served to members only", async () => {
+  const ids = new Set(ROWS.map(r => r.id)), L = fs.readFileSync(new URL("../../data/org-items.jsonl", import.meta.url), "utf8").trim().split("\n").map(l => JSON.parse(l));
+  assert.ok(L.length > 200); const OK = new Set(["id", "o", "k", "a", "e", "da", "de", "d", "c", "v", "pa", "pe", "ct"]);
+  for (const x of L) { assert.ok(ids.has(x.o), x.o); assert.ok(x.a && x.e, x.id); assert.ok(!/https?:|www\./i.test(JSON.stringify(x)), x.id); for (const k of Object.keys(x)) assert.ok(OK.has(k), k); }
+  setDirData({ "x-0123456789": { x: [["a", "عقد", "Contract", "", "", "1", "شركة", "Co", "", "", ""]], o: ["b", "ب", "B"] } });
+  const r = await handleDir(new Request("https://www.madeinkuwaitgate.com/api/dir?id=x-0123456789"), {}); assert.equal(r.status, 401); assert.ok(!(await r.text()).includes("شركة"));
+  setDirData(null);
+});
