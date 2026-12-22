@@ -46,7 +46,7 @@ def _ol_body(kind):
 <div id="migWeb" data-kind="''' + ('tenders' if kind == 't' else 'rfqs,buyers') + '''" hidden translate="no"></div><script src="data/webopps.js" defer></script>
 <div class="ol-list" id="olL"></div>
 <div class="ol-pg" id="olP"></div>
-<p class="muted" style="font-size:.84rem">''' + ('ℹ️ المناقصات منشورة من المصادر الرسمية المفتوحة للإعلام فقط، والمرجع لشروطها ومواعيدها هو الجهة المالكة ومنصتها الرسمية. راجع <a href="legal.html#tenders">إخلاء مسؤولية المناقصات</a>.' if kind == 't' else 'ℹ️ بيانات التواصل مع أصحاب الطلبات متاحة للأعضاء المشتركين فقط. راجع <a href="legal.html#rfq">قواعد طلبات الأسعار</a>.') + '''</p>
+<p class="muted" style="font-size:.84rem">''' + ('ℹ️ المناقصات منشورة للإعلام فقط، والمرجع لشروطها ومواعيدها هو الجهة المالكة ومنصتها الرسمية. راجع <a href="legal.html#tenders">إخلاء مسؤولية المناقصات</a>.' if kind == 't' else 'ℹ️ بيانات التواصل مع أصحاب الطلبات متاحة للأعضاء المشتركين فقط. راجع <a href="legal.html#rfq">قواعد طلبات الأسعار</a>.') + '''</p>
 </main>'''
 
 OL_JS = r'''
@@ -246,6 +246,6 @@ document.addEventListener("keydown", function (e) { if (e.key === "Escape") { va
 render();
 '''
 PAGES['tenders'] = ('المناقصات الحكومية – صنع في الكويت', 'rfq', OL_CSS, _ol_body('t'), OL_JS.replace('%KIND%', 't'))
-HEROS['tenders'] = ('m1.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › المناقصات الحكومية', 'المناقصات الحكومية', 'المناقصات الحكومية وشبه الحكومية في الكويت أولاً، مع النشاط والمكان والمواعيد، وبعدها مناقصات الأسواق الخليجية والعربية والدولية. التفاصيل الكاملة وبيانات التواصل للمشتركين.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="agencies.html">الجهات الحكومية</a>')
+HEROS['tenders'] = ('m1.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › المناقصات الحكومية', 'المناقصات الحكومية', 'المناقصات الحكومية وشبه الحكومية في الكويت أولاً، مع النشاط والمكان والمواعيد، وبعدها مناقصات الأسواق الخليجية والعربية والدولية. التفاصيل الكاملة وبيانات التواصل للمشتركين.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="directory.html#gov">الجهات الحكومية</a>')
 PAGES['rfqs'] = ('طلبات عروض الأسعار – صنع في الكويت', 'rfq', OL_CSS, _ol_body('r'), OL_JS.replace('%KIND%', 'r'))
-HEROS['rfqs'] = ('m3.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › طلبات عروض الأسعار', 'طلبات عروض الأسعار (RFQs)', 'طلبات عروض الأسعار المنشورة من المصادر الرسمية المفتوحة، مثل بوابة K-Tendering لمؤسسة البترول الكويتية وشركاتها التابعة، وطلبات الشراء التي تصل إلى المنصة؛ مقسّمة حسب محافظة التسليم، إلى جانب طلبات الأسواق الخليجية والدولية من مصادرها الرسمية.', '<a class="btn btn-gold" href="register.html#plans">📝 اشترك لتقديم العروض</a><a class="btn btn-line" style="background:#fff" href="contact.html#rfq-form">أرسل طلبك</a>')
+HEROS['rfqs'] = ('m3.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › طلبات عروض الأسعار', 'طلبات عروض الأسعار (RFQs)', 'طلبات عروض الأسعار المنشورة، مثل طلبات شركات القطاع النفطي لمؤسسة البترول الكويتية وشركاتها التابعة، وطلبات الشراء التي تصل إلى المنصة؛ مقسّمة حسب محافظة التسليم، إلى جانب طلبات الأسواق الخليجية والدولية.', '<a class="btn btn-gold" href="register.html#plans">📝 اشترك لتقديم العروض</a><a class="btn btn-line" style="background:#fff" href="contact.html#rfq-form">أرسل طلبك</a>')

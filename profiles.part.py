@@ -102,7 +102,7 @@ def build_profiles(OUT):
             city_ar = f.get('city') or ''; city_en = _ptr(city_ar) or ''
             sec_ar = f.get('sector_ar') or ''; sec_en = _ptr(sec_ar) or ''
             logo = ''
-            label_ar, label_en = 'بيانات من مصادر عامة – غير مسجّل في المنصة', 'Public-source data – not registered on the platform'
+            label_ar, label_en = 'من دليل المصانع – غير مسجّل في المنصة', 'From the factory directory – not registered on the platform'
             hashu = 'company.html#x-' + f['slug']
         else:
             o = r; name_ar = o[0]; name_en = _ptr(name_ar) or ''
@@ -160,13 +160,10 @@ def build_profiles(OUT):
                 side += '<div class="card2"><h2>%s</h2>%s</div>' % (T('بيانات التواصل الرسمية', 'Official contact details'),
                         ('<dl class="cpf">%s</dl><p class="muted" style="font-size:.78rem;margin-top:8px">%s</p>' % (oc,
                             # a mailbox whose source is the official directory (official_email_src on pai.gov.kw, owner 2026-11-29) says so
-                            T('البريد العام للشركة كما ورد في الدليل الصناعي 2023 الصادر عن الهيئة العامة للصناعة.', "The company's general e-mail as printed in the Industrial Directory 2023 of the Public Authority for Industry.") if mail and (r.get('official_email_src') or '').startswith('https://www.pai.gov.kw/') else
-                            T('كما تنشرها الشركة على موقعها الرسمي (هاتف المقسم والبريد العام للشركة فقط).', 'As the company publishes them on its official website (switchboard and general company e-mail only).'))) if oc else
+                            T('البريد العام للشركة.', "The company's general e-mail.") if mail and (r.get('official_email_src') or '').startswith('https://www.pai.gov.kw/') else
+                            T('هاتف المقسم والبريد العام للشركة.', 'The company\'s switchboard and general e-mail.'))) if oc else
                         '<p class="muted" style="font-size:.88rem">%s</p>' % T('لم نجد بيانات تواصل رسمية منشورة نستطيع تأكيدها. تواصل عبر المنصة.', 'No published official contact details we could confirm. Contact through the platform.'))
-                srcs = [u for u in (r.get('sources') or [r.get('source_url')]) if u and re.match(r'^https?://', u)]
-                src_html = '<div class="card2"><h2>%s</h2><p class="muted" style="font-size:.82rem;margin-bottom:6px">%s</p><ul style="margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;font-size:.84rem">%s</ul></div>' % (
-                    T('المصادر', 'Sources'), T('كل معلومة في هذا الملف من هذه الصفحات العامة.', 'Every item on this profile comes from these public pages.'),
-                    ''.join('<li><a href="%s" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">%s</a></li>' % (_pe(u), _pe(re.sub(r'^https?://(www\.)?', '', u).rstrip('/'))) for u in srcs)) if srcs else ''
+                src_html = ''  # no source shows to visitors (khaled 2026-12-17, 2026-12-22); the pages stay in the repository's data
             else:
                 src_html = ''
             side += ('<div class="card2"><span class="vbadge"%s>%s</span><div class="cpa"><a class="btn btn-green" href="contact.html#rfq-form" data-rfq="%s">📝 %s</a></div></div>'

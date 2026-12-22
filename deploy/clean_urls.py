@@ -10,20 +10,28 @@ import os, re, sys
 DOM = 'madeinkuwaitgate.com/'
 
 def cleaner(pages):
-    names = '|'.join(sorted(map(re.escape, set(pages) | {'home', 'index'}), key=len, reverse=True))
-    # (a name right after «/» is a path: whose, the text before the slash says)
-    rx = re.compile(r'(/|(?<![\w.%/-]))(' + names + r')\.html(?=\?\w|(?![\w.*?\\]))')
-    def sub(m):
-        s, a = m.string, m.start()
-        slash, name = m.group(1), m.group(2)
-        if slash:
-            before = s[max(0, a - 60):a]
-            own = before.endswith(DOM[:-1]) or before.endswith('.pages.dev') or before.endswith('SITE}') or before.endswith('origin}')
-            # a path of another site («https://x.com/contact.html», «…/en/contact.html»): not ours
-            if not own and before and (before[-1].isalnum() or before[-1] in '-_~/%.'): return m.group(0)
-        if name in ('home', 'index'): return '/'
-        return slash + name
-    return lambda t: rx.sub(sub, t)
+    names = set(pages) | {'home', 'index'}
+    # found from the extension backwards: with thousands of pages one pattern of all their names took minutes
+    ext = re.compile(r'\.html(?=\?\w|(?![\w.*?\\]))'); nm = re.compile(r'[a-zA-Z0-9-]+\Z')
+    def fix(t):
+        out, last = [], 0
+        for e in ext.finditer(t):
+            end = e.start(); w = nm.search(t, max(last, end - 160), end)
+            if not w: continue
+            name, a = w.group(0), w.start()
+            c = t[a - 1] if a else ''
+            if name not in names or (c and (c == '_' or c in '.%' or c.isalnum())): continue
+            slash = c == '/'
+            if slash:
+                before = t[max(0, a - 61):a - 1]
+                own = before.endswith(DOM[:-1]) or before.endswith('.pages.dev') or before.endswith('SITE}') or before.endswith('origin}')
+                # a path of another site («https://x.com/contact.html», «…/en/contact.html»): not ours
+                if not own and before and (before[-1].isalnum() or before[-1] in '-_~/%.'): continue
+            if name in ('home', 'index'): out.append(t[last:a - 1 if slash else a]); out.append('/')
+            else: out.append(t[last:end])
+            last = e.end()
+        out.append(t[last:]); return ''.join(out)
+    return lambda t: fix(t) if '.html' in t else t
 
 def page_names(out):
     return [f[:-5] for f in os.listdir(out) if f.endswith('.html')]

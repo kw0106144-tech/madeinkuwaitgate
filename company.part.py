@@ -81,7 +81,7 @@ function XPROF(f) {
   $("#cpBg").style.backgroundImage = "url(img/" + cover(f.sector_ar) + ".jpg)";
   $("#cpLg").innerHTML = "<b>" + esc((EN && f.name_en ? f.name_en : f.name_ar.replace(/^(مصنع|شركة|الشركة|مؤسسة)\s+/, "")).charAt(0)) + "</b>";
   $("#cpC").setAttribute("translate", "no");
-  $("#cpC").innerHTML = "<span>🏷️ " + esc(sector) + "</span><span>🏭 " + T("مصنع", "Factory") + "</span><span>📍 " + esc(em || city) + "</span><span>" + T("بيانات من مصادر عامة – غير مسجّل في المنصة", "Public-source data – not registered on the platform") + "</span>";
+  $("#cpC").innerHTML = "<span>🏷️ " + esc(sector) + "</span><span>🏭 " + T("مصنع", "Factory") + "</span><span>📍 " + esc(em || city) + "</span><span>" + T("من دليل المصانع – غير مسجّل في المنصة", "From the factory directory – not registered on the platform") + "</span>";
   var prods = (f.main_products_ar || []).map(function (p) { return '<a class="chip chip-gray" href="market.html" data-q="' + esc(p) + '">' + esc(TR(p)) + "</a>"; }).join(" ");
   var facts = "";
   if (f.founded) facts += "<dt>" + T("سنة التأسيس", "Founded") + "</dt><dd>" + esc(f.founded) + "</dd>";
@@ -89,13 +89,11 @@ function XPROF(f) {
   if (addr) facts += "<dt>" + T("العنوان", "Address") + "</dt><dd>" + esc(addr) + "</dd>";
   if (f.certifications && f.certifications.length) facts += "<dt>" + T("الشهادات والاعتمادات", "Certifications") + "</dt><dd>" + f.certifications.map(function (c) { return esc(CL(c)); }).join(T("، ", ", ")) + "</dd>";
   if (mk.length) facts += "<dt>" + T("أسواق التصدير", "Export markets") + "</dt><dd>" + mk.map(esc).join(T("، ", ", ")) + "</dd>";
-  var srcs = (f.sources && f.sources.length ? f.sources : [f.source_url]).filter(function (u) { return /^https?:\/\//.test(u || ""); });
-  var sHtml = '<ul style="margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;font-size:.84rem">' + srcs.map(function (u) { return '<li><a href="' + esc(u) + '" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">' + esc(u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a></li>"; }).join("") + "</ul>";
   var oc = "";
   if (tel) oc += "<dt>" + T("الهاتف", "Phone") + '</dt><dd><a href="tel:' + esc(tel.replace(/[^\d+]/g, "")) + '" dir="ltr">' + esc(tel) + "</a></dd>";
   if (mail) oc += "<dt>" + T("البريد", "E-mail") + '</dt><dd><a href="mailto:' + esc(mail) + '" dir="ltr">' + esc(mail) + "</a></dd>";
   if (web) oc += "<dt>" + T("الموقع", "Website") + '</dt><dd><a href="' + esc(web) + '" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">' + esc(webT) + "</a></dd>";
-  var ocHtml = '<div class="card2" id="cpOfficial"><h2>' + T("بيانات التواصل الرسمية", "Official contact details") + "</h2>" + (oc ? '<dl class="cpf">' + oc + "</dl>" + '<p class="muted" style="font-size:.78rem;margin-top:8px">' + (mail && String(f.official_email_src || "").indexOf("https://www.pai.gov.kw/") === 0 ? T("البريد العام للشركة كما ورد في الدليل الصناعي 2023 الصادر عن الهيئة العامة للصناعة.", "The company's general e-mail as printed in the Industrial Directory 2023 of the Public Authority for Industry.") : T("كما تنشرها الشركة على موقعها الرسمي (هاتف المقسم والبريد العام للشركة فقط).", "As the company publishes them on its official website (switchboard and general company e-mail only).")) + "</p>" : '<p class="muted" style="font-size:.88rem">' + T("لم نجد بيانات تواصل رسمية منشورة نستطيع تأكيدها. تواصل عبر المنصة.", "No published official contact details could be confirmed. Contact through the platform.") + "</p>") + "</div>";
+  var ocHtml = '<div class="card2" id="cpOfficial"><h2>' + T("بيانات التواصل الرسمية", "Official contact details") + "</h2>" + (oc ? '<dl class="cpf">' + oc + "</dl>" + '<p class="muted" style="font-size:.78rem;margin-top:8px">' + (mail && String(f.official_email_src || "").indexOf("https://www.pai.gov.kw/") === 0 ? T("البريد العام للشركة.", "The company's general e-mail.") : T("هاتف المقسم والبريد العام للشركة.", "Switchboard and general company e-mail.")) + "</p>" : '<p class="muted" style="font-size:.88rem">' + T("لم نجد بيانات تواصل رسمية منشورة نستطيع تأكيدها. تواصل عبر المنصة.", "No published official contact details could be confirmed. Contact through the platform.") + "</p>") + "</div>";
   var sim = (window.MIGFAC || []).filter(function (x) { return x && x !== f && x.slug && x.sector_ar === f.sector_ar; }).slice(0, 8);
   var simHtml = sim.length ? '<div class="sim">' + sim.map(function (x) { return '<a href="company.html#x-' + encodeURIComponent(x.slug) + '"><span class="l">' + esc((EN && x.name_en ? x.name_en : x.name_ar).charAt(0)) + '</span><span style="min-width:0"><b>' + esc(EN && x.name_en ? x.name_en : x.name_ar) + "</b><small>" + esc(EN ? EMN_EN[x.region_code] || "" : EMN[x.region_code] || x.city) + "</small></span></a>"; }).join("") + "</div>" : "";
   $("#cpD").setAttribute("translate", "no");
@@ -103,10 +101,9 @@ function XPROF(f) {
     + '<div class="card2"><h2>' + T("عن المنشأة", "About the company") + '</h2><p class="desc">' + esc(desc) + "</p></div>"
     + '<div class="card2"><h2>' + T("المنتجات", "Products") + '</h2><div style="display:flex;flex-wrap:wrap;gap:6px">' + (prods || '<span class="muted">—</span>') + "</div></div>"
     + '<div class="card2"><h2>' + T("معلومات المنشأة", "Company facts") + '</h2><dl class="cpf">' + facts + "</dl></div>"
-    + '<div class="card2"><h2>' + T("المصادر", "Sources") + '</h2><p class="muted" style="font-size:.82rem;margin-bottom:6px">' + T("كل معلومة في هذا الملف من هذه الصفحات العامة.", "Every item on this profile comes from these public pages.") + "</p>" + sHtml + "</div>"
     + (simHtml ? '<div class="card2"><h2>' + T("منشآت في نفس القطاع", "Companies in the same sector") + "</h2>" + simHtml + "</div>" : "")
     + '</div><aside style="display:flex;flex-direction:column;gap:14px">' + ocHtml
-    + '<div class="card2"><span class="vbadge" style="background:var(--sunken);color:var(--muted)">' + T("بيانات من مصادر عامة – غير مسجّل في المنصة", "Public-source data – not registered on the platform") + '</span><div class="cpa"><a class="btn btn-green" href="contact.html#rfq-form" id="cpRfq">📝 ' + T("اطلب عرض سعر عبر المنصة", "Request a quote through the platform") + '</a><button class="btn btn-line" type="button" id="cpShare">🔗 ' + T("نسخ رابط الملف", "Copy the profile link") + "</button></div></div>"
+    + '<div class="card2"><span class="vbadge" style="background:var(--sunken);color:var(--muted)">' + T("من دليل المصانع – غير مسجّل في المنصة", "From the factory directory – not registered on the platform") + '</span><div class="cpa"><a class="btn btn-green" href="contact.html#rfq-form" id="cpRfq">📝 ' + T("اطلب عرض سعر عبر المنصة", "Request a quote through the platform") + '</a><button class="btn btn-line" type="button" id="cpShare">🔗 ' + T("نسخ رابط الملف", "Copy the profile link") + "</button></div></div>"
     + CLAIMBOX("x", f.slug, f.name_ar)
     + "</aside></div>";
   $("#cpRfq").addEventListener("click", function () { try { sessionStorage.setItem("mig-rfq-to", f.name_ar); } catch (x) {} });

@@ -165,7 +165,8 @@ main#top { scroll-margin-top: 400px; }
 NAV = [
  ('home', 'الرئيسية', 'home.html', [('الصفحة الرئيسية', 'home.html'), ('من نحن', 'about.html'), ('@@ASSISTANT_AR@@: مساعدة المنصة', 'dana.html'), ('@@ADVISOR_AR@@: مستشار الشركاء', 'mubarak.html'), ('الرؤية والرسالة', 'about.html#vision'), ('الباقات والتسجيل', 'register.html#plans'), ('المنصات الدولية', 'intl.html'), ('البورصة الصناعية', 'bourse.html'), ('المركز القانوني', 'legal.html'), ('المراجع الرسمية ومواقع تهمك', 'useful-links.html')]),
  ('market', 'المنتجات', 'market.html', []),
- ('rfq', 'المناقصات وطلبات الأسعار', 'tenders.html', [('المناقصات الحكومية', 'tenders.html'), ('سوق طلبات الأسعار (RFQs)', 'rfqs.html'), ('الشركات الفائزة', 'winners.html'), ('الجهات الحكومية', 'agencies.html'), ('كل الفرص المفتوحة', 'opportunity.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('تتبع حالة الطلب', 'track.html'), ('التصنيف الموحد للقطاعات', 'master-taxonomy.html')]),
+ ('rfq', 'المناقصات', 'tenders.html', [('المناقصات الحكومية', 'tenders.html'), ('سوق طلبات الأسعار (RFQs)', 'rfqs.html'), ('الشركات الفائزة', 'winners.html'), ('الجهات الحكومية', 'directory.html#gov'), ('كل الفرص المفتوحة', 'opportunity.html'), ('دليل التمويل والشحن والتأمين', 'deal.html#finance'), ('تتبع حالة الطلب', 'track.html'), ('التصنيف الموحد للقطاعات', 'master-taxonomy.html')]),
+ ('dir', 'دليل الجهات', 'directory.html', [('كل الأدلة', 'directory.html'), ('الوزارات', 'ministries.html'), ('الهيئات الحكومية', 'authorities.html'), ('القطاع النفطي', 'oil-sector.html'), ('الشركات القابضة', 'holding-companies.html'), ('الشركات المدرجة في البورصة', 'listed-companies.html'), ('البنوك', 'banks.html'), ('الجمعيات التعاونية', 'cooperative-societies.html'), ('الجامعات والكليات الخاصة', 'private-universities.html'), ('المعاهد والمراكز البحثية', 'institutes.html'), ('المستشفيات الخاصة', 'private-hospitals.html'), ('الفنادق والمنتجعات', 'hotels.html'), ('المدارس ورياض الأطفال', 'directory.html#school')]),
  ('projects', 'المشاريع', 'projects.html', [('مشاريع الكويت', 'projects.html'), ('طلبات المواد من المقاولين', 'contractor-leads.html'), ('طلبات الاستشاريين', 'consultant-leads.html'), ('دليل المقاولين والموردين', 'contractors.html'), ('أخبار المشاريع', 'project-news.html')]),
  ('factories', 'المصانع', 'factories.html', [('دليل المصانع', 'factories.html'), ('فروع المصانع الخليجية', 'gcc-branches.html'), ('الموردون', 'suppliers.html')]),
  ('cities', 'المحافظات والمدن', 'region.html', [('🗺️ المحافظات الست', 'region.html'), ('📍 خريطة الفرص في المدن', 'map.html')] + [(n, 'region.html#' + c) for c, n in [('CAP', 'العاصمة'), ('HAW', 'حولي'), ('FAR', 'الفروانية'), ('AHM', 'الأحمدي'), ('JAH', 'الجهراء'), ('MUB', 'مبارك الكبير')]] + [('🏭 المناطق الصناعية والحرة', 'cities.html')]),
@@ -431,13 +432,6 @@ def _count(fn, var):
         return '0'
     except Exception:
         return '0'
-# «N منشأة في الدليل، منها M ببيانات من مصادرها الرسمية» is only true when M is a PART of N. A platform with no old members lists only
-# public-source companies (and the directory merges repeated rows, so M — the rows of data/factories.js — can even be above N):
-# then every listed company is from its official sources, and the sentence says so
-if int(_count('factories.js', 'window.MIGFAC')) >= int(N_DIR):
-    _part = '، منها <b class="num" data-count="{{N_FAC}}">{{N_FAC}}</b> ببيانات من مصادرها الرسمية'
-    if body.count(_part) != 1: raise SystemExit('home: the directory sentence changed (site.py)')
-    body = body.replace(_part, '، كلها ببيانات من مصادرها الرسمية')
 body = body.replace('{{N_PROD}}', _count('oldprod.js', 'window.MIGOLDP')).replace('{{N_RFQ}}', _count('oldrfq.js', 'window.MIGRFQ')).replace('{{N_DIR}}', N_DIR).replace('{{N_FAC}}', _count('factories.js', 'window.MIGFAC'))
 pages['home'] = ('منصة صنع في الكويت', 'home', css, fix(body), js.replace('{{DASH}}', 'dashboard.html').replace('{{PROFILE}}', 'factories.html'))
 # market
@@ -481,6 +475,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){var o=docum
 # The URL stays as a pointer to the directory, where every member's real profile is (company.html#N).
 pages['factory'] = ('دليل المصانع – صنع في الكويت', 'factories', '', '<main class="wrap" id="top" style="padding:48px 16px;min-height:40vh"><h1 style="font-size:1.3rem">ملفات المصانع في دليل المصانع</h1><p>ملف كل مصنع عضو في المنصة في <a href="factories.html">دليل المصانع</a>.</p></main>', '<script>location.replace("factories.html");</script>')
 pj_fix = pj.replace('data-toast="يفتح صفحة المنتج في السوق"', '')
+exec(open(B + 'directory.part.py', encoding='utf-8').read())  # directory.html, one page per directory, org-<id>.html (build_orgs below)
 # new pages
 for key, (title, active, css2, body2, js2) in PAGES.items():
     h = HEROS.get(key)
@@ -505,7 +500,8 @@ for _k in ('media-center', 'videos', 'home'):
 for _k in ('media-center', 'news'):
     if _k in pages: t = pages[_k]; pages[_k] = (t[0], t[1], t[2], t[3], '<script src="data/oldfac.js"></script>' + t[4])
 t = pages['company']; pages['company'] = (t[0], t[1], t[2], t[3], '<script src="data/oldfac.js"></script><script src="data/oldprod.js"></script>' + t[4])
-t = pages['search']; pages['search'] = (t[0], t[1], t[2], t[3], '<script src="data/projects.js"></script><script src="data/oldprod.js"></script>' + t[4])
+t = pages['search']; pages['search'] = (t[0], t[1], t[2], t[3], '<script src="data/projects.js"></script><script src="data/oldprod.js"></script><script src="dir-index.js"></script>' + t[4])
+t = pages['directory']; pages['directory'] = (t[0], t[1], t[2], t[3], '<script src="dir-index.js"></script>' + t[4])
 t = pages['suppliers']; pages['suppliers'] = (t[0], t[1], t[2], t[3], '<script src="data/oldfac.js"></script>' + t[4])
 t = pages['outlets']; pages['outlets'] = (t[0], t[1], t[2], t[3], '<script src="data/offers.js"></script>' + t[4])
 t = pages['offers']; pages['offers'] = (t[0], t[1], t[2], t[3], '<script src="data/offers.js"></script>' + t[4])
@@ -515,7 +511,7 @@ t = pages['event']; pages['event'] = (t[0], t[1], t[2], t[3], '<script src="data
 t = pages['map']; pages['map'] = (t[0], t[1], t[2], t[3], '<script src="data/world.js"></script><script src="data/zones.js"></script><script src="data/samap.js"></script><script src="data/projects.js"></script>' + t[4])
 t = pages['radar']; pages['radar'] = (t[0], t[1], t[2], t[3], '<script src="data/projects.js"></script><script src="data/registry.js"></script>' + t[4])
 t = pages['region']; pages['region'] = (t[0], t[1], t[2], t[3], '<script src="data/products.js"></script><script src="data/projects.js"></script><script src="data/oldprod.js"></script><script src="data/oldfac.js"></script>' + t[4])
-for k in ['winners', 'agencies', 'contractors', 'entity']:
+for k in ['winners', 'contractors', 'entity']:
     t = pages[k]; pages[k] = (t[0], t[1], t[2], t[3], '<script src="data/registry.js"></script>' + t[4])
 t = pages['export-market']; pages['export-market'] = (t[0], t[1], t[2], t[3], '<script src="data/world.js"></script><script src="data/exportmap.js"></script>' + t[4])
 for k, (feat, ar, en) in PAGE_GATES.items():
@@ -538,6 +534,7 @@ _html = page('الصفحة غير موجودة – صنع في الكويت', ''
 open(OUT + '404.html', 'w').write(_html.replace('<head>', '<head><base href="/">', 1))
 build_profiles(OUT)
 build_tax_records(OUT)  # after build_profiles(OUT): it reads fac-paths.js
+build_orgs(OUT)  # org-<id>.html, dir-index.js, _dir.json (directory.part.py)
 build_gcc_profiles(OUT)  # company-gcc-<slug>: one page per «فروع المصانع الخليجية» row (gccbranches.part.py)
 seo_files(OUT, [k for k in pages.keys() if k != 'factory'])
 _json.dump(dict(COUNTS, today=_td), open(OUT + '_counts.json', 'w'))  # read by deploy/check.py, never uploaded (deploy/build.sh)

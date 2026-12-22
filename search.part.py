@@ -27,7 +27,7 @@ var FA = (window.MIGFAC || []).map(function (f) { return { u: MIGPROF("x", f.slu
 var PR = (window.MIGOLDP || []).map(function (p, i) { var x = p[6] || {}; return { u: "market.html#p" + (1000 + i), ti: p[0], te: x.en || "", s: [], txt: [p[0], p[1], x.en, x.d_en].join(" ") }; });
 var PJ = (window.MIG && MIG.PROJECTS || []).map(function (p) { return { u: "project.html#" + p[0], ti: p[1], te: "", s: [p[2], p[4], MIG.STAGES[p[5]]], txt: [p[1], p[2], p[3], p[4], p[7]].join(" ") }; });
 var NW = (window.REAL && REAL.news || []).map(function (n) { return { u: "news.html", ti: n.title_ar, te: "", s: [n.date], txt: [n.title_ar, n.category_ar].join(" ") }; });
-var OG = (window.MIGDIR && MIGDIR.orgs || []).map(function (o) { return { u: "org-" + o[0] + ".html", ti: o[1], te: o[2], s: [MIGDIR.name(o[3])], txt: [o[1], o[2], o[4], MIGDIR.name(o[3])].join(" ") }; });
+var OG = (window.MIGDIR && MIGDIR.orgs || []).map(function (o) { return { u: "org-" + o[0], ti: o[1], te: o[2], s: [MIGDIR.name(o[3])], txt: [o[1], o[2], o[4], MIGDIR.name(o[3])].join(" ") }; });
 function row(o) { return '<a class="r" href="' + esc(o.u) + '"><b>' + bi(o.ti, o.te) + '</b><small>' + o.s.filter(Boolean).map(function (x) { return "<span>" + esc(x) + "</span>"; }).join(" · ") + '</small></a>'; }
 function group(ic, t, l, all, q) { if (!l.length) return ""; return '<section class="sg"><div class="h"><h2>' + ic + ' <span>' + t + '</span> <b class="num">' + l.length.toLocaleString("en-US") + '</b></h2>' + (all ? '<a class="btn btn-line btn-sm" href="' + all + '#q=' + encodeURIComponent(q) + '">عرض الكل ←</a>' : "") + '</div>' + l.slice(0, MAX).map(row).join("") + '</section>'; }
 function run() {

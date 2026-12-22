@@ -643,6 +643,13 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
     </div>
   </section>
 
+  <section class="sec" id="buyers">
+    <div class="wrap">
+      <div class="sh"><div><span class="eb">دليل الجهات</span><h2>اعرف من يشتري في الكويت</h2><p>ملف لكل جهة: الوزارات والهيئات والقطاع النفطي والشركات القابضة والجمعيات التعاونية والجامعات والمستشفيات، مع فرصها المفتوحة.</p></div><a class="btn btn-line" href="directory.html">كل الأدلة ←</a></div>
+      <!--DIRTILES-->
+    </div>
+  </section>
+
   <section class="sec hreg" id="regions">
     <div class="wrap">
       <div class="sh"><div><span class="eb">المحافظات الست</span><h2>6 محافظات · سوق صناعي واحد</h2><p>اختر محافظة لتعرض مناقصاتها وطلبات الأسعار فيها، ومصانعها ومناطقها الصناعية والحرة ومشاريعها.</p></div><a href="region.html">كل المحافظات ←</a></div>
@@ -691,7 +698,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
         <div class="xcanvas"><canvas id="xmapC" aria-label="مسارات التصدير من دولة الكويت إلى الأسواق الخمسة"></canvas></div>
         <div><div class="xlist" id="xlist"></div><div class="xinfo" id="xinfo"></div></div>
       </div>
-      <span class="note" style="color:rgba(255,255,255,.7)">أعداد الفرص المفتوحة محسوبة من المناقصات وطلبات الأسعار المنشورة في مصادرها؛ المسارات تقريبية.</span>
+      <span class="note" style="color:rgba(255,255,255,.7)">أعداد الفرص المفتوحة محسوبة من المناقصات وطلبات الأسعار المنشورة على المنصة؛ المسارات تقريبية.</span>
     </div>
   </section>
 
@@ -699,7 +706,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
 
   <section class="sec alt">
     <div class="wrap">
-      <div class="sh"><div><span class="eb">دليل المصانع</span><h2>مصانع كويتية من المحافظات الست</h2><p><b class="num" data-count="{{N_DIR}}">{{N_DIR}}</b> منشأة في الدليل، منها <b class="num" data-count="{{N_FAC}}">{{N_FAC}}</b> ببيانات من مصادرها الرسمية</p></div><a class="btn btn-green" href="factories.html">عرض الكل</a></div>
+      <div class="sh"><div><span class="eb">دليل المصانع</span><h2>مصانع كويتية من المحافظات الست</h2><p><b class="num" data-count="{{N_DIR}}">{{N_DIR}}</b> منشأة في الدليل</p></div><a class="btn btn-green" href="factories.html">عرض الكل</a></div>
       <div class="mfilter"><input id="mq" type="search" placeholder="ابحث باسم المصنع أو المنتج أو التخصص…" aria-label="بحث عن مصنع أو منتج"><select id="mp" aria-label="المنتج"><option value="">كل المنتجات</option></select><select id="mc" aria-label="المحافظة"></select><select id="ms" aria-label="القطاع"><option value="">كل القطاعات</option></select><button class="btn btn-line" id="mreset" type="button">مسح الفلاتر</button></div>
       <div class="members" id="members"></div><div style="text-align:center;margin-top:12px"><a class="btn btn-line" id="mmore" href="factories.html"></a></div>
     </div>
@@ -744,13 +751,13 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
     <div class="wrap">
       <div class="sh"><div><span class="eb">📈 المرصد الصناعي</span><h2>نبض الصناعة الوطنية بالأرقام</h2><p>اضغط على أي قطاع لتتغير الأرقام.</p></div></div>
       <div class="reports" id="reports">
-        <div class="rcard"><h3>المناقصات المنشورة حسب المحافظة<small>المناقصات المنشورة في مصادرها الرسمية حسب محافظتها، ومناقصات الجهات الوطنية على مستوى الدولة</small></h3><div class="hbars" id="hbars"></div></div>
+        <div class="rcard"><h3>المناقصات المنشورة حسب المحافظة<small>المناقصات المنشورة على المنصة حسب محافظتها، ومناقصات الجهات الوطنية على مستوى الدولة</small></h3><div class="hbars" id="hbars"></div></div>
         <div class="rcard"><h3>الفرص المفتوحة الآن حسب القطاع<small>اضغط على قطاع</small></h3><div class="donut"><svg viewBox="0 0 42 42" id="donut" role="img" aria-label="الفرص حسب القطاع"></svg><div class="legend" id="legend"></div></div></div>
         <div class="rcard"><h3>أحدث الترسيات وعقود المشاريع<small>تتحدث تلقائياً · <a href="dashboard.html#awards">كل الترسيات ←</a></small></h3><div class="awlist"><div class="awrun" id="awrun"></div></div></div>
         <div class="rcard rmap"><h3>🗺️ خريطة المناطق الصناعية والحرة<small>خريطة تفاعلية ثلاثية الأبعاد · اضغط على أي موقع · <a href="map.html">خريطة الفرص الكاملة في كل محافظة ←</a></small></h3><div id="saMap"></div></div>
         <div class="rstats"><a href="opportunity.html"><div><b class="num" data-count="{{N_ALL}}" data-k="all">{{N_ALL}}</b><span>مناقصة وطلب سعر منشور ←</span></div></a><a href="opportunity.html"><div><b class="num" data-count="{{N_OPEN}}" data-k="open">{{N_OPEN}}</b><span>فرصة مفتوحة الآن ←</span></div></a><a href="cities.html"><div><b class="num" data-count="6">6</b><span>محافظات مغطاة ←</span></div></a><a href="rfqs.html"><div><b class="num" data-count="{{N_RFQPUB}}">{{N_RFQPUB}}</b><span>طلب عرض سعر ←</span></div></a></div>
       </div>
-      <span class="note">الأرقام محسوبة من المناقصات وطلبات الأسعار المنشورة في مصادرها؛ مواقع الخريطة تقريبية.</span>
+      <span class="note">الأرقام محسوبة من المناقصات وطلبات الأسعار المنشورة على المنصة؛ مواقع الخريطة تقريبية.</span>
     </div>
   </section>
 
@@ -781,7 +788,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
       <div class="sh"><div><span class="eb"><span class="live-dot"></span> مشاريع وطلبات توريد في الكويت</span><h2>مشاريع تحتاج منتجك الآن</h2><p>المشاريع الحكومية وشبه الحكومية والخاصة في المحافظات الست، والمواد التي يطلبها المقاولون والاستشاريون فيها.</p></div><a class="more" href="projects.html">كل المشاريع ←</a></div>
       <div class="seg" id="pjTabs" style="margin-bottom:14px"><button class="on" data-k="p">🏗️ أحدث المشاريع</button><button data-k="l">📦 طلبات المواد</button><button data-k="n">📰 أخبار المشاريع</button></div>
       <div id="pjBox"></div>
-      <span class="note">مشاريع معلنة من مصادرها الرسمية، ولكل مشروع رابط مصدره.</span>
+      <span class="note">مشاريع معلنة في الكويت.</span>
     </div>
   </section>
   <section class="sec alt">
@@ -1043,7 +1050,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   if (!NF.length) (window.MIGFAC || []).forEach(function (f) { if (NF.length < 12 && f && f.name_ar && !PLHAS(PLSKIP, f.name_ar)) NF.push([f.name_ar, f.sector_ar, f.city, f.name_ar.charAt(0), MIGREG.name(f.region_code)]); });
   var HSKIP = {}; Object.keys(PLSKIP).forEach(function (k) { HSKIP[k] = 1; }); NF.forEach(function (n) { if (PLK(n[0])) HSKIP[PLK(n[0])] = 1; });
 
-  var sp = NF.map(function (s) { return '<a class="sp" href="' + (s[5] != null ? (window.MIGPROF ? MIGPROF("m", s[5]) : "company.html#" + s[5]) : "factories.html") + '"' + (s[5] != null ? "" : ' data-q="' + s[0] + '"') + '><span class="when">' + s[4] + '</span><span class="lg">' + s[3] + '</span><span><b>' + s[0] + '</b><small>' + s[1] + ' · ' + s[2] + '</small>' + (s[5] != null ? '<small style="color:var(--muted);font-weight:700">منشأة في الدليل</small>' : '<small style="color:var(--muted)">بيانات من مصادر عامة</small>') + '</span></a>'; }).join("")
+  var sp = NF.map(function (s) { return '<a class="sp" href="' + (s[5] != null ? (window.MIGPROF ? MIGPROF("m", s[5]) : "company.html#" + s[5]) : "factories.html") + '"' + (s[5] != null ? "" : ' data-q="' + s[0] + '"') + '><span class="when">' + s[4] + '</span><span class="lg">' + s[3] + '</span><span><b>' + s[0] + '</b><small>' + s[1] + ' · ' + s[2] + '</small>' + (s[5] != null ? '<small style="color:var(--muted);font-weight:700">منشأة في الدليل</small>' : '<small style="color:var(--muted)">من دليل المصانع</small>') + '</span></a>'; }).join("")
     + '<a class="sp cta" href="register.html"><span class="lg">+</span><span><b>سجّل مصنعك الآن</b><small>اظهر هنا مع المصانع الكويتية ↗</small></span></a>';
   $("#sprun").innerHTML = sp + sp;
   $("#sprun").addEventListener("click", function (e) { var a = e.target.closest(".sp[data-q]"); if (a) { try { sessionStorage.setItem("mig-q", a.dataset.q); } catch (x) {} } });

@@ -2,7 +2,7 @@
 # «فروع المصانع الخليجية» / "GCC Factory Branches" (owner 2026-12-08, the same section as on Made in UAE, unified across the Gulf): companies
 # in KUWAIT that are the trading / distribution / sales-office / branch / retail arm in Kuwait of a manufacturer whose factory is in another
 # GCC country (Saudi Arabia, the UAE, Qatar, Oman, Bahrain). They do NOT manufacture in Kuwait and did NOT register on the platform: every card carries the site's public-source label
-# («بيانات من مصادر عامة – غير مسجّل في المنصة») and its source pages. Data: data/gccbranches.js MIGGCC (one row per Kuwait entity, each with
+# («من دليل المصانع – غير مسجّل في المنصة») and its source pages. Data: data/gccbranches.js MIGGCC (one row per Kuwait entity, each with
 # `sources`; official_tel / official_email only as the company's own site publishes them, the same rule as data/factories.js).
 # The page (gcc-branches.html) is written here at build time in Arabic and English (two blocks; data/i18n.js shows the visitor's
 # language), with a filter by parent country and sector; the factory directory (factories.html#gcc-branches) shows a highlighted band
@@ -32,7 +32,7 @@ GCC_ROLE = {  # role: (Arabic, English)
     'franchise': ('امتياز تجاري', 'Franchise'),
     'retail': ('متاجر ومعارض', 'Stores and showrooms'),
 }
-GCC_LABEL = ('بيانات من مصادر عامة – غير مسجّل في المنصة', 'Public-source data – not registered on the platform')
+GCC_LABEL = ('من دليل المصانع – غير مسجّل في المنصة', 'From the factory directory – not registered on the platform')
 _GPEM = {'CAP': ('العاصمة', 'Capital'), 'HAW': ('حولي', 'Hawalli'), 'FAR': ('الفروانية', 'Farwaniya'), 'AHM': ('الأحمدي', 'Ahmadi'), 'JAH': ('الجهراء', 'Jahra'), 'MUB': ('مبارك الكبير', 'Mubarak Al-Kabeer')}
 GCC_ORDER = ['SA', 'AE', 'QA', 'OM', 'BH']
 
@@ -68,9 +68,7 @@ def _gcc_block(L):
         if r.get('official_tel'): oc += '<a href="tel:%s" dir="ltr">☎ %s</a>' % (_ge(re.sub(r'[^\d+]', '', r['official_tel'])), _ge(r['official_tel']))
         if r.get('official_email'): oc += '<a href="mailto:%s" dir="ltr">✉ %s</a>' % (_ge(r['official_email']), _ge(r['official_email']))
         if web: oc += '<a href="%s" target="_blank" rel="nofollow noopener" dir="ltr">🌐 %s</a>' % (_ge(web), _ge(re.sub(r'^https?://(www\.)?', '', r['website']).rstrip('/')))
-        srcs = [u for u in (r.get('sources') or []) if re.match(r'^https?://', u)]
-        src = '<details class="gsrc"><summary>%s (%d)</summary><ul>%s</ul></details>' % (T('المصادر', 'Sources'), len(srcs), ''.join(
-            '<li><a href="%s" target="_blank" rel="nofollow noopener" dir="ltr">%s</a></li>' % (_ge(u), _ge(re.sub(r'^https?://(www\.)?', '', u)[:70])) for u in srcs)) if srcs else ''
+        src = ''  # no source shows to visitors (khaled)
         dirl = ''
         if r.get('dir'):
             k, v = list(r['dir'].items())[0]
@@ -85,12 +83,12 @@ def _gcc_block(L):
             '<span class="gkick">%s</span><h1>%s</h1><p>%s</p><div class="gstats"><span><b>%d</b> %s</span><span><b>%d</b> %s</span><span><b>%d</b> %s</span></div></div></section>') % (
         T('الرئيسية', 'Home'), T('دليل المصانع', 'Factory directory'), T('فروع المصانع الخليجية', 'GCC Factory Branches'),
         T('قسم مميّز في دليل المصانع', 'A highlighted section of the factory directory'), T('فروع المصانع الخليجية', 'GCC Factory Branches'),
-        T('جهات في دولة الكويت هي الذراع التجارية أو الموزّع أو الوكيل أو الفرع أو المتاجر لمصانع تقع في دول الخليج الأخرى (السعودية والإمارات وقطر وعُمان والبحرين)، من مصادر عامة.',
-          'Entities in Kuwait that are the trading arm, distributor, agent, branch or stores of factories located in the other GCC countries (Saudi Arabia, the UAE, Qatar, Oman and Bahrain), from public sources.'),
+        T('جهات في دولة الكويت هي الذراع التجارية أو الموزّع أو الوكيل أو الفرع أو المتاجر لمصانع تقع في دول الخليج الأخرى (السعودية والإمارات وقطر وعُمان والبحرين).',
+          'Entities in Kuwait that are the trading arm, distributor, agent, branch or stores of factories located in the other GCC countries (Saudi Arabia, the UAE, Qatar, Oman and Bahrain).'),
         len(rows), T('جهة في الكويت', 'entities in Kuwait'), len(countries), T('دول المصانع الأم', 'parent countries'), len(sectors), T('قطاعات', 'sectors'))
-    note = ('<div class="gnote"><b>%s</b> %s</div>') % (T('من مصادر عامة:', 'From public sources:'), T(
-        'هذه الجهات لم تسجّل في المنصة وليست أعضاء فيها. جمعنا بياناتها من مواقع الشركات الأم والتقارير السنوية والبيانات الصحفية وأدلة المجمعات التجارية، ولكل بطاقة مصادرها. المصنع نفسه خارج الكويت؛ والجهة في الكويت فرع أو وكيل أو موزّع أو متجر لمنتجاته.',
-        'These entities have not registered on the platform and are not members. Their details come from the parent companies\' websites, annual reports, press releases and shopping-mall directories; every card lists its sources. The factory itself is outside Kuwait; the entity in Kuwait is a branch, agent, distributor or store of its products.'))
+    note = ('<div class="gnote"><b>%s</b> %s</div>') % (T('تنبيه:', 'Please note:'), T(
+        'هذه الجهات لم تسجّل في المنصة وليست أعضاء فيها. المصنع نفسه خارج الكويت؛ والجهة في الكويت فرع أو وكيل أو موزّع أو متجر لمنتجاته.',
+        'These entities have not registered on the platform and are not members. The factory itself is outside Kuwait; the entity in Kuwait is a branch, agent, distributor or store of its products.'))
     cta = ('<div class="gcta"><div><h2>%s</h2><p>%s</p></div><div class="gcta-b"><a class="btn btn-gold" href="register.html" rel="nofollow">%s</a><a class="btn btn-line" href="contact.html#rfq-form">%s</a></div></div>') % (
         T('شركتك فرع أو وكيل لمصنع خليجي في الكويت؟', 'Is your company the Kuwait arm of a GCC factory?'),
         T('سجّل شركتك في المنصة لتظهر بملف كامل ومنتجاتك، وتصلك طلبات الأسعار والفرص.', 'Register your company on the platform to show a full profile and your products, and to receive requests for quotation and opportunities.'),
@@ -167,7 +165,7 @@ PAGES['gcc-branches'] = ('فروع المصانع الخليجية في الكو
 # the highlighted band on the factory directory (factories.html#gcc-branches)
 _GCC_FLAGS = ''.join('<i class="gflag">%s</i>' % GCC_COUNTRY[c][2] for c in GCC_ORDER if any(r['parent_country'] == c for r in GCC_ROWS))
 GCC_BAND = ('<a class="gband" id="gcc-branches" href="gcc-branches.html"><span class="gb-k">قسم مميّز</span><span class="gb-t"><b>فروع المصانع الخليجية</b>'
-            '<span>جهات في الكويت هي الذراع التجارية أو الوكيل أو الموزّع أو الفرع لمصانع في السعودية والإمارات وقطر وعُمان والبحرين، من مصادر عامة.</span></span>'
+            '<span>جهات في الكويت هي الذراع التجارية أو الوكيل أو الموزّع أو الفرع لمصانع في السعودية والإمارات وقطر وعُمان والبحرين.</span></span>'
             '<span class="gb-f">' + _GCC_FLAGS + '</span><span class="gb-go">تصفّح القسم ←</span></a>')
 GCC_BAND_CSS = '''
 .gband { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; background: linear-gradient(135deg, #0A2416, #0F4A2B); color: #fff; border-radius: 18px; padding: 16px 18px; border: 1px solid rgba(198,150,52,.55); box-shadow: 0 16px 34px -24px rgba(0,0,0,.6); scroll-margin-top: 120px; transition: transform .2s ease; }
@@ -239,12 +237,8 @@ def build_gcc_profiles(OUT):
             if r.get('official_email'): oc += '<dt>%s</dt><dd><a href="mailto:%s" dir="ltr">%s</a></dd>' % (T('البريد', 'E-mail'), _ge(r['official_email']), _ge(r['official_email']))
             if web: oc += '<dt>%s</dt><dd><a href="%s" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">%s</a></dd>' % (T('الموقع', 'Website'), _ge(web), _ge(re.sub(r'^https?://(www\.)?', '', r['website']).rstrip('/')))
             side = '<div class="card2"><h2>%s</h2>%s</div>' % (T('بيانات التواصل الرسمية', 'Official contact details'),
-                    ('<dl class="cpf">%s</dl><p class="muted" style="font-size:.78rem;margin-top:8px">%s</p>' % (oc, T('كما تنشرها الشركة على موقعها الرسمي (هاتف المقسم والبريد العام للشركة فقط).', 'As the company publishes them on its official website (switchboard and general company e-mail only).'))) if oc else
+                    ('<dl class="cpf">%s</dl><p class="muted" style="font-size:.78rem;margin-top:8px">%s</p>' % (oc, T('هاتف المقسم والبريد العام للشركة.', 'Switchboard and general company e-mail.'))) if oc else
                     '<p class="muted" style="font-size:.88rem">%s</p>' % T('لم نجد بيانات تواصل رسمية منشورة نستطيع تأكيدها. تواصل عبر المنصة.', 'No published official contact details we could confirm. Contact through the platform.'))
-            srcs = [u for u in (r.get('sources') or []) if re.match(r'^https?://', u)]
-            side += '<div class="card2"><h2>%s</h2><p class="muted" style="font-size:.82rem;margin-bottom:6px">%s</p><ul style="margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:4px;font-size:.84rem">%s</ul></div>' % (
-                T('المصادر', 'Sources'), T('كل معلومة في هذا الملف من هذه الصفحات العامة.', 'Every item on this profile comes from these public pages.'),
-                ''.join('<li><a href="%s" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">%s</a></li>' % (_ge(u), _ge(re.sub(r'^https?://(www\.)?', '', u).rstrip('/'))) for u in srcs))
             side += ('<div class="card2"><span class="vbadge" style="background:var(--sunken);color:var(--muted)">%s</span><div class="cpa"><a class="btn btn-green" href="contact.html#rfq-form" data-rfq="%s">📝 %s</a></div></div>'
                      % (T(*GCC_LABEL), _ge(r['name_ar']), T('اطلب عرض سعر عبر المنصة', 'Request a quote through the platform')))
             claim = 'register.html?claim=%s&n=%s#form' % (_up.quote('/' + key, safe=''), _up.quote(nm[:160], safe=''))

@@ -35,7 +35,7 @@ PAGES['export-market'] = ('أسواق التصدير – صنع في الكوي�
     <div class="card2"><h2>🚢 الشحن والتأمين والتمويل</h2><p class="muted" id="ship"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-green" href="dashboard.html#shipping">شركات الشحن</a><a class="btn btn-line" href="dashboard.html#insurance">التأمين</a><a class="btn btn-line" href="dashboard.html#bank">التمويل</a></div></div>
   </div>
   <div class="card2" style="flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between"><div><h2 id="ctaT"></h2><p class="muted">سجّل مصنعك واختر هذا السوق ضمن باقتك لتصلك فرصه أولاً بأول.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-gold" id="ctaB" href="register.html">سجّل الآن</a><a class="btn btn-line" href="market.html">منتجات تُشحن لهذا السوق</a></div></div>
-  <span class="note2">عدد الفرص وقطاعاتها محسوبة من المناقصات وطلبات الأسعار المفتوحة المنشورة في مصادرها الرسمية.</span>
+  <span class="note2">عدد الفرص وقطاعاتها محسوبة من المناقصات وطلبات الأسعار المفتوحة المنشورة على المنصة.</span>
 </main>
 ''', OPPS_JS + '''
 var M = {

@@ -312,7 +312,16 @@ def _in_item(t, start, end, rel):
     if not run: return False
     if run in _ITEM_TEXTS and _DATA_FILE.search(rel.replace(os.sep, '/')): return True   # a whole field («قطر» / "Qatar": a Gulf item's country)
     return len(run) >= 12 and run in _ITEM_BLOB           # a stretch of a longer item text (a title, a summary, a cut summary)
+def _dir_names():
+    """the organisations' own names, addresses and descriptions in the directory (data/directory.jsonl: a Kuwait insurer called Kuwait Qatar, the
+    Kuwait branch of Qatar National Bank, the Doha area of Kuwait …): a real name of a Kuwait body is not a leftover"""
+    try: rows = [_json.loads(l) for l in open(os.path.join(_ROOT, 'data', 'directory.jsonl'), encoding='utf-8') if l.strip()]
+    except OSError: return []
+    import urllib.parse
+    t = {t for t in _strings(rows, []) if any(rx.search(t) for rx in _QA)}
+    return sorted(t | {urllib.parse.quote(x, safe='') for x in t}, key=len, reverse=True)
 def check_leaks(out, errors):
+    dirs = _dir_names()
     hits, allowed = [], 0
     for d, _, fs in os.walk(out):
         for f in fs:
@@ -320,6 +329,7 @@ def check_leaks(out, errors):
             rel = os.path.relpath(os.path.join(d, f), out)
             if rel in _QA_SKIP: continue
             t = open(os.path.join(d, f), encoding='utf-8', errors='replace').read()
+            for x in dirs: t = t.replace(x, '')
             for rx in _QA:
                 for m in rx.finditer(t):
                     if rx in _QA[:2] and _in_item(t, m.start(), m.end(), rel):   # a sourced data item names the country (Qatar's name only)
