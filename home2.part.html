@@ -636,9 +636,9 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
       </form>
       <div class="kpis">
         <a href="market.html" style="color:#fff"><div><span class="ic">📦</span><div><b class="num" data-count="{{N_MPROD}}" data-k="prods">{{N_MPROD}}</b><span>منتج في سوق المنصة</span></div></div></a>
-        <a href="dashboard.html#rfq" style="color:#fff"><div><span class="ic">📝</span><div><b class="num" data-count="{{N_RFQPUB}}">{{N_RFQPUB}}</b><span>طلب عرض سعر منشور على المنصة</span></div></div></a>
-        <a href="dashboard.html#tenders" style="color:#fff"><div><span class="ic">⏳</span><div><b class="num" id="kClose">0</b><span>فرصة تغلق هذا الأسبوع</span></div></div></a>
-        <a href="dashboard.html#markets" style="color:#fff"><div><span class="ic">🌍</span><div><b class="num" data-count="5">5</b><span>أسواق: محلي، خليجي، أفريقي، آسيوي، أوروبي</span></div></div></a>
+        <a href="rfqs.html" style="color:#fff"><div><span class="ic">📝</span><div><b class="num" data-count="{{N_RFQPUB}}">{{N_RFQPUB}}</b><span>طلب عرض سعر منشور على المنصة</span></div></div></a>
+        <a href="tenders.html" style="color:#fff"><div><span class="ic">⏳</span><div><b class="num" id="kClose">0</b><span>فرصة تغلق هذا الأسبوع</span></div></div></a>
+        <a href="tenders.html" style="color:#fff"><div><span class="ic">🌍</span><div><b class="num" data-count="5">5</b><span>أسواق: محلي، خليجي، أفريقي، آسيوي، أوروبي</span></div></div></a>
       </div>
     </div>
   </section>
@@ -658,7 +658,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
           <div><small style="opacity:.8">قطاعك</small><div class="mysec" id="mysec"></div></div>
           <div class="radar"><svg viewBox="0 0 400 400" id="radarSvg" role="img" aria-label="رادار الفرص"></svg></div>
           <div class="rlegend"><span><i style="background:#3DDC84"></i>مناقصة حكومية</span><span><i style="background:#E2BE72"></i>طلب عرض سعر</span><span>الحلقات: 3 أيام · 10 أيام · 30 يوم</span></div>
-          <a class="btn btn-gold" id="secRep" href="radar.html#build" style="justify-content:center">📊 تقرير رادار القطاع الكامل ←</a><div class="rsum"><a href="dashboard.html#rfq" style="color:#fff"><div><b class="num" id="rsAll">0</b><span>فرصة لقطاعك</span></div></a><a href="dashboard.html#tenders" style="color:#fff"><div><b class="num" id="rsSoon">0</b><span>تغلق خلال 3 أيام</span></div></a><a href="dashboard.html#markets" style="color:#fff"><div><b class="num" id="rsMk">0</b><span>أسواق مفتوحة</span></div></a></div>
+          <a class="btn btn-gold" id="secRep" href="radar.html#build" style="justify-content:center">📊 تقرير رادار القطاع الكامل ←</a><div class="rsum"><a href="rfqs.html" style="color:#fff"><div><b class="num" id="rsAll">0</b><span>فرصة لقطاعك</span></div></a><a href="tenders.html" style="color:#fff"><div><b class="num" id="rsSoon">0</b><span>تغلق خلال 3 أيام</span></div></a><a href="tenders.html" style="color:#fff"><div><b class="num" id="rsMk">0</b><span>أسواق مفتوحة</span></div></a></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
           <div class="list-head"><div class="seg" id="fk"><button class="on" data-k="">الكل</button><button data-k="gov">مناقصات حكومية</button><button data-k="pvt">طلبات عروض أسعار</button></div><select id="fReg" class="reg-sel" aria-label="المحافظة"></select><span class="chip chip-gray" id="fCount"></span></div>
@@ -678,7 +678,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
         <a class="vid" href="media-center.html#videos" style="color:#fff;display:block"><span class="bg" style="background-image:url(img/hero-poster.jpg)"></span><div class="cap"><b>من المصنع الكويتي إلى الأسواق الخليجية والعالمية</b><span class="chip chip-gold">المركز الإعلامي</span></div></a>
         <a class="vid" href="media-center.html#videos" style="color:#fff;display:block"><span class="bg" style="background-image:url(img/m0.jpg)"></span><div class="cap"><b>لقاءات وجولات مرئية في القطاع الصناعي الكويتي</b><span class="chip chip-gold">المرئيات</span></div></a>
       </div>
-      <div class="vacts"><a class="btn btn-gold" href="dashboard.html">سجّل مصنعك الآن</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff" href="#steps">رحلة الصفقة</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff" href="dashboard.html#tenders">تصفح المناقصات</a></div>
+      <div class="vacts"><a class="btn btn-gold" href="dashboard.html">سجّل مصنعك الآن</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff" href="#steps">رحلة الصفقة</a><a class="btn" style="background:rgba(255,255,255,.12);color:#fff" href="tenders.html">تصفح المناقصات</a></div>
     </div>
   </section>
 
@@ -748,7 +748,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
         <div class="rcard"><h3>الفرص المفتوحة الآن حسب القطاع<small>اضغط على قطاع</small></h3><div class="donut"><svg viewBox="0 0 42 42" id="donut" role="img" aria-label="الفرص حسب القطاع"></svg><div class="legend" id="legend"></div></div></div>
         <div class="rcard"><h3>أحدث الترسيات وعقود المشاريع<small>تتحدث تلقائياً · <a href="dashboard.html#awards">كل الترسيات ←</a></small></h3><div class="awlist"><div class="awrun" id="awrun"></div></div></div>
         <div class="rcard rmap"><h3>🗺️ خريطة المناطق الصناعية والحرة<small>خريطة تفاعلية ثلاثية الأبعاد · اضغط على أي موقع · <a href="map.html">خريطة الفرص الكاملة في كل محافظة ←</a></small></h3><div id="saMap"></div></div>
-        <div class="rstats"><a href="opportunity.html"><div><b class="num" data-count="{{N_ALL}}" data-k="all">{{N_ALL}}</b><span>مناقصة وطلب سعر منشور ←</span></div></a><a href="opportunity.html"><div><b class="num" data-count="{{N_OPEN}}" data-k="open">{{N_OPEN}}</b><span>فرصة مفتوحة الآن ←</span></div></a><a href="cities.html"><div><b class="num" data-count="6">6</b><span>محافظات مغطاة ←</span></div></a><a href="dashboard.html#rfq"><div><b class="num" data-count="{{N_RFQPUB}}">{{N_RFQPUB}}</b><span>طلب عرض سعر ←</span></div></a></div>
+        <div class="rstats"><a href="opportunity.html"><div><b class="num" data-count="{{N_ALL}}" data-k="all">{{N_ALL}}</b><span>مناقصة وطلب سعر منشور ←</span></div></a><a href="opportunity.html"><div><b class="num" data-count="{{N_OPEN}}" data-k="open">{{N_OPEN}}</b><span>فرصة مفتوحة الآن ←</span></div></a><a href="cities.html"><div><b class="num" data-count="6">6</b><span>محافظات مغطاة ←</span></div></a><a href="rfqs.html"><div><b class="num" data-count="{{N_RFQPUB}}">{{N_RFQPUB}}</b><span>طلب عرض سعر ←</span></div></a></div>
       </div>
       <span class="note">الأرقام محسوبة من المناقصات وطلبات الأسعار المنشورة في مصادرها؛ مواقع الخريطة تقريبية.</span>
     </div>
@@ -868,7 +868,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   if (!reduced) setInterval(function () { var r = $("#rot"); r.classList.add("out"); setTimeout(function () { ri = (ri + 1) % ROT.length; r.textContent = ROT[ri]; r.classList.remove("out"); }, 350); }, 2600);
 
   /* Hub orbit */
-  var ORB = [["🚚", "الموردون", "market.html#suppliers"], ["🏬", "منافذ البيع", "market.html#outlets"], ["🏛️", "الحكومة", "dashboard.html#tenders"], ["🚢", "الشحن", "dashboard.html#shipping"], ["🛡️", "التأمين", "dashboard.html#insurance"], ["🏦", "جهات التمويل", "dashboard.html#bank"]];
+  var ORB = [["🚚", "الموردون", "market.html#suppliers"], ["🏬", "منافذ البيع", "market.html#outlets"], ["🏛️", "الحكومة", "tenders.html"], ["🚢", "الشحن", "dashboard.html#shipping"], ["🛡️", "التأمين", "dashboard.html#insurance"], ["🏦", "جهات التمويل", "dashboard.html#bank"]];
   /* the activity log: the newest real additions of the data files (a tender, an RFQ, an announced award, a news item, a retail offer)
      with their own dates — only the public title of each (members-only details stay out); nothing is invented. With no data: hidden. */
   var LOG = (function () {
@@ -939,7 +939,9 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   $("#scity").innerHTML = MIGREG.opts(MIGREG.get(), "كل المحافظات");
   $("#ssec").innerHTML = "<option>كافة القطاعات</option>" + SECS.map(function (s) { return "<option>" + s[0] + "</option>"; }).join("");
   $("#stabs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; $$("#stabs button").forEach(function (x) { x.classList.toggle("on", x === b); }); });
-  $("#sbox").addEventListener("submit", function (e) { e.preventDefault(); var q = $("#sq").value.trim(), tab = $("#stabs .on").textContent; try { sessionStorage.setItem("mig-q", q); } catch (x) {} var rg = $("#scity").value; MIGREG.set(rg); if (rg && !q && tab === "الكل") { location.href = MIGREG.url(rg); return; } location.href = tab === "مصانع" ? "factories.html" : tab.indexOf("مناقصات") === 0 ? "dashboard.html#tenders" : "market.html#results"; });
+  $("#sbox").addEventListener("submit", function (e) { e.preventDefault(); var q = $("#sq").value.trim(), tab = $("#stabs .on").textContent; var rg = $("#scity").value; if (rg && !q && tab === "الكل") { MIGREG.set(rg); location.href = MIGREG.url(rg); return; } if (tab !== "الكل" && tab.indexOf("مناقصات") !== 0) MIGREG.set(rg); var h = q ? "#q=" + encodeURIComponent(q) : "";
+    /* every kind has its own list; «الكل» searches all of them on one page (khaled 2026-12-22: the box used to find products only) */
+    if (tab === "الكل") location.href = "search.html" + h; else if (tab.indexOf("مناقصات") === 0) location.href = "tenders.html" + (h || (rg ? "#" + rg : "")); else if (tab === "مصانع" || tab.indexOf("شركات") === 0) location.href = "factories.html" + h; else { try { sessionStorage.setItem("mig-q", q); } catch (x) {} location.href = "market.html#results"; } });
 
   /* 6 governorates grid */
   function hrSub(r) { var nz = function (x) { return String(x).replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/\s+/g, ""); }, seen = [nz(r[1])], out = []; (r[3] || []).forEach(function (c) { if (out.length < 2 && /[\u0600-\u06FF]/.test(c) && seen.indexOf(nz(c)) < 0) { seen.push(nz(c)); out.push(c); } }); if (!out.length) out = ["مدن ومناطق صناعية"]; return out.join(" · "); }
@@ -1262,7 +1264,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   renderWin();
 
   /* Platforms */
-  var PL = [["🛒", "السوق الإلكتروني", "منتجات المصانع والموردين ومنافذ البيع مقسّمة بالقطاعات.", "market.html"], ["🏭", "دليل المصانع والصادرات", "ملف رقمي لكل مصنع بالصور والفيديو والشهادات.", "factories.html"], ["🏛️", "المناقصات الحكومية", "طلبات التوريد الحكومية المطابقة لقطاعك.", "dashboard.html#tenders"], ["📝", "طلبات عروض الأسعار", "طلبات شراء من القطاع الخاص داخل الدولة وخارجها.", "dashboard.html#rfq"], ["📈", "المشاريع الكبرى", "المشاريع ومراحلها، لتعرف أين سيكون الطلب.", "dashboard.html#projects"], ["🏆", "نتائج الترسيات", "من فاز وبكم، لتسعّر عروضك بثقة.", "dashboard.html#awards"], ["🤝", "دليل المقاولين والخدمات", "مقاولون واستشاريون وشحن وتأمين ودليل جهات التمويل.", "dashboard.html#directory"], ["💡", "الاستشارات", "إدارية ومالية وتسويقية وإنتاجية.", "dashboard.html#consult"]];
+  var PL = [["🛒", "السوق الإلكتروني", "منتجات المصانع والموردين ومنافذ البيع مقسّمة بالقطاعات.", "market.html"], ["🏭", "دليل المصانع والصادرات", "ملف رقمي لكل مصنع بالصور والفيديو والشهادات.", "factories.html"], ["🏛️", "المناقصات الحكومية", "طلبات التوريد الحكومية المطابقة لقطاعك.", "tenders.html"], ["📝", "طلبات عروض الأسعار", "طلبات شراء من القطاع الخاص داخل الدولة وخارجها.", "dashboard.html#rfq"], ["📈", "المشاريع الكبرى", "المشاريع ومراحلها، لتعرف أين سيكون الطلب.", "dashboard.html#projects"], ["🏆", "نتائج الترسيات", "من فاز وبكم، لتسعّر عروضك بثقة.", "dashboard.html#awards"], ["🤝", "دليل المقاولين والخدمات", "مقاولون واستشاريون وشحن وتأمين ودليل جهات التمويل.", "dashboard.html#directory"], ["💡", "الاستشارات", "إدارية ومالية وتسويقية وإنتاجية.", "dashboard.html#consult"]];
   $("#plats").innerHTML = PL.map(function (p) { return '<a class="plat" href="' + p[3] + '"><span class="ic">' + p[0] + '</span><h3>' + p[1] + '</h3><p>' + p[2] + '</p><span class="more" style="font-size:.86rem">اكتشف المزيد ←</span></a>'; }).join("");
 
   /* Hero network animation: factories (nodes) linking to markets */

@@ -131,7 +131,6 @@ PHOTOS = [
  ('img/rg-FAR.jpg', 'صورة محافظة الفروانية', 'مطار الكويت الدولي', 'Dhaval Surana', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Kuwait_International_Airport.jpg'),
  ('img/rg-AHM.jpg', 'صورة محافظة الأحمدي', 'مصفاة ميناء الأحمدي ليلاً', 'Grubb (talk)', 'Public domain', '', 'https://commons.wikimedia.org/wiki/File:Mina-Al-Ahmadi_oil_refinery_night.jpg'),
  ('img/rg-JAH.jpg', 'صورة محافظة الجهراء', 'القصر الأحمر في الجهراء', 'Zairon', 'CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0', 'https://commons.wikimedia.org/wiki/File:Al_Jahra_al-Qasr_al-Ahmar_Exterior_4.jpg'),
- ('img/rg-MUB.jpg', 'صورة محافظة مبارك الكبير', 'متحف شهداء القرين', 'Arwcheek (talk)arwcheek', 'Public domain', '', 'https://commons.wikimedia.org/wiki/File:Alqurainmartyrsmuseum.jpg'),
  ('img/sec/food.jpg', 'صورة قطاع في دليل المصانع والسوق', 'إنتاج الجبن في مصنع ألبان', 'MatthiasKabel', 'CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/', 'https://commons.wikimedia.org/wiki/File:Production_of_cheese_1.jpg'),
  ('img/sec/water.jpg', 'صورة قطاع في دليل المصانع والسوق', 'خط تعبئة مياه الشرب', 'Spc. Brian Barbour', 'Public domain', '', 'https://commons.wikimedia.org/wiki/File:Water_Plant_Bottles_Water_for_Troops_DVIDS158855.jpg'),
  ('img/sec/chem.jpg', 'صورة قطاع في دليل المصانع والسوق', 'علب دهانات', 'United Soybean Board', 'CC BY 2.0', 'https://creativecommons.org/licenses/by/2.0', 'https://commons.wikimedia.org/wiki/File:Open_Soy_Paint_Cans_(10481725136).jpg'),

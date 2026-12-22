@@ -407,7 +407,7 @@
   var SHOWN = 48;
   function list() {
     var q = F.q.toLowerCase(), all = F.kinds.length === 2;
-    var l = P.filter(function (p) { return (!F.cat || p.c === F.cat) && (all || F.kinds.indexOf(p.k) > -1) && (!F.reg || p.r === F.reg) && (!q || hay(p).indexOf(q) > -1); });
+    var l = P.filter(function (p) { return (!F.cat || p.c === F.cat) && (all || F.kinds.indexOf(p.k) > -1) && (!F.reg || p.r === F.reg) && (!q || MIGHIT(hay(p), q)); });
     if (F.sort === "az") l.sort(function (a, b) { return a.n.localeCompare(b.n, "ar"); });
     else if (F.sort === "seller") l.sort(function (a, b) { return (a.s ? 0 : 1) - (b.s ? 0 : 1) || a.s.localeCompare(b.s, "ar") || a.id - b.id; });
     else { l.sort(function (a, b) { return (a.fi == null) - (b.fi == null) || a.id - b.id; }); var dep = function (p) { return p.c; }; l = RR(l.filter(function (p) { return p.fi != null; }), dep).concat(RR(l.filter(function (p) { return p.fi == null; }), dep)); }

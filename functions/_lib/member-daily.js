@@ -77,12 +77,12 @@ export function offerCurrent(o, today) {
 export function mediaRows(md, today) {
   const old = new Date(Date.parse(today + "T00:00:00Z") - MDAILY.videoDays * 864e5).toISOString().slice(0, 10);
   const events = (md.events || []).filter(e => e && e.name_ar && String(e.end_date || e.start_date || "") >= today)
-    .map(e => ({ id: "ev-" + (e.id || e.name_ar), title: e.name_ar, place: e.city || EM[e.region_code] || "", date: e.start_date || "", about: [e.sector_ar, e.organizer, e.venue].filter(Boolean).join(" "), open_url: "/event.html#" + encodeURIComponent(e.id || "") }))
+    .map(e => ({ id: "ev-" + (e.id || e.name_ar), title: e.name_ar, place: e.city || EM[e.region_code] || "", date: e.start_date || "", about: [e.sector_ar, e.organizer, e.venue].filter(Boolean).join(" "), open_url: "/event#" + encodeURIComponent(e.id || "") }))
     .concat((md.videos || []).filter(v => v && v.id && v.title_ar && String(v.date || "") >= old)
-      .map(v => ({ id: "yt-" + v.id, title: "🎬 " + v.title_ar, date: v.date || "", about: [v.category_ar, v.channel].filter(Boolean).join(" "), open_url: "/videos.html" })));
+      .map(v => ({ id: "yt-" + v.id, title: "🎬 " + v.title_ar, date: v.date || "", about: [v.category_ar, v.channel].filter(Boolean).join(" "), open_url: "/videos" })));
   const offers = (md.offers || []).filter(o => o && o.id && o.product_ar && offerCurrent(o, today))
     .map(o => ({ id: "of-" + o.id + "-" + (o.valid_to || o.source_checked || ""), title: o.product_ar + (o.size_unit ? " " + o.size_unit : ""), place: o.store_ar || "",
-      date: o.valid_to || "", about: [o.category_ar, o.brand, typeof o.price_aed === "number" ? o.price_aed + " د.ك" : ""].filter(Boolean).join(" "), open_url: "/offer.html#" + encodeURIComponent(o.id) }));
+      date: o.valid_to || "", about: [o.category_ar, o.brand, typeof o.price_aed === "number" ? o.price_aed + " د.ك" : ""].filter(Boolean).join(" "), open_url: "/offer#" + encodeURIComponent(o.id) }));
   return { events, offers };
 }
 
@@ -105,7 +105,7 @@ export async function memberPicks(env, origin, m, nowMs, seen) {
   take("news", news.filter(n => !n.members_only), MDAILY.perSection.news);
   /* contract awards */
   const aws = await awards(env, origin), det = full ? ((await oppsData()) || { d: {} }).d.aw || {} : {};
-  take("awards", aws.map(a => ({ id: a.key, title: a.title, place: a.place, date: a.date, ...(full && det[a.key] ? { winner: det[a.key].winner_ar || "", entity: det[a.key].awarding_entity_ar || "" } : { members_only: !full }), open_url: "/winners.html" })),
+  take("awards", aws.map(a => ({ id: a.key, title: a.title, place: a.place, date: a.date, ...(full && det[a.key] ? { winner: det[a.key].winner_ar || "", entity: det[a.key].awarding_entity_ar || "" } : { members_only: !full }), open_url: "/winners" })),
     MDAILY.perSection.awards);
   /* exhibitions, events and videos; retail offers (public, every plan) */
   const mr = mediaRows(await media(env, origin), kwDay(nowMs));
@@ -153,10 +153,10 @@ export function memberDailyLines(m, picked, act, hide) {
     if (act.pending.length) {
       A.push(`• طلبات تنتظر ردّكم: ${act.pending.length}`); E.push(`• Requests waiting for your answer: ${act.pending.length}`);
       for (const p of act.pending) { A.push(`  - ${p.ref}: ${p.title}`); E.push(`  - ${p.ref}: ${p.title}`); }
-      A.push(`  ردّوا من لوحة المصنع: ${SITE}/dashboard.html#myrfq`); E.push(`  Answer from your dashboard: ${SITE}/dashboard.html#myrfq`);
+      A.push(`  ردّوا من لوحة المصنع: ${SITE}/dashboard#myrfq`); E.push(`  Answer from your dashboard: ${SITE}/dashboard#myrfq`);
     }
   }
-  if (!full && n) { A.push("\nتفاصيل الفرص (الجهة الطارحة والمستندات والقيمة) لمشتركي الباقة الأساسية فأعلى: " + SITE + "/register.html#basic"); E.push("\nThe details of the opportunities (issuing entity, documents, value) are for the Basic plan or above: " + SITE + "/register.html#basic"); }
+  if (!full && n) { A.push("\nتفاصيل الفرص (الجهة الطارحة والمستندات والقيمة) لمشتركي الباقة الأساسية فأعلى: " + SITE + "/register#basic"); E.push("\nThe details of the opportunities (issuing entity, documents, value) are for the Basic plan or above: " + SITE + "/register#basic"); }
   return { n, ar: A, en: E, groups };
 }
 
@@ -169,7 +169,7 @@ export function composeMemberDaily(m, picked, act, stop, day) {
   const subject = n ? `تقريركم اليومي: ${n} جديد يطابق نشاطكم · ${day}` : `تقريركم اليومي: نشاطكم على المنصة · ${day}`;
   return { n, subject, ...bilingual({ lang: "ar", ar: A.join("\n"), en: E.join("\n"), stop,
     footAr: "منصة صنع في الكويت — التقرير اليومي لأعضاء المنصة المسجّلين.", footEn: "Made in Kuwait Gate — the daily report of the platform's registered members.",
-    button: { url: SITE + "/dashboard.html", ar: "افتح لوحة المصنع", en: "Open your dashboard" } }) };
+    button: { url: SITE + "/dashboard", ar: "افتح لوحة المصنع", en: "Open your dashboard" } }) };
 }
 
 /* the members the morning report serves (mubarak-daily.js dailyRun: a partner plan in force, his «إيقاف» of Mubarak's report not pressed) */

@@ -136,7 +136,7 @@ test("the invitation to an invite-only mailbox: the teaser only, its footer name
     assert.doesNotMatch(o.text, /الدليل الصناعي 2023/);
     /* the teaser only: never the buyer, his notes or a contact */
     for (const x of [/شركة المشتري/, /سالم/, /buyer@/, /5512/, /مصمت/]) assert.doesNotMatch(t.text + t.html + t.subject, x);
-    assert.match(t.text, /register\.html#basic/); assert.match(t.headers["List-Unsubscribe"], /t=teaser/);
+    assert.match(t.text, /register#basic/); assert.match(t.headers["List-Unsubscribe"], /t=teaser/);
     /* one per request */
     r = await routeRequest(env, a.ref, { contacts: OFF, invite: INV }); assert.equal(r.directory, 0); assert.equal(n.to("testbricksfactory@gmail.com").length, 1);
     /* the stop link blocks it */

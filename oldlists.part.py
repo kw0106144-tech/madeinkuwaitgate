@@ -128,7 +128,7 @@ function stc(s) { return s === "سارية" || s === "مفتوح" ? "ok" : s ===
 function mkName(m) { return MKN[m] || ""; }
 
 /* ---------- counters, filters ---------- */
-var NOPEN = D.filter(function (o) { return isOpen(o.st); }).length;
+var NOPEN = D.filter(function (o) { return isOpen(o.st); }).length, NLOC = D.filter(function (o) { return isOpen(o.st) && o.mk === "local"; }).length;
 (function () {
   var secs = {}; D.forEach(function (o) { if (o.sec) secs[o.sec] = (secs[o.sec] || 0) + 1; });
   $("#olSec").innerHTML += Object.keys(secs).sort(function (a, b) { return secs[b] - secs[a]; }).map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join("");
@@ -137,10 +137,10 @@ var NOPEN = D.filter(function (o) { return isOpen(o.st); }).length;
   if (KIND === "t") {
     var soon = D.filter(function (o) { return o.st === "تنتهي قريباً"; }).length, au = {};
     D.forEach(function (o) { if (o.ent) au[o.ent] = 1; });
-    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>مناقصة مفتوحة</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div>' + (Object.keys(au).length ? '<div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>' : '<div class="k"><b>' + fmt(Object.keys(secs).length) + '</b><small>نشاطاً صناعياً</small></div>');
+    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>مناقصة مفتوحة · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div>' + (Object.keys(au).length ? '<div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>' : '<div class="k"><b>' + fmt(Object.keys(secs).length) + '</b><small>نشاطاً صناعياً</small></div>');
   } else {
     var m30 = D.filter(function (o) { return o.pub && -ddays(o.pub) <= 30; }).length, yr = D.filter(function (o) { return o.pub && o.pub.slice(0, 4) === today.slice(0, 4); }).length;
-    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>طلب عرض سعر منشور</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>طلب مفتوح الآن</small></div><div class="k"><b>' + fmt(m30) + '</b><small>نُشر خلال آخر 30 يوماً</small></div><div class="k"><b>' + fmt(yr) + '</b><small>طلب هذا العام</small></div>';
+    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>طلب عرض سعر منشور</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>طلب مفتوح الآن · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت</small></div><div class="k"><b>' + fmt(m30) + '</b><small>نُشر خلال آخر 30 يوماً</small></div><div class="k"><b>' + fmt(yr) + '</b><small>طلب هذا العام</small></div>';
   }
   /* nothing open: the archive is shown at once, with the notice that it is for reference only */
   if (!NOPEN && D.length) { $("#olS").value = "all"; $("#olClosed").hidden = false; }
@@ -152,7 +152,7 @@ function keep(o, noRg) {
   if (s === "open") { if (!isOpen(o.st)) return false; } else if (s && s !== "all" && o.st !== s) return false;
   if (sec && o.sec !== sec) return false;
   if (per && (!o.pub || -ddays(o.pub) > +per)) return false;
-  return !q || o.txt.indexOf(q) > -1;
+  return !q || MIGHIT(o.txt, q);
 }
 /* «الأحدث»: by publish date; a notice of an official dashboard that publishes no date (null) is a current one, listed first in the
    order of the data; the old site's tenders have no publish date and come last. «أقرب موعد»: the open ones by closing date. */
@@ -162,6 +162,8 @@ function list() {
   l = l.map(function (x, i) { return [x, i]; });
   if (o === "dl") l.sort(function (a, b) { var da = a[0].close && isOpen(a[0].st) ? a[0].close : "9999", db = b[0].close && isOpen(b[0].st) ? b[0].close : "9999"; return da < db ? -1 : da > db ? 1 : a[1] - b[1]; });
   else l.sort(function (a, b) { var da = nk(a[0]), db = nk(b[0]); return da > db ? -1 : da < db ? 1 : a[1] - b[1]; });
+  /* this country's notices come first, whatever the order (khaled 2026-12-22) */
+  l = l.filter(function (a) { return a[0].mk === "local"; }).concat(l.filter(function (a) { return a[0].mk !== "local"; }));
   return l.map(function (a) { return a[0]; });
 }
 function chips() {
@@ -233,6 +235,7 @@ $("#olQ").addEventListener("input", function () { PAGE = 1; render(); });
 ["#olS", "#olSec", "#olPer", "#olO"].forEach(function (i) { $(i).addEventListener("change", function () { PAGE = 1; render(); }); });
 var h = location.hash.slice(1), hx = null;
 if (/^archive$/i.test(h)) $("#olS").value = KIND === "t" ? "منتهية" : "مغلق";
+else if (MIGHQ()) $("#olQ").value = MIGHQ();
 else if (h && R && R.list.some(function (r) { return r[0] === h; })) RG = h;
 /* #no-<number>: one tender / request opens (dashboard links; the old site's /tenders/<slug>/ URLs land here) */
 else if (/^no-/i.test(h)) { var hk = key(h.slice(3)); hx = D.filter(function (o) { return key(o.ref) === hk; })[0];
@@ -243,6 +246,6 @@ document.addEventListener("keydown", function (e) { if (e.key === "Escape") { va
 render();
 '''
 PAGES['tenders'] = ('المناقصات الحكومية – صنع في الكويت', 'rfq', OL_CSS, _ol_body('t'), OL_JS.replace('%KIND%', 't'))
-HEROS['tenders'] = ('m1.jpg', '<a href="dashboard.html#tenders">طلبات الأسعار</a> › المناقصات الحكومية', 'المناقصات الحكومية', 'المناقصات الحكومية وشبه الحكومية المنشورة على المنصة بكل تفاصيلها على صفحاتها؛ مقسّمة على المحافظات الست، مع النشاط والمواعيد، إلى جانب مناقصات الأسواق الخليجية والعربية والدولية من مصادرها الرسمية.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="agencies.html">الجهات الحكومية</a>')
+HEROS['tenders'] = ('m1.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › المناقصات الحكومية', 'المناقصات الحكومية', 'المناقصات الحكومية وشبه الحكومية في الكويت أولاً، مع النشاط والمكان والمواعيد، وبعدها مناقصات الأسواق الخليجية والعربية والدولية. التفاصيل الكاملة وبيانات التواصل للمشتركين.', '<a class="btn btn-gold" href="register.html#plans">🔔 فعّل تنبيهات المناقصات</a><a class="btn btn-line" style="background:#fff" href="agencies.html">الجهات الحكومية</a>')
 PAGES['rfqs'] = ('طلبات عروض الأسعار – صنع في الكويت', 'rfq', OL_CSS, _ol_body('r'), OL_JS.replace('%KIND%', 'r'))
-HEROS['rfqs'] = ('m3.jpg', '<a href="dashboard.html#rfq">طلبات الأسعار</a> › طلبات عروض الأسعار', 'طلبات عروض الأسعار (RFQs)', 'طلبات عروض الأسعار المنشورة من المصادر الرسمية المفتوحة، مثل بوابة K-Tendering لمؤسسة البترول الكويتية وشركاتها التابعة، وطلبات الشراء التي تصل إلى المنصة؛ مقسّمة حسب محافظة التسليم، إلى جانب طلبات الأسواق الخليجية والدولية من مصادرها الرسمية.', '<a class="btn btn-gold" href="register.html#plans">📝 اشترك لتقديم العروض</a><a class="btn btn-line" style="background:#fff" href="contact.html#rfq-form">أرسل طلبك</a>')
+HEROS['rfqs'] = ('m3.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › طلبات عروض الأسعار', 'طلبات عروض الأسعار (RFQs)', 'طلبات عروض الأسعار المنشورة من المصادر الرسمية المفتوحة، مثل بوابة K-Tendering لمؤسسة البترول الكويتية وشركاتها التابعة، وطلبات الشراء التي تصل إلى المنصة؛ مقسّمة حسب محافظة التسليم، إلى جانب طلبات الأسواق الخليجية والدولية من مصادرها الرسمية.', '<a class="btn btn-gold" href="register.html#plans">📝 اشترك لتقديم العروض</a><a class="btn btn-line" style="background:#fff" href="contact.html#rfq-form">أرسل طلبك</a>')

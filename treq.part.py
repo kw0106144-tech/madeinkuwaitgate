@@ -45,13 +45,13 @@ PAGES['tender-request'] = ('طلب مناقصة محددة – صنع في ال�
 var EN = window.MIGLANG === "en" || /[?&]lang=en/.test(location.search) || document.documentElement.lang === "en";
 function T(a, e) { return EN ? e : a; }
 var L = {
-  intro: T("عايز مناقصة معيّنة ومش لاقيها على المنصة؟ اكتب لنا تفاصيلها، وفريق المنصة هيدوّر عليها ويبعتلك تفاصيلها وكراستها أول ما تتوفر.", "Looking for a specific tender you cannot find on the platform? Tell us about it; the platform team will look for it and send you its details and documents as soon as they are available."),
+  intro: T("تبحث عن مناقصة معيّنة ولم تجدها على المنصة؟ اكتب لنا تفاصيلها، ويبحث عنها فريق المنصة ويرسل إليك تفاصيلها ووثائقها فور توفرها.", "Looking for a specific tender you cannot find on the platform? Tell us about it; the platform team will look for it and send you its details and documents as soon as they are available."),
   s1: T("1. بياناتك", "1. Your details"), s2: T("2. المناقصة المطلوبة", "2. The tender you need"),
   name: T("الاسم", "Name"), company: T("الشركة / الجهة", "Company"), email: T("البريد الإلكتروني", "E-mail"), phone: T("الهاتف / واتساب", "Phone / WhatsApp"),
   title: T("اسم المناقصة أو موضوعها", "Tender name or subject"), sector: T("القطاع", "Sector"), region: T("المنطقة / المدينة", "Region / city"),
-  entity: T("الجهة الطارحة (لو معروفة)", "Issuing entity (if known)"), ref: T("رقم المناقصة (لو معروف)", "Tender number (if known)"),
+  entity: T("الجهة الطارحة (إن عُرفت)", "Issuing entity (if known)"), ref: T("رقم المناقصة (إن عُرف)", "Tender number (if known)"),
   value: T("القيمة التقديرية", "Estimated value"), deadline: T("آخر موعد يناسبك", "Latest date that suits you"), keywords: T("كلمات بحث إضافية", "Extra search words"),
-  details: T("تفاصيل اللي محتاجه", "What you need, in detail"), send: T("إرسال الطلب", "Send the request")
+  details: T("تفاصيل ما تحتاجه", "What you need, in detail"), send: T("إرسال الطلب", "Send the request")
 };
 $$("#treqForm [data-t]").forEach(function (el) { el.textContent = L[el.getAttribute("data-t")] || ""; });
 var F = $("#treqForm"), E = F.elements, M = $("#treqMsg"), q = /[?&]q=([^&]+)/.exec(location.search);
@@ -63,7 +63,7 @@ F.addEventListener("submit", function (e) {
   var v = function (n) { return (E[n].value || "").replace(/^\\s+|\\s+$/g, ""); };
   var need = ["name", "email", "phone", "title", "sector", "details"];
   for (var i = 0; i < need.length; i++) if (!v(need[i])) { say(T("من فضلك اكتب: ", "Please fill in: ") + L[need[i]], false); E[need[i]].focus(); return; }
-  if (v("details").length < 20) { say(T("اكتب تفاصيل أكتر شوية (20 حرف على الأقل).", "Please write a few more details (at least 20 characters)."), false); E["details"].focus(); return; }
+  if (v("details").length < 20) { say(T("اكتب تفاصيل أكثر (20 حرفاً على الأقل).", "Please write a few more details (at least 20 characters)."), false); E["details"].focus(); return; }
   var lines = [[L.sector, v("sector")], [L.region, v("region")], [L.entity, v("entity")], [L.ref, v("ref")], [L.value, v("value")], [L.deadline, v("deadline")], [L.keywords, v("keywords")]];
   var msg = "";
   for (var j = 0; j < lines.length; j++) if (lines[j][1]) msg += lines[j][0] + ": " + lines[j][1] + "\\n";

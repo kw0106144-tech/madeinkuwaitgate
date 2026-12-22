@@ -61,7 +61,7 @@ PAGES['winners'] = ('الشركات الفائزة – صنع في الكويت'
 <main class="wrap pbody2" id="top">
   <div class="card2"><h2>🏆 الأعلى ترسيةً</h2><div class="rk" id="rk"></div></div>
   <div class="tools2"><input type="search" id="q" placeholder="ابحث بالشركة أو المنافسة أو الجهة…" aria-label="بحث"><select id="ag" aria-label="الجهة"><option value="">كل الجهات</option></select><select id="sc" aria-label="القطاع"><option value="">كل القطاعات</option></select><select id="rg" aria-label="المحافظة"></select></div>
-  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">ترسيات معلنة من مصادرها الرسمية (رابط المصدر مع كل ترسية).</span></div>
+  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="cnt" class="muted"></span><span class="note2">ترسيات معلنة رسمياً. القيمة والشركة الفائزة والجهة للمشتركين.</span></div>
   <div class="tw2 wst"><table><thead><tr><th>المنافسة</th><th>الشركة الفائزة</th><th>الجهة</th><th>القطاع</th><th>القيمة (دينار كويتي)</th><th>المتقدمون</th><th>التاريخ</th></tr></thead><tbody id="tb"></tbody></table></div>
 </main>
 ''', HELP + '''
@@ -158,6 +158,6 @@ function show() {
 }
 show(); window.addEventListener("hashchange", show);
 ''')
-HEROS['winners'] = ('m3.jpg', '<a href="dashboard.html#tenders">طلبات الأسعار</a> › الشركات الفائزة', 'الشركات الفائزة ونتائج الترسية', 'من فاز بكل منافسة، وبكم، ولدى أي جهة. اقرأ السوق قبل تسعير عرضك القادم.', '<a class="btn btn-gold" href="agencies.html">الجهات الحكومية</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="contractors.html">دليل المقاولين</a>')
-HEROS['agencies'] = ('m1.jpg', '<a href="dashboard.html#tenders">طلبات الأسعار</a> › الجهات الحكومية', 'الجهات الحكومية', 'الجهات الحكومية وشبه الحكومية الطارحة للمنافسات في المحافظات الست، وترسياتها، وأكبر الشركات الفائزة لديها.', '<a class="btn btn-gold" href="winners.html">الشركات الفائزة</a>')
+HEROS['winners'] = ('m3.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › الشركات الفائزة', 'الشركات الفائزة ونتائج الترسية', 'من فاز بكل منافسة، وبكم، ولدى أي جهة. اقرأ السوق قبل تسعير عرضك القادم.', '<a class="btn btn-gold" href="agencies.html">الجهات الحكومية</a><a class="btn" style="background:rgba(255,255,255,.14);color:#fff" href="contractors.html">دليل المقاولين</a>')
+HEROS['agencies'] = ('m1.jpg', '<a href="tenders.html">المناقصات وطلبات الأسعار</a> › الجهات الحكومية', 'الجهات الحكومية', 'الجهات الحكومية وشبه الحكومية الطارحة للمنافسات في المحافظات الست، وترسياتها، وأكبر الشركات الفائزة لديها.', '<a class="btn btn-gold" href="winners.html">الشركات الفائزة</a>')
 HEROS['contractors'] = ('m0.jpg', '<a href="projects.html">المشاريع</a> › دليل المقاولين', 'دليل المقاولين والموردين', 'المقاولون والمصنّعون والموردون في الكويت، والفائزون بالمنافسات، وتخصصاتهم ومحافظاتهم، لتعرف لمن تورّد منتجاتك.', '<a class="btn btn-gold" href="leads.html">طلبات المواد من المقاولين</a>')

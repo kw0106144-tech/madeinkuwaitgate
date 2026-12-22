@@ -176,7 +176,7 @@ function main() {
   }
   /* the site may cite a buyer's own pages (a company profile, an industrial zone): only a tender's / an RFQ's / an award's own link counts here;
      the page of official references (useful-links) lists the portals on purpose */
-  const REF_PAGES = new Set(["useful-links.html"]);
+  const REF_PAGES = new Set(["useful-links"]);
   let srcLeaks = 0;
   for (const f of walk(OUT)) {
     if (REF_PAGES.has(path.relative(OUT, f))) continue;
