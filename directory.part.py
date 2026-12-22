@@ -196,8 +196,10 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function 
 /* row: 0 id, 1 name ar, 2 name en, 3 sector ar, 4 sector en, 5 governorate, 6 contacts (1 phone, 2 e-mail, 4 website), 7 closing days of its open tenders, 8 other names, 9 address */
 function nm(o) { return T(o[1] || o[2], o[2] || o[1]); } function nm2(o) { return T(o[1] ? o[2] : "", o[2] ? o[1] : ""); }
 function open(o) { var n = 0; (o[7] || []).forEach(function (d) { if (d > TD) n++; }); return n; }
-function uniq(c) { var u = {}, l = []; D.forEach(function (o) { var v = EN ? (o[c + 1] || o[c]) : o[c]; if (v && !u[v]) { u[v] = 1; l.push(v); } }); return l.sort(); }
-var S = uniq(3); if (S.length > 1 && S.length < 60) { $("#dS").innerHTML = '<option value="">' + T("كل الأنشطة", "All activities") + "</option>" + S.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join(""); $("#dS").hidden = false; }
+/* an organisation can have several activities («عقار، استثمار»): each is one choice of the filter, shown when at least two organisations share it */
+function acts(o) { return String((EN ? (o[4] || o[3]) : (o[3] || o[4])) || "").split(/[،,؛;:]/).map(function (x) { return x.trim().replace(/^و(?=ال)/, "").replace(/^and /, ""); }).filter(Boolean); }
+var AC = {}; D.forEach(function (o) { var u = {}; acts(o).forEach(function (x) { if (!u[x]) { u[x] = 1; AC[x] = (AC[x] || 0) + 1; } }); });
+var S = Object.keys(AC).filter(function (x) { return AC[x] > 1 && AC[x] < D.length; }).sort(function (a, b) { return AC[b] - AC[a] || (a < b ? -1 : 1); }); if (S.length > 1) { $("#dS").innerHTML = '<option value="">' + T("كل الأنشطة", "All activities") + "</option>" + S.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join(""); $("#dS").hidden = false; }
 var GK = ["cap", "haw", "frw", "ahm", "jah", "mub"].filter(function (g) { return D.some(function (o) { return o[5] === g; }); });
 if (GK.length > 1) { $("#dG").innerHTML = '<option value="">' + T("كل المحافظات", "All governorates") + "</option>" + GK.map(function (g) { return '<option value="' + g + '">' + GV[g][EN ? 1 : 0] + "</option>"; }).join(""); $("#dG").hidden = false; }
 if (D.some(open)) $("#dO").hidden = false;
@@ -205,7 +207,7 @@ $("#dQ").placeholder = T("ابحث بالاسم أو النشاط…", "Search b
 if (MIGHQ()) $("#dQ").value = MIGHQ();
 function render() {
   var q = $("#dQ").value.trim(), g = $("#dG").value, s = $("#dS").value, op = $("#dO").value;
-  var l = D.filter(function (o) { return (!g || o[5] === g) && (!s || (EN ? (o[4] || o[3]) : o[3]) === s) && (!op || open(o)) && (!q || MIGHIT([o[1], o[2], o[3], o[4], o[8], o[9]].join(" "), q)); });
+  var l = D.filter(function (o) { return (!g || o[5] === g) && (!s || acts(o).indexOf(s) > -1) && (!op || open(o)) && (!q || MIGHIT([o[1], o[2], o[3], o[4], o[8], o[9]].join(" "), q)); });
   l = l.map(function (o, i) { return [open(o) ? 0 : 1, i, o]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   var P = Math.max(1, Math.ceil(l.length / PER)); if (PG > P) PG = P;
   $("#dC").textContent = l.length ? l.length.toLocaleString("en-US") + " " + T("جهة", l.length === 1 ? "organisation" : "organisations") : T("لا توجد نتائج مطابقة. جرّب كلمة أقصر.", "No matches. Try a shorter word.");
@@ -347,7 +349,7 @@ def build_orgs(OUT):
                     seen.add(_dnn(c.get('en'))); seen.add(_dnn(c.get('ar'))); ch += '<a href="org-%s.html">%s</a>' % (c['id'], _de((c.get('en') if EN else c.get('ar')) or c.get('ar') or c['en']))
                 for s in o.get('sub') or []:
                     if _dnn(s) in seen: continue
-                    j = byname.get(_dnn(s)); ch += '<a href="org-%s.html">%s</a>' % (j, _de(s)) if j and j != i else '<span>%s</span>' % _de(s)
+                    j = byname.get(_dnn(s)); ch += '<a href="org-%s.html">%s</a>' % (j, _de((ORGBY[j].get('en') if EN else ORGBY[j].get('ar')) or s)) if j and j != i else '<span>%s</span>' % _de(s)
                 sub = '<div class="card2"><h2>%s</h2><div class="gpchips">%s</div></div>' % (T('الجهات والشركات التابعة', 'Subsidiaries and affiliated bodies'), ch)
             sim = [x for x in _dby[k] if x is not o]; at = _dpos[k].get(i, 0); sim = list({x['id']: x for x in sim[at:at + 6] + sim[:6]}.values())[:6]
             simh = '<div class="card2"><h2>%s</h2><div class="gpchips">%s</div><a class="btn btn-line btn-sm" style="align-self:flex-start" href="%s">%s</a></div>' % (T('جهات أخرى في ', 'More in ') + _de(T(D_[3], D_[4])), ''.join('<a href="org-%s.html">%s</a>' % (x['id'], _de((x.get('en') if EN else x.get('ar')) or x.get('ar') or x['en'])) for x in sim), _dhref(k), T('الدليل كاملاً', 'The full directory')) if sim else ''

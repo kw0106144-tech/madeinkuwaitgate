@@ -117,6 +117,8 @@ RT.forEach(function (t, i) { if (t && catOf(t) === KIND) add(real(t, i, false));
   else add({ k: "old", x: x, ref: x[0] || "", ti: x[2] || "", sec: x[9] || "", rg: x[7] || "", mk: "local", pl: x[7] ? rname(x[7]) : "على مستوى الدولة", pub: isoD(x[1]), close: isoD(x[6]) });
 });
 RIN.forEach(function (t, i) { if (t && catOf(t) === KIND) add(real(t, i, true)); });
+var SGR = [["الأنظمة الأمنية والحراسة", /الأمنية|الحراسة/], ["السلامة ومكافحة الحريق", /السلامة|الحريق|الإطفاء/], ["المعدات الطبية والأدوية والمختبرات", /الطبي|الأدوية|المخبري|العلمية|البيطرية/], ["تقنية المعلومات والاتصالات", /تقنية المعلومات|الاتصالات|الحاسوب|البث/], ["التكييف والتبريد", /التكييف|التبريد|التهوية/], ["الزراعة والري", /الزراع|الري$|الري /], ["المياه والصرف الصحي", /المياه|الصرف|السدود/], ["الكهرباء والطاقة", /الكهرب|الطاقة|الكابلات|البطاريات|الإنارة|مولدات/], ["النفط والغاز", /النفط|الغاز/], ["البناء والطرق والمقاولات", /البناء|البنية التحتية|الطرق|الجسور|المدنية|السكك|المقاولات|الموانئ|المباني|التشطيب|الزجاج/], ["المركبات والنقل", /المركبات|النقل|السفن|السيارات/], ["النظافة والبيئة", /النظافة|النفايات|بيئية|البيئة|البلدية/], ["الاستشارات والخدمات المهنية", /الاستشارية|المهنية/], ["الصيانة والتشغيل والخدمات", /الصيانة|الخدمات|المصاعد/], ["الأغذية والتموين", /الأغذية|الغذائية/], ["الكيماويات والزيوت", /الكيم|التشحيم/], ["الأثاث والتوريدات العامة", /الأثاث|عامة|العامة|الورق|الطباعة|المنزلية|التغليف|البلاستيكية|الإعلام|التعليمية/]];
+function sgrp(s) { for (var i = 0; i < SGR.length; i++) if (SGR[i][1].test(s)) return SGR[i][0]; return "المعدات الصناعية وقطع الغيار"; }  /* the list's activity filter: the many wordings of the sources in 18 clear groups; each item keeps its own activity on its card */
 /* a page of one kind or one sector (views.part.py): g = the buyer's kind, s = the sectors, i = abroad */
 var VW = null;
 if (VW) D = D.filter(function (o) { return o.k !== "old" && (VW.i ? o.mk !== "local" : o.mk === "local") && (!VW.g || o.x.kind === VW.g) && (!VW.s || VW.s.indexOf(o.sec) > -1); });
@@ -135,14 +137,14 @@ function mkName(m) { return MKN[m] || ""; }
 /* ---------- counters, filters ---------- */
 var NOPEN = D.filter(function (o) { return isOpen(o.st); }).length, NLOC = D.filter(function (o) { return isOpen(o.st) && o.mk === "local"; }).length;
 (function () {
-  var secs = {}; D.forEach(function (o) { if (o.sec) secs[o.sec] = (secs[o.sec] || 0) + 1; });
+  var secs = {}; D.forEach(function (o) { if (o.sec) { o.sg = sgrp(o.sec); secs[o.sg] = (secs[o.sg] || 0) + 1; } });
   $("#olSec").innerHTML += Object.keys(secs).sort(function (a, b) { return secs[b] - secs[a]; }).map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + "</option>"; }).join("");
   var mks = {}; D.forEach(function (o) { mks[o.mk] = (mks[o.mk] || 0) + 1; });
   $("#olM").innerHTML += MKO.filter(function (m) { return mks[m]; }).map(function (m) { return '<option value="' + m + '">' + mkName(m) + " · " + fmt(mks[m]) + "</option>"; }).join("");
   if (KIND === "t") {
     var soon = D.filter(function (o) { return o.st === "تنتهي قريباً"; }).length, au = {};
     D.forEach(function (o) { if (o.ent) au[o.ent] = 1; });
-    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>مناقصة مفتوحة' + (VW ? "" : ' · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت') + '</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div>' + (Object.keys(au).length ? '<div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>' : '<div class="k"><b>' + fmt(Object.keys(secs).length) + '</b><small>نشاطاً صناعياً</small></div>');
+    $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>مناقصة منشورة</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>مناقصة مفتوحة' + (VW ? "" : ' · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت') + '</small></div><div class="k"><b>' + fmt(soon) + '</b><small>تنتهي قريباً</small></div>' + (Object.keys(au).length ? '<div class="k"><b>' + fmt(Object.keys(au).length) + '</b><small>جهة طارحة</small></div>' : '<div class="k"><b>' + fmt(Object.keys(secs).length) + '</b><small>قطاعاً للمناقصات</small></div>');
   } else {
     var m30 = D.filter(function (o) { return o.pub && -ddays(o.pub) <= 30; }).length, yr = D.filter(function (o) { return o.pub && o.pub.slice(0, 4) === today.slice(0, 4); }).length;
     $("#olK").innerHTML = '<div class="k"><b>' + fmt(D.length) + '</b><small>طلب عرض سعر منشور</small></div><div class="k"><b>' + fmt(NOPEN) + '</b><small>طلب مفتوح الآن · منها <span class="num">' + fmt(NLOC) + '</span> في الكويت</small></div><div class="k"><b>' + fmt(m30) + '</b><small>نُشر خلال آخر 30 يوماً</small></div><div class="k"><b>' + fmt(yr) + '</b><small>طلب هذا العام</small></div>';
@@ -155,7 +157,7 @@ function keep(o, noRg) {
   if (!noRg && RG && (o.mk !== "local" || (o.rg || "-") !== RG)) return false;
   if (MKF && o.mk !== MKF) return false;
   if (s === "open") { if (!isOpen(o.st)) return false; } else if (s && s !== "all" && o.st !== s) return false;
-  if (sec && o.sec !== sec) return false;
+  if (sec && o.sg !== sec) return false;
   if (per && (!o.pub || -ddays(o.pub) > +per)) return false;
   return !q || MIGHIT(o.txt, q);
 }

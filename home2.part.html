@@ -875,7 +875,7 @@ a.ev { display: flex; } a.aw:hover { border-color: var(--gold); }
   if (!reduced) setInterval(function () { var r = $("#rot"); r.classList.add("out"); setTimeout(function () { ri = (ri + 1) % ROT.length; r.textContent = ROT[ri]; r.classList.remove("out"); }, 350); }, 2600);
 
   /* Hub orbit */
-  var ORB = [["🚚", "الموردون", "market.html#suppliers"], ["🏬", "منافذ البيع", "market.html#outlets"], ["🏛️", "الحكومة", "tenders.html"], ["🚢", "الشحن", "dashboard.html#shipping"], ["🛡️", "التأمين", "dashboard.html#insurance"], ["🏦", "جهات التمويل", "dashboard.html#bank"]];
+  var ORB = [["🚚", "الموردون", "suppliers.html"], ["🏬", "منافذ البيع", "outlets.html"], ["🏛️", "الحكومة", "government-tenders.html"], ["🚢", "الشحن", "dashboard.html#shipping"], ["🛡️", "التأمين", "dashboard.html#insurance"], ["🏦", "جهات التمويل", "dashboard.html#bank"]];
   /* the activity log: the newest real additions of the data files (a tender, an RFQ, an announced award, a news item, a retail offer)
      with their own dates — only the public title of each (members-only details stay out); nothing is invented. With no data: hidden. */
   var LOG = (function () {
