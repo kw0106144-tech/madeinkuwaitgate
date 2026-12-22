@@ -294,18 +294,20 @@ function locked() {
 }
 function list(l) { return '<div style="display:flex;flex-direction:column">' + l.join("") + "</div>"; }
 function li(href, t, s) { return '<a class="drow"' + (href ? ' href="' + href + '"' : "") + "><b>" + esc(t) + "</b>" + (s ? "<small>" + esc(s) + "</small>" : "") + "</a>"; }
+/* a title the source gave in Arabic only: its English from the site's dictionary */
+function TR(s) { return EN && s && window.MIGTR ? MIGTR(s) : s; }
 function full(j) {
   var h = "", t = (j.t || []).filter(function (x) { return x[3] > td; }).sort(function (a, b) { return a[3] < b[3] ? -1 : 1; });
   var c = ""; if (j.p) c += "<dt>" + T("الهاتف", "Phone") + '</dt><dd dir="ltr" style="text-align:start">' + esc(j.p) + "</dd>"; if (j.e) c += "<dt>" + T("البريد", "E-mail") + '</dt><dd><a href="mailto:' + esc(j.e) + '" dir="ltr">' + esc(j.e) + "</a></dd>";
   if (j.s) c += "<dt>" + T("الموقع", "Website") + '</dt><dd><a href="' + esc(j.s) + '" target="_blank" rel="nofollow noopener" dir="ltr" style="word-break:break-all">' + esc(j.s.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")) + "</a></dd>";
   h += card(T("بيانات التواصل", "Contact details"), c ? '<dl class="cpf">' + c + "</dl>" : '<p class="muted">' + T("لا توجد بيانات تواصل منشورة مؤكدة لهذه الجهة حتى الآن.", "No confirmed published contact details for this organisation yet.") + "</p>");
-  if (t.length) h += card(T("المناقصات وطلبات الأسعار المفتوحة", "Open tenders and requests for quotation") + ' <b class="num" style="color:var(--green)">' + t.length + "</b>", list(t.slice(0, 40).map(function (x) { return li((x[4] === "r" ? "rfqs.html" : "tenders.html") + (x[0] ? "#no-" + encodeURIComponent(x[0]) : "#q=" + encodeURIComponent(x[1])), T(x[1], x[2] || x[1]), "⏳ " + x[3]); })) + (t.length > 40 ? '<p class="muted">' + T("المعروض أقرب 40 موعداً.", "The 40 nearest closing dates are shown.") + "</p>" : ""));
-  var xs = function (k) { return (j.x || []).filter(function (x) { return x[0] === k; }).map(function (x) { var pt = T(x[6], x[7] || x[6]), dt = T(x[8], x[9] || x[8]);
+  if (t.length) h += card(T("المناقصات وطلبات الأسعار المفتوحة", "Open tenders and requests for quotation") + ' <b class="num" style="color:var(--green)">' + t.length + "</b>", list(t.slice(0, 40).map(function (x) { return li((x[4] === "r" ? "rfqs.html" : "tenders.html") + (x[0] ? "#no-" + encodeURIComponent(x[0]) : "#q=" + encodeURIComponent(x[1])), T(x[1], x[2] || TR(x[1])), "⏳ " + x[3]); })) + (t.length > 40 ? '<p class="muted">' + T("المعروض أقرب 40 موعداً.", "The 40 nearest closing dates are shown.") + "</p>" : ""));
+  var xs = function (k) { return (j.x || []).filter(function (x) { return x[0] === k; }).map(function (x) { var pt = T(x[6], x[7] || TR(x[6])), dt = T(x[8], x[9] || TR(x[8]));
     return '<div class="drow"><b>' + esc(T(x[1], x[2])) + "</b>" + ([x[3], pt, x[5]].filter(Boolean).length ? "<small>" + esc([x[3], pt, x[5]].filter(Boolean).join(" · ")) + "</small>" : "") + (dt ? "<small>" + esc(dt) + "</small>" : "") + (x[4] ? "<small>⏳ " + esc(x[4]) + "</small>" : "") + (x[10] && k !== "a" ? '<small dir="ltr" style="text-align:start">' + esc(x[10]) + "</small>" : "") + "</div>"; }); };
   var xr = xs("r"), xu = xs("u"), xi = xs("i"), xa = xs("a"), xj = xs("j");
   if (xr.length) h += card(T("تسجيل الموردين", "Supplier registration"), list(xr)); if (xu.length) h += card(T("مناقصات قادمة", "Planned tenders"), list(xu)); if (xi.length) h += card(T("فرص استثمار وشراكة", "Investment and partnership offers"), list(xi));
-  if ((j.a || []).length + xa.length) h += card(T("ترسيات معلنة", "Announced awards") + ' <b class="num" style="color:var(--green)">' + ((j.a || []).length + xa.length) + "</b>", list((j.a || []).map(function (x) { return li("", T(x[0], x[1] || x[0]), [x[2], T(x[3], x[4] || x[3])].filter(Boolean).join(" · ")); }).concat(xa)));
-  if ((j.j || []).length + xj.length) h += card(T("مشاريع", "Projects") + ' <b class="num" style="color:var(--green)">' + ((j.j || []).length + xj.length) + "</b>", list((j.j || []).map(function (x) { return li("project.html#" + x[0], x[1], ""); }).concat(xj)));
+  if ((j.a || []).length + xa.length) h += card(T("ترسيات معلنة", "Announced awards") + ' <b class="num" style="color:var(--green)">' + ((j.a || []).length + xa.length) + "</b>", list((j.a || []).map(function (x) { return li("", T(x[0], x[1] || TR(x[0])), [x[2], T(x[3], x[4] || TR(x[3]))].filter(Boolean).join(" · ")); }).concat(xa)));
+  if ((j.j || []).length + xj.length) h += card(T("مشاريع", "Projects") + ' <b class="num" style="color:var(--green)">' + ((j.j || []).length + xj.length) + "</b>", list((j.j || []).map(function (x) { return li("project.html#" + x[0], TR(x[1]), ""); }).concat(xj)));
   var xg = xs("g"); if (xg.length) h += card(T("توسعات واستثمارات", "Expansion and investments"), list(xg));
   B.innerHTML = h;
 }
