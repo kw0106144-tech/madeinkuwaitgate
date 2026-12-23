@@ -249,7 +249,7 @@ check_bank(out, errors)
 _QA = [re.compile(r'(?<![ء-ي])(?:[وبلف])?(?:ال|لل)?قطر(?:ي|ية|يين|يون|يا|ياً)?(?![ء-ي])'),
        re.compile(r'\bQatar(?:i|is)?\b'), re.compile(r'\bQAR\b'), re.compile(r'\bQNB\b'), re.compile(r'Alethadi', re.I),
        re.compile(r'الاتحادي'), re.compile(r'madeinqatar', re.I)]
-_GCC = re.compile(r'السعودية|الإمارات|الامارات|عُمان|عمان|البحرين|Saudi|UAE|Emirates|Oman|Bahrain|madeinsaudigate|madeinbahraingate|madeinomangate|"sa"|"ae"|"om"|"bh"')
+_GCC = re.compile(r'السعودية|الإمارات|الامارات|عُمان|عمان|البحرين|Saudi|UAE|Emirates|Oman|Bahrain|madeinsaudigate|madesaudi|madeinbahraingate|madeinomangate|"sa"|"ae"|"om"|"bh"')
 _QA_SKIP = {os.path.join('data', 'world.js')}
 _QA_ALLOW = [  # (file, context, why): the official GCC references name each state's ministry (legal.part.py REFS 'gcc')
     (r'^useful-links\.html$', r'قطر – وزارة التجارة والصناعة|في دولة قطر\.|سوق قطر', "the GCC official references (Qatar's ministry)"),
