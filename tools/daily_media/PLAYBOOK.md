@@ -23,7 +23,7 @@ Every day a scheduled Claude session adds the NEW real items of the last days to
    it. Never invent, never "sample", never guess a date. Can't verify → drop it.
 2. Every item keeps its **source URL**. Never a phone number or a personal e-mail in any text.
    For a TENDER or a CONTRACT AWARD (not an RFQ) the merge script locks that source (owner 2026-12-17 «شيل المصادر من الملفات»): it goes
-   into `data/sources-vault.jsonl`, readable only with the owner's private key, and `data/real.js` keeps only `source_key` (a hash used to
+   into `data/sources-vault.jsonl` (and, for the admin-only sources page, `data/sources-admin.jsonl`), readable only with the owner's private key, and `data/real.js` keeps only `source_key` (a hash used to
    drop duplicates). Give the sources in the input files as always; never copy a tender's or award's source into any other file, text or
    commit message. RFQs keep their source in `data/real.js` as before. `deploy/check.py` refuses a tender / award source left readable.
 3. **No duplicates**: the merge script drops a URL or title already in the data; also do not add a second article about a story

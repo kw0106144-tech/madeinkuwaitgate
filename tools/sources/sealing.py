@@ -4,7 +4,7 @@ data/sources-vault.jsonl (in data/ because the daily update commits data/ only; 
 A locked row keeps `source_key`: the hashes of its «same notice / source page» keys, so tools/daily_media/merge.py still drops a
 duplicate of it. merge.py calls seal_real() before it writes data/real.js; `python3 -I tools/sources/sealing.py <repo>` locks what a
 data file still holds in plain text (run once on 2026-12-17; deploy/check.py fails the build when a tender's source is readable)."""
-import hashlib, json, os, re, subprocess, sys
+import datetime, hashlib, json, os, re, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # a field of a tender / award row that names or links its source (the same test as functions/_lib/hide-source.js SOURCE_FIELD)
@@ -16,6 +16,9 @@ def clean(t):
 
 def dk(*parts):
     return '|'.join(re.sub(r'[\sـ]+', ' ', clean(p if isinstance(p, str) else '')).lower() for p in parts)
+
+def kuwait_today():
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=3)).strftime('%Y-%m-%d')
 
 def host_of(u):
     m = re.match(r'^https://([^/\s:?#]+)', clean(u) if isinstance(u, str) else '')
@@ -46,16 +49,31 @@ def keys_of(kind, x, undated_hosts):
     else: ks = [page_key(x, x.get('source_url'), undated_hosts)]
     return [k for k in ks if k]
 
-def seal(items, repo):
-    """append the items ({row, source}) to <repo>/data/sources-vault.jsonl, locked; raises when it could not"""
-    if not items: return 0
-    p = subprocess.run(['node', os.path.join(HERE, 'seal.mjs'), os.path.join(repo, 'data', 'sources-vault.jsonl'), os.path.join(HERE, 'lock.pub')],
-                       input=json.dumps(items, ensure_ascii=False), capture_output=True, text=True)
+def _lock(items, vault, pub):
+    p = subprocess.run(['node', os.path.join(HERE, 'seal.mjs'), vault, pub], input=json.dumps(items, ensure_ascii=False), capture_output=True, text=True)
     if p.returncode != 0 or p.stdout.strip() != str(len(items)):
         raise RuntimeError('sources not locked (%s): nothing written' % (p.stderr.strip() or p.stdout.strip())[:300])
+
+def row_id(kind, x):
+    """the id that ties a tender of data/real.js to its line of the admin page (tools/sources/admin_rows.py)"""
+    return hashlib.sha256((kind + '|' + dk(x.get('title_ar'), x.get('ref'))).encode('utf-8')).hexdigest()[:16]
+
+def admin_item(kind, x, source, keys, seen):
+    """what the admin-only sources page shows of one tender: its link, the source's name, the day it was read there"""
+    url = clean(source.get('detail_url') or source.get('source_url') or '')
+    return {'i': row_id(kind, x), 'k': list(keys), 'u': url, 'n': clean(source.get('source_name') or source.get('via') or host_of(url)), 's': seen}
+
+def seal(items, repo):
+    """append the items ({row, source, admin}) to <repo>/data/sources-vault.jsonl, locked; raises when it could not. The tenders also go,
+    locked with admin.pub, into data/sources-admin.jsonl: only the Pages secret SOURCES_KEY opens that one, for /admin «مصادر المناقصات»"""
+    if not items: return 0
+    adm = [x.pop('admin') for x in items if x.get('admin')]
+    _lock(items, os.path.join(repo, 'data', 'sources-vault.jsonl'), os.path.join(HERE, 'lock.pub'))
+    pub = os.path.join(HERE, 'admin.pub')
+    if adm and os.path.exists(pub): _lock(adm, os.path.join(repo, 'data', 'sources-admin.jsonl'), pub)
     return len(items)
 
-def seal_real(R, repo, undated_hosts, extra=None):
+def seal_real(R, repo, undated_hosts, extra=None, seen=None):
     """lock the source of every tender / award row of REAL (RFQs keep theirs) that still has one in plain text; returns how many rows"""
     items, todo = [], []
     for kind in KINDS:
@@ -68,7 +86,10 @@ def seal_real(R, repo, undated_hosts, extra=None):
             row = {k: x.get(k) for k in ('ref', 'title_ar', 'title_en', 'title_original', 'entity_ar', 'awarding_entity_ar', 'winner_ar',
                                        'publish_date', 'closing_date', 'date', 'market', 'country_en') if x.get(k)}
             row['list'] = kind
-            items.append({'row': row, 'source': vals}); todo.append((kind, x, f))
+            it = {'row': row, 'source': vals}
+            if kind != 'awards' and (vals.get('source_url') or vals.get('detail_url')):
+                it['admin'] = admin_item(kind, x, vals, sorted(set((x.get('source_key') or []) + keys_of(kind, x, undated_hosts))), seen or kuwait_today())
+            items.append(it); todo.append((kind, x, f))
     seal(items, repo)
     for kind, x, f in todo:
         x['source_key'] = sorted(set((x.get('source_key') or []) + keys_of(kind, x, undated_hosts)))

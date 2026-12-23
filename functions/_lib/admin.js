@@ -6,6 +6,7 @@
    (who, what, before / after, when) and shown in «سجل العمليات».
    Read (GET /api/me/admin/…):
      whoami · overview (counts computed from D1 only) · requests?days= (status, items, who received it, quotes, the follow-up steps) ·
+     sources?state=&place=&flag=&host=&q=&page= · sources.csv (functions/_lib/sources.js: where each tender was read; admins only) ·
      orders?stage=&q= · orders.csv (functions/_lib/orders.js pipeline) · members?q= · members.csv · directory (which companies close to the
      open requests have an official address, functions/_lib/dir-contacts.js) · invoices (with the pay-admin review link) · audit
    Write (POST, same origin):
@@ -28,6 +29,7 @@ import { closestFactories, contactsByName, contactOf } from "./rfq-followup.js";
 import { DIRECTORY_CONTACTS, INVITE_ONLY } from "./dir-contacts.js";
 import { dirIndex } from "./lookup.js";
 import { reviewKey, reviewUrl } from "./pay-bank.js";
+import { sources } from "./sources.js";
 import { schema as contentSchema, listEdits, saveDraft, setStatus, compileOverlay } from "./content.js";
 
 export const ADM = Object.freeze({ readsPerHour: 900, writesPerHour: 150, rows: 2000 });
@@ -79,6 +81,12 @@ export async function handleAdmin(request, env) {
         await audit(env, actor, "export", "members.csv", null, null, ih);
         const m = await members(env, url, 20000);
         return csvResp("members.csv", csv(["email", "company", "name", "phone", "plan", "plan_saved", "plan_until", "state", "sector", "region", "profile_url", "added_by", "created_at", "last_login"], m.members));
+      }
+      if (p === "/sources") { const { _all, ...s } = await sources(env, url); return json(200, s); }
+      if (p === "/sources.csv") {
+        await audit(env, actor, "export", "sources.csv", null, null, ih);
+        const s = await sources(env, url);
+        return csvResp("sources.csv", csv(["ref", "title", "entity", "country_en", "publish", "closing", "open", "source", "url", "seen", "missing"], s._all.map(r => ({ ...r, missing: r.missing.join(" | ") }))));
       }
       if (p === "/directory") return json(200, await directory(env));
       if (p === "/invoices") return json(200, await invoices(env));

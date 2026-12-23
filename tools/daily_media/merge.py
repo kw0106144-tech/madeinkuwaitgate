@@ -681,7 +681,7 @@ if mrep:
 # the sources of the tenders / awards (not RFQs) go into data/sources-vault.jsonl, locked; data/real.js keeps none readable.
 # Raises (and writes nothing) when they could not be locked.
 sealing.unlabel_real(R)  # no portal / publisher name in a tender's entity or reference (owner 2026-12-17)
-added['sources_locked'] = sealing.seal_real(R, REPO, UNDATED_HOSTS)
+added['sources_locked'] = sealing.seal_real(R, REPO, UNDATED_HOSTS, seen=TODAY)
 places.fill(R.get('tenders', []))
 dump_js(REPO + '/data/real.js', rhead, 'REAL', R)
 open(PJ, 'w', encoding='utf-8').write('\n'.join(pj_lines))
