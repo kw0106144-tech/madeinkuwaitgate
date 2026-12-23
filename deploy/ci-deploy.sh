@@ -117,6 +117,15 @@ HAVE="$($WR pages secret list --project-name "$PAGES_PROJECT" 2>/dev/null || tru
 if [ -z "${AUTH_SECRET:-}" ] && ! printf '%s' "$HAVE" | grep -qw AUTH_SECRET; then
   if openssl rand -hex 32 | tr -d '\n' | $WR pages secret put AUTH_SECRET --project-name "$PAGES_PROJECT" >/dev/null 2>&1; then echo "- AUTH_SECRET: generated once (kept on Cloudflare)" >> "$SUM"; fi
 fi
+#   SOURCES_KEY (khaled 2026-12-23): opens the tenders' sources for /admin «مصادر المناقصات» only (functions/_lib/sources.js). Made once, while
+#   the repository has no tools/sources/admin.pub yet and the list of secrets could be read; its PUBLIC half is printed for that file.
+if [ ! -f tools/sources/admin.pub ] && printf '%s' "$HAVE" | grep -qw AUTH_SECRET && ! printf '%s' "$HAVE" | grep -qw SOURCES_KEY; then
+  if openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$TMP/sk.pem" 2>/dev/null \
+    && openssl pkcs8 -topk8 -nocrypt -in "$TMP/sk.pem" -outform DER | base64 -w0 | $WR pages secret put SOURCES_KEY --project-name "$PAGES_PROJECT" >/dev/null 2>&1; then
+    echo "- SOURCES_KEY: generated once (kept on Cloudflare)" >> "$SUM"; echo "tools/sources/admin.pub (the public half):"; openssl pkey -in "$TMP/sk.pem" -pubout
+  fi
+  rm -f "$TMP/sk.pem"
+fi
 if [ -z "${DANA_CONNECT_CODE:-}" ]; then DANA_CONNECT_CODE="$(openssl rand -hex 24)"; export DANA_CONNECT_CODE; fi
 echo "::add-mask::$DANA_CONNECT_CODE"
 printf '%s' "$DANA_CONNECT_CODE" | $WR pages secret put DANA_CONNECT_CODE --project-name "$PAGES_PROJECT" >/dev/null 2>&1 || true

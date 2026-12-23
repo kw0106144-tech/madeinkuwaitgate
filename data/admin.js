@@ -16,7 +16,7 @@
   var PLAN = { visitor: ["بلا باقة", "No plan"], profile: ["بيانات الشركة فقط", "Company profile only"], basic: ["الأساسية", "Basic"], premium: ["المميزة", "Premium"], partner: ["الشريك الأساسي", "Core Partner"], strategic: ["الشريك الاستراتيجي", "Strategic Partner"] };
   var STATE = { active: ["مفعّل", "Active", "ok"], expired: ["منتهية", "Expired", "w"], no_plan: ["بلا باقة", "No plan", "g"], paused: ["موقوف", "Paused", "x"] };
   var TABS = [["overview", "📊", "نظرة عامة", "Overview"], ["companies", "🏭", "الشركات (العملاء)", "Companies (clients)"], ["content", "✏️", "تعديل الموقع", "Edit the site"], ["requests", "📨", "الطلبات", "Requests"], ["orders", "🧾", "الطلبيات وأوامر الشراء", "Orders & POs"], ["members", "👥", "الأعضاء", "Members"],
-    ["directory", "📇", "عناوين الدليل الرسمية", "Directory addresses"], ["invoices", "💳", "الفواتير", "Invoices"], ["audit", "🗂️", "سجل العمليات", "Audit log"]];
+    ["sources", "🔎", "مصادر المناقصات", "Tender sources"], ["directory", "📇", "عناوين الدليل الرسمية", "Directory addresses"], ["invoices", "💳", "الفواتير", "Invoices"], ["audit", "🗂️", "سجل العمليات", "Audit log"]];
   var ACTION = { member_add: ["إضافة عضو", "Member added"], member_edit: ["تعديل بيانات عضو", "Member edited"], member_plan: ["تفعيل / تمديد باقة يدوياً", "Plan set by hand"], member_pause: ["إيقاف عضو", "Member paused"], member_resume: ["إعادة تفعيل عضو", "Member resumed"], export: ["تنزيل ملف", "Export"], content_draft: ["مسودة تعديل للموقع", "Site edit drafted"], content_publish: ["نشر تعديل للموقع", "Site edit published"], content_revert: ["تراجع عن تعديل للموقع", "Site edit reverted"] };
 
   function api(path, body) {
@@ -31,6 +31,11 @@
   }
   function td(v, raw) { return '<td dir="auto">' + (raw ? v : esc(v == null || v === "" ? "—" : v)) + "</td>"; }
   function stars(v) { return v == null ? "—" : v + "/5"; }
+
+  /* «مصادر المناقصات»: its filters, and the names of the fields a tender can lack */
+  var SRC = { page: 1 }, MISS = { source: ["رابط المصدر", "Source link"], title_en: ["العنوان بالإنجليزي", "English title"], ref: ["الرقم", "Number"], buyer: ["الجهة", "Body"], sector: ["القطاع", "Sector"], details: ["وصف المطلوب", "Description"], publish: ["تاريخ النشر", "Publication date"], closing: ["تاريخ الإغلاق", "Closing date"], place: ["المكان", "Place"] };
+  function srcQ(noPage) { var a = []; ["state", "place", "flag", "host", "q"].forEach(function (k) { if (SRC[k]) a.push(k + "=" + encodeURIComponent(SRC[k])); }); if (!noPage && SRC.page > 1) a.push("page=" + SRC.page); return a.length ? "?" + a.join("&") : ""; }
+  function srcRead() { [].forEach.call(BOX.querySelectorAll("[data-src]"), function (x) { SRC[x.getAttribute("data-src")] = String(x.value || "").replace(/^\s+|\s+$/g, ""); }); SRC.page = 1; }
 
   /* ---------- sections ---------- */
   var V = {
@@ -87,6 +92,32 @@
           + td('<button class="btn btn-line btn-sm" data-edit="' + esc(m.id) + '">✏️ ' + T("تعديل", "Edit") + '</button> <button class="btn btn-line btn-sm" data-plan="' + esc(m.id) + '">⏫ ' + T("الباقة", "Plan") + '</button> <button class="btn btn-line btn-sm" data-pause="' + esc(m.id) + '" data-paused="' + (m.state === "paused" ? "1" : "") + '">' + (m.state === "paused" ? "▶️ " + T("إعادة تفعيل", "Resume") : "⏸️ " + T("إيقاف", "Pause")) + "</button>", true) + "</tr>";
       }));
     },
+    /* functions/_lib/sources.js; admins only: customers never see a tender's source (khaled 2026-12-17, 2026-12-23) */
+    sources: function (j) {
+      var c = j.counts || {}, q = SRC, sel = function (k, list) { return '<select data-src="' + k + '" aria-label="' + esc(T("تصفية", "Filter")) + '">' + list.map(function (o) { return '<option value="' + o[0] + '"' + ((q[k] || "") === o[0] ? " selected" : "") + ">" + esc(T(o[1], o[2])) + "</option>"; }).join("") + "</select>"; };
+      var h = '<p class="ad-m">🔒 ' + T("للإدارة فقط. الزائر والمشترك لا يريان مصدر أي مناقصة.", "Admins only. Visitors and subscribers never see a tender's source.") + "</p>";
+      if (!j.unlocked) h += '<p class="ad-er" role="alert">' + T("روابط المصادر غير متاحة الآن. باقي البيانات صحيحة.", "The source links are not available now. The rest is correct.") + "</p>";
+      else if (j.unreadable) h += '<p class="ad-er" role="alert">' + T("جزء من المصادر لم يُفتح: ", "Some sources did not open: ") + nf(j.unreadable) + "</p>";
+      h += '<div class="ad-g">' + tile(c.total, "مناقصات في هذه القائمة", "Tenders in this list", esc(T("المفتوح الآن " + nf(j.all_open) + " من " + nf(j.all_total), nf(j.all_open) + " open now of " + nf(j.all_total))))
+        + (j.unlocked ? tile(c.with_source, "لها رابط مصدر", "Have a source link") + tile(c.stale, "محتاجة مراجعة", "Need a review", esc(T("مفتوحة ولم تُقرأ من مصدرها منذ أكثر من " + j.stale_days + " يوماً", "Open, not read at the source for more than " + j.stale_days + " days"))) : "")
+        + tile(c.incomplete, "فيها بيانات ناقصة", "Have missing data") + "</div>";
+      var ms = c.missing || {}, mk = []; for (var k in ms) mk.push(k); mk.sort(function (a, b) { return ms[b] - ms[a]; });
+      if (mk.length) h += '<p class="ad-m">' + T("الناقص: ", "Missing: ") + mk.map(function (x) { var l = MISS[x] || [x, x]; return esc(T(l[0], l[1])) + " (" + nf(ms[x]) + ")"; }).join(" · ") + "</p>";
+      if (j.unlocked) h += '<details class="ad-d"' + (q.host ? " open" : "") + "><summary>" + T("المصادر", "Sources") + " (" + (j.sources || []).length + ")</summary>" + table([["المصدر", "Source"], ["المناقصات", "Tenders"], ["آخر قراءة", "Last read"], ["ناقصة", "Incomplete"], ["", ""]], (j.sources || []).map(function (s) {
+        return "<tr>" + td((s.name ? '<bdi>' + esc(s.name) + "</bdi><br>" : "") + '<small dir="ltr">' + esc(s.host) + "</small>", true) + td(nf(s.n)) + td(day(s.last)) + td(nf(s.incomplete)) + td('<button class="btn btn-line btn-sm" type="button" data-host="' + esc(s.host) + '">' + T("عرض", "Show") + "</button>", true) + "</tr>"; })) + "</details>";
+      h += '<div class="ad-bar">' + sel("state", [["", "المفتوحة فقط", "Open only"], ["all", "الكل مع المنتهية", "All, with the closed"]]) + sel("place", [["", "الكويت وخارجها", "Kuwait and abroad"], ["kw", "الكويت", "Kuwait"], ["intl", "خارج الكويت", "Abroad"]])
+        + sel("flag", [["", "كل الحالات", "Any state"], ["stale", "محتاجة مراجعة", "Need a review"], ["missing", "فيها ناقص", "With missing data"], ["complete", "كاملة", "Complete"]])
+        + '<input data-src="q" placeholder="' + esc(T("بحث: الرقم، العنوان، الجهة، المصدر", "Search: number, title, body, source")) + '" value="' + esc(q.q || "") + '"><button class="btn btn-line btn-sm" type="button" data-srcgo>' + T("بحث", "Search") + '</button><button class="btn btn-line btn-sm" type="button" data-csv="sources.csv' + esc(srcQ(true)) + '">⬇️ CSV</button>'
+        + (q.host ? '<button class="btn btn-line btn-sm" type="button" data-host="">✕ <span dir="ltr">' + esc(q.host) + "</span></button>" : "") + "</div>";
+      h += '<p class="ad-m">' + T("النتائج: ", "Results: ") + nf(j.total) + "</p>" + table([["المناقصة", "Tender"], ["الجهة", "Body"], ["المصدر", "Source"], ["آخر مراجعة", "Last review"], ["تغلق في", "Closes"], ["الناقص", "Missing"]], (j.rows || []).map(function (r) {
+        return "<tr>" + td('<bdi dir="auto">' + esc(r.title) + '</bdi><br><small dir="ltr">' + esc(r.ref) + "</small>", true) + td('<bdi dir="auto">' + esc(r.entity) + "</bdi>" + (r.kuwait ? "" : "<br><small>" + esc(T(r.country_ar, r.country_en)) + "</small>"), true)
+          + td(r.url ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">' + T("افتح المصدر", "Open the source") + ' ↗</a><br><small dir="ltr">' + esc(r.host) + "</small>" : "—", true)
+          + td(esc(day(r.seen)) + (r.stale ? "<br>" + chip("w", "محتاجة مراجعة", "Needs a review") : ""), true) + td(esc(day(r.closing)) + (r.open ? "" : "<br>" + chip("g", "منتهية", "Closed")), true)
+          + td(r.missing.length ? r.missing.map(function (x) { var l = MISS[x] || [x, x]; return chip("w", l[0], l[1]); }).join(" ") : chip("ok", "كاملة", "Complete"), true) + "</tr>";
+      }));
+      if (j.pages > 1) h += '<div class="ad-bar"><button class="btn btn-line btn-sm" type="button" data-pg="' + (j.page - 1) + '"' + (j.page < 2 ? " disabled" : "") + ">" + T("السابق", "Previous") + "</button><span>" + nf(j.page) + " / " + nf(j.pages) + '</span><button class="btn btn-line btn-sm" type="button" data-pg="' + (j.page + 1) + '"' + (j.page >= j.pages ? " disabled" : "") + ">" + T("التالي", "Next") + "</button></div>";
+      return h;
+    },
     directory: function (j) {
       var h = '<div class="ad-g">' + tile(j.official_addresses, "عناوين رسمية منشورة في الدليل", "Official addresses in the directory") + tile(j.invite_addresses || 0, "بريد الدليل الصناعي 2023 (للدعوات فقط، غير منشور)", "Industrial Directory 2023 mailboxes (invitations only, not public)") + tile(j.directory_companies, "شركات الدليل", "Directory companies") + tile((j.missing || []).length, "شركات قريبة من طلبات مفتوحة بلا عنوان", "Companies close to open requests with no address") + "</div>";
       h += '<p class="ad-m">' + T("الإشعار المختصر بالطلب يصل فقط إلى البريد الرسمي الذي تنشره الشركة على موقعها. الشركات التالية قريبة من طلبات آخر 14 يوماً وليس لها عنوان رسمي في القائمة.", "The short notice of a request goes only to the official address a company publishes on its own website. These companies are close to the requests of the last 14 days and have no official address on the list.") + "</p>";
@@ -112,7 +143,7 @@
       }));
     }
   };
-  var PATH = { overview: "/overview", requests: "/requests", orders: "/orders", members: "/members", directory: "/directory", invoices: "/invoices", audit: "/audit", content: "/content", companies: "" };
+  var PATH = { overview: "/overview", requests: "/requests", orders: "/orders", members: "/members", sources: "/sources", directory: "/directory", invoices: "/invoices", audit: "/audit", content: "/content", companies: "" };
 
   function nav() { return '<nav class="ad-n" aria-label="' + esc(T("أقسام لوحة الإدارة", "Admin sections")) + '">' + TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-current="page"' : "") + '><span aria-hidden="true">' + t[1] + "</span> " + esc(T(t[2], t[3])) + "</button>"; }).join("") + "</nav>"; }
   function shell(inner) {
@@ -123,6 +154,7 @@
     var p = PATH[S.tab] || "/overview";
     if (S.tab === "requests") p += "?days=" + encodeURIComponent(S.days || 30) + (S.q ? "&q=" + encodeURIComponent(S.q) : "");
     if (S.tab === "members" && S.mq) p += "?q=" + encodeURIComponent(S.mq);
+    if (S.tab === "sources") p += srcQ();
     shell('<p class="ad-m">' + T("جارٍ التحميل…", "Loading…") + "</p>");
     if (S.tab === "content" && !C.sch) { api("/content/schema").then(function (j) { C.sch = j; load(); }, function (e) { shell('<p class="ad-er" role="alert">' + esc(pick(e)) + "</p>"); }); return; }
     if (S.tab === "companies") { coLoad(); return; }
@@ -173,7 +205,7 @@
   function csv(name) {
     var tk = W.MIGAPI.token();
     fetch("/api/me/admin/" + name, { headers: { Authorization: "Bearer " + tk }, cache: "no-store" }).then(function (r) { if (!r.ok) throw { error: "HTTP " + r.status }; return r.blob(); }).then(function (bl) {
-      var a = D.createElement("a"); a.href = URL.createObjectURL(bl); a.download = name; D.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 500);
+      var a = D.createElement("a"); a.href = URL.createObjectURL(bl); a.download = name.split("?")[0]; D.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 500);
     }, function (e) { W.alert(pick(e)); });
   }
 
@@ -183,6 +215,9 @@
     if (t.hasAttribute("data-out")) { W.MIGAPI.logout().then(function () { location.reload(); }); return; }
     if (t.getAttribute("data-go")) { var q = BOX.querySelector('[data-ad="q"]'), d = BOX.querySelector('[data-ad="days"]'), mq = BOX.querySelector('[data-ad="mq"]'); if (q) S.q = q.value; if (d) S.days = d.value; if (mq) S.mq = mq.value; load(); return; }
     if (t.getAttribute("data-csv")) { csv(t.getAttribute("data-csv")); return; }
+    if (t.hasAttribute("data-srcgo")) { srcRead(); load(); return; }
+    if (t.hasAttribute("data-host")) { SRC.host = t.getAttribute("data-host"); SRC.page = 1; load(); return; }
+    if (t.hasAttribute("data-pg")) { SRC.page = Math.max(1, +t.getAttribute("data-pg") || 1); load(); return; }
     if (t.hasAttribute("data-add")) { showForm("add"); return; }
     if (t.getAttribute("data-edit")) { showForm("edit", t.getAttribute("data-edit")); return; }
     if (t.getAttribute("data-plan")) { showForm("plan", t.getAttribute("data-plan")); return; }
@@ -193,6 +228,8 @@
       api("/members/" + encodeURIComponent(t.getAttribute("data-pause")) + "/pause", { paused: pz }).then(load, function (er) { W.alert(pick(er)); });
     }
   });
+  BOX.addEventListener("change", function (e) { var x = e.target; if (x && x.tagName === "SELECT" && x.hasAttribute("data-src")) { srcRead(); load(); } });
+  BOX.addEventListener("keydown", function (e) { var x = e.target; if (e.key === "Enter" && x && x.getAttribute && x.getAttribute("data-src") === "q") { srcRead(); load(); } });
   BOX.addEventListener("submit", function (e) { var f = e.target; if (f && f.getAttribute && f.getAttribute("data-form")) { e.preventDefault(); submit(f); } });
   /* ---------- «تعديلات الموقع» (functions/_lib/content.js): draft → preview → «نشر» / «تراجع»; live through /api/overlay ---------- */
   var C = { coll: "setting", sch: null, q: "", pick: null, op: "", draft: null };

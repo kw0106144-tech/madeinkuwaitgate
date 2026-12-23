@@ -351,7 +351,8 @@ def check_sources(out, errors):
     hits = sealing.readable(R)
     T = _js_value('data/oldtend.js', 'window.MIGTEND=') or []
     hits += [('oldtend', r[0] if r else '', 'column 11') for r in T if isinstance(r, list) and len(r) > 11 and r[11]]
-    if os.path.exists(os.path.join(out, 'data', 'sources-vault.jsonl')): errors.append('sources: data/sources-vault.jsonl is in the site (deploy/build.sh removes it)')
+    for f in ('sources-vault.jsonl', 'sources-admin.jsonl'):
+        if os.path.exists(os.path.join(out, 'data', f)): errors.append('sources: data/%s is in the site (deploy/build.sh removes it)' % f)
     if hits:
         errors.append('sources: a tender / award source is readable in the data (%d; lock it: python3 -I tools/sources/sealing.py .): %s'
                       % (len(hits), ' | '.join('%s %s %s' % h for h in hits[:10])))
