@@ -66,6 +66,7 @@ pj = {'name_ar': 'مشروع اختبار صناعي', 'name_en': 'Test industri
       'source_url': 'https://example.org/project-1'}
 r = run({'new-projects.json': [pj]})
 check('first project into an empty list: r001', r['rc'] == 0 and [p[0] for p in r['P']] == ['r001'], r['stdout'])
+check('project source locked: no link in the row, one line in the vault', r['rc'] == 0 and r['P'][0][15] == '' and len(r['vault']) == 1, r['stdout'])
 
 # 2b. the owner's official contacts (column 17, members only): kept when they follow the companies' rules, the project refused otherwise
 ok_c = {'tel': '+965 2200 0000', 'email': 'Info@example.org', 'web': 'https://www.example.org/', 'src': 'https://www.example.org/contact'}
