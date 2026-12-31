@@ -86,6 +86,9 @@
 @media (max-width: 560px) { .grid3, .fg, .ctypes { grid-template-columns: 1fr; } .mks { grid-template-columns: repeat(2, 1fr); } .hb { grid-template-columns: 96px 1fr 32px; } }
 
 .dnav .logout { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid #F3C9C9; color: #B42318; font-weight: 800; background: #FFF5F5; text-decoration: none; }
+/* «شراكات صناعية» (partners.html): shown only while the owner's switch is on (data/partners-state.js, site.py SHARED_CSS) */
+.dnav .ptlink { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; color: var(--muted); font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap; }
+.dnav .ptlink:hover { background: var(--sunken); color: var(--fg); }
 .dnav .logout:hover { background: #B42318; color: #fff; border-color: #B42318; }
 </style>
 
@@ -102,6 +105,7 @@
     <span class="sep">الخدمات</span>
     <button data-t="directory">المقاولون والاستشاريون والشحن</button>
     <button data-t="consult">طلب استشارة</button>
+    <a class="ptlink mig-partners-only" href="partners.html">🤝 شراكات صناعية</a>
     <span class="sep">مصنعي</span>
     <button data-t="profile">ملف المصنع</button>
     <button data-t="myrfq">طلبات واردة لي</button>

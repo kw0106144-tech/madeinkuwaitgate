@@ -16,8 +16,8 @@
   var PLAN = { visitor: ["بلا باقة", "No plan"], profile: ["بيانات الشركة فقط", "Company profile only"], basic: ["الأساسية", "Basic"], premium: ["المميزة", "Premium"], partner: ["الشريك الأساسي", "Core Partner"], strategic: ["الشريك الاستراتيجي", "Strategic Partner"] };
   var STATE = { active: ["مفعّل", "Active", "ok"], expired: ["منتهية", "Expired", "w"], no_plan: ["بلا باقة", "No plan", "g"], paused: ["موقوف", "Paused", "x"] };
   var TABS = [["overview", "📊", "نظرة عامة", "Overview"], ["companies", "🏭", "الشركات (العملاء)", "Companies (clients)"], ["content", "✏️", "تعديل الموقع", "Edit the site"], ["requests", "📨", "الطلبات", "Requests"], ["orders", "🧾", "الطلبيات وأوامر الشراء", "Orders & POs"], ["members", "👥", "الأعضاء", "Members"],
-    ["sources", "🔎", "مصادر المناقصات", "Tender sources"], ["directory", "📇", "عناوين الدليل الرسمية", "Directory addresses"], ["invoices", "💳", "الفواتير", "Invoices"], ["audit", "🗂️", "سجل العمليات", "Audit log"]];
-  var ACTION = { member_add: ["إضافة عضو", "Member added"], member_edit: ["تعديل بيانات عضو", "Member edited"], member_plan: ["تفعيل / تمديد باقة يدوياً", "Plan set by hand"], member_pause: ["إيقاف عضو", "Member paused"], member_resume: ["إعادة تفعيل عضو", "Member resumed"], export: ["تنزيل ملف", "Export"], content_draft: ["مسودة تعديل للموقع", "Site edit drafted"], content_publish: ["نشر تعديل للموقع", "Site edit published"], content_revert: ["تراجع عن تعديل للموقع", "Site edit reverted"] };
+    ["sources", "🔎", "مصادر المناقصات", "Tender sources"], ["directory", "📇", "عناوين الدليل الرسمية", "Directory addresses"], ["invoices", "💳", "الفواتير", "Invoices"], ["partners", "🤝", "شراكات صناعية", "Industrial partnerships"], ["audit", "🗂️", "سجل العمليات", "Audit log"]];
+  var ACTION = { member_add: ["إضافة عضو", "Member added"], member_edit: ["تعديل بيانات عضو", "Member edited"], member_plan: ["تفعيل / تمديد باقة يدوياً", "Plan set by hand"], member_pause: ["إيقاف عضو", "Member paused"], member_resume: ["إعادة تفعيل عضو", "Member resumed"], export: ["تنزيل ملف", "Export"], content_draft: ["مسودة تعديل للموقع", "Site edit drafted"], content_publish: ["نشر تعديل للموقع", "Site edit published"], content_revert: ["تراجع عن تعديل للموقع", "Site edit reverted"], partner_review: ["مراجعة إعلان شراكة", "Partnership post reviewed"], partners_switch: ["مفتاح «شراكات صناعية»", "«Industrial partnerships» switch"] };
 
   function api(path, body) {
     return W.MIGAPI.request("/me/admin" + path, body ? { method: "POST", body: body } : {});
@@ -143,7 +143,7 @@
       }));
     }
   };
-  var PATH = { overview: "/overview", requests: "/requests", orders: "/orders", members: "/members", sources: "/sources", directory: "/directory", invoices: "/invoices", audit: "/audit", content: "/content", companies: "" };
+  var PATH = { overview: "/overview", requests: "/requests", orders: "/orders", members: "/members", sources: "/sources", directory: "/directory", invoices: "/invoices", audit: "/audit", content: "/content", companies: "", partners: "/partners" };
 
   function nav() { return '<nav class="ad-n" aria-label="' + esc(T("أقسام لوحة الإدارة", "Admin sections")) + '">' + TABS.map(function (t) { return '<button type="button" data-tab="' + t[0] + '"' + (S.tab === t[0] ? ' class="on" aria-current="page"' : "") + '><span aria-hidden="true">' + t[1] + "</span> " + esc(T(t[2], t[3])) + "</button>"; }).join("") + "</nav>"; }
   function shell(inner) {
@@ -155,6 +155,7 @@
     if (S.tab === "requests") p += "?days=" + encodeURIComponent(S.days || 30) + (S.q ? "&q=" + encodeURIComponent(S.q) : "");
     if (S.tab === "members" && S.mq) p += "?q=" + encodeURIComponent(S.mq);
     if (S.tab === "sources") p += srcQ();
+    if (S.tab === "partners" && S.pst) p += "?status=" + encodeURIComponent(S.pst);
     shell('<p class="ad-m">' + T("جارٍ التحميل…", "Loading…") + "</p>");
     if (S.tab === "content" && !C.sch) { api("/content/schema").then(function (j) { C.sch = j; load(); }, function (e) { shell('<p class="ad-er" role="alert">' + esc(pick(e)) + "</p>"); }); return; }
     if (S.tab === "companies") { coLoad(); return; }
@@ -457,6 +458,49 @@
         + tile(open, "مناقصات مفتوحة", "Open tenders") + tile(rfqs, "طلبات عروض الأسعار المنشورة", "Published RFQs") + tile(arr(W.REAL && W.REAL.news).filter(Boolean).length, "الأخبار", "News");
     });
   }
+  /* ---------- «شراكات صناعية» (functions/_lib/partners.js): the owner's switch (OFF by default) and the review queue — the company and
+     e-mail are shown here to the team only, never on the board; a rejection states its reason (the member sees it); every action audited ---------- */
+  var PST = { pending: ["بانتظار المراجعة", "Pending", "w"], live: ["منشور", "Live", "ok"], rejected: ["مرفوض", "Rejected", "x"], closed: ["مغلق", "Closed", "g"] };
+  V.partners = function (j) {
+    if (!j.available) return '<p class="ad-m">' + T("جداول «شراكات صناعية» تُطبّق مع النشر التالي.", "The «Industrial partnerships» tables are applied with the next deploy.") + "</p>";
+    var k = {}; (j.kinds || []).forEach(function (x) { k[x.key] = T(x.ar, x.en); });
+    var h = '<div class="ad-form"><h3>' + T("مفتاح الخدمة", "The service switch") + "</h3>"
+      + '<p class="ad-m">' + (j.on ? chip("ok", "تعمل الآن: يراها الأعضاء في لوحاتهم وعلى صفحات المناقصات المفتوحة", "On: members see it on their dashboards and on open tender pages")
+        : chip("g", "متوقفة: الصفحة تعرض «هذه الخدمة غير متاحة الآن» ولا يظهر لها رابط", "Off: the page says «This service is not available right now» and no link shows")) + (j.switched_at ? " <small>" + esc(day(j.switched_at)) + ' · <span dir="ltr">' + esc(j.switched_by) + "</span></small>" : "") + "</p>"
+      + '<div class="ad-bar"><button class="btn ' + (j.on ? "btn-line" : "btn-green") + ' btn-sm" type="button" data-ptsw="' + (j.on ? "0" : "1") + '">' + (j.on ? T("أوقف الخدمة", "Turn it off") : T("شغّل الخدمة", "Turn it on")) + "</button></div>"
+      + '<p class="ad-m">' + T("لا يوجد رابط في القائمة الرئيسية؛ الرابط في لوحة المصنع وعلى صفحات المناقصات المفتوحة فقط، ويظهر خلال 5 دقائق تقريباً من التشغيل.", "There is no main-menu item; the link is on the factory dashboard and on open tender pages only, and shows within about 5 minutes of switching on.") + "</p></div>";
+    h += '<div class="ad-g">' + tile(j.pending, "إعلانات بانتظار المراجعة", "Posts waiting for review") + "</div>";
+    h += '<div class="ad-n">' + [["", "الكل", "All"], ["pending", "بانتظار المراجعة", "Pending"], ["live", "منشور", "Live"], ["rejected", "مرفوض", "Rejected"], ["closed", "مغلق", "Closed"]].map(function (x) { return '<button type="button" data-pst="' + x[0] + '"' + ((S.pst || "") === x[0] ? ' class="on"' : "") + ">" + esc(T(x[1], x[2])) + "</button>"; }).join("") + "</div>";
+    return h + table([["الإعلان", "Post"], ["الشركة (للفريق فقط)", "Company (team only)"], ["الحالة", "Status"], ["الطلبات", "Requests"], ["", ""]], (j.items || []).map(function (p) {
+      var st = PST[p.status] || [p.status, p.status, "g"], b = "";
+      if (p.status === "pending" || p.status === "rejected") b += '<button class="btn btn-green btn-sm" type="button" data-ptrv="' + esc(p.id) + '" data-to="live">' + T("انشر", "Publish") + "</button> ";
+      if (p.status === "pending" || p.status === "live") b += '<button class="btn btn-line btn-sm" type="button" data-ptrv="' + esc(p.id) + '" data-to="rejected">' + T("ارفض", "Reject") + "</button> ";
+      if (p.status === "live" || p.status === "pending") b += '<button class="btn btn-line btn-sm" type="button" data-ptrv="' + esc(p.id) + '" data-to="closed">' + T("أغلق", "Close") + "</button>";
+      return "<tr>" + td(chip("g", k[p.kind] || p.kind, k[p.kind] || p.kind) + '<br><b dir="auto">' + esc(p.title) + '</b><br><small dir="auto" style="white-space:pre-line">' + esc(p.body) + "</small>"
+          + (p.needs ? '<br><small dir="auto"><b>' + T("يحتاج: ", "Needs: ") + "</b>" + esc(p.needs) + "</small>" : "") + (p.offers ? '<br><small dir="auto"><b>' + T("يقدّم: ", "Brings: ") + "</b>" + esc(p.offers) + "</small>" : "")
+          + (p.tender_ref ? '<br><small><a href="' + esc(p.tender_ref) + '" target="_blank" rel="noopener" dir="ltr">' + esc(p.tender_ref) + "</a></small>" : "")
+          + "<br><small>" + esc(day(p.created_at)) + " → " + esc(day(p.expires_at)) + "</small>", true)
+        + td('<bdi dir="auto">' + esc(p.member.company || "—") + '</bdi><br><small dir="ltr">' + esc(p.member.email) + "</small><br><small>" + esc(plan(p.member.plan)) + "</small>", true)
+        + td(chip(st[2], st[0], st[1]) + (p.expired ? "<br>" + chip("g", "انتهى موعده", "Expired") : "") + (p.review_note ? '<br><small dir="auto">' + esc(p.review_note) + "</small>" : ""), true)
+        + td(nf(p.requests) + (p.accepted ? " · " + esc(T("مقبول ", "accepted ")) + nf(p.accepted) : "")) + td(b, true) + "</tr>";
+    }));
+  };
+  BOX.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest("button") : null; if (!t || S.tab !== "partners" || S.busy) return;
+    if (t.hasAttribute("data-pst")) { S.pst = t.getAttribute("data-pst"); load(); return; }
+    if (t.getAttribute("data-ptsw")) {
+      var on = t.getAttribute("data-ptsw") === "1";
+      if (!W.confirm(on ? T("تشغيل «شراكات صناعية» للأعضاء؟", "Turn «Industrial partnerships» on for the members?") : T("إيقاف «شراكات صناعية»؟ تختفي الصفحة والروابط ولا تُحذف الإعلانات.", "Turn «Industrial partnerships» off? The page and links go away; no post is deleted."))) return;
+      S.busy = true; api("/partners/switch", { on: on }).then(function () { S.busy = false; load(); }, function (er) { S.busy = false; W.alert(pick(er)); });
+      return;
+    }
+    if (t.getAttribute("data-ptrv")) {
+      var to = t.getAttribute("data-to"), note = "";
+      if (to === "rejected") { note = W.prompt(T("سبب الرفض (يراه العضو):", "Why is it rejected (the member sees it):"), ""); if (note === null) return; }
+      else if (!W.confirm(to === "live" ? T("نشر هذا الإعلان على اللوحة؟", "Publish this post on the board?") : T("إغلاق هذا الإعلان؟", "Close this post?"))) return;
+      S.busy = true; api("/partners/" + encodeURIComponent(t.getAttribute("data-ptrv")), { status: to, note: note }).then(function () { S.busy = false; load(); }, function (er) { S.busy = false; W.alert(pick(er)); });
+    }
+  });
   W.MIGADMIN = { start: start, view: V };
   start();
 })();
