@@ -39,6 +39,7 @@ exec(open(B + 'gccbranches.part.py', encoding='utf-8').read())  # gcc-branches.h
 exec(open(B + 'assistants.part.py', encoding='utf-8').read())  # dana.html, mubarak.html: the assistants' public information pages
 exec(open(B + 'master-taxonomy.part.py', encoding='utf-8').read())  # master-taxonomy.html: the unified Made in taxonomy, live since khaled's approval of 2026-12-12 23:39 Cairo
 exec(open(B + 'seo.part.py', encoding='utf-8').read())
+exec(open(B + 'partners.part.py', encoding='utf-8').read())  # partners.html: «شراكات صناعية», the members' partnership board (functions/_lib/partners.js; after seo.part.py for its SEO entry)
 exec(open(B + 'profiles.part.py', encoding='utf-8').read())  # company-<slug>.html: one static page per directory company (build_profiles below)
 exec(open(B + 'records-index.part.py', encoding='utf-8').read())  # /tax-records.js: the published records by master-taxonomy node (build_tax_records below)
 
@@ -58,6 +59,8 @@ SHARED_CSS = '''
 .util .lng .flg { width: 20px; height: 13px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); flex: none; }
 .btn-intl { background: var(--surface); color: var(--green); border-color: var(--green); }
 .btn-intl:hover { background: var(--green-soft); }
+/* the partnership board (partners.part.py, data/partners-state.js): its UI only while the owner's switch is on, its notice once it is known off */
+html:not(.mig-partners-on) .mig-partners-only, html:not(.mig-partners-off) .mig-partners-offmsg { display: none !important; }
 
 .util button { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 6px; padding: 0 9px; cursor: pointer; font-size: .78rem; line-height: 1.8; }
 /* phones: the top bar is ONE line — the language, theme and text-size buttons; the e-mail, phone and shortcuts are in the menu and the footer */
@@ -439,7 +442,7 @@ css, body, js = split_part(B + 'market.part.html')
 pages['market'] = ('سوق صنع في الكويت', 'market', css + '\n.spr { display: block; width: 100%; aspect-ratio: 1; background-size: 1000% 1000%; background-repeat: no-repeat; }\n.th { width: 100%; min-width: 0; } .th > .spr { width: 100%; height: 100%; min-width: 64px; min-height: 64px; }', body, '<script src="data/oldprod.js"></script><script src="data/oldfac.js"></script>' + js)
 # dashboard
 css, body, js = split_part(B + 'dash.part.html')
-pages['dashboard'] = ('لوحة المصنع – صنع في الكويت', 'rfq', css, body, '<script src="data/oldrfq.js"></script><script src="data/projects.js"></script><script src=\"data/relay.js\"></script>' + js)
+pages['dashboard'] = ('لوحة المصنع – صنع في الكويت', 'rfq', css, body, '<script src="data/oldrfq.js"></script><script src="data/projects.js"></script><script src=\"data/relay.js\"></script><script src="data/partners-state.js"></script>' + js)
 # factory profile
 pm = prof[prof.index('<main class="wrap" id="top">'):prof.index('<footer class="site-ftr">')]
 pj = '<script>' + re.findall(r'<script>(.*?)</script>', prof, re.S)[-1] + '</script>'
